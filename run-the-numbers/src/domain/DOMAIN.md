@@ -18,7 +18,7 @@
 
 - **Simulation** - responsible for simulating the behaviour of the energy system under various scenarios. This deals with the physics and engineering.
 - **Control** - responsible for making real-time decisions about how assets should operate to achieve optimal performance.
-- **Reporting** - responsible for collating data for reports and visualizations of the energy system's performance and usage patterns.
+- **Accounting** - responsible for collating data for reports and visualizations of the energy system's performance and usage patterns.
 
 
 ## Simulation Loop
