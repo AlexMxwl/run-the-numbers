@@ -23,6 +23,6 @@ out/
 Thumbs.db
 
 # Editor
-.idea/
+.vscode/
 *.swp
 *.swo
