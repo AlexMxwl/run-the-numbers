@@ -1,0 +1,10 @@
+{
+  "name": "@rtn/domain",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Pure simulation core: shared units and time, simulation, control and accounting. No DOM or worker APIs.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

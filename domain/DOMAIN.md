@@ -13,15 +13,14 @@
 - **Tariff** - the pricing schedule for energy consumption and production, which may vary by time of day, season, or other factors.
 - **ControlStrategy** - a set of rules or algorithms that determine how assets should operate to optimise for certain objectives (e.g. minimize cost, maximize self-consumption, reduce carbon footprint).
 
-
 ## Bounded Contexts
 
 - **Simulation** - responsible for simulating the behaviour of the energy system under various scenarios. This deals with the physics and engineering.
 - **Control** - responsible for making real-time decisions about how assets should operate to achieve optimal performance.
 - **Accounting** - responsible for collating data for reports and visualizations of the energy system's performance and usage patterns.
 
-
 ## Simulation Loop
+
 1. Read conditions for the current interval
 1. Ask each generating asset what it produces under those conditions
 1. Ask each consuming asset what it wants during that interval

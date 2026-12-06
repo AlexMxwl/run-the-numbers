@@ -1,0 +1,13 @@
+{
+  "name": "@rtn/api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Providers of external conditions (weather, carbon intensity, tariffs). Synthetic generators first, real data sources later.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@rtn/domain": "workspace:*"
+  }
+}
