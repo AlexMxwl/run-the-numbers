@@ -11,6 +11,6 @@ export default defineConfig({
     options: { typeAware: true, typeCheck: true },
   },
   test: {
-    include: ["{domain,api,worker,ui}/src/**/*.test.ts"],
+    include: ["{domain,api,worker,ui}/test/**/*.test.ts"],
   },
 });

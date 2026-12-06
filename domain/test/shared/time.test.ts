@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
-import { STEP_HOURS, STEPS_PER_DAY, isLeapYear, monthOfStep, stepsInYear } from "./time.ts";
+import {
+  STEP_HOURS,
+  STEPS_PER_DAY,
+  isLeapYear,
+  monthOfStep,
+  stepsInYear,
+} from "../../src/shared/time.ts";
 
 describe("simulation time", () => {
   it("uses half-hour steps", () => {
