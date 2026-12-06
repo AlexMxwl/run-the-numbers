@@ -11,16 +11,15 @@ import {
   YAxis,
 } from "recharts";
 import { formatPence, formatPounds } from "#src/format.ts";
+import { ChartFrame, type Series } from "./ChartFrame.tsx";
 import {
   AXIS_PROPS,
   CHART_HEIGHT,
-  ChartFrame,
   GRID_PROPS,
   LEGEND_PROPS,
   MAX_BAR_WIDTH,
-  type Series,
   TOOLTIP_PROPS,
-} from "./ChartFrame.tsx";
+} from "./chart-style.ts";
 import { type CostRow, costByMonth } from "./monthly.ts";
 
 const importCost: Series<CostRow> = {

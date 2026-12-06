@@ -6,9 +6,9 @@ A one-page React app for running the simulation and looking at the results. It i
 - **Results** (`src/results/`): each press of Run adds a row to a table of runs, newest first. Click a row to chart it.
 - **Charts** (`src/charts/`): monthly cost, energy and carbon for the selected run, drawn with Recharts, each with a table of the same numbers.
 
-Runs never happen on the page's own thread. They go to the worker pool in `@rtn/worker`, which starts on the first run and stays warm.
+- **Benchmark** (`src/benchmark/`): runs four batches on fresh worker pools and lists their timings (start-up, batch time, runs per second, engine loop, input generation, accounting, cold first runs against warm ones, thread overhead, and speed-up against one worker). The rows can be downloaded as JSON, labelled with the browser and core count, so runs on different machines can be compared.
 
-`pool-check.html` is a temporary page that times the pool at several sizes. The benchmark panel will replace it.
+Runs never happen on the page's own thread. They go to the worker pool in `@rtn/worker`, which starts on the first run and stays warm. How long the charts take to reach the screen is shown separately from the simulation's own times.
 
 ## Running it
 
