@@ -1,0 +1,5 @@
+packages:
+  - domain
+  - api
+  - worker
+  - ui
