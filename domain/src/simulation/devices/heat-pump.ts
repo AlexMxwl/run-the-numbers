@@ -1,7 +1,5 @@
 import { STEP_HOURS } from "../../shared/time.ts";
-
-/** Add to a Celsius temperature to get kelvin. */
-const CELSIUS_TO_KELVIN = 273.15;
+import { celsiusToKelvin } from "../../shared/units.ts";
 
 export interface HeatPumpParams {
   /** Most heat it can deliver, kW thermal. */
@@ -46,7 +44,7 @@ export class HeatPump {
   cop(flowC: number, outdoorC: number): number {
     // Floor the lift at 5 K so the COP stays finite when outdoor air is nearly as warm as the flow.
     const lift = Math.max(flowC - outdoorC, 5);
-    const flowK = flowC + CELSIUS_TO_KELVIN;
+    const flowK = celsiusToKelvin(flowC);
     const cop = (this.params.carnotFraction * flowK) / lift;
     return Math.min(this.params.maxCop, Math.max(this.params.minCop, cop));
   }
