@@ -241,7 +241,7 @@ describe("battery coupling", () => {
   const sum = (series: Float32Array) => series.reduce((total, value) => total + value, 0);
   const devices = { ...ALL_DEVICES, heatPump: false, ev: false };
 
-  it("the default batteries lose the same on a grid-to-grid round trip, whichever the coupling", () => {
+  it("loses the same on a grid-to-grid round trip with either default battery coupling", () => {
     // DC: AC to DC in the rectifier, in and out of the cells, DC to AC in the inverter.
     const dcGridRoundTrip =
       DEFAULT_SOLAR.rectifierEfficiency *
@@ -251,7 +251,7 @@ describe("battery coupling", () => {
   });
 
   for (const [yearName, conditions] of Object.entries(TEST_YEARS)) {
-    it(`a DC-coupled battery recovers energy an AC-coupled one would clip: ${yearName} year`, () => {
+    it(`recovers energy with a DC-coupled battery that an AC-coupled one would clip: ${yearName} year`, () => {
       const strategy = new SelfConsumptionStrategy();
       const ac = simulate(withSmallInverter(defaultHousehold(devices, "ac")), conditions, strategy);
       const dc = simulate(withSmallInverter(defaultHousehold(devices, "dc")), conditions, strategy);
@@ -259,7 +259,7 @@ describe("battery coupling", () => {
       expect(sum(dc.solarClippedKWh)).toBeLessThan(sum(ac.solarClippedKWh));
     });
 
-    it(`an inverter that stores clipped solar clips less than one that cannot: ${yearName} year`, () => {
+    it(`clips less with an inverter that stores clipped solar than with one that cannot: ${yearName} year`, () => {
       const strategy = new SelfConsumptionStrategy();
       const dcHousehold = defaultHousehold(devices, "dc");
       const stores = simulate(withSmallInverter(dcHousehold, true), conditions, strategy);

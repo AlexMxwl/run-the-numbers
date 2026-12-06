@@ -29,7 +29,7 @@ const ACCOUNTS = accountsToCheck();
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 
 describe("monthly chart rows", () => {
-  it("have one row per month, January first", () => {
+  it("has one row per month, starting in January", () => {
     for (const accounts of ACCOUNTS) {
       for (const rows of [
         costByMonth(accounts),
@@ -42,7 +42,7 @@ describe("monthly chart rows", () => {
     }
   });
 
-  it("draw a net cost that is the sum of the bars, with export credit below zero", () => {
+  it("draws a net cost that is the sum of the bars, with export credit below zero", () => {
     for (const accounts of ACCOUNTS) {
       for (const row of costByMonth(accounts)) {
         expect(row.exportCredit).toBeLessThanOrEqual(0);
@@ -56,7 +56,7 @@ describe("monthly chart rows", () => {
     }
   });
 
-  it("split solar into used and exported parts that add up to all of it", () => {
+  it("splits solar into used and exported parts that add up to all of it", () => {
     for (const accounts of ACCOUNTS) {
       energyByMonth(accounts).forEach((row, monthIndex) => {
         expect(row.solarSelfUsed + row.solarExported).toBeCloseTo(
@@ -67,7 +67,7 @@ describe("monthly chart rows", () => {
     }
   });
 
-  it("add up to the year's carbon", () => {
+  it("adds up to the year's carbon", () => {
     for (const accounts of ACCOUNTS) {
       const yearly = sum(carbonByMonth(accounts).map((row) => row.carbon));
       expect(yearly).toBeCloseTo(accounts.annual.carbonKg, TOLERANCE_DIGITS);

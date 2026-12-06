@@ -11,7 +11,7 @@ import { defaultInputs, toScenario } from "#src/inputs/inputs.ts";
 const TARIFFS: TariffKind[] = ["flat", "time-of-use", "dynamic"];
 
 describe("default inputs through the scenario runner", () => {
-  it("match running the default household directly", () => {
+  it("matches running the default household directly", () => {
     const runner = new ScenarioRunner(() => performance.now());
     for (const tariff of TARIFFS) {
       for (const devices of deviceCombinations()) {

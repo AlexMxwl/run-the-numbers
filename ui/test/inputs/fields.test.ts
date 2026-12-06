@@ -37,7 +37,7 @@ const GROUPS: [string, object, Record<string, FieldSpec>][] = [
 
 describe("field specs", () => {
   it.each(GROUPS)(
-    "accept every %s default, so an untouched page can always run",
+    "accepts every %s default, so an untouched page can always run",
     (_, values, specs) => {
       for (const [key, spec] of Object.entries(specs)) {
         const value = (values as Record<string, unknown>)[key];
