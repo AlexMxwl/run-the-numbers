@@ -4,10 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
+    "dev": "vp dev",
+    "build": "tsc -b && vp build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vp preview"
   },
   "dependencies": {
     "@rtn/domain": "workspace:*",
@@ -31,6 +31,6 @@
     "globals": "^17.6.0",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.59.2",
-    "vite": "^8.0.12"
+    "vite": "catalog:"
   }
 }
