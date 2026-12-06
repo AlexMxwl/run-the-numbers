@@ -34,7 +34,7 @@ const GOLDEN: Record<string, Partial<PeriodTotals>> = {
   },
 };
 
-describe("golden annual totals", () => {
+describe("runScenario: golden annual totals", () => {
   const conditions = fixtureConditions("time-of-use");
   for (const strategy of [new SelfConsumptionStrategy(), new TimeOfUseStrategy()]) {
     it(`match for the default household under ${strategy.name}`, () => {
