@@ -1,0 +1,76 @@
+import { DEFAULT_REQUEST, type TariffKind } from "@rtn/api";
+import { type Accounts, defaultHousehold, deviceCombinations } from "@rtn/domain";
+import { ScenarioRunner } from "@rtn/worker";
+import { describe, expect, it } from "vite-plus/test";
+import { carbonByMonth, costByMonth, energyByMonth } from "#src/charts/monthly.ts";
+import { penceToPounds } from "#src/format.ts";
+
+const TARIFFS: TariffKind[] = ["flat", "time-of-use", "dynamic"];
+const TOLERANCE_DIGITS = 6;
+
+/** Accounts from a spread of real runs: every device combination on every tariff. */
+function accountsToCheck(): Accounts[] {
+  const runner = new ScenarioRunner(() => performance.now());
+  return TARIFFS.flatMap((tariff) =>
+    deviceCombinations().map(
+      (devices, index) =>
+        runner.run({
+          id: String(index),
+          household: defaultHousehold(devices),
+          strategy: index % 2 === 0 ? "self-consumption" : "time-of-use",
+          conditions: { ...DEFAULT_REQUEST, tariff },
+          synthetic: { seed: 3 },
+        }).result.accounts,
+    ),
+  );
+}
+
+const ACCOUNTS = accountsToCheck();
+const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+
+describe("monthly chart rows", () => {
+  it("has one row per month, starting in January", () => {
+    for (const accounts of ACCOUNTS) {
+      for (const rows of [
+        costByMonth(accounts),
+        energyByMonth(accounts),
+        carbonByMonth(accounts),
+      ]) {
+        expect(rows.map((row) => row.month)[0]).toBe("Jan");
+        expect(rows).toHaveLength(12);
+      }
+    }
+  });
+
+  it("draws a net cost that is the sum of the bars, with export credit below zero", () => {
+    for (const accounts of ACCOUNTS) {
+      for (const row of costByMonth(accounts)) {
+        expect(row.exportCredit).toBeLessThanOrEqual(0);
+        expect(row.importCost + row.standingCharge + row.exportCredit).toBeCloseTo(
+          row.netCost,
+          TOLERANCE_DIGITS,
+        );
+      }
+      const yearly = sum(costByMonth(accounts).map((row) => row.netCost));
+      expect(yearly).toBeCloseTo(penceToPounds(accounts.annual.netCostPence), TOLERANCE_DIGITS);
+    }
+  });
+
+  it("splits solar into used and exported parts that add up to all of it", () => {
+    for (const accounts of ACCOUNTS) {
+      energyByMonth(accounts).forEach((row, monthIndex) => {
+        expect(row.solarSelfUsed + row.solarExported).toBeCloseTo(
+          accounts.monthly[monthIndex]!.solarKWh,
+          TOLERANCE_DIGITS,
+        );
+      });
+    }
+  });
+
+  it("adds up to the year's carbon", () => {
+    for (const accounts of ACCOUNTS) {
+      const yearly = sum(carbonByMonth(accounts).map((row) => row.carbon));
+      expect(yearly).toBeCloseTo(accounts.annual.carbonKg, TOLERANCE_DIGITS);
+    }
+  });
+});

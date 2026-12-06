@@ -1,0 +1,73 @@
+import { describe, expect, it } from "vite-plus/test";
+import {
+  BASE_LOAD_FIELDS,
+  BATTERY_FIELDS,
+  BUILDING_FIELDS,
+  CARBON_FIELDS,
+  DYNAMIC_TARIFF_FIELDS,
+  EV_FIELDS,
+  type FieldSpec,
+  FLAT_TARIFF_FIELDS,
+  HEAT_PUMP_FIELDS,
+  HOT_WATER_FIELDS,
+  SITE_FIELDS,
+  SOLAR_FIELDS,
+  TIME_OF_USE_TARIFF_FIELDS,
+  WEATHER_FIELDS,
+  slotTime,
+} from "#src/inputs/fields.ts";
+import { defaultInputs } from "#src/inputs/inputs.ts";
+
+const inputs = defaultInputs();
+const GROUPS: [string, object, Record<string, FieldSpec>][] = [
+  ["base load", inputs.baseLoad, BASE_LOAD_FIELDS],
+  ["solar", inputs.solar, SOLAR_FIELDS],
+  ["battery", inputs.battery, BATTERY_FIELDS],
+  ["heat pump", inputs.heatPump, HEAT_PUMP_FIELDS],
+  ["building", inputs.building, BUILDING_FIELDS],
+  ["hot water", inputs.hotWater, HOT_WATER_FIELDS],
+  ["EV", inputs.ev, EV_FIELDS],
+  ["site", inputs.site, SITE_FIELDS],
+  ["weather", inputs.weather, WEATHER_FIELDS],
+  ["carbon", inputs.carbon, CARBON_FIELDS],
+  ["flat tariff", inputs.flatTariff, FLAT_TARIFF_FIELDS],
+  ["time-of-use tariff", inputs.timeOfUseTariff, TIME_OF_USE_TARIFF_FIELDS],
+  ["dynamic tariff", inputs.dynamicTariff, DYNAMIC_TARIFF_FIELDS],
+];
+
+describe("field specs", () => {
+  it.each(GROUPS)(
+    "accepts every %s default, so an untouched page can always run",
+    (_, values, specs) => {
+      for (const [key, spec] of Object.entries(specs)) {
+        const value = (values as Record<string, unknown>)[key];
+        switch (spec.kind) {
+          case "toggle":
+            expect(typeof value, key).toBe("boolean");
+            break;
+          case "slot":
+            expect(
+              Number.isInteger(value) && (value as number) >= 0 && (value as number) <= 48,
+              key,
+            ).toBe(true);
+            break;
+          default:
+            expect(value, key).toBeGreaterThanOrEqual(spec.min);
+            expect(value, key).toBeLessThanOrEqual(spec.max);
+            expect(spec.min, key).toBeLessThan(spec.max);
+        }
+      }
+    },
+  );
+});
+
+describe("slot times", () => {
+  it("names each half-hour of the day in order, from midnight", () => {
+    const times = Array.from({ length: 48 }, (_, slotIndex) => slotTime(slotIndex));
+    expect(times[0]).toBe("00:00");
+    expect(times[47]).toBe("23:30");
+    for (const time of times) expect(time).toMatch(/^([01]\d|2[0-3]):(00|30)$/);
+    expect([...times].sort()).toEqual(times);
+    expect(new Set(times).size).toBe(48);
+  });
+});

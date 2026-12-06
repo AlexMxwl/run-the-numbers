@@ -35,7 +35,7 @@ describe("control strategies", () => {
     describe(`${tariffName} tariff`, () => {
       const thresholds = cheapThresholds(conditions);
 
-      it("time-of-use is never more expensive than self-consumption", () => {
+      it("never costs more under time-of-use than under self-consumption", () => {
         for (const devices of deviceCombinations()) {
           const household = defaultHousehold(devices);
           const selfConsumption = account(

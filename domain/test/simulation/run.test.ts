@@ -37,7 +37,7 @@ const GOLDEN: Record<string, Partial<PeriodTotals>> = {
 describe("runScenario: golden annual totals", () => {
   const conditions = smoothYear("time-of-use");
   for (const strategy of [new SelfConsumptionStrategy(), new TimeOfUseStrategy()]) {
-    it(`match for the default household under ${strategy.name}`, () => {
+    it(`matches for the default household under ${strategy.name}`, () => {
       const { annual } = runScenario(defaultHousehold(ALL_DEVICES), conditions, strategy).accounts;
       for (const [key, expected] of Object.entries(GOLDEN[strategy.name]!)) {
         const actual = annual[key as keyof PeriodTotals];
