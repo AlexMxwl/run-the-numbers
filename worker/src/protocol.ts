@@ -1,0 +1,58 @@
+/**
+ * Messages between the WorkerPool (on the page) and each scenario worker.
+ *
+ * Only small, plain data crosses between threads: a scenario says how to
+ * generate its inputs (a request and a seed), not the inputs themselves.
+ * Half-hourly records only come back when asked for, and then as
+ * transferred buffers, which move to the page without being copied.
+ */
+import type { ConditionsRequest, SyntheticOptions } from "@rtn/api";
+import type { Accounts, HouseholdConfig, SimulationRecord } from "@rtn/domain";
+
+/** The control strategies a scenario can name. */
+export type StrategyName = "self-consumption" | "time-of-use";
+
+/** One simulation to run: a household, a strategy, and how to generate a year of conditions. */
+export interface Scenario {
+  /** Chosen by the caller, and returned with the result so it can be matched up. */
+  readonly id: string;
+  readonly household: HouseholdConfig;
+  readonly strategy: StrategyName;
+  readonly conditions: ConditionsRequest;
+  /** Generator settings. Scenarios with the same request and settings share cached inputs. */
+  readonly synthetic: SyntheticOptions;
+  /** Return the full half-hourly record as well as the totals. Leave off unless it will be charted. */
+  readonly includeRecord?: boolean;
+}
+
+/** How long each phase of one run took inside the worker, milliseconds. */
+export interface RunTimings {
+  /** Generating the year of conditions; near zero when they came from the cache. */
+  readonly inputMs: number;
+  /** True when the conditions were already cached in this worker. */
+  readonly inputCached: boolean;
+  /** The engine loop. */
+  readonly simulateMs: number;
+  /** Monthly and annual totals. */
+  readonly accountingMs: number;
+  /** The whole run inside the worker, start to finish. */
+  readonly totalMs: number;
+  /** How many runs this worker had done before this one; 0 is the cold, first run. */
+  readonly runIndex: number;
+}
+
+export interface ScenarioResult {
+  readonly id: string;
+  readonly accounts: Accounts;
+  readonly timings: RunTimings;
+  readonly record?: SimulationRecord;
+}
+
+/** Page to worker. */
+export type ToWorker = { readonly type: "run"; readonly scenario: Scenario };
+
+/** Worker to page. */
+export type FromWorker =
+  | { readonly type: "ready" }
+  | { readonly type: "result"; readonly result: ScenarioResult }
+  | { readonly type: "error"; readonly id: string; readonly message: string };
