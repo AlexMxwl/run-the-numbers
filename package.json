@@ -1,7 +1,8 @@
 {
   "type": "module",
   "scripts": {
-    "prepare": "vp config"
+    "prepare": "vp config",
+    "bench": "vpx bench/engine.ts"
   },
   "devDependencies": {
     "vite-plus": "catalog:"

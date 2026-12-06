@@ -32,4 +32,5 @@ vp check        # format, lint and type check
 vp test         # run unit tests
 vp dev ui       # start the UI dev server
 vp build ui     # production build of the UI
+vp run bench    # time the simulation engine in Node
 ```
