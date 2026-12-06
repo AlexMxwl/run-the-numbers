@@ -1,7 +1,11 @@
 import { STEPS_PER_DAY, monthOfStep, type Conditions } from "@rtn/domain";
 import { describe, expect, it } from "vite-plus/test";
-import { DEFAULT_REQUEST, createSyntheticProvider, generateSyntheticConditions } from "./index.ts";
-import type { TariffKind } from "../provider.ts";
+import {
+  DEFAULT_REQUEST,
+  createSyntheticProvider,
+  generateSyntheticConditions,
+} from "../../src/synthetic/index.ts";
+import type { TariffKind } from "../../src/provider.ts";
 
 const request = (tariff: TariffKind, year = 2025) => ({ ...DEFAULT_REQUEST, year, tariff });
 const sum = (a: Float32Array) => a.reduce((s, x) => s + x, 0);

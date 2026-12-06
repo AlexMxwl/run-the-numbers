@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
-import { clearSkyHorizontal, diffuseFraction, planeOfArray, sunPosition } from "./solar.ts";
+import {
+  clearSkyHorizontal,
+  diffuseFraction,
+  planeOfArray,
+  sunPosition,
+} from "../../src/synthetic/solar.ts";
 
 const south35 = { tiltDeg: 35, azimuthDeg: 0, albedo: 0.2 };
 const flat = { tiltDeg: 0, azimuthDeg: 0, albedo: 0.2 };
