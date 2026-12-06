@@ -14,7 +14,8 @@ export class SelfConsumptionStrategy implements ControlStrategy {
     const ev = input.evMaxChargeKWh;
     const net = input.solarKWh - input.fixedLoadKWh - ev;
     out.evChargeKWh = ev;
-    out.batteryChargeKWh = net > 0 ? Math.min(net, input.batteryMaxChargeKWh) : 0;
+    out.batteryChargeFromSolarKWh = net > 0 ? Math.min(net, input.batteryMaxChargeFromSolarKWh) : 0;
+    out.batteryChargeFromGridKWh = 0;
     out.batteryDischargeKWh = net < 0 ? Math.min(-net, input.batteryMaxDischargeKWh) : 0;
   }
 }

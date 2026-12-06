@@ -12,9 +12,9 @@
  * test/integration rather than mirroring a single file in src.
  */
 import {
+  type BatteryCoupling,
   type Conditions,
   type ControlStrategy,
-  DEFAULT_BATTERY,
   DEFAULT_EV,
   type DeviceSelection,
   STEP_HOURS,
@@ -46,14 +46,22 @@ const label = (devices: DeviceSelection) =>
 /** List every step that breaks a rule, as readable messages. */
 function ruleBreaks(
   devices: DeviceSelection,
+  coupling: BatteryCoupling,
   conditions: Conditions,
   strategy: ControlStrategy,
 ): string[] {
-  const record = simulate(defaultHousehold(devices), conditions, strategy);
+  const household = defaultHousehold(devices, coupling);
+  const record = simulate(household, conditions, strategy);
   const wrong: string[] = [];
+  const dc = coupling === "dc";
+  const inverterEfficiency = household.solar ? household.solar.inverterEfficiency : 1;
+  const rectifierEfficiency = household.solar ? household.solar.rectifierEfficiency : 1;
   // Energy = power × time: kW × hours per step = kWh per step.
-  const batteryStepKWh = DEFAULT_BATTERY.powerKW * STEP_HOURS;
-  const batteryReserveKWh = DEFAULT_BATTERY.capacityKWh * DEFAULT_BATTERY.reserveFraction;
+  const batteryStepKWh = household.battery ? household.battery.powerKW * STEP_HOURS : 0;
+  const batteryCapacityKWh = household.battery ? household.battery.capacityKWh : 0;
+  const batteryReserveKWh = household.battery
+    ? household.battery.capacityKWh * household.battery.reserveFraction
+    : 0;
   const evStepKWh = DEFAULT_EV.chargerKW * STEP_HOURS;
   const evTargetKWh = DEFAULT_EV.batteryKWh * DEFAULT_EV.targetFraction;
 
@@ -70,23 +78,36 @@ function ruleBreaks(
       record.gridExportKWh[step]!;
     if (Math.abs(sourcesKWh - sinksKWh) > TOLERANCE_KWH) wrong.push(`step ${step}: unbalanced`);
 
+    // Every kWh the panels make is used, stored, clipped or lost in the inverter.
+    const solarAc = record.solarKWh[step]!;
+    const solarAccounted =
+      solarAc / inverterEfficiency +
+      record.solarToBatteryKWh[step]! +
+      record.solarClippedKWh[step]!;
+    if (Math.abs(record.solarGeneratedKWh[step]! - solarAccounted) > TOLERANCE_KWH) {
+      wrong.push(`step ${step}: solar unbalanced`);
+    }
+
     if (record.gridImportKWh[step]! > 0 && record.gridExportKWh[step]! > 0) {
       wrong.push(`step ${step}: importing and exporting at once`);
     }
 
     if (devices.battery) {
-      if (record.batteryChargeKWh[step]! > 0 && record.batteryDischargeKWh[step]! > 0) {
+      // Energy at the battery's own terminals: AC for an AC-coupled battery, DC for a DC-coupled one.
+      const inKWh = dc
+        ? record.solarToBatteryKWh[step]! + record.batteryChargeKWh[step]! * rectifierEfficiency
+        : record.batteryChargeKWh[step]!;
+      const outKWh = dc
+        ? record.batteryDischargeKWh[step]! / inverterEfficiency
+        : record.batteryDischargeKWh[step]!;
+      if (inKWh > 0 && outKWh > 0)
         wrong.push(`step ${step}: battery charging and discharging at once`);
-      }
       const storedKWh = record.batteryStoredKWh[step]!;
       if (storedKWh < batteryReserveKWh - TOLERANCE_KWH) wrong.push(`step ${step}: below reserve`);
-      if (storedKWh > DEFAULT_BATTERY.capacityKWh + TOLERANCE_KWH) {
+      if (storedKWh > batteryCapacityKWh + TOLERANCE_KWH) {
         wrong.push(`step ${step}: battery over capacity`);
       }
-      if (
-        record.batteryChargeKWh[step]! > batteryStepKWh + TOLERANCE_KWH ||
-        record.batteryDischargeKWh[step]! > batteryStepKWh + TOLERANCE_KWH
-      ) {
+      if (inKWh > batteryStepKWh + TOLERANCE_KWH || outKWh > batteryStepKWh + TOLERANCE_KWH) {
         wrong.push(`step ${step}: battery over its power limit`);
       }
     }
@@ -116,11 +137,17 @@ describe("engine on synthetic data", () => {
         const conditions = generateSyntheticConditions({ ...DEFAULT_REQUEST, tariff }, { seed });
 
         for (const devices of deviceCombinations()) {
-          for (const makeStrategy of STRATEGIES) {
-            const strategy = makeStrategy();
-            it(`keeps every rule: ${label(devices)}, ${strategy.name}`, () => {
-              expect(ruleBreaks(devices, conditions, strategy)).toEqual([]);
-            });
+          // A DC-coupled battery needs solar panels to share an inverter with.
+          const couplings: BatteryCoupling[] =
+            devices.battery && devices.solar ? ["ac", "dc"] : ["ac"];
+          for (const coupling of couplings) {
+            for (const makeStrategy of STRATEGIES) {
+              const strategy = makeStrategy();
+              const name = `${label(devices)}${devices.battery ? `, ${coupling}-coupled` : ""}`;
+              it(`keeps every rule: ${name}, ${strategy.name}`, () => {
+                expect(ruleBreaks(devices, coupling, conditions, strategy)).toEqual([]);
+              });
+            }
           }
         }
       });

@@ -1,5 +1,5 @@
 import type { BaseLoadParams } from "./devices/base-load.ts";
-import type { BatteryParams } from "./devices/battery.ts";
+import type { BatteryCoupling, BatteryParams } from "./devices/battery.ts";
 import type { BuildingParams } from "./devices/building.ts";
 import type { ElectricVehicleParams } from "./devices/electric-vehicle.ts";
 import type { HeatPumpParams } from "./devices/heat-pump.ts";
@@ -39,16 +39,38 @@ export const DEFAULT_BASE_LOAD: BaseLoadParams = {
 
 export const DEFAULT_SOLAR: SolarParams = {
   peakKW: 4,
+  inverterKW: 4,
   inverterEfficiency: 0.96,
+  rectifierEfficiency: 0.96,
+  storesClippedSolar: true,
   temperatureCoefficientPerC: -0.004,
   nominalCellTemperatureC: 45,
 };
 
+/** An AC-coupled battery: 90% round trip, including its own inverter. */
 export const DEFAULT_BATTERY: BatteryParams = {
+  coupling: "ac",
   capacityKWh: 10,
   powerKW: 5,
   roundTripEfficiency: 0.9,
   reserveFraction: 0.1,
+};
+
+/**
+ * The same battery, DC-coupled to the solar panels. It has the same cells and
+ * the same conversion efficiencies as the AC-coupled one, so a grid-to-grid
+ * round trip loses exactly the same: AC to DC on the way in, DC to AC on the
+ * way out, either way. Here those conversions happen in the shared inverter
+ * and are counted there, so the battery's own round trip covers the cells
+ * alone: the AC figure with the two conversions divided back out,
+ * 0.9 / (0.96 × 0.96) ≈ 0.977.
+ */
+export const DEFAULT_DC_BATTERY: BatteryParams = {
+  ...DEFAULT_BATTERY,
+  coupling: "dc",
+  roundTripEfficiency:
+    DEFAULT_BATTERY.roundTripEfficiency /
+    (DEFAULT_SOLAR.rectifierEfficiency * DEFAULT_SOLAR.inverterEfficiency),
 };
 
 export const DEFAULT_HEATING: HeatingParams = {
@@ -98,12 +120,19 @@ export interface DeviceSelection {
   readonly ev: boolean;
 }
 
-/** A household with the default parameters for the selected devices. */
-export function defaultHousehold(devices: DeviceSelection): HouseholdConfig {
+/**
+ * A household with the default parameters for the selected devices. A
+ * DC-coupled battery needs solar panels to share an inverter with.
+ */
+export function defaultHousehold(
+  devices: DeviceSelection,
+  batteryCoupling: BatteryCoupling = "ac",
+): HouseholdConfig {
+  const battery = batteryCoupling === "dc" ? DEFAULT_DC_BATTERY : DEFAULT_BATTERY;
   return {
     baseLoad: DEFAULT_BASE_LOAD,
     solar: devices.solar ? DEFAULT_SOLAR : null,
-    battery: devices.battery ? DEFAULT_BATTERY : null,
+    battery: devices.battery ? battery : null,
     heating: devices.heatPump ? DEFAULT_HEATING : null,
     ev: devices.ev ? DEFAULT_EV : null,
   };

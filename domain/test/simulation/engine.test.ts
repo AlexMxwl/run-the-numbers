@@ -1,16 +1,22 @@
 import { describe, expect, it } from "vite-plus/test";
+import { account } from "#src/accounting/accounts.ts";
 import { SelfConsumptionStrategy } from "#src/control/self-consumption.ts";
 import type { ControlStrategy } from "#src/control/strategy.ts";
 import { TimeOfUseStrategy } from "#src/control/time-of-use.ts";
+import type { Conditions } from "#src/shared/conditions.ts";
 import { STEP_HOURS } from "#src/shared/time.ts";
-import { CHANNELS, createRecord, simulate } from "#src/simulation/engine.ts";
+import type { BatteryCoupling } from "#src/simulation/devices/battery.ts";
+import { CHANNELS, type SimulationRecord, createRecord, simulate } from "#src/simulation/engine.ts";
 import {
   DEFAULT_BATTERY,
-  DEFAULT_EV,
+  DEFAULT_DC_BATTERY,
+  DEFAULT_SOLAR,
+  type DeviceSelection,
+  type HouseholdConfig,
   defaultHousehold,
   deviceCombinations,
 } from "#src/simulation/household.ts";
-import { ALL_DEVICES, smoothYear, roughYear } from "../test-conditions.ts";
+import { ALL_DEVICES, roughYear, smoothYear } from "../test-conditions.ts";
 
 /** The rule checks run on both the smooth and the rough year (see test-conditions.ts). */
 const TEST_YEARS = {
@@ -22,11 +28,157 @@ const strategies: (() => ControlStrategy)[] = [
   () => new SelfConsumptionStrategy(),
   () => new TimeOfUseStrategy(),
 ];
-const label = (devices: object) =>
+const TOLERANCE_KWH = 1e-4;
+
+const label = (devices: DeviceSelection) =>
   Object.entries(devices)
     .filter(([, on]) => on)
     .map(([name]) => name)
     .join("+");
+
+/**
+ * A household whose inverter is too small for its panels, so it clips on
+ * sunny days, and which can or cannot store clipped solar in a DC battery.
+ */
+function withSmallInverter(household: HouseholdConfig, storesClippedSolar = true): HouseholdConfig {
+  return household.solar
+    ? { ...household, solar: { ...household.solar, inverterKW: 1.5, storesClippedSolar } }
+    : household;
+}
+
+/**
+ * List every step of a run that breaks a rule, as readable messages. Every
+ * expected value is worked out from the household's own parameters.
+ */
+function ruleBreaks(
+  household: HouseholdConfig,
+  conditions: Conditions,
+  record: SimulationRecord,
+): string[] {
+  const wrong: string[] = [];
+  const { solar, battery, ev } = household;
+  const dc = battery?.coupling === "dc";
+  // Energy = power × time: kW × hours per step = kWh per step.
+  const inverterStepKWh = solar ? solar.inverterKW * STEP_HOURS : 0;
+  const inverterEfficiency = solar ? solar.inverterEfficiency : 1;
+  const rectifierEfficiency = solar ? solar.rectifierEfficiency : 1;
+  const oneWayEfficiency = battery ? Math.sqrt(battery.roundTripEfficiency) : 1;
+  let previousStoredKWh = battery ? battery.capacityKWh * battery.reserveFraction : 0;
+
+  for (let step = 0; step < conditions.steps; step++) {
+    const fail = (message: string) => wrong.push(`step ${step}: ${message}`);
+    const solarAc = record.solarKWh[step]!;
+    const solarToBattery = record.solarToBatteryKWh[step]!;
+    const charge = record.batteryChargeKWh[step]!;
+    const discharge = record.batteryDischargeKWh[step]!;
+    const clipped = record.solarClippedKWh[step]!;
+
+    // 1. The home's AC wiring balances: energy in equals energy out.
+    const sourcesKWh = solarAc + record.gridImportKWh[step]! + discharge;
+    const sinksKWh =
+      record.baseLoadKWh[step]! +
+      record.heatingKWh[step]! +
+      record.hotWaterKWh[step]! +
+      record.evChargeKWh[step]! +
+      charge +
+      record.gridExportKWh[step]!;
+    if (Math.abs(sourcesKWh - sinksKWh) > TOLERANCE_KWH) fail("AC wiring does not balance");
+    if (record.gridImportKWh[step]! > 0 && record.gridExportKWh[step]! > 0) {
+      fail("importing and exporting at once");
+    }
+
+    // 2. Every kWh the panels make is used, stored, clipped or lost in the inverter.
+    const solarInverterLoss = solarAc / inverterEfficiency - solarAc;
+    const solarAccounted = solarAc + solarToBattery + clipped + solarInverterLoss;
+    if (Math.abs(record.solarGeneratedKWh[step]! - solarAccounted) > TOLERANCE_KWH) {
+      fail("solar does not balance");
+    }
+
+    // 3. Inverter losses: always on solar; with DC coupling, also on the battery's AC flows.
+    const expectedLoss = dc
+      ? solarInverterLoss +
+        (discharge / inverterEfficiency - discharge) +
+        charge * (1 - rectifierEfficiency)
+      : solarInverterLoss;
+    if (Math.abs(record.conversionLossKWh[step]! - expectedLoss) > TOLERANCE_KWH) {
+      fail("conversion loss is wrong");
+    }
+
+    // 4. The inverter never goes over its limit, and only clips when it is at its limit.
+    // An inverter that cannot store clipped solar counts solar sent to the battery against
+    // its limit too (as AC-equivalent), since it takes no more from the panels than its rating.
+    const storesClippedSolar = dc && solar !== null && solar.storesClippedSolar;
+    const inverterOutKWh = solarAc + (dc ? discharge : 0);
+    const inverterLoadKWh =
+      inverterOutKWh + (dc && !storesClippedSolar ? solarToBattery * inverterEfficiency : 0);
+    if (inverterLoadKWh > inverterStepKWh + TOLERANCE_KWH) fail("inverter over its limit");
+    if (dc && charge > inverterStepKWh + TOLERANCE_KWH) fail("rectifier over its limit");
+    if (clipped > TOLERANCE_KWH && inverterLoadKWh < inverterStepKWh - TOLERANCE_KWH) {
+      fail("clipped below the inverter limit");
+    }
+
+    if (battery) {
+      // 5. Energy at the battery's own terminals, AC or DC depending on its coupling.
+      const inKWh = dc ? solarToBattery + charge * rectifierEfficiency : charge;
+      const outKWh = dc ? discharge / inverterEfficiency : discharge;
+      const storedKWh = record.batteryStoredKWh[step]!;
+      const expectedStoredKWh =
+        previousStoredKWh + inKWh * oneWayEfficiency - outKWh / oneWayEfficiency;
+      if (Math.abs(storedKWh - expectedStoredKWh) > TOLERANCE_KWH)
+        fail("battery state does not follow its flows");
+      if (inKWh > 0 && outKWh > 0) fail("battery charging and discharging at once");
+      if (storedKWh < battery.capacityKWh * battery.reserveFraction - TOLERANCE_KWH)
+        fail("battery below reserve");
+      if (storedKWh > battery.capacityKWh + TOLERANCE_KWH) fail("battery over capacity");
+      const powerStepKWh = battery.powerKW * STEP_HOURS;
+      if (inKWh > powerStepKWh + TOLERANCE_KWH || outKWh > powerStepKWh + TOLERANCE_KWH) {
+        fail("battery over its power limit");
+      }
+      // 6. An inverter that stores clipped solar sends it to a DC battery, unless the battery
+      // is full or at its power limit.
+      if (storesClippedSolar && clipped > TOLERANCE_KWH) {
+        const full = storedKWh > battery.capacityKWh - TOLERANCE_KWH;
+        const atPowerLimit = inKWh > powerStepKWh - TOLERANCE_KWH;
+        if (!full && !atPowerLimit) fail("clipped while the DC battery had room");
+      }
+      previousStoredKWh = storedKWh;
+    } else if (solarToBattery > 0 || charge > 0 || discharge > 0) {
+      fail("battery flows without a battery");
+    }
+    if (!dc && solarToBattery > 0) fail("solar sent straight to a battery that is not DC-coupled");
+
+    if (ev) {
+      const evStoredKWh = record.evStoredKWh[step]!;
+      if (evStoredKWh < 0 || evStoredKWh > ev.batteryKWh * ev.targetFraction + TOLERANCE_KWH) {
+        fail("EV charge out of range");
+      }
+      if (record.evChargeKWh[step]! > ev.chargerKW * STEP_HOURS + TOLERANCE_KWH)
+        fail("EV over charger limit");
+    }
+  }
+  return wrong;
+}
+
+/** Every household to check: all device combinations with an AC battery, and those that can take a DC one. */
+function householdsToCheck(): [string, HouseholdConfig][] {
+  const households: [string, HouseholdConfig][] = [];
+  for (const devices of deviceCombinations()) {
+    const couplings: BatteryCoupling[] = devices.battery && devices.solar ? ["ac", "dc"] : ["ac"];
+    for (const coupling of couplings) {
+      const name = `${label(devices)}${devices.battery ? `, ${coupling}-coupled` : ""}`;
+      const household = defaultHousehold(devices, coupling);
+      households.push([name, household]);
+      if (devices.solar) households.push([`${name}, small inverter`, withSmallInverter(household)]);
+      if (coupling === "dc") {
+        households.push([
+          `${name}, small inverter that cannot store clipped solar`,
+          withSmallInverter(household, false),
+        ]);
+      }
+    }
+  }
+  return households;
+}
 
 describe("simulation engine", () => {
   it("records every channel for every step", () => {
@@ -39,53 +191,16 @@ describe("simulation engine", () => {
   });
 
   for (const [yearName, conditions] of Object.entries(TEST_YEARS)) {
-    for (const devices of deviceCombinations()) {
+    for (const [householdName, household] of householdsToCheck()) {
       for (const makeStrategy of strategies) {
         const strategy = makeStrategy();
-        it(`conserves energy and respects device limits: ${yearName} year, ${label(devices)}, ${strategy.name}`, () => {
-          const record = simulate(defaultHousehold(devices), conditions, strategy);
-          const battery = DEFAULT_BATTERY;
-          const evTargetKWh = DEFAULT_EV.batteryKWh * DEFAULT_EV.targetFraction;
-          let worstImbalance = 0;
-          let problems = 0;
-          for (let step = 0; step < conditions.steps; step++) {
-            const sources =
-              record.solarKWh[step]! +
-              record.gridImportKWh[step]! +
-              record.batteryDischargeKWh[step]!;
-            const sinks =
-              record.baseLoadKWh[step]! +
-              record.heatingKWh[step]! +
-              record.hotWaterKWh[step]! +
-              record.evChargeKWh[step]! +
-              record.batteryChargeKWh[step]! +
-              record.gridExportKWh[step]!;
-            worstImbalance = Math.max(worstImbalance, Math.abs(sources - sinks));
-            if (record.gridImportKWh[step]! > 0 && record.gridExportKWh[step]! > 0) problems++;
-            if (record.batteryChargeKWh[step]! > 0 && record.batteryDischargeKWh[step]! > 0)
-              problems++;
-            if (devices.battery) {
-              const stored = record.batteryStoredKWh[step]!;
-              if (stored < battery.capacityKWh * battery.reserveFraction - 1e-4) problems++;
-              if (stored > battery.capacityKWh + 1e-4) problems++;
-              if (record.batteryChargeKWh[step]! > battery.powerKW * STEP_HOURS + 1e-6) problems++;
-              if (record.batteryDischargeKWh[step]! > battery.powerKW * STEP_HOURS + 1e-6)
-                problems++;
-            }
-            if (devices.ev) {
-              if (record.evStoredKWh[step]! < 0 || record.evStoredKWh[step]! > evTargetKWh + 1e-4)
-                problems++;
-              if (record.evChargeKWh[step]! > DEFAULT_EV.chargerKW * STEP_HOURS + 1e-6) problems++;
-            }
-          }
-          expect(worstImbalance).toBeLessThan(1e-4);
-          expect(problems).toBe(0);
+        it(`conserves energy and respects device limits: ${yearName} year, ${householdName}, ${strategy.name}`, () => {
+          const record = simulate(household, conditions, strategy);
+          expect(ruleBreaks(household, conditions, record)).toEqual([]);
         });
       }
     }
-  }
 
-  for (const [yearName, conditions] of Object.entries(TEST_YEARS)) {
     it(`keeps the home within a degree or so of its setpoints with a heat pump: ${yearName} year`, () => {
       const record = simulate(
         defaultHousehold(ALL_DEVICES),
@@ -115,4 +230,53 @@ describe("simulation engine", () => {
     simulate(household, conditions, new TimeOfUseStrategy(), reused);
     for (const channel of CHANNELS) expect(reused[channel]).toEqual(first[channel]);
   });
+
+  it("refuses a DC-coupled battery without solar panels to share an inverter with", () => {
+    const household = defaultHousehold({ ...ALL_DEVICES, solar: false }, "dc");
+    expect(() => simulate(household, conditions, new SelfConsumptionStrategy())).toThrow(/solar/);
+  });
+});
+
+describe("battery coupling", () => {
+  const sum = (series: Float32Array) => series.reduce((total, value) => total + value, 0);
+  const devices = { ...ALL_DEVICES, heatPump: false, ev: false };
+
+  it("the default batteries lose the same on a grid-to-grid round trip, whichever the coupling", () => {
+    // DC: AC to DC in the rectifier, in and out of the cells, DC to AC in the inverter.
+    const dcGridRoundTrip =
+      DEFAULT_SOLAR.rectifierEfficiency *
+      DEFAULT_DC_BATTERY.roundTripEfficiency *
+      DEFAULT_SOLAR.inverterEfficiency;
+    expect(dcGridRoundTrip).toBeCloseTo(DEFAULT_BATTERY.roundTripEfficiency, 9);
+  });
+
+  for (const [yearName, conditions] of Object.entries(TEST_YEARS)) {
+    it(`a DC-coupled battery recovers energy an AC-coupled one would clip: ${yearName} year`, () => {
+      const strategy = new SelfConsumptionStrategy();
+      const ac = simulate(withSmallInverter(defaultHousehold(devices, "ac")), conditions, strategy);
+      const dc = simulate(withSmallInverter(defaultHousehold(devices, "dc")), conditions, strategy);
+      expect(sum(ac.solarClippedKWh)).toBeGreaterThan(0);
+      expect(sum(dc.solarClippedKWh)).toBeLessThan(sum(ac.solarClippedKWh));
+    });
+
+    it(`an inverter that stores clipped solar clips less than one that cannot: ${yearName} year`, () => {
+      const strategy = new SelfConsumptionStrategy();
+      const dcHousehold = defaultHousehold(devices, "dc");
+      const stores = simulate(withSmallInverter(dcHousehold, true), conditions, strategy);
+      const cannot = simulate(withSmallInverter(dcHousehold, false), conditions, strategy);
+      expect(sum(stores.solarClippedKWh)).toBeLessThan(sum(cannot.solarClippedKWh));
+    });
+
+    it(`stores solar with fewer conversions, so the default DC battery imports less: ${yearName} year`, () => {
+      // An AC-coupled battery stores solar through two conversions (DC to AC, then back
+      // to DC inside the battery); a DC-coupled one skips both on the way in.
+      const strategy = new SelfConsumptionStrategy();
+      const acHousehold = defaultHousehold(devices, "ac");
+      const dcHousehold = defaultHousehold(devices, "dc");
+      const ac = account(simulate(acHousehold, conditions, strategy), conditions).annual;
+      const dc = account(simulate(dcHousehold, conditions, strategy), conditions).annual;
+      expect(dc.gridImportKWh).toBeLessThan(ac.gridImportKWh);
+      expect(DEFAULT_SOLAR.inverterEfficiency).toBeLessThan(1);
+    });
+  }
 });
