@@ -34,6 +34,9 @@ importers:
 
   ui:
     dependencies:
+      '@rtn/api':
+        specifier: workspace:*
+        version: link:../api
       '@rtn/domain':
         specifier: workspace:*
         version: link:../domain
