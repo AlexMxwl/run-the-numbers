@@ -1,0 +1,160 @@
+/**
+ * Everything the page lets you change before a run, and how it becomes a
+ * scenario for the worker pool. Starts from the same defaults the engine and
+ * the synthetic generators use, so an untouched page runs the default case.
+ */
+import {
+  DEFAULT_CARBON,
+  DEFAULT_DYNAMIC_TARIFF,
+  DEFAULT_FLAT_TARIFF,
+  DEFAULT_REQUEST,
+  DEFAULT_SEED,
+  DEFAULT_TIME_OF_USE_TARIFF,
+  DEFAULT_WEATHER,
+  type CarbonParams,
+  type DynamicTariffParams,
+  type FlatTariffParams,
+  type TariffKind,
+  type TimeOfUseTariffParams,
+  type WeatherParams,
+} from "@rtn/api";
+import {
+  DEFAULT_BASE_LOAD,
+  DEFAULT_BATTERY,
+  DEFAULT_DC_BATTERY,
+  DEFAULT_EV,
+  DEFAULT_HEATING,
+  DEFAULT_SOLAR,
+  type BaseLoadParams,
+  type BatteryCoupling,
+  type BatteryParams,
+  type BuildingParams,
+  type DeviceSelection,
+  type ElectricVehicleParams,
+  type HeatPumpParams,
+  type HotWaterParams,
+  type HouseholdConfig,
+  type SolarParams,
+} from "@rtn/domain";
+import type { Scenario, StrategyName } from "@rtn/worker";
+
+/** Where the home is and which way its panels face. */
+export interface SiteInputs {
+  readonly year: number;
+  readonly latitudeDeg: number;
+  readonly longitudeDeg: number;
+  readonly tiltDeg: number;
+  readonly azimuthDeg: number;
+  readonly albedo: number;
+}
+
+/** The weather generator's settings, less the site, which has its own group. */
+export type WeatherInputs = Omit<WeatherParams, "latitudeDeg" | "longitudeDeg" | "plane">;
+
+export interface Inputs {
+  readonly devices: DeviceSelection;
+  readonly batteryCoupling: BatteryCoupling;
+  readonly baseLoad: BaseLoadParams;
+  readonly solar: SolarParams;
+  /** The battery's coupling lives in batteryCoupling; this field's own copy is ignored. */
+  readonly battery: BatteryParams;
+  readonly heatPump: HeatPumpParams;
+  readonly building: BuildingParams;
+  readonly hotWater: HotWaterParams;
+  readonly ev: ElectricVehicleParams;
+  readonly site: SiteInputs;
+  readonly weather: WeatherInputs;
+  readonly carbon: CarbonParams;
+  readonly tariff: TariffKind;
+  readonly flatTariff: FlatTariffParams;
+  readonly timeOfUseTariff: TimeOfUseTariffParams;
+  readonly dynamicTariff: DynamicTariffParams;
+  readonly strategy: StrategyName;
+  /** Same seed, same year of weather and carbon. */
+  readonly seed: number;
+}
+
+/** The default household (solar and battery) on the default synthetic year. */
+export function defaultInputs(): Inputs {
+  const { latitudeDeg, longitudeDeg, plane, ...weather } = DEFAULT_WEATHER;
+  return {
+    devices: { solar: true, battery: true, heatPump: false, ev: false },
+    batteryCoupling: "ac",
+    baseLoad: DEFAULT_BASE_LOAD,
+    solar: DEFAULT_SOLAR,
+    battery: DEFAULT_BATTERY,
+    heatPump: DEFAULT_HEATING.heatPump,
+    building: DEFAULT_HEATING.building,
+    hotWater: DEFAULT_HEATING.hotWater,
+    ev: DEFAULT_EV,
+    site: { year: DEFAULT_REQUEST.year, latitudeDeg, longitudeDeg, ...plane },
+    weather,
+    carbon: DEFAULT_CARBON,
+    tariff: "flat",
+    flatTariff: DEFAULT_FLAT_TARIFF,
+    timeOfUseTariff: DEFAULT_TIME_OF_USE_TARIFF,
+    dynamicTariff: DEFAULT_DYNAMIC_TARIFF,
+    strategy: "self-consumption",
+    seed: DEFAULT_SEED,
+  };
+}
+
+/**
+ * Switch the battery between AC and DC coupling. The round-trip efficiency
+ * means something different for each (see DEFAULT_DC_BATTERY), so the
+ * battery's settings go back to that coupling's defaults.
+ */
+export function withBatteryCoupling(inputs: Inputs, coupling: BatteryCoupling): Inputs {
+  return {
+    ...inputs,
+    batteryCoupling: coupling,
+    battery: coupling === "dc" ? DEFAULT_DC_BATTERY : DEFAULT_BATTERY,
+  };
+}
+
+/** Reasons the inputs cannot be run as they are, in words. Empty when they can. */
+export function problems(inputs: Inputs): string[] {
+  const found: string[] = [];
+  const { devices } = inputs;
+  if (devices.battery && inputs.batteryCoupling === "dc" && !devices.solar)
+    found.push("A DC-coupled battery shares the solar inverter, so it needs solar panels.");
+  return found;
+}
+
+export function toHousehold(inputs: Inputs): HouseholdConfig {
+  const { devices } = inputs;
+  return {
+    baseLoad: inputs.baseLoad,
+    solar: devices.solar ? inputs.solar : null,
+    battery: devices.battery ? { ...inputs.battery, coupling: inputs.batteryCoupling } : null,
+    heating: devices.heatPump
+      ? { heatPump: inputs.heatPump, building: inputs.building, hotWater: inputs.hotWater }
+      : null,
+    ev: devices.ev ? inputs.ev : null,
+  };
+}
+
+/** The scenario the worker pool runs for these inputs. */
+export function toScenario(inputs: Inputs, id: string): Scenario {
+  const { year, latitudeDeg, longitudeDeg, tiltDeg, azimuthDeg, albedo } = inputs.site;
+  return {
+    id,
+    household: toHousehold(inputs),
+    strategy: inputs.strategy,
+    conditions: {
+      year,
+      latitudeDeg,
+      longitudeDeg,
+      plane: { tiltDeg, azimuthDeg, albedo },
+      tariff: inputs.tariff,
+    },
+    synthetic: {
+      seed: inputs.seed,
+      weather: inputs.weather,
+      carbon: inputs.carbon,
+      flatTariff: inputs.flatTariff,
+      timeOfUseTariff: inputs.timeOfUseTariff,
+      dynamicTariff: inputs.dynamicTariff,
+    },
+  };
+}

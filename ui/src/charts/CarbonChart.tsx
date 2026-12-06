@@ -1,0 +1,51 @@
+import type { Accounts } from "@rtn/domain";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { formatWhole } from "#src/format.ts";
+import {
+  AXIS_PROPS,
+  CHART_HEIGHT,
+  ChartFrame,
+  GRID_PROPS,
+  MAX_BAR_WIDTH,
+  type Series,
+  TOOLTIP_PROPS,
+} from "./ChartFrame.tsx";
+import { type CarbonRow, carbonByMonth } from "./monthly.ts";
+
+const CARBON: Series<CarbonRow> = { key: "carbon", label: "Emissions", colour: "var(--series-1)" };
+
+/** Emissions from electricity imported from the grid. One series, so the heading names it and there is no legend. */
+export function CarbonChart({ accounts }: { readonly accounts: Accounts }) {
+  const rows = carbonByMonth(accounts);
+  return (
+    <ChartFrame
+      title={`Carbon: ${formatWhole(accounts.annual.carbonKg)} kgCO2 a year from grid imports`}
+      unit="kgCO2"
+      rows={rows}
+      series={[CARBON]}
+      format={formatWhole}
+    >
+      <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
+        <BarChart
+          data={rows}
+          maxBarSize={MAX_BAR_WIDTH}
+          margin={{ top: 8, right: 8, left: 8, bottom: 0 }}
+        >
+          <CartesianGrid {...GRID_PROPS} />
+          <XAxis dataKey="month" {...AXIS_PROPS} />
+          <YAxis {...AXIS_PROPS} tickFormatter={formatWhole} width={56} />
+          <Tooltip
+            {...TOOLTIP_PROPS}
+            formatter={(value) => `${formatWhole(Number(value))} kgCO2`}
+          />
+          <Bar
+            dataKey={CARBON.key}
+            name={CARBON.label}
+            fill={CARBON.colour}
+            radius={[4, 4, 0, 0]}
+          />
+        </BarChart>
+      </ResponsiveContainer>
+    </ChartFrame>
+  );
+}

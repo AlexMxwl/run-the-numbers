@@ -1,0 +1,201 @@
+/**
+ * How each setting appears on the page: its label, unit and the range of
+ * values accepted. The ranges only catch typing mistakes; they are wide
+ * enough for any home worth simulating.
+ *
+ * Every number and switch in each settings object must have an entry here,
+ * which TypeScript checks, so a new device setting cannot be forgotten.
+ */
+import type {
+  CarbonParams,
+  DynamicTariffParams,
+  FlatTariffParams,
+  TimeOfUseTariffParams,
+} from "@rtn/api";
+import type {
+  BaseLoadParams,
+  BatteryParams,
+  BuildingParams,
+  ElectricVehicleParams,
+  HeatPumpParams,
+  HotWaterParams,
+  SolarParams,
+} from "@rtn/domain";
+import type { SiteInputs, WeatherInputs } from "./inputs.ts";
+
+export interface NumberField {
+  readonly kind: "number";
+  readonly label: string;
+  readonly unit?: string;
+  readonly min: number;
+  readonly max: number;
+}
+
+/** A 0 to 1 share, shown and typed as a percentage. */
+export interface PercentField {
+  readonly kind: "percent";
+  readonly label: string;
+  readonly min: number;
+  readonly max: number;
+}
+
+/** A half-hour slot of the day (0 = 00:00 … 47 = 23:30), picked as a clock time. */
+export interface SlotField {
+  readonly kind: "slot";
+  readonly label: string;
+}
+
+export interface ToggleField {
+  readonly kind: "toggle";
+  readonly label: string;
+}
+
+export type FieldSpec = NumberField | PercentField | SlotField | ToggleField;
+
+/** One spec for every number or yes/no setting of T. Other settings are left to the page. */
+export type FieldSpecs<T> = {
+  readonly [K in keyof T as T[K] extends number | boolean ? K : never]: T[K] extends number
+    ? NumberField | PercentField | SlotField
+    : ToggleField;
+};
+
+const numeric = (
+  label: string,
+  unit: string | undefined,
+  min: number,
+  max: number,
+): NumberField => ({
+  kind: "number",
+  label,
+  unit,
+  min,
+  max,
+});
+const percent = (label: string, min = 0, max = 1): PercentField => ({
+  kind: "percent",
+  label,
+  min,
+  max,
+});
+const slot = (label: string): SlotField => ({ kind: "slot", label });
+const toggle = (label: string): ToggleField => ({ kind: "toggle", label });
+
+export const BASE_LOAD_FIELDS: FieldSpecs<BaseLoadParams> = {
+  annualKWh: numeric("Annual use", "kWh", 0, 20_000),
+  seasonalSwing: percent("Winter rise and summer fall"),
+};
+
+export const SOLAR_FIELDS: FieldSpecs<SolarParams> = {
+  peakKW: numeric("Panel peak power", "kWp", 0, 50),
+  inverterKW: numeric("Inverter limit", "kW", 0.1, 50),
+  inverterEfficiency: percent("Inverter efficiency, DC to AC", 0.5),
+  rectifierEfficiency: percent("Inverter efficiency, AC to DC", 0.5),
+  storesClippedSolar: toggle("Stores clipped solar in a DC battery"),
+  temperatureCoefficientPerC: numeric("Output change per °C above 25 °C", "per °C", -0.02, 0),
+  nominalCellTemperatureC: numeric("Nominal cell temperature", "°C", 20, 70),
+};
+
+export const BATTERY_FIELDS: FieldSpecs<BatteryParams> = {
+  capacityKWh: numeric("Usable capacity", "kWh", 0, 100),
+  powerKW: numeric("Charge and discharge power", "kW", 0, 50),
+  roundTripEfficiency: percent("Round-trip efficiency", 0.5),
+  reserveFraction: percent("Reserve kept back", 0, 0.9),
+};
+
+export const HEAT_PUMP_FIELDS: FieldSpecs<HeatPumpParams> = {
+  maxThermalKW: numeric("Maximum heat output", "kW", 1, 50),
+  spaceFlowTemperatureC: numeric("Flow temperature, heating", "°C", 25, 75),
+  hotWaterFlowTemperatureC: numeric("Flow temperature, hot water", "°C", 40, 75),
+  carnotFraction: percent("Share of ideal (Carnot) efficiency", 0.1, 0.8),
+  minCop: numeric("Lowest efficiency (COP)", undefined, 1, 10),
+  maxCop: numeric("Highest efficiency (COP)", undefined, 1, 10),
+};
+
+export const BUILDING_FIELDS: FieldSpecs<BuildingParams> = {
+  heatLossWPerK: numeric("Heat loss", "W/K", 20, 1_000),
+  thermalMassKWhPerK: numeric("Thermal mass", "kWh/K", 1, 200),
+  daySetpointC: numeric("Thermostat, day", "°C", 5, 28),
+  nightSetpointC: numeric("Thermostat, night", "°C", 5, 28),
+  dayStartSlot: slot("Day starts"),
+  dayEndSlot: slot("Day ends"),
+  otherGainsKW: numeric("Gains from people and sun", "kW", 0, 5),
+};
+
+export const HOT_WATER_FIELDS: FieldSpecs<HotWaterParams> = {
+  volumeLitres: numeric("Cylinder volume", "litres", 50, 500),
+  setpointC: numeric("Stored temperature", "°C", 40, 75),
+  coldWaterC: numeric("Mains water temperature", "°C", 2, 25),
+  dailyUseKWh: numeric("Hot water used per day", "kWh", 0, 30),
+  standingLossKWhPerDay: numeric("Cylinder heat loss per day", "kWh", 0, 5),
+  reheatBelowFraction: percent("Reheat below", 0.1, 0.95),
+};
+
+export const EV_FIELDS: FieldSpecs<ElectricVehicleParams> = {
+  batteryKWh: numeric("Usable battery", "kWh", 10, 200),
+  chargerKW: numeric("Charger power", "kW", 1.4, 22),
+  chargingEfficiency: percent("Charging efficiency", 0.5),
+  kWhPerKm: numeric("Energy per km", "kWh/km", 0.05, 0.5),
+  weekdayKm: numeric("Distance each weekday", "km", 0, 500),
+  departureSlot: slot("Leaves on weekdays"),
+  returnSlot: slot("Returns on weekdays"),
+  targetFraction: percent("Charge to by departure", 0.2),
+};
+
+export const SITE_FIELDS: FieldSpecs<SiteInputs> = {
+  year: numeric("Year", undefined, 2000, 2100),
+  latitudeDeg: numeric("Latitude", "° N", -90, 90),
+  longitudeDeg: numeric("Longitude", "° E", -180, 180),
+  tiltDeg: numeric("Panel tilt from flat", "°", 0, 90),
+  azimuthDeg: numeric("Panel direction from south (west +)", "°", -180, 180),
+  albedo: percent("Ground reflectance"),
+};
+
+export const WEATHER_FIELDS: FieldSpecs<WeatherInputs> = {
+  meanTemperatureC: numeric("Annual mean temperature", "°C", -20, 35),
+  annualSwingC: numeric("Seasonal swing, half of range", "°C", 0, 30),
+  dailySwingC: numeric("Day-night swing, half of range", "°C", 0, 15),
+  temperatureNoiseC: numeric("Day-to-day variation", "°C", 0, 10),
+  spellDays: numeric("Warm or cold spell length", "days", 0.5, 30),
+  cloudSpellDays: numeric("Sunny or cloudy spell length", "days", 0.5, 30),
+  clearSkyBias: numeric("Clearer (+) or cloudier (−) skies", undefined, -1, 1),
+};
+
+export const CARBON_FIELDS: FieldSpecs<CarbonParams> = {
+  meanGPerKWh: numeric("Annual mean", "gCO2/kWh", 0, 1_000),
+  seasonalSwingGPerKWh: numeric("Winter rise and summer fall", "gCO2/kWh", 0, 500),
+  eveningPeakGPerKWh: numeric("Extra at the evening peak", "gCO2/kWh", 0, 500),
+  solarReductionGPerKWh: numeric("Cut per kW/m² of sunshine", "gCO2/kWh", 0, 500),
+  windReductionGPerKWh: numeric("Cut on the windiest days", "gCO2/kWh", 0, 500),
+  windSpellDays: numeric("Windy or calm spell length", "days", 0.5, 30),
+  minGPerKWh: numeric("Lowest", "gCO2/kWh", 0, 1_000),
+  maxGPerKWh: numeric("Highest", "gCO2/kWh", 0, 2_000),
+};
+
+export const FLAT_TARIFF_FIELDS: FieldSpecs<FlatTariffParams> = {
+  importPencePerKWh: numeric("Import price", "p/kWh", -50, 200),
+  exportPencePerKWh: numeric("Export price", "p/kWh", 0, 200),
+  standingChargePencePerDay: numeric("Standing charge", "p/day", 0, 200),
+};
+
+/** The rate bands are edited separately, one price per band. */
+export const TIME_OF_USE_TARIFF_FIELDS: FieldSpecs<TimeOfUseTariffParams> = {
+  exportPencePerKWh: numeric("Export price", "p/kWh", 0, 200),
+  standingChargePencePerDay: numeric("Standing charge", "p/day", 0, 200),
+};
+
+export const DYNAMIC_TARIFF_FIELDS: FieldSpecs<DynamicTariffParams> = {
+  meanImportPencePerKWh: numeric("Mean import price", "p/kWh", -50, 200),
+  peakAdderPencePerKWh: numeric("Extra in the peak", "p/kWh", 0, 200),
+  peakStartSlot: slot("Peak starts"),
+  peakEndSlot: slot("Peak ends"),
+  minImportPencePerKWh: numeric("Lowest import price", "p/kWh", -100, 100),
+  exportShareOfImport: percent("Export price as share of import"),
+  standingChargePencePerDay: numeric("Standing charge", "p/day", 0, 200),
+};
+
+/** "07:00" for slot 14. */
+export function slotTime(slotIndex: number): string {
+  const minutes = slotIndex * 30;
+  const hours = Math.floor(minutes / 60);
+  return `${String(hours).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+}
