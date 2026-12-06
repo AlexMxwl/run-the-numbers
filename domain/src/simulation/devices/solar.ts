@@ -1,4 +1,4 @@
-import { STEP_HOURS } from "../../shared/time.ts";
+import { STEP_HOURS } from "#src/shared/time.ts";
 
 export interface SolarParams {
   /** Peak DC power under standard test conditions, kWp. */

@@ -1,4 +1,4 @@
-import { STEP_HOURS, STEPS_PER_DAY, isWeekend } from "../../shared/time.ts";
+import { STEP_HOURS, STEPS_PER_DAY, isWeekend } from "#src/shared/time.ts";
 
 export interface ElectricVehicleParams {
   /** Usable battery capacity, kWh. */

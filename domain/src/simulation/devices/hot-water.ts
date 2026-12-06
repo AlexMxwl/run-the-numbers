@@ -1,4 +1,4 @@
-import { STEP_HOURS, STEPS_PER_DAY } from "../../shared/time.ts";
+import { STEP_HOURS, STEPS_PER_DAY } from "#src/shared/time.ts";
 
 export interface HotWaterParams {
   /** Cylinder volume, litres. */

@@ -1,4 +1,4 @@
-import { STEP_HOURS, STEPS_PER_DAY, isWeekend } from "../../shared/time.ts";
+import { STEP_HOURS, STEPS_PER_DAY, isWeekend } from "#src/shared/time.ts";
 
 export interface BaseLoadParams {
   /** Electricity used by lights, appliances, cooking and electronics per year, kWh. */

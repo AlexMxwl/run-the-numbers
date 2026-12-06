@@ -5,7 +5,7 @@ import {
   isLeapYear,
   monthOfStep,
   stepsInYear,
-} from "../../src/shared/time.ts";
+} from "#src/shared/time.ts";
 
 describe("simulation time", () => {
   it("uses half-hour steps", () => {

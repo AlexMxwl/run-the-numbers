@@ -1,6 +1,6 @@
-import { account, type Accounts } from "../accounting/accounts.ts";
-import type { ControlStrategy } from "../control/strategy.ts";
-import type { Conditions } from "../shared/conditions.ts";
+import { account, type Accounts } from "#src/accounting/accounts.ts";
+import type { ControlStrategy } from "#src/control/strategy.ts";
+import type { Conditions } from "#src/shared/conditions.ts";
 import { simulate, type SimulationRecord } from "./engine.ts";
 import type { HouseholdConfig } from "./household.ts";
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import { Building } from "../../../src/simulation/devices/building.ts";
-import { DEFAULT_HEATING } from "../../../src/simulation/household.ts";
+import { Building } from "#src/simulation/devices/building.ts";
+import { DEFAULT_HEATING } from "#src/simulation/household.ts";
 
 describe("building", () => {
   it("wants no heat when it is warm outside", () => {

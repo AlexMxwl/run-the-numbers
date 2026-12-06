@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
-import { STEPS_PER_DAY } from "../../../src/shared/time.ts";
-import { HotWaterTank, type HotWaterParams } from "../../../src/simulation/devices/hot-water.ts";
-import { DEFAULT_HEATING } from "../../../src/simulation/household.ts";
+import { STEPS_PER_DAY } from "#src/shared/time.ts";
+import { HotWaterTank, type HotWaterParams } from "#src/simulation/devices/hot-water.ts";
+import { DEFAULT_HEATING } from "#src/simulation/household.ts";
 
 /**
  * These tests check rules that must hold for any cylinder, rather than

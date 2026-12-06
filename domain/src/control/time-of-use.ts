@@ -1,5 +1,5 @@
-import type { Conditions } from "../shared/conditions.ts";
-import { STEPS_PER_DAY } from "../shared/time.ts";
+import type { Conditions } from "#src/shared/conditions.ts";
+import { STEPS_PER_DAY } from "#src/shared/time.ts";
 import type { ControlStrategy, Dispatch, DispatchInput } from "./strategy.ts";
 
 /** Share of each day's half-hours treated as cheap. */

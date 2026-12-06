@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vite-plus/test";
-import { SelfConsumptionStrategy } from "../../src/control/self-consumption.ts";
-import type { ControlStrategy } from "../../src/control/strategy.ts";
-import { TimeOfUseStrategy } from "../../src/control/time-of-use.ts";
-import { STEP_HOURS } from "../../src/shared/time.ts";
-import { CHANNELS, createRecord, simulate } from "../../src/simulation/engine.ts";
+import { SelfConsumptionStrategy } from "#src/control/self-consumption.ts";
+import type { ControlStrategy } from "#src/control/strategy.ts";
+import { TimeOfUseStrategy } from "#src/control/time-of-use.ts";
+import { STEP_HOURS } from "#src/shared/time.ts";
+import { CHANNELS, createRecord, simulate } from "#src/simulation/engine.ts";
 import {
   DEFAULT_BATTERY,
   DEFAULT_EV,
   defaultHousehold,
   deviceCombinations,
-} from "../../src/simulation/household.ts";
+} from "#src/simulation/household.ts";
 import { ALL_DEVICES, smoothYear, roughYear } from "../test-conditions.ts";
 
 /** The rule checks run on both the smooth and the rough year (see test-conditions.ts). */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import { SolarArray } from "../../../src/simulation/devices/solar.ts";
-import { DEFAULT_SOLAR } from "../../../src/simulation/household.ts";
+import { SolarArray } from "#src/simulation/devices/solar.ts";
+import { DEFAULT_SOLAR } from "#src/simulation/household.ts";
 
 describe("solar array", () => {
   const solar = new SolarArray(DEFAULT_SOLAR);

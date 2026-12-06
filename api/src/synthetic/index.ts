@@ -1,5 +1,5 @@
 import { type Conditions, stepsInYear } from "@rtn/domain";
-import type { ConditionsProvider, ConditionsRequest } from "../provider.ts";
+import type { ConditionsProvider, ConditionsRequest } from "#src/provider.ts";
 import { generateCarbonIntensity, type CarbonParams } from "./carbon.ts";
 import {
   DEFAULT_CARBON,

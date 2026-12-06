@@ -23,8 +23,8 @@
  *   such as energy balance and device limits. It is seeded, so it is the
  *   same on every run.
  */
-import type { Conditions } from "../src/shared/conditions.ts";
-import { STEP_HOURS, STEPS_PER_DAY, stepsInYear } from "../src/shared/time.ts";
+import type { Conditions } from "#src/shared/conditions.ts";
+import { STEP_HOURS, STEPS_PER_DAY, stepsInYear } from "#src/shared/time.ts";
 
 export type SmoothYearTariff = "flat" | "time-of-use";
 

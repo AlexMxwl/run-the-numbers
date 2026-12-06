@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { dailyRates, slotOfTime, timeOfUseTariff } from "../../src/synthetic/tariffs.ts";
+import { dailyRates, slotOfTime, timeOfUseTariff } from "#src/synthetic/tariffs.ts";
 
 describe("time-of-use tariffs", () => {
   it("converts times to half-hour slots", () => {

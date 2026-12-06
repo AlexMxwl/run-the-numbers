@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { celsiusToKelvin } from "../../src/shared/units.ts";
+import { celsiusToKelvin } from "#src/shared/units.ts";
 
 describe("units", () => {
   it("converts Celsius to kelvin", () => {

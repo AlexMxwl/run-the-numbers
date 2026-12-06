@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
-import type { PeriodTotals } from "../../src/accounting/accounts.ts";
-import { SelfConsumptionStrategy } from "../../src/control/self-consumption.ts";
-import { TimeOfUseStrategy } from "../../src/control/time-of-use.ts";
-import { defaultHousehold } from "../../src/simulation/household.ts";
-import { runScenario } from "../../src/simulation/run.ts";
+import type { PeriodTotals } from "#src/accounting/accounts.ts";
+import { SelfConsumptionStrategy } from "#src/control/self-consumption.ts";
+import { TimeOfUseStrategy } from "#src/control/time-of-use.ts";
+import { defaultHousehold } from "#src/simulation/household.ts";
+import { runScenario } from "#src/simulation/run.ts";
 import { ALL_DEVICES, smoothYear } from "../test-conditions.ts";
 
 /**

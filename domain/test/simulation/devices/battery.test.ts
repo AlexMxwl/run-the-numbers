@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import { Battery } from "../../../src/simulation/devices/battery.ts";
-import { DEFAULT_BATTERY } from "../../../src/simulation/household.ts";
+import { Battery } from "#src/simulation/devices/battery.ts";
+import { DEFAULT_BATTERY } from "#src/simulation/household.ts";
 
 describe("battery", () => {
   it("starts at its reserve and never goes below it or above capacity", () => {
