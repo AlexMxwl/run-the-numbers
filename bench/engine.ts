@@ -22,7 +22,7 @@ const now = () => performance.now();
 const ms = (x: number) => x.toFixed(2).padStart(8);
 
 function percentile(values: number[], p: number): number {
-  const sorted = [...values].sort((first, second) => first - second);
+  const sorted = [...values].sort((a, b) => a - b);
   return sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))]!;
 }
 

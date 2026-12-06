@@ -78,7 +78,7 @@ export function dailyRates(bands: readonly TimeOfUseBand[]): Float32Array {
   if (bands.length === 0) throw new RangeError("A time-of-use tariff needs at least one band");
   const starts = bands
     .map((band) => ({ slot: slotOfTime(band.start), pencePerKWh: band.pencePerKWh }))
-    .sort((first, second) => first.slot - second.slot);
+    .sort((a, b) => a.slot - b.slot);
   for (let i = 1; i < starts.length; i++) {
     if (starts[i]!.slot === starts[i - 1]!.slot) {
       throw new RangeError(
