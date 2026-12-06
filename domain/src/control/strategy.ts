@@ -1,4 +1,4 @@
-import type { Conditions } from "../shared/conditions.ts";
+import type { Conditions } from "#src/shared/conditions.ts";
 
 /** What a strategy knows when it decides one step. Energies are kWh for this step. */
 export interface DispatchInput {

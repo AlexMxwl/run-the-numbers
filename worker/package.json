@@ -4,6 +4,9 @@
   "private": true,
   "description": "Web worker scenario runner, message protocol and the WorkerPool client used by the UI.",
   "type": "module",
+  "imports": {
+    "#src/*": "./src/*"
+  },
   "exports": {
     ".": "./src/index.ts"
   },

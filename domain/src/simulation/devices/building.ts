@@ -1,4 +1,4 @@
-import { STEP_HOURS } from "../../shared/time.ts";
+import { STEP_HOURS } from "#src/shared/time.ts";
 
 export interface BuildingParams {
   /** Heat lost per degree of indoor-outdoor difference, W/K. */

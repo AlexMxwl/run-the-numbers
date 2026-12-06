@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
-import { STEP_HOURS, STEPS_PER_DAY, isWeekend, stepsInYear } from "../../../src/shared/time.ts";
+import { STEP_HOURS, STEPS_PER_DAY, isWeekend, stepsInYear } from "#src/shared/time.ts";
 import {
   ElectricVehicle,
   type ElectricVehicleParams,
-} from "../../../src/simulation/devices/electric-vehicle.ts";
-import { DEFAULT_EV } from "../../../src/simulation/household.ts";
+} from "#src/simulation/devices/electric-vehicle.ts";
+import { DEFAULT_EV } from "#src/simulation/household.ts";
 
 /**
  * These tests check rules that must hold for any commute, rather than

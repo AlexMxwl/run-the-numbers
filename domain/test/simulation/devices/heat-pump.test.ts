@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import { HeatPump } from "../../../src/simulation/devices/heat-pump.ts";
-import { DEFAULT_HEATING } from "../../../src/simulation/household.ts";
+import { HeatPump } from "#src/simulation/devices/heat-pump.ts";
+import { DEFAULT_HEATING } from "#src/simulation/household.ts";
 
 describe("heat pump", () => {
   const heatPump = new HeatPump(DEFAULT_HEATING.heatPump);

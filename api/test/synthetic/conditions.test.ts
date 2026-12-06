@@ -4,8 +4,8 @@ import {
   DEFAULT_REQUEST,
   createSyntheticProvider,
   generateSyntheticConditions,
-} from "../../src/synthetic/index.ts";
-import type { TariffKind } from "../../src/provider.ts";
+} from "#src/synthetic/index.ts";
+import type { TariffKind } from "#src/provider.ts";
 
 const request = (tariff: TariffKind, year = 2025) => ({ ...DEFAULT_REQUEST, year, tariff });
 const sum = (series: Float32Array) => series.reduce((total, value) => total + value, 0);

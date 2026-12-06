@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
-import { account } from "../../src/accounting/accounts.ts";
-import { TimeOfUseStrategy } from "../../src/control/time-of-use.ts";
-import { simulate } from "../../src/simulation/engine.ts";
-import { defaultHousehold } from "../../src/simulation/household.ts";
+import { account } from "#src/accounting/accounts.ts";
+import { TimeOfUseStrategy } from "#src/control/time-of-use.ts";
+import { simulate } from "#src/simulation/engine.ts";
+import { defaultHousehold } from "#src/simulation/household.ts";
 import { ALL_DEVICES, smoothYear } from "../test-conditions.ts";
 
 const conditions = smoothYear("time-of-use");

@@ -26,6 +26,8 @@ Packages import each other from source (`workspace:*`), so there is no build ste
 
 Each package keeps its source in `src/` and its tests in `test/`, mirroring the `src/` layout (for example, `api/src/synthetic/weather.ts` is tested by `api/test/synthetic/weather.test.ts`). Tests that cover several source files at once go in `test/integration/`, and shared test data lives in `test/test-conditions.ts`.
 
+To import from a package's own `src/` folder, use the `#src/` prefix instead of a relative path that climbs up the tree, for example `import { simulate } from "#src/simulation/engine.ts";`. Each package maps `#src/*` to its own `src/` in the `imports` field of its `package.json` (Node subpath imports). Files in the same folder still use `./`, and other packages are imported by name, such as `@rtn/domain`.
+
 ```bash
 vp install      # install dependencies
 vp check        # format, lint and type check

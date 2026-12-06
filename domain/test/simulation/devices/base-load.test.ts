@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import { BaseLoad } from "../../../src/simulation/devices/base-load.ts";
-import { DEFAULT_BASE_LOAD } from "../../../src/simulation/household.ts";
+import { BaseLoad } from "#src/simulation/devices/base-load.ts";
+import { DEFAULT_BASE_LOAD } from "#src/simulation/household.ts";
 
 describe("base load", () => {
   it("adds up to the annual figure", () => {

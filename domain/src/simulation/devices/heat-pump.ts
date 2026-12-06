@@ -1,5 +1,5 @@
-import { STEP_HOURS } from "../../shared/time.ts";
-import { celsiusToKelvin } from "../../shared/units.ts";
+import { STEP_HOURS } from "#src/shared/time.ts";
+import { celsiusToKelvin } from "#src/shared/units.ts";
 
 export interface HeatPumpParams {
   /** Most heat it can deliver, kW thermal. */

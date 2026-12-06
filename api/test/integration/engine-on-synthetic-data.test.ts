@@ -25,8 +25,8 @@ import {
   simulate,
 } from "@rtn/domain";
 import { describe, expect, it } from "vite-plus/test";
-import type { TariffKind } from "../../src/provider.ts";
-import { DEFAULT_REQUEST, generateSyntheticConditions } from "../../src/synthetic/index.ts";
+import type { TariffKind } from "#src/provider.ts";
+import { DEFAULT_REQUEST, generateSyntheticConditions } from "#src/synthetic/index.ts";
 
 const TARIFFS: TariffKind[] = ["flat", "time-of-use", "dynamic"];
 /** Two seeds give two different years of weather, carbon and prices. */

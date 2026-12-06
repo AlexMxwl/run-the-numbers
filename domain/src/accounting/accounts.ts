@@ -1,6 +1,6 @@
-import type { Conditions } from "../shared/conditions.ts";
-import { STEPS_PER_DAY, monthOfStep } from "../shared/time.ts";
-import type { SimulationRecord } from "../simulation/engine.ts";
+import type { Conditions } from "#src/shared/conditions.ts";
+import { STEPS_PER_DAY, monthOfStep } from "#src/shared/time.ts";
+import type { SimulationRecord } from "#src/simulation/engine.ts";
 
 /** Totals for a month or a year. Energies in kWh, money in pence, carbon in kgCO2. */
 export interface PeriodTotals {

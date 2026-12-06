@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { ar1, deriveSeed, mulberry32, normal, persistenceFor } from "../../src/synthetic/random.ts";
+import { ar1, deriveSeed, mulberry32, normal, persistenceFor } from "#src/synthetic/random.ts";
 
 describe("seeded random numbers", () => {
   it("repeats exactly for the same seed", () => {

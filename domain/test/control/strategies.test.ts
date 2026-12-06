@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
-import { account } from "../../src/accounting/accounts.ts";
-import { SelfConsumptionStrategy } from "../../src/control/self-consumption.ts";
-import { TimeOfUseStrategy } from "../../src/control/time-of-use.ts";
-import type { Conditions } from "../../src/shared/conditions.ts";
-import { STEPS_PER_DAY } from "../../src/shared/time.ts";
-import { simulate } from "../../src/simulation/engine.ts";
-import { defaultHousehold, deviceCombinations } from "../../src/simulation/household.ts";
+import { account } from "#src/accounting/accounts.ts";
+import { SelfConsumptionStrategy } from "#src/control/self-consumption.ts";
+import { TimeOfUseStrategy } from "#src/control/time-of-use.ts";
+import type { Conditions } from "#src/shared/conditions.ts";
+import { STEPS_PER_DAY } from "#src/shared/time.ts";
+import { simulate } from "#src/simulation/engine.ts";
+import { defaultHousehold, deviceCombinations } from "#src/simulation/household.ts";
 import { ALL_DEVICES, smoothYear, roughYear } from "../test-conditions.ts";
 
 /** Tariffs that vary through the day: the smooth two-rate one and the rough dynamic one. */

@@ -4,6 +4,9 @@
   "private": true,
   "description": "Providers of external conditions (weather, carbon intensity, tariffs). Synthetic generators first, real data sources later.",
   "type": "module",
+  "imports": {
+    "#src/*": "./src/*"
+  },
   "exports": {
     ".": "./src/index.ts"
   },
