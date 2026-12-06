@@ -13,6 +13,7 @@
     "preview": "vp preview"
   },
   "dependencies": {
+    "@rtn/api": "workspace:*",
     "@rtn/domain": "workspace:*",
     "@rtn/worker": "workspace:*",
     "react": "^19.2.6",
