@@ -77,12 +77,25 @@ export function clearSkyHorizontal(cosZenith: number): number {
   return cosZenith > 0 ? 1098 * cosZenith * Math.exp(-0.057 / cosZenith) : 0;
 }
 
-/** Erbs correlation: the diffuse share of global horizontal irradiance, from the clearness index. */
+/**
+ * Erbs correlation: the diffuse share of global horizontal irradiance.
+ *
+ * The clearness index is the fraction of the sunlight arriving at the top of
+ * the atmosphere that reaches the ground (0 = none, 1 = all of it). Under
+ * heavy cloud almost all light is scattered, so it arrives as diffuse light
+ * from the whole sky; under a clear sky most arrives directly from the sun's
+ * disc. Erbs et al. (1982) fitted this piecewise curve to measured data.
+ */
 export function diffuseFraction(clearnessIndex: number): number {
-  const kt = clearnessIndex;
-  if (kt <= 0.22) return 1 - 0.09 * kt;
-  if (kt <= 0.8)
-    return 0.9511 - 0.1604 * kt + 4.388 * kt ** 2 - 16.638 * kt ** 3 + 12.336 * kt ** 4;
+  if (clearnessIndex <= 0.22) return 1 - 0.09 * clearnessIndex;
+  if (clearnessIndex <= 0.8)
+    return (
+      0.9511 -
+      0.1604 * clearnessIndex +
+      4.388 * clearnessIndex ** 2 -
+      16.638 * clearnessIndex ** 3 +
+      12.336 * clearnessIndex ** 4
+    );
   return 0.165;
 }
 
@@ -99,8 +112,8 @@ export function planeOfArray(
 ): number {
   if (sun.cosZenith <= 0 || globalHorizontal <= 0) return 0;
   const extraterrestrialHorizontal = sun.extraterrestrialNormal * sun.cosZenith;
-  const clearness = Math.min(globalHorizontal / extraterrestrialHorizontal, 1);
-  const diffuse = diffuseFraction(clearness) * globalHorizontal;
+  const clearnessIndex = Math.min(globalHorizontal / extraterrestrialHorizontal, 1);
+  const diffuse = diffuseFraction(clearnessIndex) * globalHorizontal;
   const beam = globalHorizontal - diffuse;
   const beamRatio = Math.max(sun.cosIncidence, 0) / Math.max(sun.cosZenith, MIN_COS_ZENITH);
   const cosTilt = Math.cos(plane.tiltDeg * DEG);
