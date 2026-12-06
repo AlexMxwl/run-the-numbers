@@ -17,15 +17,22 @@ export interface FlatTariffParams {
   readonly standingChargePencePerDay: number;
 }
 
+/** One rate in a time-of-use tariff. */
+export interface TimeOfUseBand {
+  /** Time the rate starts each day, "HH:MM" on a half-hour boundary. It runs until the next band starts. */
+  readonly start: string;
+  /** Import price while the band applies, pence/kWh. */
+  readonly pencePerKWh: number;
+}
+
 export interface TimeOfUseTariffParams {
-  /** Price inside the cheap window, pence/kWh. */
-  readonly offPeakPencePerKWh: number;
-  /** Price outside the cheap window, pence/kWh. */
-  readonly peakPencePerKWh: number;
-  /** First half-hour slot of the cheap window (0 = 00:00, 47 = 23:30). */
-  readonly offPeakStartSlot: number;
-  /** Number of half-hour slots in the cheap window; it may run past midnight. */
-  readonly offPeakSlots: number;
+  /**
+   * The day's rates, as many as the tariff has. Each band runs from its start
+   * time until the next band's start, and the last band wraps past midnight
+   * to the first, so every half-hour of the day has exactly one rate. Order
+   * does not matter.
+   */
+  readonly bands: readonly TimeOfUseBand[];
   readonly exportPencePerKWh: number;
   readonly standingChargePencePerDay: number;
 }
@@ -55,15 +62,47 @@ export function flatTariff(steps: number, params: FlatTariffParams): Tariff {
   };
 }
 
-/** A cheap window at the same time every night, and one price for the rest of the day. */
-export function timeOfUseTariff(steps: number, params: TimeOfUseTariffParams): Tariff {
-  const importPencePerKWh = new Float32Array(steps);
-  for (let t = 0; t < steps; t++) {
-    const slot = t % STEPS_PER_DAY;
-    const intoWindow = (slot - params.offPeakStartSlot + STEPS_PER_DAY) % STEPS_PER_DAY;
-    importPencePerKWh[t] =
-      intoWindow < params.offPeakSlots ? params.offPeakPencePerKWh : params.peakPencePerKWh;
+/** Half-hour slot of the day (0 = 00:00, 47 = 23:30) for an "HH:MM" time on a half-hour boundary. */
+export function slotOfTime(time: string): number {
+  const match = /^([01]\d|2[0-3]):(00|30)$/.exec(time);
+  if (!match)
+    throw new RangeError(`Expected a time like "07:30" on a half-hour boundary, got "${time}"`);
+  return Number(match[1]) * 2 + (match[2] === "30" ? 1 : 0);
+}
+
+/**
+ * The import price for each half-hour slot of a day (48 values) from a list
+ * of time-of-use bands.
+ */
+export function dailyRates(bands: readonly TimeOfUseBand[]): Float32Array {
+  if (bands.length === 0) throw new RangeError("A time-of-use tariff needs at least one band");
+  const starts = bands
+    .map((band) => ({ slot: slotOfTime(band.start), pencePerKWh: band.pencePerKWh }))
+    .sort((a, b) => a.slot - b.slot);
+  for (let i = 1; i < starts.length; i++) {
+    if (starts[i]!.slot === starts[i - 1]!.slot) {
+      throw new RangeError(
+        `Two time-of-use bands start at the same time (slot ${starts[i]!.slot})`,
+      );
+    }
   }
+
+  const rates = new Float32Array(STEPS_PER_DAY);
+  // Slots before the first start belong to the last band, which wraps past midnight.
+  let price = starts.at(-1)!.pencePerKWh;
+  let next = 0;
+  for (let slot = 0; slot < STEPS_PER_DAY; slot++) {
+    while (next < starts.length && starts[next]!.slot === slot) price = starts[next++]!.pencePerKWh;
+    rates[slot] = price;
+  }
+  return rates;
+}
+
+/** The same daily pattern of rates every day, with any number of bands. */
+export function timeOfUseTariff(steps: number, params: TimeOfUseTariffParams): Tariff {
+  const rates = dailyRates(params.bands);
+  const importPencePerKWh = new Float32Array(steps);
+  for (let t = 0; t < steps; t++) importPencePerKWh[t] = rates[t % STEPS_PER_DAY]!;
   return {
     name: "Time of use",
     importPencePerKWh,

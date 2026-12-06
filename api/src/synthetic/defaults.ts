@@ -43,10 +43,10 @@ export const DEFAULT_FLAT_TARIFF: FlatTariffParams = {
 };
 
 export const DEFAULT_TIME_OF_USE_TARIFF: TimeOfUseTariffParams = {
-  offPeakPencePerKWh: 7,
-  peakPencePerKWh: 30,
-  offPeakStartSlot: 47, // 23:30
-  offPeakSlots: 12, // until 05:30
+  bands: [
+    { start: "05:30", pencePerKWh: 30 },
+    { start: "23:30", pencePerKWh: 7 },
+  ],
   exportPencePerKWh: 15,
   standingChargePencePerDay: 55,
 };
