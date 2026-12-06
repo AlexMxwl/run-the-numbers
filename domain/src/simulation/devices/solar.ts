@@ -12,6 +12,13 @@ export interface SolarParams {
    * 0 to 1. Only used when a DC-coupled battery charges from the grid.
    */
   readonly rectifierEfficiency: number;
+  /**
+   * Whether a hybrid inverter can send panel output above its AC limit into a
+   * DC-coupled battery instead of clipping it. Many can, within the battery's
+   * charge rate; some cannot, and take no more from the panels than their
+   * rating. Only matters with a DC-coupled battery.
+   */
+  readonly storesClippedSolar: boolean;
   /** Change in panel output per °C of cell temperature above 25 °C, per °C (negative). */
   readonly temperatureCoefficientPerC: number;
   /** Nominal operating cell temperature, °C: how hot cells run at 800 W/m² and 20 °C air. */

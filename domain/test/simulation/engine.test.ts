@@ -36,10 +36,13 @@ const label = (devices: DeviceSelection) =>
     .map(([name]) => name)
     .join("+");
 
-/** A household whose inverter is too small for its panels, so it clips on sunny days. */
-function withSmallInverter(household: HouseholdConfig): HouseholdConfig {
+/**
+ * A household whose inverter is too small for its panels, so it clips on
+ * sunny days, and which can or cannot store clipped solar in a DC battery.
+ */
+function withSmallInverter(household: HouseholdConfig, storesClippedSolar = true): HouseholdConfig {
   return household.solar
-    ? { ...household, solar: { ...household.solar, inverterKW: 1.5 } }
+    ? { ...household, solar: { ...household.solar, inverterKW: 1.5, storesClippedSolar } }
     : household;
 }
 
@@ -102,10 +105,15 @@ function ruleBreaks(
     }
 
     // 4. The inverter never goes over its limit, and only clips when it is at its limit.
+    // An inverter that cannot store clipped solar counts solar sent to the battery against
+    // its limit too (as AC-equivalent), since it takes no more from the panels than its rating.
+    const storesClippedSolar = dc && solar !== null && solar.storesClippedSolar;
     const inverterOutKWh = solarAc + (dc ? discharge : 0);
-    if (inverterOutKWh > inverterStepKWh + TOLERANCE_KWH) fail("inverter over its limit");
+    const inverterLoadKWh =
+      inverterOutKWh + (dc && !storesClippedSolar ? solarToBattery * inverterEfficiency : 0);
+    if (inverterLoadKWh > inverterStepKWh + TOLERANCE_KWH) fail("inverter over its limit");
     if (dc && charge > inverterStepKWh + TOLERANCE_KWH) fail("rectifier over its limit");
-    if (clipped > TOLERANCE_KWH && inverterOutKWh < inverterStepKWh - TOLERANCE_KWH) {
+    if (clipped > TOLERANCE_KWH && inverterLoadKWh < inverterStepKWh - TOLERANCE_KWH) {
       fail("clipped below the inverter limit");
     }
 
@@ -126,8 +134,9 @@ function ruleBreaks(
       if (inKWh > powerStepKWh + TOLERANCE_KWH || outKWh > powerStepKWh + TOLERANCE_KWH) {
         fail("battery over its power limit");
       }
-      // 6. A DC-coupled battery soaks up what would be clipped, unless it is full or at its power limit.
-      if (dc && clipped > TOLERANCE_KWH) {
+      // 6. An inverter that stores clipped solar sends it to a DC battery, unless the battery
+      // is full or at its power limit.
+      if (storesClippedSolar && clipped > TOLERANCE_KWH) {
         const full = storedKWh > battery.capacityKWh - TOLERANCE_KWH;
         const atPowerLimit = inKWh > powerStepKWh - TOLERANCE_KWH;
         if (!full && !atPowerLimit) fail("clipped while the DC battery had room");
@@ -160,6 +169,12 @@ function householdsToCheck(): [string, HouseholdConfig][] {
       const household = defaultHousehold(devices, coupling);
       households.push([name, household]);
       if (devices.solar) households.push([`${name}, small inverter`, withSmallInverter(household)]);
+      if (coupling === "dc") {
+        households.push([
+          `${name}, small inverter that cannot store clipped solar`,
+          withSmallInverter(household, false),
+        ]);
+      }
     }
   }
   return households;
@@ -242,6 +257,14 @@ describe("battery coupling", () => {
       const dc = simulate(withSmallInverter(defaultHousehold(devices, "dc")), conditions, strategy);
       expect(sum(ac.solarClippedKWh)).toBeGreaterThan(0);
       expect(sum(dc.solarClippedKWh)).toBeLessThan(sum(ac.solarClippedKWh));
+    });
+
+    it(`an inverter that stores clipped solar clips less than one that cannot: ${yearName} year`, () => {
+      const strategy = new SelfConsumptionStrategy();
+      const dcHousehold = defaultHousehold(devices, "dc");
+      const stores = simulate(withSmallInverter(dcHousehold, true), conditions, strategy);
+      const cannot = simulate(withSmallInverter(dcHousehold, false), conditions, strategy);
+      expect(sum(stores.solarClippedKWh)).toBeLessThan(sum(cannot.solarClippedKWh));
     });
 
     it(`stores solar with fewer conversions, so the default DC battery imports less: ${yearName} year`, () => {

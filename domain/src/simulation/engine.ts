@@ -93,6 +93,9 @@ export function simulate(
   const inverterStepKWh = solar ? solar.inverterStepKWh : 0;
   const inverterEfficiency = household.solar ? household.solar.inverterEfficiency : 1;
   const rectifierEfficiency = household.solar ? household.solar.rectifierEfficiency : 1;
+  // Whether solar above the inverter's AC limit can go into a DC-coupled battery instead of being clipped.
+  const storesClippedSolar =
+    dcBattery && household.solar !== null && household.solar.storesClippedSolar;
 
   const temperature = conditions.temperatureC;
   const irradiance = conditions.irradianceWm2;
@@ -146,9 +149,10 @@ export function simulate(
     // 2. Generation. Panels make DC; the inverter turns it into AC, losing a little.
     const solarDc = solar ? solar.generateDcKWh(irradiance[step]!, outdoorC) : 0;
     const solarAsAc = solarDc * inverterEfficiency;
-    // Without a DC-coupled battery, the inverter clips anything above its limit straight
-    // away. With one, the battery can take the extra first, so clipping is decided later.
-    const solarAvailable = dcBattery ? solarAsAc : Math.min(solarAsAc, inverterStepKWh);
+    // Normally the inverter clips anything above its limit straight away. If it can store
+    // clipped solar in a DC-coupled battery, the battery takes the extra first, so clipping
+    // is decided later.
+    const solarAvailable = storesClippedSolar ? solarAsAc : Math.min(solarAsAc, inverterStepKWh);
 
     // 3. Demand. The heat pump serves hot water first, then space heating with what capacity is left.
     const base = baseLoad[step]!;
@@ -207,9 +211,9 @@ export function simulate(
     const evCharge = clamp(out.evChargeKWh, input.evMaxChargeKWh);
     const maxFromSolar = Math.min(input.batteryMaxChargeFromSolarKWh, solarAvailable);
     let fromSolar = clamp(out.batteryChargeFromSolarKWh, maxFromSolar);
-    // With a DC-coupled battery, solar above the inverter's limit would be wasted, so the
-    // hybrid inverter stores it whatever the strategy says, as long as the battery has room.
-    if (dcBattery)
+    // Solar above the inverter's limit would be wasted, so an inverter that can store it
+    // does so whatever the strategy says, as long as the battery has room.
+    if (storesClippedSolar)
       fromSolar = Math.max(fromSolar, Math.min(maxFromSolar, solarAsAc - inverterStepKWh));
     let solarAc: number;
     let solarToBattery = 0;
@@ -225,8 +229,11 @@ export function simulate(
         Math.min(roomLeftDc / rectifierEfficiency, inverterStepKWh),
       );
       const charging = solarToBattery + fromGrid > 0;
-      // The rest of the solar goes through the inverter, up to its limit.
-      solarAc = Math.min((solarDc - solarToBattery) * inverterEfficiency, inverterStepKWh);
+      // The rest of the solar goes through the inverter, up to its limit. An inverter that
+      // cannot store clipped solar takes no more from the panels in total than its rating,
+      // so the battery's share comes out of that limit too.
+      const solarLimit = storesClippedSolar ? inverterStepKWh : inverterStepKWh - fromSolar;
+      solarAc = Math.min((solarDc - solarToBattery) * inverterEfficiency, solarLimit);
       // The battery shares what is left of the inverter's limit.
       discharge = charging
         ? 0

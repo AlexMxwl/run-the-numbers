@@ -42,6 +42,7 @@ export const DEFAULT_SOLAR: SolarParams = {
   inverterKW: 4,
   inverterEfficiency: 0.96,
   rectifierEfficiency: 0.96,
+  storesClippedSolar: true,
   temperatureCoefficientPerC: -0.004,
   nominalCellTemperatureC: 45,
 };
