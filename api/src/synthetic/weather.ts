@@ -84,13 +84,13 @@ export function generateWeather(year: number, seed: number, params: WeatherParam
     const dailySwing = params.dailySwingC * (0.4 + clearness);
 
     for (let slot = 0; slot < STEPS_PER_DAY; slot++) {
-      const t = day * STEPS_PER_DAY + slot;
+      const step = day * STEPS_PER_DAY + slot;
       const hourUtc = (slot + 0.5) * STEP_HOURS;
 
-      temperatureC[t] =
+      temperatureC[step] =
         seasonalTemperature +
         dailySwing * Math.cos((2 * Math.PI * (hourUtc - WARMEST_HOUR)) / 24) +
-        temperatureNoise[t]!;
+        temperatureNoise[step]!;
 
       const sun = sunPosition(
         dayOfYear,
@@ -102,8 +102,8 @@ export function generateWeather(year: number, seed: number, params: WeatherParam
       if (sun.cosZenith > 0) {
         const share = Math.min(1, Math.max(0.05, clearness * (1 + 0.1 * normal(jitter))));
         const ghi = clearSkyHorizontal(sun.cosZenith) * share;
-        globalHorizontalWm2[t] = ghi;
-        irradianceWm2[t] = planeOfArray(ghi, sun, params.plane);
+        globalHorizontalWm2[step] = ghi;
+        irradianceWm2[step] = planeOfArray(ghi, sun, params.plane);
       }
     }
   }

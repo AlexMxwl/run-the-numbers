@@ -1,7 +1,7 @@
 /**
  * External conditions for one simulated year: everything that arrives from
  * outside the household boundary. Each series has one value per step
- * (see time.ts), so `series[t]` is the value during step `t`.
+ * (see time.ts), so `series[step]` is the value during `step`.
  */
 export interface Conditions {
   /** Calendar year the series cover. Decides the number of steps (leap years have more). */

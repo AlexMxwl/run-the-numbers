@@ -1,7 +1,7 @@
 /**
  * Simulation time. A simulated year is a sequence of fixed-length steps
- * (intervals) starting at 00:00 UTC on 1 January. Step `t` covers
- * [start + t * STEP_MINUTES, start + (t + 1) * STEP_MINUTES).
+ * (intervals) starting at 00:00 UTC on 1 January. Step number `step` covers
+ * [start + step * STEP_MINUTES, start + (step + 1) * STEP_MINUTES).
  *
  * UK clock changes are deliberately ignored for now: every day has
  * exactly STEPS_PER_DAY steps.
@@ -46,4 +46,15 @@ export function monthOfStep(year: number): Uint8Array {
     step = end;
   }
   return months;
+}
+
+/** Day of the week (0 = Sunday ... 6 = Saturday) of day `day` (0 = 1 January) in `year`. */
+export function dayOfWeek(year: number, day: number): number {
+  return (new Date(Date.UTC(year, 0, 1)).getUTCDay() + day) % 7;
+}
+
+/** True if day `day` (0 = 1 January) of `year` is a Saturday or Sunday. */
+export function isWeekend(year: number, day: number): boolean {
+  const weekday = dayOfWeek(year, day);
+  return weekday === 0 || weekday === 6;
 }

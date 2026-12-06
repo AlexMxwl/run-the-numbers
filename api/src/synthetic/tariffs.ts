@@ -102,7 +102,7 @@ export function dailyRates(bands: readonly TimeOfUseBand[]): Float32Array {
 export function timeOfUseTariff(steps: number, params: TimeOfUseTariffParams): Tariff {
   const rates = dailyRates(params.bands);
   const importPencePerKWh = new Float32Array(steps);
-  for (let t = 0; t < steps; t++) importPencePerKWh[t] = rates[t % STEPS_PER_DAY]!;
+  for (let step = 0; step < steps; step++) importPencePerKWh[step] = rates[step % STEPS_PER_DAY]!;
   return {
     name: "Time of use",
     importPencePerKWh,
@@ -120,26 +120,26 @@ export function timeOfUseTariff(steps: number, params: TimeOfUseTariffParams): T
 export function dynamicTariff(carbonGPerKWh: Float32Array, params: DynamicTariffParams): Tariff {
   const steps = carbonGPerKWh.length;
   let carbonSum = 0;
-  for (let t = 0; t < steps; t++) carbonSum += carbonGPerKWh[t]!;
+  for (let step = 0; step < steps; step++) carbonSum += carbonGPerKWh[step]!;
   const carbonMean = carbonSum / steps;
 
   const importPencePerKWh = new Float32Array(steps);
   let rawSum = 0;
-  for (let t = 0; t < steps; t++) {
-    const slot = t % STEPS_PER_DAY;
+  for (let step = 0; step < steps; step++) {
+    const slot = step % STEPS_PER_DAY;
     const peak =
       slot >= params.peakStartSlot && slot < params.peakEndSlot ? params.peakAdderPencePerKWh : 0;
-    const raw = (params.meanImportPencePerKWh * carbonGPerKWh[t]!) / carbonMean + peak;
-    importPencePerKWh[t] = raw;
+    const raw = (params.meanImportPencePerKWh * carbonGPerKWh[step]!) / carbonMean + peak;
+    importPencePerKWh[step] = raw;
     rawSum += raw;
   }
 
   const scale = (params.meanImportPencePerKWh * steps) / rawSum;
   const exportPencePerKWh = new Float32Array(steps);
-  for (let t = 0; t < steps; t++) {
-    const price = Math.max(params.minImportPencePerKWh, importPencePerKWh[t]! * scale);
-    importPencePerKWh[t] = price;
-    exportPencePerKWh[t] = Math.max(0, price * params.exportShareOfImport);
+  for (let step = 0; step < steps; step++) {
+    const price = Math.max(params.minImportPencePerKWh, importPencePerKWh[step]! * scale);
+    importPencePerKWh[step] = price;
+    exportPencePerKWh[step] = Math.max(0, price * params.exportShareOfImport);
   }
 
   return {

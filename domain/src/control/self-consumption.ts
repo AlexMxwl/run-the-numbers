@@ -1,0 +1,20 @@
+import type { ControlStrategy, Dispatch, DispatchInput } from "./strategy.ts";
+
+/**
+ * Use solar first, then the battery, then the grid. Spare solar charges the
+ * battery and anything left is exported. The EV charges at full power as
+ * soon as it is plugged in, until it reaches its target.
+ */
+export class SelfConsumptionStrategy implements ControlStrategy {
+  readonly name = "Self-consumption";
+
+  prepare(): void {}
+
+  dispatch(input: DispatchInput, out: Dispatch): void {
+    const ev = input.evMaxChargeKWh;
+    const net = input.solarKWh - input.fixedLoadKWh - ev;
+    out.evChargeKWh = ev;
+    out.batteryChargeKWh = net > 0 ? Math.min(net, input.batteryMaxChargeKWh) : 0;
+    out.batteryDischargeKWh = net < 0 ? Math.min(-net, input.batteryMaxDischargeKWh) : 0;
+  }
+}

@@ -1,0 +1,124 @@
+import type { BaseLoadParams } from "./devices/base-load.ts";
+import type { BatteryParams } from "./devices/battery.ts";
+import type { BuildingParams } from "./devices/building.ts";
+import type { ElectricVehicleParams } from "./devices/electric-vehicle.ts";
+import type { HeatPumpParams } from "./devices/heat-pump.ts";
+import type { HotWaterParams } from "./devices/hot-water.ts";
+import type { SolarParams } from "./devices/solar.ts";
+
+/** A heat pump with the building it heats and the hot water cylinder it reheats. */
+export interface HeatingParams {
+  readonly heatPump: HeatPumpParams;
+  readonly building: BuildingParams;
+  readonly hotWater: HotWaterParams;
+}
+
+/**
+ * Everything that describes one household's energy system. A device set to
+ * null is not installed. Without a heat pump, space heating and hot water
+ * come from outside the electricity system and are not modelled yet.
+ */
+export interface HouseholdConfig {
+  readonly baseLoad: BaseLoadParams;
+  readonly solar: SolarParams | null;
+  readonly battery: BatteryParams | null;
+  readonly heating: HeatingParams | null;
+  readonly ev: ElectricVehicleParams | null;
+}
+
+/*
+ * Default device parameters. Every figure is an illustrative placeholder for
+ * a typical UK home, not a sourced value. They live in one place so they are
+ * easy to see and change.
+ */
+
+export const DEFAULT_BASE_LOAD: BaseLoadParams = {
+  annualKWh: 2_700,
+  seasonalSwing: 0.15,
+};
+
+export const DEFAULT_SOLAR: SolarParams = {
+  peakKW: 4,
+  inverterEfficiency: 0.96,
+  temperatureCoefficientPerC: -0.004,
+  nominalCellTemperatureC: 45,
+};
+
+export const DEFAULT_BATTERY: BatteryParams = {
+  capacityKWh: 10,
+  powerKW: 5,
+  roundTripEfficiency: 0.9,
+  reserveFraction: 0.1,
+};
+
+export const DEFAULT_HEATING: HeatingParams = {
+  heatPump: {
+    maxThermalKW: 8,
+    spaceFlowTemperatureC: 45,
+    hotWaterFlowTemperatureC: 55,
+    carnotFraction: 0.45,
+    minCop: 1.5,
+    maxCop: 5,
+  },
+  building: {
+    heatLossWPerK: 180,
+    thermalMassKWhPerK: 20,
+    daySetpointC: 20,
+    nightSetpointC: 17,
+    dayStartSlot: 14, // 07:00
+    dayEndSlot: 44, // 22:00
+    otherGainsKW: 0.25,
+  },
+  hotWater: {
+    volumeLitres: 200,
+    setpointC: 50,
+    coldWaterC: 10,
+    dailyUseKWh: 4, // about 2.4 people
+    standingLossKWhPerDay: 1.5,
+    reheatBelowFraction: 0.6,
+  },
+};
+
+export const DEFAULT_EV: ElectricVehicleParams = {
+  batteryKWh: 60,
+  chargerKW: 7,
+  chargingEfficiency: 0.9,
+  kWhPerKm: 0.19,
+  weekdayKm: 40,
+  departureSlot: 16, // 08:00
+  returnSlot: 36, // 18:00
+  targetFraction: 0.8,
+};
+
+/** Which of the optional devices a household has. */
+export interface DeviceSelection {
+  readonly solar: boolean;
+  readonly battery: boolean;
+  readonly heatPump: boolean;
+  readonly ev: boolean;
+}
+
+/** A household with the default parameters for the selected devices. */
+export function defaultHousehold(devices: DeviceSelection): HouseholdConfig {
+  return {
+    baseLoad: DEFAULT_BASE_LOAD,
+    solar: devices.solar ? DEFAULT_SOLAR : null,
+    battery: devices.battery ? DEFAULT_BATTERY : null,
+    heating: devices.heatPump ? DEFAULT_HEATING : null,
+    ev: devices.ev ? DEFAULT_EV : null,
+  };
+}
+
+/** All 15 combinations of solar, battery, heat pump and EV with at least one device. */
+export function deviceCombinations(): DeviceSelection[] {
+  const combinations: DeviceSelection[] = [];
+  for (let mask = 1; mask < 16; mask++) {
+    combinations.push({
+      solar: (mask & 1) !== 0,
+      battery: (mask & 2) !== 0,
+      heatPump: (mask & 4) !== 0,
+      ev: (mask & 8) !== 0,
+    });
+  }
+  return combinations;
+}

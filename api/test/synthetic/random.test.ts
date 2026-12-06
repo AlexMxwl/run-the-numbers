@@ -3,9 +3,9 @@ import { ar1, deriveSeed, mulberry32, normal, persistenceFor } from "../../src/s
 
 describe("seeded random numbers", () => {
   it("repeats exactly for the same seed", () => {
-    const a = mulberry32(42);
-    const b = mulberry32(42);
-    for (let i = 0; i < 100; i++) expect(a()).toBe(b());
+    const first = mulberry32(42);
+    const second = mulberry32(42);
+    for (let i = 0; i < 100; i++) expect(first()).toBe(second());
   });
 
   it("differs between seeds", () => {
@@ -16,10 +16,10 @@ describe("seeded random numbers", () => {
     const random = mulberry32(7);
     let sum = 0;
     for (let i = 0; i < 10_000; i++) {
-      const x = random();
-      expect(x).toBeGreaterThanOrEqual(0);
-      expect(x).toBeLessThan(1);
-      sum += x;
+      const value = random();
+      expect(value).toBeGreaterThanOrEqual(0);
+      expect(value).toBeLessThan(1);
+      sum += value;
     }
     expect(sum / 10_000).toBeCloseTo(0.5, 1);
   });
@@ -32,24 +32,25 @@ describe("seeded random numbers", () => {
   it("draws normal samples with mean 0 and standard deviation 1", () => {
     const random = mulberry32(3);
     const samples = Array.from({ length: 20_000 }, () => normal(random));
-    const mean = samples.reduce((s, x) => s + x, 0) / samples.length;
-    const variance = samples.reduce((s, x) => s + (x - mean) ** 2, 0) / samples.length;
+    const mean = samples.reduce((total, value) => total + value, 0) / samples.length;
+    const variance =
+      samples.reduce((total, value) => total + (value - mean) ** 2, 0) / samples.length;
     expect(mean).toBeCloseTo(0, 1);
     expect(Math.sqrt(variance)).toBeCloseTo(1, 1);
   });
 
   it("builds an AR(1) series with the requested spread and persistence", () => {
     const series = ar1(new Float32Array(50_000), mulberry32(5), persistenceFor(10), 2);
-    const n = series.length;
-    const mean = series.reduce((s, x) => s + x, 0) / n;
+    const count = series.length;
+    const mean = series.reduce((total, value) => total + value, 0) / count;
     let variance = 0;
     let lag1 = 0;
-    for (let i = 0; i < n; i++) {
+    for (let i = 0; i < count; i++) {
       variance += (series[i]! - mean) ** 2;
       if (i > 0) lag1 += (series[i]! - mean) * (series[i - 1]! - mean);
     }
-    expect(Math.sqrt(variance / n)).toBeGreaterThan(1.6);
-    expect(Math.sqrt(variance / n)).toBeLessThan(2.4);
+    expect(Math.sqrt(variance / count)).toBeGreaterThan(1.6);
+    expect(Math.sqrt(variance / count)).toBeLessThan(2.4);
     expect(lag1 / variance).toBeCloseTo(Math.exp(-1 / 10), 1);
   });
 });

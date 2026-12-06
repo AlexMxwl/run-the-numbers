@@ -37,7 +37,7 @@ describe("simulation time", () => {
 
   it("gives February 29 days in a leap year", () => {
     const months = monthOfStep(2024);
-    const february = months.filter((m) => m === 1).length;
+    const february = months.filter((month) => month === 1).length;
     expect(february).toBe(29 * 48);
   });
 });

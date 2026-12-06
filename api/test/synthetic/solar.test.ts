@@ -43,9 +43,9 @@ describe("solar geometry", () => {
 
   it("has a diffuse share between 0 and 1 that falls as skies clear", () => {
     expect(diffuseFraction(0.1)).toBeGreaterThan(diffuseFraction(0.7));
-    for (const kt of [0, 0.2, 0.5, 0.8, 1]) {
-      expect(diffuseFraction(kt)).toBeGreaterThan(0);
-      expect(diffuseFraction(kt)).toBeLessThanOrEqual(1);
+    for (const clearnessIndex of [0, 0.2, 0.5, 0.8, 1]) {
+      expect(diffuseFraction(clearnessIndex)).toBeGreaterThan(0);
+      expect(diffuseFraction(clearnessIndex)).toBeLessThanOrEqual(1);
     }
   });
 });

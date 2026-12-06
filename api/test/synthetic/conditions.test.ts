@@ -8,28 +8,28 @@ import {
 import type { TariffKind } from "../../src/provider.ts";
 
 const request = (tariff: TariffKind, year = 2025) => ({ ...DEFAULT_REQUEST, year, tariff });
-const sum = (a: Float32Array) => a.reduce((s, x) => s + x, 0);
-const mean = (a: Float32Array) => sum(a) / a.length;
+const sum = (series: Float32Array) => series.reduce((total, value) => total + value, 0);
+const mean = (series: Float32Array) => sum(series) / series.length;
 /** Mean of the values in month `month` (0 = January). */
-const monthlyMean = (a: Float32Array, months: Uint8Array, month: number) => {
+const monthlyMean = (series: Float32Array, months: Uint8Array, month: number) => {
   let total = 0;
   let count = 0;
-  for (let t = 0; t < a.length; t++) {
-    if (months[t] === month) {
-      total += a[t]!;
+  for (let step = 0; step < series.length; step++) {
+    if (months[step] === month) {
+      total += series[step]!;
       count++;
     }
   }
   return total / count;
 };
 /** Mean of the values in half-hour slots [from, to) of every day. */
-const slotMean = (a: Float32Array, from: number, to: number) => {
+const slotMean = (series: Float32Array, from: number, to: number) => {
   let total = 0;
   let count = 0;
-  for (let t = 0; t < a.length; t++) {
-    const slot = t % STEPS_PER_DAY;
+  for (let step = 0; step < series.length; step++) {
+    const slot = step % STEPS_PER_DAY;
     if (slot >= from && slot < to) {
-      total += a[t]!;
+      total += series[step]!;
       count++;
     }
   }
@@ -75,9 +75,11 @@ describe("synthetic conditions", () => {
     });
 
     it("is colder in January than July, and colder at dawn than mid-afternoon", () => {
-      const t = conditions.temperatureC;
-      expect(monthlyMean(t, months, 0)).toBeLessThan(monthlyMean(t, months, 6) - 8);
-      expect(slotMean(t, 8, 12)).toBeLessThan(slotMean(t, 28, 32));
+      const temperature = conditions.temperatureC;
+      expect(monthlyMean(temperature, months, 0)).toBeLessThan(
+        monthlyMean(temperature, months, 6) - 8,
+      );
+      expect(slotMean(temperature, 8, 12)).toBeLessThan(slotMean(temperature, 28, 32));
     });
   });
 
@@ -96,8 +98,10 @@ describe("synthetic conditions", () => {
       const annualKWhPerM2 = (sum(conditions.irradianceWm2) * 0.5) / 1_000;
       expect(annualKWhPerM2).toBeGreaterThan(850);
       expect(annualKWhPerM2).toBeLessThan(1_300);
-      const i = conditions.irradianceWm2;
-      expect(monthlyMean(i, months, 5)).toBeGreaterThan(3 * monthlyMean(i, months, 11));
+      const irradiance = conditions.irradianceWm2;
+      expect(monthlyMean(irradiance, months, 5)).toBeGreaterThan(
+        3 * monthlyMean(irradiance, months, 11),
+      );
     });
   });
 
@@ -110,9 +114,9 @@ describe("synthetic conditions", () => {
     });
 
     it("is higher in the early evening than at midday, and higher in winter than summer", () => {
-      const c = conditions.carbonGPerKWh;
-      expect(slotMean(c, 34, 38)).toBeGreaterThan(slotMean(c, 22, 28));
-      expect(monthlyMean(c, months, 0)).toBeGreaterThan(monthlyMean(c, months, 6));
+      const carbon = conditions.carbonGPerKWh;
+      expect(slotMean(carbon, 34, 38)).toBeGreaterThan(slotMean(carbon, 22, 28));
+      expect(monthlyMean(carbon, months, 0)).toBeGreaterThan(monthlyMean(carbon, months, 6));
     });
   });
 
@@ -142,10 +146,10 @@ describe("synthetic conditions", () => {
     });
 
     it("never pays a negative export price and never pays more for export than import", () => {
-      for (let t = 0; t < conditions.steps; t++) {
-        expect(conditions.exportPencePerKWh[t]).toBeGreaterThanOrEqual(0);
-        expect(conditions.exportPencePerKWh[t]).toBeLessThanOrEqual(
-          Math.max(0, conditions.importPencePerKWh[t]!),
+      for (let step = 0; step < conditions.steps; step++) {
+        expect(conditions.exportPencePerKWh[step]).toBeGreaterThanOrEqual(0);
+        expect(conditions.exportPencePerKWh[step]).toBeLessThanOrEqual(
+          Math.max(0, conditions.importPencePerKWh[step]!),
         );
       }
     });
