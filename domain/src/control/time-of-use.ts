@@ -36,7 +36,8 @@ export class TimeOfUseStrategy implements ControlStrategy {
     out.evChargeKWh = ev;
 
     const net = input.solarKWh - input.fixedLoadKWh - ev;
-    // Spare solar goes into the battery first, whether or not it is cheap.
+    // Solar left over after the home and the EV goes into the battery first, in every
+    // half-hour, whether or not the grid price is in the day's cheap quarter.
     out.batteryChargeFromSolarKWh = net > 0 ? Math.min(net, input.batteryMaxChargeFromSolarKWh) : 0;
     if (cheap) {
       // Fill the rest of the battery from the grid. The engine trims this if the
