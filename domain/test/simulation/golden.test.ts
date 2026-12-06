@@ -14,23 +14,23 @@ import { ALL_DEVICES, fixtureConditions } from "../fixtures.ts";
 const GOLDEN: Record<string, Partial<PeriodTotals>> = {
   "Self-consumption": {
     solarKWh: 4475,
-    gridImportKWh: 4652,
+    gridImportKWh: 4681,
     gridExportKWh: 695,
     heatingKWh: 2765,
     hotWaterKWh: 614,
-    evKWh: 2175,
-    netCostPence: 140505,
-    carbonKg: 791,
+    evKWh: 2204,
+    netCostPence: 141230,
+    carbonKg: 795,
   },
   "Time of use": {
     solarKWh: 4475,
-    gridImportKWh: 5921,
+    gridImportKWh: 5950,
     gridExportKWh: 1859,
     heatingKWh: 2765,
     hotWaterKWh: 614,
-    evKWh: 2170,
-    netCostPence: 57882,
-    carbonKg: 955,
+    evKWh: 2199,
+    netCostPence: 58084,
+    carbonKg: 959,
   },
 };
 

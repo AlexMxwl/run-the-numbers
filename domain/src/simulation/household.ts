@@ -83,8 +83,8 @@ export const DEFAULT_EV: ElectricVehicleParams = {
   batteryKWh: 60,
   chargerKW: 7,
   chargingEfficiency: 0.9,
-  kWhPerMile: 0.3,
-  weekdayMiles: 25,
+  kWhPerKm: 0.19,
+  weekdayKm: 40,
   departureSlot: 16, // 08:00
   returnSlot: 36, // 18:00
   targetFraction: 0.8,

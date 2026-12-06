@@ -126,7 +126,7 @@ describe("electric vehicle", () => {
     const before = ev.stateOfChargeKWh;
     for (let t = monday + 17; t <= monday + 36; t++) ev.advance(t);
     expect(ev.pluggedIn).toBe(true);
-    expect(ev.stateOfChargeKWh).toBeCloseTo(before - 25 * 0.3, 6);
+    expect(ev.stateOfChargeKWh).toBeCloseTo(before - 40 * 0.19, 6);
   });
 
   it("stays home at weekends", () => {

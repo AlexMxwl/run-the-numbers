@@ -7,10 +7,10 @@ export interface ElectricVehicleParams {
   readonly chargerKW: number;
   /** Share of energy drawn from the wall that reaches the battery, 0 to 1. */
   readonly chargingEfficiency: number;
-  /** Energy used per mile driven, kWh/mile. */
-  readonly kWhPerMile: number;
-  /** Miles driven on each weekday trip. */
-  readonly weekdayMiles: number;
+  /** Energy used per kilometre driven, kWh/km. */
+  readonly kWhPerKm: number;
+  /** Kilometres driven on each weekday trip. */
+  readonly weekdayKm: number;
   /** Half-hour slots when the car leaves and returns on weekdays (16 = 08:00, 36 = 18:00). */
   readonly departureSlot: number;
   readonly returnSlot: number;
@@ -44,7 +44,7 @@ export class ElectricVehicle {
     this.params = params;
     this.targetKWh = params.batteryKWh * params.targetFraction;
     this.maxStepKWh = params.chargerKW * STEP_HOURS;
-    this.tripKWh = params.weekdayMiles * params.kWhPerMile;
+    this.tripKWh = params.weekdayKm * params.kWhPerKm;
     this.stateOfChargeKWh = this.targetKWh;
 
     const days = steps / STEPS_PER_DAY;
