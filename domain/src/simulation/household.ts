@@ -1,5 +1,5 @@
 import type { BaseLoadParams } from "./devices/base-load.ts";
-import type { BatteryParams } from "./devices/battery.ts";
+import type { BatteryCoupling, BatteryParams } from "./devices/battery.ts";
 import type { BuildingParams } from "./devices/building.ts";
 import type { ElectricVehicleParams } from "./devices/electric-vehicle.ts";
 import type { HeatPumpParams } from "./devices/heat-pump.ts";
@@ -39,16 +39,30 @@ export const DEFAULT_BASE_LOAD: BaseLoadParams = {
 
 export const DEFAULT_SOLAR: SolarParams = {
   peakKW: 4,
+  inverterKW: 4,
   inverterEfficiency: 0.96,
+  rectifierEfficiency: 0.96,
   temperatureCoefficientPerC: -0.004,
   nominalCellTemperatureC: 45,
 };
 
+/** An AC-coupled battery: 90% round trip, including its own inverter. */
 export const DEFAULT_BATTERY: BatteryParams = {
+  coupling: "ac",
   capacityKWh: 10,
   powerKW: 5,
   roundTripEfficiency: 0.9,
   reserveFraction: 0.1,
+};
+
+/**
+ * The same battery DC-coupled to the solar panels. Its 95% round trip covers
+ * the cells only, since the shared inverter's losses are counted separately.
+ */
+export const DEFAULT_DC_BATTERY: BatteryParams = {
+  ...DEFAULT_BATTERY,
+  coupling: "dc",
+  roundTripEfficiency: 0.95,
 };
 
 export const DEFAULT_HEATING: HeatingParams = {
@@ -98,12 +112,19 @@ export interface DeviceSelection {
   readonly ev: boolean;
 }
 
-/** A household with the default parameters for the selected devices. */
-export function defaultHousehold(devices: DeviceSelection): HouseholdConfig {
+/**
+ * A household with the default parameters for the selected devices. A
+ * DC-coupled battery needs solar panels to share an inverter with.
+ */
+export function defaultHousehold(
+  devices: DeviceSelection,
+  batteryCoupling: BatteryCoupling = "ac",
+): HouseholdConfig {
+  const battery = batteryCoupling === "dc" ? DEFAULT_DC_BATTERY : DEFAULT_BATTERY;
   return {
     baseLoad: DEFAULT_BASE_LOAD,
     solar: devices.solar ? DEFAULT_SOLAR : null,
-    battery: devices.battery ? DEFAULT_BATTERY : null,
+    battery: devices.battery ? battery : null,
     heating: devices.heatPump ? DEFAULT_HEATING : null,
     ev: devices.ev ? DEFAULT_EV : null,
   };

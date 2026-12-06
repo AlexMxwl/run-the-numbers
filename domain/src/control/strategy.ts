@@ -1,17 +1,27 @@
 import type { Conditions } from "#src/shared/conditions.ts";
 
-/** What a strategy knows when it decides one step. Energies are kWh for this step. */
+/**
+ * What a strategy knows when it decides one step. Energies are kWh for this
+ * step, measured on the home's AC wiring unless a field says otherwise, so a
+ * strategy can compare them directly with demand.
+ */
 export interface DispatchInput {
   /** Step index. */
   step: number;
   /** Half-hour slot of the day (0 = 00:00). */
   slot: number;
-  /** Solar generation. */
+  /**
+   * Solar generation, as AC. With a DC-coupled battery this can be more than
+   * the inverter can put out: the extra can only go into the battery.
+   */
   solarKWh: number;
   /** Demand that must be met this step: base load plus heat pump. */
   fixedLoadKWh: number;
-  /** Most the home battery can take and deliver (0 if there is none). */
-  batteryMaxChargeKWh: number;
+  /** Most solar (on the same scale as solarKWh) the battery can take (0 if there is none). */
+  batteryMaxChargeFromSolarKWh: number;
+  /** Most the battery can take from the grid. */
+  batteryMaxChargeFromGridKWh: number;
+  /** Most the battery can deliver. */
   batteryMaxDischargeKWh: number;
   /** Most the EV can draw this step (0 if absent, away or full). */
   evMaxChargeKWh: number;
@@ -24,12 +34,15 @@ export interface DispatchInput {
 }
 
 /**
- * What a strategy decides for one step. Grid import and export are not
- * decided: they are whatever balances the step.
+ * What a strategy decides for one step, on the same scale as DispatchInput.
+ * Grid import and export are not decided: they are whatever balances the
+ * step. The engine keeps every value within the device limits, charging from
+ * solar first if the two charges together are more than the battery can take.
  */
 export interface Dispatch {
   evChargeKWh: number;
-  batteryChargeKWh: number;
+  batteryChargeFromSolarKWh: number;
+  batteryChargeFromGridKWh: number;
   batteryDischargeKWh: number;
 }
 
