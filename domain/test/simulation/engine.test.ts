@@ -8,6 +8,8 @@ import { STEP_HOURS } from "#src/shared/time.ts";
 import type { BatteryCoupling } from "#src/simulation/devices/battery.ts";
 import { CHANNELS, type SimulationRecord, createRecord, simulate } from "#src/simulation/engine.ts";
 import {
+  DEFAULT_BATTERY,
+  DEFAULT_DC_BATTERY,
   DEFAULT_SOLAR,
   type DeviceSelection,
   type HouseholdConfig,
@@ -223,6 +225,15 @@ describe("simulation engine", () => {
 describe("battery coupling", () => {
   const sum = (series: Float32Array) => series.reduce((total, value) => total + value, 0);
   const devices = { ...ALL_DEVICES, heatPump: false, ev: false };
+
+  it("the default batteries lose the same on a grid-to-grid round trip, whichever the coupling", () => {
+    // DC: AC to DC in the rectifier, in and out of the cells, DC to AC in the inverter.
+    const dcGridRoundTrip =
+      DEFAULT_SOLAR.rectifierEfficiency *
+      DEFAULT_DC_BATTERY.roundTripEfficiency *
+      DEFAULT_SOLAR.inverterEfficiency;
+    expect(dcGridRoundTrip).toBeCloseTo(DEFAULT_BATTERY.roundTripEfficiency, 9);
+  });
 
   for (const [yearName, conditions] of Object.entries(TEST_YEARS)) {
     it(`a DC-coupled battery recovers energy an AC-coupled one would clip: ${yearName} year`, () => {

@@ -56,13 +56,20 @@ export const DEFAULT_BATTERY: BatteryParams = {
 };
 
 /**
- * The same battery DC-coupled to the solar panels. Its 95% round trip covers
- * the cells only, since the shared inverter's losses are counted separately.
+ * The same battery, DC-coupled to the solar panels. It has the same cells and
+ * the same conversion efficiencies as the AC-coupled one, so a grid-to-grid
+ * round trip loses exactly the same: AC to DC on the way in, DC to AC on the
+ * way out, either way. Here those conversions happen in the shared inverter
+ * and are counted there, so the battery's own round trip covers the cells
+ * alone: the AC figure with the two conversions divided back out,
+ * 0.9 / (0.96 × 0.96) ≈ 0.977.
  */
 export const DEFAULT_DC_BATTERY: BatteryParams = {
   ...DEFAULT_BATTERY,
   coupling: "dc",
-  roundTripEfficiency: 0.95,
+  roundTripEfficiency:
+    DEFAULT_BATTERY.roundTripEfficiency /
+    (DEFAULT_SOLAR.rectifierEfficiency * DEFAULT_SOLAR.inverterEfficiency),
 };
 
 export const DEFAULT_HEATING: HeatingParams = {
