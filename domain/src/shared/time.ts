@@ -47,3 +47,14 @@ export function monthOfStep(year: number): Uint8Array {
   }
   return months;
 }
+
+/** Day of the week (0 = Sunday ... 6 = Saturday) of day `day` (0 = 1 January) in `year`. */
+export function dayOfWeek(year: number, day: number): number {
+  return (new Date(Date.UTC(year, 0, 1)).getUTCDay() + day) % 7;
+}
+
+/** True if day `day` (0 = 1 January) of `year` is a Saturday or Sunday. */
+export function isWeekend(year: number, day: number): boolean {
+  const weekday = dayOfWeek(year, day);
+  return weekday === 0 || weekday === 6;
+}
