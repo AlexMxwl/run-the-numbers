@@ -22,7 +22,7 @@ const now = () => performance.now();
 const ms = (x: number) => x.toFixed(2).padStart(8);
 
 function percentile(values: number[], p: number): number {
-  const sorted = [...values].sort((a, b) => a - b);
+  const sorted = [...values].sort((first, second) => first - second);
   return sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))]!;
 }
 
@@ -61,9 +61,12 @@ const strategies: (() => ControlStrategy)[] = [
 let runs = 0;
 const batchStart = now();
 for (const devices of deviceCombinations()) {
-  for (const c of conditions) {
+  for (const tariffConditions of conditions) {
     for (const makeStrategy of strategies) {
-      account(simulate(defaultHousehold(devices), c, makeStrategy(), record), c);
+      account(
+        simulate(defaultHousehold(devices), tariffConditions, makeStrategy(), record),
+        tariffConditions,
+      );
       runs++;
     }
   }
@@ -72,7 +75,7 @@ const batchMs = now() - batchStart;
 
 console.log(`Simulation engine benchmark (Node, one thread)\n`);
 console.log(
-  `Input generation, one year           ${ms(generationMs.reduce((a, b) => a + b) / generationMs.length)} ms mean`,
+  `Input generation, one year           ${ms(generationMs.reduce((total, value) => total + value) / generationMs.length)} ms mean`,
 );
 console.log(`Engine loop, all devices, cold run   ${ms(coldLoop!)} ms`);
 console.log(`Engine loop, warm, median            ${ms(percentile(warmLoop, 0.5))} ms`);

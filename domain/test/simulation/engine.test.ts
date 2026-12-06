@@ -36,33 +36,38 @@ describe("simulation engine", () => {
     for (const makeStrategy of strategies) {
       const strategy = makeStrategy();
       it(`conserves energy and respects device limits: ${label(devices)}, ${strategy.name}`, () => {
-        const r = simulate(defaultHousehold(devices), conditions, strategy);
+        const record = simulate(defaultHousehold(devices), conditions, strategy);
         const battery = DEFAULT_BATTERY;
         const evTargetKWh = DEFAULT_EV.batteryKWh * DEFAULT_EV.targetFraction;
         let worstImbalance = 0;
         let problems = 0;
-        for (let t = 0; t < conditions.steps; t++) {
-          const sources = r.solarKWh[t]! + r.gridImportKWh[t]! + r.batteryDischargeKWh[t]!;
+        for (let step = 0; step < conditions.steps; step++) {
+          const sources =
+            record.solarKWh[step]! +
+            record.gridImportKWh[step]! +
+            record.batteryDischargeKWh[step]!;
           const sinks =
-            r.baseLoadKWh[t]! +
-            r.heatingKWh[t]! +
-            r.hotWaterKWh[t]! +
-            r.evChargeKWh[t]! +
-            r.batteryChargeKWh[t]! +
-            r.gridExportKWh[t]!;
+            record.baseLoadKWh[step]! +
+            record.heatingKWh[step]! +
+            record.hotWaterKWh[step]! +
+            record.evChargeKWh[step]! +
+            record.batteryChargeKWh[step]! +
+            record.gridExportKWh[step]!;
           worstImbalance = Math.max(worstImbalance, Math.abs(sources - sinks));
-          if (r.gridImportKWh[t]! > 0 && r.gridExportKWh[t]! > 0) problems++;
-          if (r.batteryChargeKWh[t]! > 0 && r.batteryDischargeKWh[t]! > 0) problems++;
+          if (record.gridImportKWh[step]! > 0 && record.gridExportKWh[step]! > 0) problems++;
+          if (record.batteryChargeKWh[step]! > 0 && record.batteryDischargeKWh[step]! > 0)
+            problems++;
           if (devices.battery) {
-            const stored = r.batteryStoredKWh[t]!;
+            const stored = record.batteryStoredKWh[step]!;
             if (stored < battery.capacityKWh * battery.reserveFraction - 1e-4) problems++;
             if (stored > battery.capacityKWh + 1e-4) problems++;
-            if (r.batteryChargeKWh[t]! > battery.powerKW * 0.5 + 1e-6) problems++;
-            if (r.batteryDischargeKWh[t]! > battery.powerKW * 0.5 + 1e-6) problems++;
+            if (record.batteryChargeKWh[step]! > battery.powerKW * 0.5 + 1e-6) problems++;
+            if (record.batteryDischargeKWh[step]! > battery.powerKW * 0.5 + 1e-6) problems++;
           }
           if (devices.ev) {
-            if (r.evStoredKWh[t]! < 0 || r.evStoredKWh[t]! > evTargetKWh + 1e-4) problems++;
-            if (r.evChargeKWh[t]! > DEFAULT_EV.chargerKW * 0.5 + 1e-6) problems++;
+            if (record.evStoredKWh[step]! < 0 || record.evStoredKWh[step]! > evTargetKWh + 1e-4)
+              problems++;
+            if (record.evChargeKWh[step]! > DEFAULT_EV.chargerKW * 0.5 + 1e-6) problems++;
           }
         }
         expect(worstImbalance).toBeLessThan(1e-4);
@@ -72,19 +77,23 @@ describe("simulation engine", () => {
   }
 
   it("keeps the home within a degree or so of its setpoints with a heat pump", () => {
-    const r = simulate(defaultHousehold(ALL_DEVICES), conditions, new SelfConsumptionStrategy());
-    expect(Math.min(...r.indoorTemperatureC)).toBeGreaterThan(16);
-    expect(r.heatingKWh.reduce((s, x) => s + x, 0)).toBeGreaterThan(1_000);
+    const record = simulate(
+      defaultHousehold(ALL_DEVICES),
+      conditions,
+      new SelfConsumptionStrategy(),
+    );
+    expect(Math.min(...record.indoorTemperatureC)).toBeGreaterThan(16);
+    expect(record.heatingKWh.reduce((total, value) => total + value, 0)).toBeGreaterThan(1_000);
   });
 
   it("leaves heat pump channels empty without a heat pump", () => {
-    const r = simulate(
+    const record = simulate(
       defaultHousehold({ ...ALL_DEVICES, heatPump: false }),
       conditions,
       new TimeOfUseStrategy(),
     );
-    expect(r.heatingKWh.every((x) => x === 0)).toBe(true);
-    expect(r.hotWaterKWh.every((x) => x === 0)).toBe(true);
+    expect(record.heatingKWh.every((value) => value === 0)).toBe(true);
+    expect(record.hotWaterKWh.every((value) => value === 0)).toBe(true);
   });
 
   it("gives identical results on repeat runs and when reusing a record", () => {

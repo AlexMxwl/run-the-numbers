@@ -25,8 +25,8 @@ export class TimeOfUseStrategy implements ControlStrategy {
   }
 
   dispatch(input: DispatchInput, out: Dispatch): void {
-    if (input.slot === 0 || input.t === 0) this.rankNextDay(input.t);
-    const price = this.prices[input.t]!;
+    if (input.slot === 0 || input.step === 0) this.rankNextDay(input.step);
+    const price = this.prices[input.step]!;
     const cheap = price <= this.cheapThreshold;
 
     const surplus = Math.max(0, input.solarKWh - input.fixedLoadKWh);
@@ -45,10 +45,10 @@ export class TimeOfUseStrategy implements ControlStrategy {
     }
   }
 
-  /** Set the cheap threshold from the prices of the 24 hours starting at step `t`. */
-  private rankNextDay(t: number): void {
+  /** Set the cheap threshold from the prices of the 24 hours starting at `step`. */
+  private rankNextDay(step: number): void {
     const steps = this.prices.length;
-    for (let i = 0; i < STEPS_PER_DAY; i++) this.window[i] = this.prices[(t + i) % steps]!;
+    for (let i = 0; i < STEPS_PER_DAY; i++) this.window[i] = this.prices[(step + i) % steps]!;
     this.window.sort();
     const low = this.window[Math.floor(CHEAP_QUANTILE * STEPS_PER_DAY) - 1]!;
     const high = this.window[Math.floor((1 - CHEAP_QUANTILE) * STEPS_PER_DAY)]!;

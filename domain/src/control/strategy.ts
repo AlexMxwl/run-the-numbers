@@ -3,7 +3,7 @@ import type { Conditions } from "../shared/conditions.ts";
 /** What a strategy knows when it decides one step. Energies are kWh for this step. */
 export interface DispatchInput {
   /** Step index. */
-  t: number;
+  step: number;
   /** Half-hour slot of the day (0 = 00:00). */
   slot: number;
   /** Solar generation. */

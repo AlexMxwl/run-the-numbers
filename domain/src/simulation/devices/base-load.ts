@@ -41,7 +41,7 @@ export class BaseLoad {
       }
     }
     const scale = (params.annualKWh * (days / 365)) / total;
-    for (let t = 0; t < steps; t++) perStep[t] = perStep[t]! * scale;
+    for (let step = 0; step < steps; step++) perStep[step] = perStep[step]! * scale;
     this.perStepKWh = perStep;
   }
 }

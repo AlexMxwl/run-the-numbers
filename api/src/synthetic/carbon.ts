@@ -47,22 +47,22 @@ export function generateCarbonIntensity(
 
   const carbon = new Float32Array(steps);
   let sum = 0;
-  for (let t = 0; t < steps; t++) {
-    const dayOfYear = Math.floor(t / STEPS_PER_DAY) + 1;
-    const hourUtc = ((t % STEPS_PER_DAY) + 0.5) * STEP_HOURS;
+  for (let step = 0; step < steps; step++) {
+    const dayOfYear = Math.floor(step / STEPS_PER_DAY) + 1;
+    const hourUtc = ((step % STEPS_PER_DAY) + 0.5) * STEP_HOURS;
     const seasonal = params.seasonalSwingGPerKWh * Math.cos((2 * Math.PI * (dayOfYear - 15)) / 365);
     const fromPeak = hourUtc - EVENING_PEAK_HOUR;
     const evening = params.eveningPeakGPerKWh * Math.exp(-(fromPeak * fromPeak) / (2 * 2 * 2));
-    const solar = (params.solarReductionGPerKWh * globalHorizontalWm2[t]!) / 1000;
-    const windShare = 1 / (1 + Math.exp(-1.5 * wind[t]!));
+    const solar = (params.solarReductionGPerKWh * globalHorizontalWm2[step]!) / 1000;
+    const windShare = 1 / (1 + Math.exp(-1.5 * wind[step]!));
     const value = seasonal + evening - solar - params.windReductionGPerKWh * windShare;
-    carbon[t] = value;
+    carbon[step] = value;
     sum += value;
   }
 
   const shift = params.meanGPerKWh - sum / steps;
-  for (let t = 0; t < steps; t++) {
-    carbon[t] = Math.min(params.maxGPerKWh, Math.max(params.minGPerKWh, carbon[t]! + shift));
+  for (let step = 0; step < steps; step++) {
+    carbon[step] = Math.min(params.maxGPerKWh, Math.max(params.minGPerKWh, carbon[step]! + shift));
   }
   return carbon;
 }

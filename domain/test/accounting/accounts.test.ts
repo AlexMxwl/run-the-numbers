@@ -8,13 +8,13 @@ import { ALL_DEVICES, fixtureConditions } from "../fixtures.ts";
 const conditions = fixtureConditions("time-of-use");
 const record = simulate(defaultHousehold(ALL_DEVICES), conditions, new TimeOfUseStrategy());
 const { monthly, annual } = account(record, conditions);
-const sum = (a: Float32Array) => a.reduce((s, x) => s + x, 0);
+const sum = (series: Float32Array) => series.reduce((total, value) => total + value, 0);
 
 describe("accounting", () => {
   it("has twelve months that add up to the year", () => {
     expect(monthly.length).toBe(12);
     for (const key of Object.keys(annual) as (keyof typeof annual)[]) {
-      expect(monthly.reduce((s, m) => s + m[key], 0)).toBeCloseTo(annual[key], 3);
+      expect(monthly.reduce((total, month) => total + month[key], 0)).toBeCloseTo(annual[key], 3);
     }
   });
 
@@ -39,12 +39,13 @@ describe("accounting", () => {
 
   it("counts carbon only on imports", () => {
     let grams = 0;
-    for (let t = 0; t < conditions.steps; t++)
-      grams += record.gridImportKWh[t]! * conditions.carbonGPerKWh[t]!;
+    for (let step = 0; step < conditions.steps; step++)
+      grams += record.gridImportKWh[step]! * conditions.carbonGPerKWh[step]!;
     expect(annual.carbonKg).toBeCloseTo(grams / 1000, 1);
   });
 
   it("never counts more self-consumed solar than was generated", () => {
-    for (const m of monthly) expect(m.selfConsumedSolarKWh).toBeLessThanOrEqual(m.solarKWh + 1e-6);
+    for (const month of monthly)
+      expect(month.selfConsumedSolarKWh).toBeLessThanOrEqual(month.solarKWh + 1e-6);
   });
 });

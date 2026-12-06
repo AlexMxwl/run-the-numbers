@@ -121,24 +121,24 @@ describe("electric vehicle", () => {
 
   it("is away from 08:00 to 18:00 on weekdays and loses the trip's energy on return", () => {
     const ev = new ElectricVehicle(DEFAULT_EV, 2025, 17_520);
-    for (let t = 0; t <= monday + 16; t++) ev.advance(t);
+    for (let step = 0; step <= monday + 16; step++) ev.advance(step);
     expect(ev.pluggedIn).toBe(false);
     const before = ev.stateOfChargeKWh;
-    for (let t = monday + 17; t <= monday + 36; t++) ev.advance(t);
+    for (let step = monday + 17; step <= monday + 36; step++) ev.advance(step);
     expect(ev.pluggedIn).toBe(true);
     expect(ev.stateOfChargeKWh).toBeCloseTo(before - 40 * 0.19, 6);
   });
 
   it("stays home at weekends", () => {
     const ev = new ElectricVehicle(DEFAULT_EV, 2025, 17_520);
-    for (let t = 0; t <= saturday + 24; t++) ev.advance(t);
+    for (let step = 0; step <= saturday + 24; step++) ev.advance(step);
     expect(ev.pluggedIn).toBe(true);
   });
 
   it("cannot charge while away and never charges past its target", () => {
     const ev = new ElectricVehicle(DEFAULT_EV, 2025, 17_520);
     expect(ev.maxChargeKWh()).toBe(0);
-    for (let t = 0; t <= monday + 20; t++) ev.advance(t);
+    for (let step = 0; step <= monday + 20; step++) ev.advance(step);
     expect(ev.maxChargeKWh()).toBe(0);
   });
 });
@@ -146,7 +146,7 @@ describe("electric vehicle", () => {
 describe("base load", () => {
   it("adds up to the annual figure", () => {
     const load = new BaseLoad(DEFAULT_BASE_LOAD, 2025, 17_520).perStepKWh;
-    expect(load.reduce((s, x) => s + x, 0)).toBeCloseTo(2_700, 0);
+    expect(load.reduce((total, value) => total + value, 0)).toBeCloseTo(2_700, 0);
   });
 
   it("peaks in the evening and uses more in winter", () => {

@@ -59,29 +59,31 @@ export function account(record: SimulationRecord, conditions: Conditions): Accou
   const exportPrice = conditions.exportPencePerKWh;
   const carbon = conditions.carbonGPerKWh;
 
-  for (let t = 0; t < conditions.steps; t++) {
-    const m = monthly[months[t]!]!;
-    const imported = record.gridImportKWh[t]!;
-    const exported = record.gridExportKWh[t]!;
-    const solar = record.solarKWh[t]!;
-    m.solarKWh += solar;
-    m.selfConsumedSolarKWh += Math.max(0, solar - exported);
-    m.gridImportKWh += imported;
-    m.gridExportKWh += exported;
-    m.baseLoadKWh += record.baseLoadKWh[t]!;
-    m.heatingKWh += record.heatingKWh[t]!;
-    m.hotWaterKWh += record.hotWaterKWh[t]!;
-    m.evKWh += record.evChargeKWh[t]!;
-    m.importCostPence += imported * importPrice[t]!;
-    m.exportCreditPence += exported * exportPrice[t]!;
-    m.carbonKg += (imported * carbon[t]!) / 1000;
-    if (t % STEPS_PER_DAY === 0) m.standingChargePence += conditions.standingChargePencePerDay;
+  for (let step = 0; step < conditions.steps; step++) {
+    const month = monthly[months[step]!]!;
+    const imported = record.gridImportKWh[step]!;
+    const exported = record.gridExportKWh[step]!;
+    const solar = record.solarKWh[step]!;
+    month.solarKWh += solar;
+    month.selfConsumedSolarKWh += Math.max(0, solar - exported);
+    month.gridImportKWh += imported;
+    month.gridExportKWh += exported;
+    month.baseLoadKWh += record.baseLoadKWh[step]!;
+    month.heatingKWh += record.heatingKWh[step]!;
+    month.hotWaterKWh += record.hotWaterKWh[step]!;
+    month.evKWh += record.evChargeKWh[step]!;
+    month.importCostPence += imported * importPrice[step]!;
+    month.exportCreditPence += exported * exportPrice[step]!;
+    month.carbonKg += (imported * carbon[step]!) / 1000;
+    if (step % STEPS_PER_DAY === 0)
+      month.standingChargePence += conditions.standingChargePencePerDay;
   }
 
   const annual = emptyTotals();
-  for (const m of monthly) {
-    m.netCostPence = m.importCostPence + m.standingChargePence - m.exportCreditPence;
-    for (const key of KEYS) annual[key] += m[key];
+  for (const month of monthly) {
+    month.netCostPence =
+      month.importCostPence + month.standingChargePence - month.exportCreditPence;
+    for (const key of KEYS) annual[key] += month[key];
   }
   return { monthly, annual };
 }

@@ -59,20 +59,23 @@ export class ElectricVehicle {
     this.returns = Int32Array.from(returns);
   }
 
-  /** Update whether the car is home at the start of step `t`. Call once per step, in order. */
-  advance(t: number): void {
-    if (this.nextDeparture < this.departures.length && this.departures[this.nextDeparture] === t) {
+  /** Update whether the car is home at the start of `step`. Call once per step, in order. */
+  advance(step: number): void {
+    if (
+      this.nextDeparture < this.departures.length &&
+      this.departures[this.nextDeparture] === step
+    ) {
       this.pluggedIn = false;
       this.nextDeparture++;
     }
-    if (this.nextReturn < this.returns.length && this.returns[this.nextReturn] === t) {
+    if (this.nextReturn < this.returns.length && this.returns[this.nextReturn] === step) {
       this.pluggedIn = true;
       this.stateOfChargeKWh = Math.max(0, this.stateOfChargeKWh - this.tripKWh);
       this.nextReturn++;
     }
     this.stepsUntilDeparture =
       this.nextDeparture < this.departures.length
-        ? this.departures[this.nextDeparture]! - t
+        ? this.departures[this.nextDeparture]! - step
         : 1 << 30;
   }
 

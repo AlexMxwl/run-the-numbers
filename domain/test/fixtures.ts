@@ -16,17 +16,17 @@ export function fixtureConditions(tariff: FixtureTariff = "time-of-use", year = 
   const importPencePerKWh = new Float32Array(steps);
   const exportPencePerKWh = new Float32Array(steps).fill(15);
 
-  for (let t = 0; t < steps; t++) {
-    const day = Math.floor(t / STEPS_PER_DAY);
-    const slot = t % STEPS_PER_DAY;
+  for (let step = 0; step < steps; step++) {
+    const day = Math.floor(step / STEPS_PER_DAY);
+    const slot = step % STEPS_PER_DAY;
     const hour = (slot + 0.5) * STEP_HOURS;
     const winter = Math.cos((2 * Math.PI * (day + 1 - 15)) / 365);
-    temperatureC[t] = 10 - 6.5 * winter + 3 * Math.cos((2 * Math.PI * (hour - 15)) / 24);
+    temperatureC[step] = 10 - 6.5 * winter + 3 * Math.cos((2 * Math.PI * (hour - 15)) / 24);
     const daylight = Math.sin((Math.PI * (hour - 6)) / 12);
-    irradianceWm2[t] = daylight > 0 ? 700 * daylight * (0.6 - 0.4 * winter) : 0;
-    carbonGPerKWh[t] = 150 + 40 * winter;
-    importPencePerKWh[t] = tariff === "flat" || (slot >= 11 && slot < 47) ? 30 : 7;
-    if (tariff === "flat") importPencePerKWh[t] = 25;
+    irradianceWm2[step] = daylight > 0 ? 700 * daylight * (0.6 - 0.4 * winter) : 0;
+    carbonGPerKWh[step] = 150 + 40 * winter;
+    importPencePerKWh[step] = tariff === "flat" || (slot >= 11 && slot < 47) ? 30 : 7;
+    if (tariff === "flat") importPencePerKWh[step] = 25;
   }
 
   return {

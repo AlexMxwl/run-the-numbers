@@ -90,7 +90,7 @@ export function simulate(
   } = record;
 
   const input: DispatchInput = {
-    t: 0,
+    step: 0,
     slot: 0,
     solarKWh: 0,
     fixedLoadKWh: 0,
@@ -105,15 +105,15 @@ export function simulate(
   strategy.prepare(conditions);
 
   let slot = 0;
-  for (let t = 0; t < steps; t++) {
+  for (let step = 0; step < steps; step++) {
     // 1. Conditions for this step.
-    const outdoorC = temperature[t]!;
+    const outdoorC = temperature[step]!;
 
     // 2. Generation.
-    const pv = solar ? solar.generate(irradiance[t]!, outdoorC) : 0;
+    const pv = solar ? solar.generate(irradiance[step]!, outdoorC) : 0;
 
     // 3. Demand. The heat pump serves hot water first, then space heating with what capacity is left.
-    const base = baseLoad[t]!;
+    const base = baseLoad[step]!;
     let heatingElectric = 0;
     let hotWaterElectric = 0;
     let heatDelivered = 0;
@@ -131,10 +131,10 @@ export function simulate(
       building.apply(spaceHeat, outdoorC, base);
     }
     const fixedLoad = base + heatingElectric + hotWaterElectric;
-    if (ev) ev.advance(t);
+    if (ev) ev.advance(step);
 
     // 4. Control decides the flexible flows.
-    input.t = t;
+    input.step = step;
     input.slot = slot;
     input.solarKWh = pv;
     input.fixedLoadKWh = fixedLoad;
@@ -155,20 +155,20 @@ export function simulate(
     const net = pv + discharge - fixedLoad - evCharge - charge;
 
     // 6. Record.
-    solarKWh[t] = pv;
-    baseLoadKWh[t] = base;
-    heatingKWh[t] = heatingElectric;
-    hotWaterKWh[t] = hotWaterElectric;
-    heatDeliveredKWh[t] = heatDelivered;
-    evChargeKWh[t] = evCharge;
-    batteryChargeKWh[t] = charge;
-    batteryDischargeKWh[t] = discharge;
-    gridImportKWh[t] = net < 0 ? -net : 0;
-    gridExportKWh[t] = net > 0 ? net : 0;
-    batteryStoredKWh[t] = battery ? battery.stateOfChargeKWh : 0;
-    evStoredKWh[t] = ev ? ev.stateOfChargeKWh : 0;
-    hotWaterStoredKWh[t] = tank ? tank.storedKWh : 0;
-    indoorTemperatureC[t] = building ? building.indoorTemperatureC : Number.NaN;
+    solarKWh[step] = pv;
+    baseLoadKWh[step] = base;
+    heatingKWh[step] = heatingElectric;
+    hotWaterKWh[step] = hotWaterElectric;
+    heatDeliveredKWh[step] = heatDelivered;
+    evChargeKWh[step] = evCharge;
+    batteryChargeKWh[step] = charge;
+    batteryDischargeKWh[step] = discharge;
+    gridImportKWh[step] = net < 0 ? -net : 0;
+    gridExportKWh[step] = net > 0 ? net : 0;
+    batteryStoredKWh[step] = battery ? battery.stateOfChargeKWh : 0;
+    evStoredKWh[step] = ev ? ev.stateOfChargeKWh : 0;
+    hotWaterStoredKWh[step] = tank ? tank.storedKWh : 0;
+    indoorTemperatureC[step] = building ? building.indoorTemperatureC : Number.NaN;
 
     if (++slot === STEPS_PER_DAY) slot = 0;
   }

@@ -44,8 +44,9 @@ export function sunPosition(
   plane: PlaneOrientation,
 ): SunPosition {
   const declination = 23.45 * DEG * Math.sin((2 * Math.PI * (284 + dayOfYear)) / 365);
-  const b = (2 * Math.PI * (dayOfYear - 81)) / 364;
-  const equationOfTimeMin = 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b);
+  const yearAngle = (2 * Math.PI * (dayOfYear - 81)) / 364;
+  const equationOfTimeMin =
+    9.87 * Math.sin(2 * yearAngle) - 7.53 * Math.cos(yearAngle) - 1.5 * Math.sin(yearAngle);
   const solarHour = hourUtc + longitudeDeg / 15 + equationOfTimeMin / 60;
   const hourAngle = 15 * DEG * (solarHour - 12);
 

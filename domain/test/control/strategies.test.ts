@@ -27,11 +27,11 @@ describe("control strategies", () => {
 
   it("charges the battery from the grid only in the cheap window", () => {
     const conditions = fixtureConditions("time-of-use");
-    const r = simulate(defaultHousehold(ALL_DEVICES), conditions, new TimeOfUseStrategy());
+    const record = simulate(defaultHousehold(ALL_DEVICES), conditions, new TimeOfUseStrategy());
     let gridCharged = 0;
-    for (let t = 0; t < conditions.steps; t++) {
-      if (r.batteryChargeKWh[t]! > 0 && r.gridImportKWh[t]! > 0) {
-        expect(conditions.importPencePerKWh[t]).toBe(7);
+    for (let step = 0; step < conditions.steps; step++) {
+      if (record.batteryChargeKWh[step]! > 0 && record.gridImportKWh[step]! > 0) {
+        expect(conditions.importPencePerKWh[step]).toBe(7);
         gridCharged++;
       }
     }
@@ -41,25 +41,25 @@ describe("control strategies", () => {
   it("never charges the battery from the grid on a flat tariff", () => {
     const conditions = fixtureConditions("flat");
     for (const strategy of [new SelfConsumptionStrategy(), new TimeOfUseStrategy()]) {
-      const r = simulate(defaultHousehold(ALL_DEVICES), conditions, strategy);
-      for (let t = 0; t < conditions.steps; t++) {
-        if (r.batteryChargeKWh[t]! > 0) expect(r.gridImportKWh[t]).toBe(0);
+      const record = simulate(defaultHousehold(ALL_DEVICES), conditions, strategy);
+      for (let step = 0; step < conditions.steps; step++) {
+        if (record.batteryChargeKWh[step]! > 0) expect(record.gridImportKWh[step]).toBe(0);
       }
     }
   });
 
   it("charges the EV during the cheap window under time-of-use", () => {
     const conditions = fixtureConditions("time-of-use");
-    const r = simulate(
+    const record = simulate(
       defaultHousehold({ ...ALL_DEVICES, solar: false }),
       conditions,
       new TimeOfUseStrategy(),
     );
     let cheap = 0;
     let total = 0;
-    for (let t = 0; t < conditions.steps; t++) {
-      total += r.evChargeKWh[t]!;
-      if (conditions.importPencePerKWh[t] === 7) cheap += r.evChargeKWh[t]!;
+    for (let step = 0; step < conditions.steps; step++) {
+      total += record.evChargeKWh[step]!;
+      if (conditions.importPencePerKWh[step] === 7) cheap += record.evChargeKWh[step]!;
     }
     expect(cheap / total).toBeGreaterThan(0.95);
   });

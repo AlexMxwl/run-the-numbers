@@ -1,7 +1,7 @@
 /**
  * Simulation time. A simulated year is a sequence of fixed-length steps
- * (intervals) starting at 00:00 UTC on 1 January. Step `t` covers
- * [start + t * STEP_MINUTES, start + (t + 1) * STEP_MINUTES).
+ * (intervals) starting at 00:00 UTC on 1 January. Step number `step` covers
+ * [start + step * STEP_MINUTES, start + (step + 1) * STEP_MINUTES).
  *
  * UK clock changes are deliberately ignored for now: every day has
  * exactly STEPS_PER_DAY steps.
