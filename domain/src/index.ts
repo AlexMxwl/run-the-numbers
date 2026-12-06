@@ -1,4 +1,6 @@
 export * from "./accounting/accounts.ts";
+export * from "./baseline/comparison.ts";
+export * from "./baseline/fossil.ts";
 export * from "./control/self-consumption.ts";
 export * from "./control/strategy.ts";
 export * from "./control/time-of-use.ts";

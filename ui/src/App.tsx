@@ -91,6 +91,11 @@ export function App() {
                     Run {selected.number}: {selected.household}, {selected.tariff.toLowerCase()}{" "}
                     tariff, {selected.strategy.toLowerCase()} strategy
                   </h2>
+                  <p className="note">
+                    The comparison counts every fuel the home uses. Without a heat pump the home
+                    still heats with gas, and without an EV it still drives on petrol. The monthly
+                    charts below are electricity only.
+                  </p>
                   <p className="timings">
                     Engine loop {formatMs(selected.outcome.result.timings.simulateMs)}, inputs{" "}
                     {selected.outcome.result.timings.inputCached
@@ -100,7 +105,11 @@ export function App() {
                     trip {formatMs(selected.outcome.roundTripMs)}.
                   </p>
                   <Charts
+                    // A new run gets fresh charts, so legends list series in drawing order even
+                    // when this run has series the last one lacked.
+                    key={selected.id}
                     accounts={selected.outcome.result.accounts}
+                    comparison={selected.outcome.result.comparison}
                     requestedAt={selection.requestedAt}
                   />
                 </>

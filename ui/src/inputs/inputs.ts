@@ -23,6 +23,7 @@ import {
   DEFAULT_BATTERY,
   DEFAULT_DC_BATTERY,
   DEFAULT_EV,
+  DEFAULT_FOSSIL,
   DEFAULT_HEATING,
   DEFAULT_SOLAR,
   type BaseLoadParams,
@@ -31,6 +32,7 @@ import {
   type BuildingParams,
   type DeviceSelection,
   type ElectricVehicleParams,
+  type FossilParams,
   type HeatPumpParams,
   type HotWaterParams,
   type HouseholdConfig,
@@ -70,6 +72,8 @@ export interface Inputs {
   readonly timeOfUseTariff: TimeOfUseTariffParams;
   readonly dynamicTariff: DynamicTariffParams;
   readonly strategy: StrategyName;
+  /** The gas boiler and petrol car each run is compared against. */
+  readonly fossil: FossilParams;
   /** Same seed, same year of weather and carbon. */
   readonly seed: number;
 }
@@ -95,6 +99,7 @@ export function defaultInputs(): Inputs {
     timeOfUseTariff: DEFAULT_TIME_OF_USE_TARIFF,
     dynamicTariff: DEFAULT_DYNAMIC_TARIFF,
     strategy: "self-consumption",
+    fossil: DEFAULT_FOSSIL,
     seed: DEFAULT_SEED,
   };
 }
@@ -155,6 +160,14 @@ export function toScenario(inputs: Inputs, id: string): Scenario {
       flatTariff: inputs.flatTariff,
       timeOfUseTariff: inputs.timeOfUseTariff,
       dynamicTariff: inputs.dynamicTariff,
+    },
+    // The same home, heated by gas and driven on petrol. The building, cylinder and trips are
+    // the ones set in their device groups, whether or not the heat pump or EV is ticked.
+    baseline: {
+      building: inputs.building,
+      hotWater: inputs.hotWater,
+      weekdayKm: inputs.ev.weekdayKm,
+      fossil: inputs.fossil,
     },
   };
 }

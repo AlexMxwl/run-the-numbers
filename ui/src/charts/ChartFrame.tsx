@@ -8,20 +8,25 @@ export interface Series<Row> {
   readonly colour: string;
 }
 
-interface ChartFrameProps<Row extends { readonly month: string }> {
+interface ChartFrameProps<Row> {
   readonly title: ReactNode;
   readonly unit: string;
   readonly rows: readonly Row[];
+  /** The field that names each row, such as the month, and its column heading. */
+  readonly labelKey: keyof Row & string;
+  readonly labelHeading: string;
   readonly series: readonly Series<Row>[];
   readonly format: (value: number) => string;
   readonly children: ReactNode;
 }
 
 /** A chart with its heading, and the same numbers as a table for anyone who cannot use the chart. */
-export function ChartFrame<Row extends { readonly month: string }>({
+export function ChartFrame<Row>({
   title,
   unit,
   rows,
+  labelKey,
+  labelHeading,
   series,
   format,
   children,
@@ -37,7 +42,7 @@ export function ChartFrame<Row extends { readonly month: string }>({
         <table>
           <thead>
             <tr>
-              <th scope="col">Month</th>
+              <th scope="col">{labelHeading}</th>
               {series.map((entry) => (
                 <th key={entry.key} scope="col" className="number">
                   {entry.label}, {unit}
@@ -47,8 +52,8 @@ export function ChartFrame<Row extends { readonly month: string }>({
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={row.month}>
-                <th scope="row">{row.month}</th>
+              <tr key={String(row[labelKey])}>
+                <th scope="row">{String(row[labelKey])}</th>
                 {series.map((entry) => (
                   <td key={entry.key} className="number">
                     {format(row[entry.key] as number)}

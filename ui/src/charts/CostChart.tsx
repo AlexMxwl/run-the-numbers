@@ -52,6 +52,8 @@ export function CostChart({ accounts }: { readonly accounts: Accounts }) {
       title={`Cost: ${formatPence(accounts.annual.netCostPence)} a year, net`}
       unit="£"
       rows={rows}
+      labelKey="month"
+      labelHeading="Month"
       series={SERIES}
       format={formatPounds}
     >

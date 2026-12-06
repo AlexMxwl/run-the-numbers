@@ -7,7 +7,13 @@
  * transferred buffers, which move to the page without being copied.
  */
 import type { ConditionsRequest, SyntheticOptions } from "@rtn/api";
-import type { Accounts, HouseholdConfig, SimulationRecord } from "@rtn/domain";
+import type {
+  Accounts,
+  BaselineComparison,
+  BaselineConfig,
+  HouseholdConfig,
+  SimulationRecord,
+} from "@rtn/domain";
 
 /** The control strategies a scenario can name. */
 export type StrategyName = "self-consumption" | "time-of-use";
@@ -23,6 +29,8 @@ export interface Scenario {
   readonly synthetic: SyntheticOptions;
   /** Return the full half-hourly record as well as the totals. Leave off unless it will be charted. */
   readonly includeRecord?: boolean;
+  /** Also compare with a fossil-fuel baseline: a gas boiler and a petrol car. */
+  readonly baseline?: BaselineConfig;
 }
 
 /** How long each phase of one run took inside the worker, milliseconds. */
@@ -35,6 +43,8 @@ export interface RunTimings {
   readonly simulateMs: number;
   /** Monthly and annual totals. */
   readonly accountingMs: number;
+  /** The fossil-fuel baseline comparison; 0 when none was asked for. */
+  readonly baselineMs: number;
   /** The whole run inside the worker, start to finish. */
   readonly totalMs: number;
   /** How many runs this worker had done before this one; 0 is the cold, first run. */
@@ -46,6 +56,7 @@ export interface ScenarioResult {
   readonly accounts: Accounts;
   readonly timings: RunTimings;
   readonly record?: SimulationRecord;
+  readonly comparison?: BaselineComparison;
 }
 
 /** Page to worker. */

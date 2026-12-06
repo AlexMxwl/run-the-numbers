@@ -1,5 +1,13 @@
 import { DEFAULT_REQUEST, generateSyntheticConditions } from "@rtn/api";
-import { CHANNELS, TimeOfUseStrategy, defaultHousehold, runScenario } from "@rtn/domain";
+import {
+  CHANNELS,
+  DEFAULT_EV,
+  DEFAULT_FOSSIL,
+  DEFAULT_HEATING,
+  TimeOfUseStrategy,
+  defaultHousehold,
+  runScenario,
+} from "@rtn/domain";
 import { describe, expect, it } from "vite-plus/test";
 import type { Scenario } from "#src/protocol.ts";
 import { ScenarioRunner } from "#src/runner.ts";
@@ -50,7 +58,24 @@ describe("scenario runner", () => {
     expect(timings.inputMs).toBe(1);
     expect(timings.simulateMs).toBe(1);
     expect(timings.accountingMs).toBe(1);
-    expect(timings.totalMs).toBe(timings.inputMs + timings.simulateMs + timings.accountingMs);
+    expect(timings.baselineMs).toBe(1);
+    expect(timings.totalMs).toBe(
+      timings.inputMs + timings.simulateMs + timings.accountingMs + timings.baselineMs,
+    );
+  });
+
+  it("compares with the fossil-fuel baseline only when asked", () => {
+    const runner = new ScenarioRunner(() => performance.now());
+    expect(runner.run(scenario()).result.comparison).toBeUndefined();
+    const baseline = {
+      building: DEFAULT_HEATING.building,
+      hotWater: DEFAULT_HEATING.hotWater,
+      weekdayKm: DEFAULT_EV.weekdayKm,
+      fossil: DEFAULT_FOSSIL,
+    };
+    const { result } = runner.run(scenario({ baseline }));
+    expect(result.comparison?.system.totalCostPence).toBeGreaterThan(0);
+    expect(result.comparison?.baseline.gas).not.toBeNull();
   });
 
   it("counts runs, so the first, cold run can be told apart", () => {

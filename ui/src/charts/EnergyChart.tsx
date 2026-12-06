@@ -63,6 +63,8 @@ export function EnergyChart({ accounts }: { readonly accounts: Accounts }) {
       title={`Energy: ${formatWhole(usedKWh)} kWh used, ${formatWhole(annual.solarKWh)} kWh of solar generated`}
       unit="kWh"
       rows={rows}
+      labelKey="month"
+      labelHeading="Month"
       series={[...use, ...solar]}
       format={formatWhole}
     >

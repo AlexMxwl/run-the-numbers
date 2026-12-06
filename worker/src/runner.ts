@@ -5,6 +5,7 @@ import {
   SelfConsumptionStrategy,
   TimeOfUseStrategy,
   account,
+  compareWithBaseline,
   simulate,
 } from "@rtn/domain";
 import type { Scenario, ScenarioResult, StrategyName } from "./protocol.ts";
@@ -58,6 +59,11 @@ export class ScenarioRunner {
     const afterSimulate = this.now();
 
     const accounts = account(record, conditions);
+    const afterAccounting = this.now();
+
+    const comparison = scenario.baseline
+      ? compareWithBaseline(scenario.household, accounts.annual, scenario.baseline, conditions)
+      : undefined;
     const end = this.now();
 
     const result: ScenarioResult = {
@@ -67,11 +73,13 @@ export class ScenarioRunner {
         inputMs: afterInput - start,
         inputCached,
         simulateMs: afterSimulate - afterInput,
-        accountingMs: end - afterSimulate,
+        accountingMs: afterAccounting - afterSimulate,
+        baselineMs: end - afterAccounting,
         totalMs: end - start,
         runIndex: this.runs++,
       },
       ...(scenario.includeRecord ? { record } : {}),
+      ...(comparison ? { comparison } : {}),
     };
     const transfer = scenario.includeRecord
       ? Object.values(record).map((series: Float32Array) => series.buffer as ArrayBuffer)
