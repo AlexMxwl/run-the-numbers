@@ -4,11 +4,11 @@ import { SelfConsumptionStrategy } from "../../src/control/self-consumption.ts";
 import { TimeOfUseStrategy } from "../../src/control/time-of-use.ts";
 import { defaultHousehold } from "../../src/simulation/household.ts";
 import { runScenario } from "../../src/simulation/run.ts";
-import { ALL_DEVICES, fixtureConditions } from "../fixtures.ts";
+import { ALL_DEVICES, smoothYear } from "../test-conditions.ts";
 
 /**
- * Annual totals for the default household with every device, on the fixture
- * conditions. A model change that moves these should be deliberate: update
+ * Annual totals for the default household with every device, on the smooth
+ * test year. A model change that moves these should be deliberate: update
  * the numbers in the same change and say why.
  */
 const GOLDEN: Record<string, Partial<PeriodTotals>> = {
@@ -35,7 +35,7 @@ const GOLDEN: Record<string, Partial<PeriodTotals>> = {
 };
 
 describe("runScenario: golden annual totals", () => {
-  const conditions = fixtureConditions("time-of-use");
+  const conditions = smoothYear("time-of-use");
   for (const strategy of [new SelfConsumptionStrategy(), new TimeOfUseStrategy()]) {
     it(`match for the default household under ${strategy.name}`, () => {
       const { annual } = runScenario(defaultHousehold(ALL_DEVICES), conditions, strategy).accounts;

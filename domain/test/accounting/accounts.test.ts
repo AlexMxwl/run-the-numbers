@@ -3,9 +3,9 @@ import { account } from "../../src/accounting/accounts.ts";
 import { TimeOfUseStrategy } from "../../src/control/time-of-use.ts";
 import { simulate } from "../../src/simulation/engine.ts";
 import { defaultHousehold } from "../../src/simulation/household.ts";
-import { ALL_DEVICES, fixtureConditions } from "../fixtures.ts";
+import { ALL_DEVICES, smoothYear } from "../test-conditions.ts";
 
-const conditions = fixtureConditions("time-of-use");
+const conditions = smoothYear("time-of-use");
 const record = simulate(defaultHousehold(ALL_DEVICES), conditions, new TimeOfUseStrategy());
 const { monthly, annual } = account(record, conditions);
 const sum = (series: Float32Array) => series.reduce((total, value) => total + value, 0);

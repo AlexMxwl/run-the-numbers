@@ -7,14 +7,16 @@
  * generators are retuned or replaced with real data. (A separate test in
  * api/test/integration runs the engine on the real generators.)
  *
- * There are two fixtures, for two kinds of test:
+ * Developers often call shared test data like this "test fixtures".
  *
- * - `fixtureConditions` is SMOOTH: gentle sine-wave seasons and days, a
+ * There are two years, for two kinds of test:
+ *
+ * - `smoothYear` is SMOOTH: gentle sine-wave seasons and days, a
  *   cloudless sky and a fixed tariff. Every number is predictable, which is
  *   what the golden totals and accounting tests need. It is too gentle to
  *   stress the engine, so it is not enough on its own for the rule checks.
  *
- * - `roughConditions` is ROUGH: the same seasons with deliberate trouble
+ * - `roughYear` is ROUGH: the same seasons with deliberate trouble
  *   added (a hard cold snap, random cloud, a dull week in summer, a jumpy
  *   dynamic tariff that sometimes goes negative, and a daily carbon cycle).
  *   It is for tests that check rules which must hold whatever the weather,
@@ -24,9 +26,9 @@
 import type { Conditions } from "../src/shared/conditions.ts";
 import { STEP_HOURS, STEPS_PER_DAY, stepsInYear } from "../src/shared/time.ts";
 
-export type FixtureTariff = "flat" | "time-of-use";
+export type SmoothYearTariff = "flat" | "time-of-use";
 
-// --- Seasons, shared by both fixtures -----------------------------------
+// --- Seasons, shared by both years --------------------------------------
 
 /** Day of the year (0 = 1 January) that is coldest, darkest and dirtiest: 15 January. */
 const MIDWINTER_DAY = 14;
@@ -111,13 +113,13 @@ function emptyConditions(year: number): Conditions {
   };
 }
 
-// --- Smooth fixture -----------------------------------------------------
+// --- Smooth year --------------------------------------------------------
 
 /**
  * A smooth, predictable year: the seasonal curves above with no cloud, and
  * either a flat price or a two-rate time-of-use price.
  */
-export function fixtureConditions(tariff: FixtureTariff = "time-of-use", year = 2025): Conditions {
+export function smoothYear(tariff: SmoothYearTariff = "time-of-use", year = 2025): Conditions {
   const conditions = emptyConditions(year);
   for (let step = 0; step < conditions.steps; step++) {
     const moment = momentOf(step);
@@ -135,7 +137,7 @@ export function fixtureConditions(tariff: FixtureTariff = "time-of-use", year = 
   return conditions;
 }
 
-// --- Rough fixture ------------------------------------------------------
+// --- Rough year ---------------------------------------------------------
 
 /**
  * A hard cold snap from 2 to 8 February: daily means around −10 °C, nights
@@ -199,7 +201,7 @@ function seededRandom(seed: number): () => number {
  * negative prices, and a daily carbon cycle. Defaults to a leap year, so the
  * rule checks also cover 17,568 steps.
  */
-export function roughConditions(year = 2028, seed = 1): Conditions {
+export function roughYear(year = 2028, seed = 1): Conditions {
   const conditions = emptyConditions(year);
   const random = seededRandom(seed);
   let sunShare = 1;

@@ -24,7 +24,7 @@ The repository is a pnpm workspace managed with [Vite+](https://viteplus.dev/) (
 
 Packages import each other from source (`workspace:*`), so there is no build step between them.
 
-Each package keeps its source in `src/` and its tests in `test/`, mirroring the `src/` layout (for example, `api/src/synthetic/weather.ts` is tested by `api/test/synthetic/weather.test.ts`). Tests that cover several source files at once go in `test/integration/`, and shared test data lives in `test/fixtures.ts`.
+Each package keeps its source in `src/` and its tests in `test/`, mirroring the `src/` layout (for example, `api/src/synthetic/weather.ts` is tested by `api/test/synthetic/weather.test.ts`). Tests that cover several source files at once go in `test/integration/`, and shared test data lives in `test/test-conditions.ts`.
 
 ```bash
 vp install      # install dependencies

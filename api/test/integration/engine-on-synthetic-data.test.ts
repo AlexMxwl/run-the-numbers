@@ -3,7 +3,7 @@
  * synthetic generators in this package, and checks rules that must hold for
  * any conditions.
  *
- * The domain tests use their own made-up fixtures so they stay independent
+ * The domain tests use their own made-up test conditions so they stay independent
  * of the generators. This test closes the gap: it makes sure the engine still
  * behaves on the more realistic data the app will actually feed it. It lives
  * in api because api already depends on domain, never the other way round.

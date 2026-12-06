@@ -10,14 +10,14 @@ import {
   defaultHousehold,
   deviceCombinations,
 } from "../../src/simulation/household.ts";
-import { ALL_DEVICES, fixtureConditions, roughConditions } from "../fixtures.ts";
+import { ALL_DEVICES, smoothYear, roughYear } from "../test-conditions.ts";
 
-/** The rule checks run on both the smooth and the rough year (see fixtures.ts). */
-const FIXTURES = {
-  smooth: fixtureConditions("time-of-use"),
-  rough: roughConditions(),
+/** The rule checks run on both the smooth and the rough year (see test-conditions.ts). */
+const TEST_YEARS = {
+  smooth: smoothYear("time-of-use"),
+  rough: roughYear(),
 };
-const conditions = FIXTURES.smooth;
+const conditions = TEST_YEARS.smooth;
 const strategies: (() => ControlStrategy)[] = [
   () => new SelfConsumptionStrategy(),
   () => new TimeOfUseStrategy(),
@@ -38,11 +38,11 @@ describe("simulation engine", () => {
     for (const channel of CHANNELS) expect(record[channel].length).toBe(conditions.steps);
   });
 
-  for (const [fixtureName, conditions] of Object.entries(FIXTURES)) {
+  for (const [yearName, conditions] of Object.entries(TEST_YEARS)) {
     for (const devices of deviceCombinations()) {
       for (const makeStrategy of strategies) {
         const strategy = makeStrategy();
-        it(`conserves energy and respects device limits: ${fixtureName} year, ${label(devices)}, ${strategy.name}`, () => {
+        it(`conserves energy and respects device limits: ${yearName} year, ${label(devices)}, ${strategy.name}`, () => {
           const record = simulate(defaultHousehold(devices), conditions, strategy);
           const battery = DEFAULT_BATTERY;
           const evTargetKWh = DEFAULT_EV.batteryKWh * DEFAULT_EV.targetFraction;
@@ -85,8 +85,8 @@ describe("simulation engine", () => {
     }
   }
 
-  for (const [fixtureName, conditions] of Object.entries(FIXTURES)) {
-    it(`keeps the home within a degree or so of its setpoints with a heat pump: ${fixtureName} year`, () => {
+  for (const [yearName, conditions] of Object.entries(TEST_YEARS)) {
+    it(`keeps the home within a degree or so of its setpoints with a heat pump: ${yearName} year`, () => {
       const record = simulate(
         defaultHousehold(ALL_DEVICES),
         conditions,

@@ -6,12 +6,12 @@ import type { Conditions } from "../../src/shared/conditions.ts";
 import { STEPS_PER_DAY } from "../../src/shared/time.ts";
 import { simulate } from "../../src/simulation/engine.ts";
 import { defaultHousehold, deviceCombinations } from "../../src/simulation/household.ts";
-import { ALL_DEVICES, fixtureConditions, roughConditions } from "../fixtures.ts";
+import { ALL_DEVICES, smoothYear, roughYear } from "../test-conditions.ts";
 
 /** Tariffs that vary through the day: the smooth two-rate one and the rough dynamic one. */
 const VARYING_TARIFFS = {
-  "two-rate": fixtureConditions("time-of-use"),
-  dynamic: roughConditions(),
+  "two-rate": smoothYear("time-of-use"),
+  dynamic: roughYear(),
 };
 
 /** The time-of-use strategy treats the cheapest quarter of each day's half-hours as cheap. */
@@ -86,7 +86,7 @@ describe("control strategies", () => {
   }
 
   it("never charges the battery from the grid on a flat tariff", () => {
-    const conditions = fixtureConditions("flat");
+    const conditions = smoothYear("flat");
     for (const strategy of [new SelfConsumptionStrategy(), new TimeOfUseStrategy()]) {
       const record = simulate(defaultHousehold(ALL_DEVICES), conditions, strategy);
       for (let step = 0; step < conditions.steps; step++) {
