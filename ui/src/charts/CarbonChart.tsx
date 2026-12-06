@@ -1,15 +1,14 @@
 import type { Accounts } from "@rtn/domain";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatWhole } from "#src/format.ts";
+import { ChartFrame, type Series } from "./ChartFrame.tsx";
 import {
   AXIS_PROPS,
   CHART_HEIGHT,
-  ChartFrame,
   GRID_PROPS,
   MAX_BAR_WIDTH,
-  type Series,
   TOOLTIP_PROPS,
-} from "./ChartFrame.tsx";
+} from "./chart-style.ts";
 import { type CarbonRow, carbonByMonth } from "./monthly.ts";
 
 const CARBON: Series<CarbonRow> = { key: "carbon", label: "Emissions", colour: "var(--series-1)" };

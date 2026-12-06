@@ -62,30 +62,3 @@ export function ChartFrame<Row extends { readonly month: string }>({
     </figure>
   );
 }
-
-/** Shared look for axes, grid and tooltip, so every chart reads the same way. */
-export const AXIS_PROPS = {
-  stroke: "var(--chart-axis)",
-  tick: { fill: "var(--text-secondary)", fontSize: 12 },
-  tickLine: false,
-} as const;
-
-export const GRID_PROPS = { stroke: "var(--chart-grid)", vertical: false } as const;
-
-export const TOOLTIP_PROPS = {
-  contentStyle: {
-    background: "var(--surface)",
-    border: "1px solid var(--chart-border)",
-    borderRadius: 6,
-    color: "var(--text-primary)",
-  },
-  cursor: { fill: "var(--chart-hover)" },
-} as const;
-
-/** Keep legend entries in drawing order (bottom of each stack first) rather than alphabetical. */
-export const LEGEND_PROPS = { itemSorter: null } as const;
-
-/** Wide enough to read, narrow enough to leave gaps between months. */
-export const MAX_BAR_WIDTH = 40;
-
-export const CHART_HEIGHT = 280;

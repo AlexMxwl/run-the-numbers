@@ -1,7 +1,6 @@
 import { type FormEvent, useState } from "react";
-import { CarbonChart } from "./charts/CarbonChart.tsx";
-import { CostChart } from "./charts/CostChart.tsx";
-import { EnergyChart } from "./charts/EnergyChart.tsx";
+import { BenchmarkPanel } from "./benchmark/BenchmarkPanel.tsx";
+import { Charts } from "./charts/Charts.tsx";
 import { formatMs } from "./format.ts";
 import { InputsPanel } from "./inputs/InputsPanel.tsx";
 import { defaultInputs, problems, toScenario } from "./inputs/inputs.ts";
@@ -13,12 +12,13 @@ import "./App.css";
 export function App() {
   const [inputs, setInputs] = useState(defaultInputs);
   const [runs, setRuns] = useState<Run[]>([]);
-  const [selectedId, setSelectedId] = useState<string>();
+  const [selection, setSelection] = useState<{ id: string; requestedAt: number }>();
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string>();
 
   const blockers = problems(inputs);
-  const selected = runs.find((run) => run.id === selectedId);
+  const selected = runs.find((run) => run.id === selection?.id);
+  const select = (id: string) => setSelection({ id, requestedAt: performance.now() });
 
   async function run(event: FormEvent) {
     event.preventDefault();
@@ -31,7 +31,7 @@ export function App() {
       const batch = await pool.run([scenario]);
       const finished = describeRun(inputs, number, batch.results[0]!);
       setRuns((earlier) => [finished, ...earlier]);
-      setSelectedId(finished.id);
+      select(finished.id);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : String(caught));
     } finally {
@@ -84,8 +84,8 @@ export function App() {
             <p className="empty">Press Run to simulate the default household.</p>
           ) : (
             <>
-              <ResultsTable runs={runs} selectedId={selectedId} onSelect={setSelectedId} />
-              {selected !== undefined && (
+              <ResultsTable runs={runs} selectedId={selection?.id} onSelect={select} />
+              {selected !== undefined && selection !== undefined && (
                 <>
                   <h2>
                     Run {selected.number}: {selected.household}, {selected.tariff.toLowerCase()}{" "}
@@ -99,17 +99,18 @@ export function App() {
                     , accounting {formatMs(selected.outcome.result.timings.accountingMs)}, round
                     trip {formatMs(selected.outcome.roundTripMs)}.
                   </p>
-                  <div className="charts">
-                    <CostChart accounts={selected.outcome.result.accounts} />
-                    <EnergyChart accounts={selected.outcome.result.accounts} />
-                    <CarbonChart accounts={selected.outcome.result.accounts} />
-                  </div>
+                  <Charts
+                    accounts={selected.outcome.result.accounts}
+                    requestedAt={selection.requestedAt}
+                  />
                 </>
               )}
             </>
           )}
         </section>
       </form>
+
+      <BenchmarkPanel />
     </main>
   );
 }

@@ -13,7 +13,8 @@ export const penceToPounds = (pence: number): number => pence / PENCE_PER_POUND;
 export const formatPounds = (amount: number): string => pounds.format(amount);
 export const formatPence = (pence: number): string => pounds.format(penceToPounds(pence));
 export const formatWhole = (value: number): string => whole.format(value);
-export const formatMs = (ms: number): string => `${oneDecimal.format(ms)} ms`;
+export const formatDecimal = (value: number): string => oneDecimal.format(value);
+export const formatMs = (ms: number): string => `${formatDecimal(ms)} ms`;
 
 export const MONTH_NAMES = [
   "Jan",

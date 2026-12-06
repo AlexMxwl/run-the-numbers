@@ -136,7 +136,8 @@ button {
   cursor: pointer;
 }
 
-button[type="submit"] {
+button[type="submit"],
+button.primary {
   background: var(--accent);
   border-color: var(--accent);
   color: #ffffff;
@@ -214,4 +215,77 @@ thead th {
 
 .recharts-legend-item-text {
   color: var(--text-secondary) !important;
+}
+
+.benchmark {
+  margin-top: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.benchmark h2 {
+  margin-top: 0;
+}
+
+.benchmark-controls {
+  display: grid;
+  grid-template-columns: minmax(240px, 320px) 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .benchmark-controls {
+    grid-template-columns: 1fr;
+  }
+}
+
+.benchmark-controls fieldset {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.benchmark-side {
+  display: grid;
+  gap: 8px;
+}
+
+.benchmark-side select {
+  width: auto;
+}
+
+.description {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.progress progress {
+  width: 240px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  margin-top: 16px;
+}
+
+.benchmark-results {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.benchmark-results caption {
+  text-align: left;
+  color: var(--text-secondary);
+  padding-bottom: 6px;
 }
