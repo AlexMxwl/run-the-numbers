@@ -2,21 +2,21 @@ import { STEP_HOURS, STEPS_PER_DAY } from "@rtn/domain";
 import { ar1, deriveSeed, mulberry32, persistenceFor } from "./random.ts";
 
 export interface CarbonParams {
-  /** Annual mean carbon intensity, gCO2/kWh. */
+  /** Annual mean carbon intensity, gCO2e/kWh. */
   readonly meanGPerKWh: number;
-  /** How much higher than the mean in midwinter (and lower in midsummer), gCO2/kWh. */
+  /** How much higher than the mean in midwinter (and lower in midsummer), gCO2e/kWh. */
   readonly seasonalSwingGPerKWh: number;
-  /** Extra intensity at the early-evening demand peak, gCO2/kWh. */
+  /** Extra intensity at the early-evening demand peak, gCO2e/kWh. */
   readonly eveningPeakGPerKWh: number;
-  /** Reduction per kW/m² of global horizontal irradiance, as solar farms displace gas, gCO2/kWh. */
+  /** Reduction per kW/m² of global horizontal irradiance, as solar farms displace gas, gCO2e/kWh. */
   readonly solarReductionGPerKWh: number;
-  /** Largest reduction on the windiest days, gCO2/kWh. */
+  /** Largest reduction on the windiest days, gCO2e/kWh. */
   readonly windReductionGPerKWh: number;
   /** How long a windy or calm spell typically lasts, days. */
   readonly windSpellDays: number;
-  /** Lowest allowed intensity, gCO2/kWh. */
+  /** Lowest allowed intensity, gCO2e/kWh. */
   readonly minGPerKWh: number;
-  /** Highest allowed intensity, gCO2/kWh. */
+  /** Highest allowed intensity, gCO2e/kWh. */
   readonly maxGPerKWh: number;
 }
 

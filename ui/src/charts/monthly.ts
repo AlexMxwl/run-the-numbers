@@ -1,6 +1,6 @@
 /**
  * Shape a run's monthly totals into the rows each chart draws: one row per
- * month, money in pounds, energy in kWh, carbon in kgCO2.
+ * month, money in pounds, energy in kWh, carbon in kgCO2e.
  */
 import type { Accounts } from "@rtn/domain";
 import { MONTH_NAMES, penceToPounds } from "#src/format.ts";
