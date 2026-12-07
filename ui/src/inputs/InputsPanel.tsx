@@ -11,6 +11,7 @@ import {
   CARBON_FIELDS,
   DYNAMIC_TARIFF_FIELDS,
   EV_FIELDS,
+  GRID_CONNECTION_FIELDS,
   FLAT_TARIFF_FIELDS,
   HEAT_PUMP_FIELDS,
   HOT_WATER_FIELDS,
@@ -121,6 +122,9 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
         </label>
       </fieldset>
 
+      <Group title="Grid connection">
+        <ParamFields values={inputs.grid} specs={GRID_CONNECTION_FIELDS} onChange={set("grid")} />
+      </Group>
       <Group title="Everyday electricity use">
         <ParamFields values={inputs.baseLoad} specs={BASE_LOAD_FIELDS} onChange={set("baseLoad")} />
       </Group>

@@ -9,6 +9,10 @@ export interface PeriodTotals {
   selfConsumedSolarKWh: number;
   gridImportKWh: number;
   gridExportKWh: number;
+  /** Solar not used because exporting it would exceed the export limit, DC. */
+  solarCurtailedKWh: number;
+  /** Import above the connection's limit, needed to meet fixed loads. */
+  gridImportOverLimitKWh: number;
   baseLoadKWh: number;
   heatingKWh: number;
   hotWaterKWh: number;
@@ -34,6 +38,8 @@ function emptyTotals(): PeriodTotals {
     selfConsumedSolarKWh: 0,
     gridImportKWh: 0,
     gridExportKWh: 0,
+    solarCurtailedKWh: 0,
+    gridImportOverLimitKWh: 0,
     baseLoadKWh: 0,
     heatingKWh: 0,
     hotWaterKWh: 0,
@@ -68,6 +74,8 @@ export function account(record: SimulationRecord, conditions: Conditions): Accou
     month.selfConsumedSolarKWh += Math.max(0, solar - exported);
     month.gridImportKWh += imported;
     month.gridExportKWh += exported;
+    month.solarCurtailedKWh += record.solarCurtailedKWh[step]!;
+    month.gridImportOverLimitKWh += record.gridImportOverLimitKWh[step]!;
     month.baseLoadKWh += record.baseLoadKWh[step]!;
     month.heatingKWh += record.heatingKWh[step]!;
     month.hotWaterKWh += record.hotWaterKWh[step]!;

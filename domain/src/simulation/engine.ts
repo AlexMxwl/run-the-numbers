@@ -1,6 +1,6 @@
 import type { ControlStrategy, Dispatch, DispatchInput } from "#src/control/strategy.ts";
 import type { Conditions } from "#src/shared/conditions.ts";
-import { STEPS_PER_DAY } from "#src/shared/time.ts";
+import { STEP_HOURS, STEPS_PER_DAY } from "#src/shared/time.ts";
 import { BaseLoad } from "./devices/base-load.ts";
 import { Battery } from "./devices/battery.ts";
 import { Building } from "./devices/building.ts";
@@ -20,6 +20,8 @@ export const CHANNELS = [
   "solarToBatteryKWh",
   /** Panel energy wasted because the inverter was at its limit, DC. */
   "solarClippedKWh",
+  /** Panel energy not used because exporting it would exceed the grid connection's export limit, DC. */
+  "solarCurtailedKWh",
   /** Energy lost turning DC into AC, or AC into DC, in the solar or hybrid inverter. */
   "conversionLossKWh",
   "baseLoadKWh",
@@ -35,6 +37,11 @@ export const CHANNELS = [
   "batteryDischargeKWh",
   "gridImportKWh",
   "gridExportKWh",
+  /**
+   * Grid import above the connection's import limit. Flexible loads give way to stay within
+   * the limit, but fixed loads are always met, so this is only above 0 when they alone exceed it.
+   */
+  "gridImportOverLimitKWh",
   /** End-of-step states. */
   "batteryStoredKWh",
   "evStoredKWh",
@@ -97,6 +104,10 @@ export function simulate(
   const storesClippedSolar =
     dcBattery && household.solar !== null && household.solar.storesClippedSolar;
 
+  // Energy = power × time: kW × hours per step = kWh per step.
+  const importLimitStepKWh = household.grid.importKW * STEP_HOURS;
+  const exportLimitStepKWh = household.grid.exportKW * STEP_HOURS;
+
   const temperature = conditions.temperatureC;
   const irradiance = conditions.irradianceWm2;
   const {
@@ -104,6 +115,7 @@ export function simulate(
     solarGeneratedKWh,
     solarToBatteryKWh,
     solarClippedKWh,
+    solarCurtailedKWh,
     conversionLossKWh,
     baseLoadKWh,
     heatingKWh,
@@ -114,6 +126,7 @@ export function simulate(
     batteryDischargeKWh,
     gridImportKWh,
     gridExportKWh,
+    gridImportOverLimitKWh,
     batteryStoredKWh,
     evStoredKWh,
     hotWaterStoredKWh,
@@ -132,6 +145,8 @@ export function simulate(
     evChargerStepKWh: ev ? ev.maxStepKWh : 0,
     evNeededKWh: 0,
     evStepsUntilDeparture: 1 << 30,
+    gridImportLimitKWh: importLimitStepKWh,
+    gridExportLimitKWh: exportLimitStepKWh,
   };
   const out: Dispatch = {
     evChargeKWh: 0,
@@ -208,7 +223,7 @@ export function simulate(
 
     // 5. Update device state, keeping the strategy within each device's limits.
     // Charging comes from solar first, then the grid fills whatever room is left.
-    const evCharge = clamp(out.evChargeKWh, input.evMaxChargeKWh);
+    let evCharge = clamp(out.evChargeKWh, input.evMaxChargeKWh);
     const maxFromSolar = Math.min(input.batteryMaxChargeFromSolarKWh, solarAvailable);
     let fromSolar = clamp(out.batteryChargeFromSolarKWh, maxFromSolar);
     // Solar above the inverter's limit would be wasted, so an inverter that can store it
@@ -219,7 +234,6 @@ export function simulate(
     let solarToBattery = 0;
     let fromGrid: number;
     let discharge: number;
-    let loss: number;
     if (dcBattery) {
       // Solar into the battery skips the inverter: X kWh of AC-equivalent is X / efficiency of DC.
       solarToBattery = fromSolar / inverterEfficiency;
@@ -241,6 +255,45 @@ export function simulate(
             out.batteryDischargeKWh,
             Math.min(input.batteryMaxDischargeKWh, inverterStepKWh - solarAc),
           );
+    } else {
+      solarAc = solarAvailable;
+      fromGrid = clamp(out.batteryChargeFromGridKWh, input.batteryMaxChargeFromGridKWh - fromSolar);
+      const charging = fromSolar + fromGrid > 0;
+      discharge = charging ? 0 : clamp(out.batteryDischargeKWh, input.batteryMaxDischargeKWh);
+    }
+
+    // Keep within the grid connection. Grid import and export are whatever balances the
+    // step, so the engine meets the limits by cutting the flows that caused the excess.
+    // On the AC side, an AC-coupled battery's solar charge is just more AC drawn from the wiring.
+    const balance = () =>
+      solarAc + discharge - fixedLoad - evCharge - (dcBattery ? fromGrid : fromSolar + fromGrid);
+    let net = balance();
+    let curtailedAc = 0;
+    let importOverLimit = 0;
+    if (net > exportLimitStepKWh) {
+      // Too much export: the battery stops discharging into the grid, then solar is curtailed.
+      let excess = net - exportLimitStepKWh;
+      const lessDischarge = Math.min(excess, discharge);
+      discharge -= lessDischarge;
+      excess -= lessDischarge;
+      curtailedAc = Math.min(excess, solarAc);
+      solarAc -= curtailedAc;
+      net = balance();
+    } else if (-net > importLimitStepKWh) {
+      // Too much import: flexible loads give way, grid charging of the battery first, then the EV.
+      // Fixed loads are always met, so if they alone exceed the limit, the excess is recorded.
+      let excess = -net - importLimitStepKWh;
+      const lessFromGrid = Math.min(excess, fromGrid);
+      fromGrid -= lessFromGrid;
+      excess -= lessFromGrid;
+      const lessEv = Math.min(excess, evCharge);
+      evCharge -= lessEv;
+      importOverLimit = excess - lessEv;
+      net = balance();
+    }
+
+    let loss: number;
+    if (dcBattery) {
       const dischargeDc = discharge / inverterEfficiency;
       const fromGridDc = fromGrid * rectifierEfficiency;
       if (battery) battery.apply(solarToBattery + fromGridDc, dischargeDc);
@@ -250,24 +303,24 @@ export function simulate(
         (dischargeDc - discharge) +
         (fromGrid - fromGridDc);
     } else {
-      solarAc = solarAvailable;
-      fromGrid = clamp(out.batteryChargeFromGridKWh, input.batteryMaxChargeFromGridKWh - fromSolar);
-      const charging = fromSolar + fromGrid > 0;
-      discharge = charging ? 0 : clamp(out.batteryDischargeKWh, input.batteryMaxDischargeKWh);
       if (battery) battery.apply(fromSolar + fromGrid, discharge);
       loss = solarAc / inverterEfficiency - solarAc;
     }
-    // On the AC side, an AC-coupled battery's solar charge is just more AC drawn from the wiring.
     const batteryChargeAc = dcBattery ? fromGrid : fromSolar + fromGrid;
-    const clipped = Math.max(0, solarDc - solarToBattery - solarAc / inverterEfficiency);
+    // Curtailed solar is panel output the inverter never took, measured on the DC side like clipping.
+    const curtailed = curtailedAc / inverterEfficiency;
+    const clipped = Math.max(
+      0,
+      solarDc - solarToBattery - solarAc / inverterEfficiency - curtailed,
+    );
     if (ev) ev.apply(evCharge);
-    const net = solarAc + discharge - fixedLoad - evCharge - batteryChargeAc;
 
     // 6. Record.
     solarKWh[step] = solarAc;
     solarGeneratedKWh[step] = solarDc;
     solarToBatteryKWh[step] = solarToBattery;
     solarClippedKWh[step] = clipped;
+    solarCurtailedKWh[step] = curtailed;
     conversionLossKWh[step] = loss;
     baseLoadKWh[step] = base;
     heatingKWh[step] = heatingElectric;
@@ -278,6 +331,7 @@ export function simulate(
     batteryDischargeKWh[step] = discharge;
     gridImportKWh[step] = net < 0 ? -net : 0;
     gridExportKWh[step] = net > 0 ? net : 0;
+    gridImportOverLimitKWh[step] = importOverLimit;
     batteryStoredKWh[step] = battery ? battery.stateOfChargeKWh : 0;
     evStoredKWh[step] = ev ? ev.stateOfChargeKWh : 0;
     hotWaterStoredKWh[step] = tank ? tank.storedKWh : 0;

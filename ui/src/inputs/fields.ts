@@ -17,6 +17,7 @@ import type {
   BatteryParams,
   BuildingParams,
   ElectricVehicleParams,
+  GridConnectionParams,
   HeatPumpParams,
   HotWaterParams,
   SolarParams,
@@ -79,6 +80,11 @@ const percent = (label: string, min = 0, max = 1): PercentField => ({
 });
 const slot = (label: string): SlotField => ({ kind: "slot", label });
 const toggle = (label: string): ToggleField => ({ kind: "toggle", label });
+
+export const GRID_CONNECTION_FIELDS: FieldSpecs<GridConnectionParams> = {
+  importKW: numeric("Import limit (main fuse)", "kW", 1, 100),
+  exportKW: numeric("Export limit", "kW", 0, 100),
+};
 
 export const BASE_LOAD_FIELDS: FieldSpecs<BaseLoadParams> = {
   annualKWh: numeric("Annual use", "kWh", 0, 20_000),

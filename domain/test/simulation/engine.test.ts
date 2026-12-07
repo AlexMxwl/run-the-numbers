@@ -87,9 +87,34 @@ function ruleBreaks(
       fail("importing and exporting at once");
     }
 
-    // 2. Every kWh the panels make is used, stored, clipped or lost in the inverter.
+    // The grid connection's limits hold. Export never goes over; import only goes over to meet
+    // fixed loads, and then by exactly the amount recorded as over the limit.
+    const exportLimit = household.grid.exportKW * STEP_HOURS;
+    const importLimit = household.grid.importKW * STEP_HOURS;
+    const overLimit = record.gridImportOverLimitKWh[step]!;
+    if (record.gridExportKWh[step]! > exportLimit + TOLERANCE_KWH) fail("export over its limit");
+    if (
+      Math.abs(Math.max(0, record.gridImportKWh[step]! - importLimit) - overLimit) > TOLERANCE_KWH
+    )
+      fail("import over its limit not recorded");
+    if (overLimit > TOLERANCE_KWH) {
+      const fixedLoad =
+        record.baseLoadKWh[step]! + record.heatingKWh[step]! + record.hotWaterKWh[step]!;
+      if (charge > TOLERANCE_KWH && !dc) fail("charging the battery while over the import limit");
+      if (record.evChargeKWh[step]! > TOLERANCE_KWH)
+        fail("charging the EV while over the import limit");
+      if (fixedLoad < importLimit) fail("over the import limit with fixed load below it");
+    }
+    if (record.solarCurtailedKWh[step]! > TOLERANCE_KWH) {
+      if (record.gridExportKWh[step]! < exportLimit - TOLERANCE_KWH)
+        fail("curtailed solar below the export limit");
+      if (discharge > TOLERANCE_KWH) fail("curtailed solar while discharging the battery");
+    }
+
+    // 2. Every kWh the panels make is used, stored, clipped, curtailed or lost in the inverter.
     const solarInverterLoss = solarAc / inverterEfficiency - solarAc;
-    const solarAccounted = solarAc + solarToBattery + clipped + solarInverterLoss;
+    const curtailed = record.solarCurtailedKWh[step]!;
+    const solarAccounted = solarAc + solarToBattery + clipped + curtailed + solarInverterLoss;
     if (Math.abs(record.solarGeneratedKWh[step]! - solarAccounted) > TOLERANCE_KWH) {
       fail("solar does not balance");
     }
@@ -159,6 +184,11 @@ function ruleBreaks(
   return wrong;
 }
 
+/** A household on a weak grid connection, so both limits bind often. */
+function withTightGrid(household: HouseholdConfig): HouseholdConfig {
+  return { ...household, grid: { importKW: 3, exportKW: 0.5 } };
+}
+
 /** Every household to check: all device combinations with an AC battery, and those that can take a DC one. */
 function householdsToCheck(): [string, HouseholdConfig][] {
   const households: [string, HouseholdConfig][] = [];
@@ -168,6 +198,7 @@ function householdsToCheck(): [string, HouseholdConfig][] {
       const name = `${label(devices)}${devices.battery ? `, ${coupling}-coupled` : ""}`;
       const household = defaultHousehold(devices, coupling);
       households.push([name, household]);
+      households.push([`${name}, tight grid connection`, withTightGrid(household)]);
       if (devices.solar) households.push([`${name}, small inverter`, withSmallInverter(household)]);
       if (coupling === "dc") {
         households.push([
@@ -279,4 +310,62 @@ describe("battery coupling", () => {
       expect(DEFAULT_SOLAR.inverterEfficiency).toBeLessThan(1);
     });
   }
+});
+
+describe("grid connection", () => {
+  const sum = (series: Float32Array) => series.reduce((total, value) => total + value, 0);
+  const max = (series: Float32Array) => series.reduce((most, value) => Math.max(most, value), 0);
+  const withGrid = (household: HouseholdConfig, importKW: number, exportKW: number) => ({
+    ...household,
+    grid: { importKW, exportKW },
+  });
+  const solarOnly = defaultHousehold({
+    ...ALL_DEVICES,
+    battery: false,
+    heatPump: false,
+    ev: false,
+  });
+
+  it("curtails solar it may not export", () => {
+    const record = simulate(
+      withGrid(solarOnly, 20, 0.5),
+      conditions,
+      new SelfConsumptionStrategy(),
+    );
+    expect(sum(record.solarCurtailedKWh)).toBeGreaterThan(0);
+    expect(max(record.gridExportKWh)).toBeLessThanOrEqual(0.5 * STEP_HOURS + TOLERANCE_KWH);
+  });
+
+  it("exports nothing when export is not allowed", () => {
+    const record = simulate(withGrid(solarOnly, 20, 0), conditions, new SelfConsumptionStrategy());
+    expect(max(record.gridExportKWh)).toBe(0);
+  });
+
+  it("stores solar in the battery before curtailing it", () => {
+    const devices = { ...ALL_DEVICES, heatPump: false, ev: false };
+    const strategy = new SelfConsumptionStrategy();
+    const without = simulate(withGrid(solarOnly, 20, 0.5), conditions, strategy);
+    const withBattery = simulate(
+      withGrid(defaultHousehold(devices), 20, 0.5),
+      conditions,
+      new SelfConsumptionStrategy(),
+    );
+    expect(sum(withBattery.solarCurtailedKWh)).toBeLessThan(sum(without.solarCurtailedKWh));
+  });
+
+  it("holds back battery and EV charging from the grid at the import limit", () => {
+    const household = defaultHousehold(ALL_DEVICES);
+    const open = simulate(household, conditions, new TimeOfUseStrategy());
+    const tight = simulate(withGrid(household, 6, 3.68), conditions, new TimeOfUseStrategy());
+    expect(max(open.gridImportKWh)).toBeGreaterThan(6 * STEP_HOURS);
+    expect(sum(tight.evChargeKWh)).toBeLessThanOrEqual(sum(open.evChargeKWh) + TOLERANCE_KWH);
+    expect(sum(tight.gridImportOverLimitKWh)).toBe(0);
+  });
+
+  it("records import over the limit when fixed loads alone exceed it", () => {
+    const household = withGrid(defaultHousehold(ALL_DEVICES), 0.5, 3.68);
+    const record = simulate(household, conditions, new SelfConsumptionStrategy());
+    expect(sum(record.gridImportOverLimitKWh)).toBeGreaterThan(0);
+    expect(ruleBreaks(household, conditions, record)).toEqual([]);
+  });
 });
