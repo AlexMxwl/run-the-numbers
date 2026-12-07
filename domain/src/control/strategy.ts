@@ -15,7 +15,7 @@ export interface DispatchInput {
    * the inverter can put out: the extra can only go into the battery.
    */
   solarKWh: number;
-  /** Demand that must be met this step: base load plus heat pump. */
+  /** Demand that must be met this step: appliance load plus heat pump. */
   fixedLoadKWh: number;
   /** Most solar (on the same scale as solarKWh) the battery can take (0 if there is none). */
   batteryMaxChargeFromSolarKWh: number;

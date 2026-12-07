@@ -1,4 +1,4 @@
-import type { BaseLoadParams } from "./devices/base-load.ts";
+import type { ApplianceLoadParams } from "./devices/appliance-load.ts";
 import type { BatteryCoupling, BatteryParams } from "./devices/battery.ts";
 import type { BuildingParams } from "./devices/building.ts";
 import type { ElectricVehicleParams } from "./devices/electric-vehicle.ts";
@@ -19,7 +19,7 @@ export interface HeatingParams {
  * come from outside the electricity system and are not modelled yet.
  */
 export interface HouseholdConfig {
-  readonly baseLoad: BaseLoadParams;
+  readonly applianceLoad: ApplianceLoadParams;
   readonly solar: SolarParams | null;
   readonly battery: BatteryParams | null;
   readonly heating: HeatingParams | null;
@@ -32,7 +32,7 @@ export interface HouseholdConfig {
  * easy to see and change.
  */
 
-export const DEFAULT_BASE_LOAD: BaseLoadParams = {
+export const DEFAULT_APPLIANCE_LOAD: ApplianceLoadParams = {
   annualKWh: 2_700,
   seasonalSwing: 0.15,
 };
@@ -133,7 +133,7 @@ export function defaultHousehold(
 ): HouseholdConfig {
   const battery = batteryCoupling === "dc" ? DEFAULT_DC_BATTERY : DEFAULT_BATTERY;
   return {
-    baseLoad: DEFAULT_BASE_LOAD,
+    applianceLoad: DEFAULT_APPLIANCE_LOAD,
     solar: devices.solar ? DEFAULT_SOLAR : null,
     battery: devices.battery ? battery : null,
     heating: devices.heatPump ? DEFAULT_HEATING : null,

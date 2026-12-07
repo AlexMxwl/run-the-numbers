@@ -13,7 +13,7 @@ import type {
   TimeOfUseTariffParams,
 } from "@rtn/api";
 import type {
-  BaseLoadParams,
+  ApplianceLoadParams,
   BatteryParams,
   BuildingParams,
   ElectricVehicleParams,
@@ -80,7 +80,7 @@ const percent = (label: string, min = 0, max = 1): PercentField => ({
 const slot = (label: string): SlotField => ({ kind: "slot", label });
 const toggle = (label: string): ToggleField => ({ kind: "toggle", label });
 
-export const BASE_LOAD_FIELDS: FieldSpecs<BaseLoadParams> = {
+export const APPLIANCE_LOAD_FIELDS: FieldSpecs<ApplianceLoadParams> = {
   annualKWh: numeric("Annual use", "kWh", 0, 20_000),
   seasonalSwing: percent("Winter rise and summer fall"),
 };
@@ -164,14 +164,14 @@ export const WEATHER_FIELDS: FieldSpecs<WeatherInputs> = {
 };
 
 export const CARBON_FIELDS: FieldSpecs<CarbonParams> = {
-  meanGPerKWh: numeric("Annual mean", "gCO2/kWh", 0, 1_000),
-  seasonalSwingGPerKWh: numeric("Winter rise and summer fall", "gCO2/kWh", 0, 500),
-  eveningPeakGPerKWh: numeric("Extra at the evening peak", "gCO2/kWh", 0, 500),
-  solarReductionGPerKWh: numeric("Cut per kW/m² of sunshine", "gCO2/kWh", 0, 500),
-  windReductionGPerKWh: numeric("Cut on the windiest days", "gCO2/kWh", 0, 500),
+  meanGPerKWh: numeric("Annual mean", "gCO2e/kWh", 0, 1_000),
+  seasonalSwingGPerKWh: numeric("Winter rise and summer fall", "gCO2e/kWh", 0, 500),
+  eveningPeakGPerKWh: numeric("Extra at the evening peak", "gCO2e/kWh", 0, 500),
+  solarReductionGPerKWh: numeric("Cut per kW/m² of sunshine", "gCO2e/kWh", 0, 500),
+  windReductionGPerKWh: numeric("Cut on the windiest days", "gCO2e/kWh", 0, 500),
   windSpellDays: numeric("Windy or calm spell length", "days", 0.5, 30),
-  minGPerKWh: numeric("Lowest", "gCO2/kWh", 0, 1_000),
-  maxGPerKWh: numeric("Highest", "gCO2/kWh", 0, 2_000),
+  minGPerKWh: numeric("Lowest", "gCO2e/kWh", 0, 1_000),
+  maxGPerKWh: numeric("Highest", "gCO2e/kWh", 0, 2_000),
 };
 
 export const FLAT_TARIFF_FIELDS: FieldSpecs<FlatTariffParams> = {

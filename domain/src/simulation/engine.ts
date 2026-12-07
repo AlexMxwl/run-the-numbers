@@ -1,7 +1,7 @@
 import type { ControlStrategy, Dispatch, DispatchInput } from "#src/control/strategy.ts";
 import type { Conditions } from "#src/shared/conditions.ts";
 import { STEPS_PER_DAY } from "#src/shared/time.ts";
-import { BaseLoad } from "./devices/base-load.ts";
+import { ApplianceLoad } from "./devices/appliance-load.ts";
 import { Battery } from "./devices/battery.ts";
 import { Building } from "./devices/building.ts";
 import { ElectricVehicle } from "./devices/electric-vehicle.ts";
@@ -22,7 +22,7 @@ export const CHANNELS = [
   "solarClippedKWh",
   /** Energy lost turning DC into AC, or AC into DC, in the solar or hybrid inverter. */
   "conversionLossKWh",
-  "baseLoadKWh",
+  "applianceLoadKWh",
   /** Heat pump electricity for space heating. */
   "heatingKWh",
   /** Heat pump electricity for hot water: required reheating plus any early top-up. */
@@ -78,7 +78,7 @@ export function simulate(
   const steps = conditions.steps;
   const year = conditions.year;
 
-  const baseLoad = new BaseLoad(household.baseLoad, year, steps).perStepKWh;
+  const applianceLoad = new ApplianceLoad(household.applianceLoad, year, steps).perStepKWh;
   const solar = household.solar ? new SolarArray(household.solar) : null;
   const battery = household.battery ? new Battery(household.battery) : null;
   const heatPump = household.heating ? new HeatPump(household.heating.heatPump) : null;
@@ -107,7 +107,7 @@ export function simulate(
     solarToBatteryKWh,
     solarClippedKWh,
     conversionLossKWh,
-    baseLoadKWh,
+    applianceLoadKWh,
     heatingKWh,
     hotWaterKWh,
     legionellaKWh,
@@ -164,7 +164,7 @@ export function simulate(
     const solarAvailable = storesClippedSolar ? solarAsAc : Math.min(solarAsAc, inverterStepKWh);
 
     // 3. Demand. The heat pump serves hot water first, then space heating with what capacity is left.
-    const base = baseLoad[step]!;
+    const appliance = applianceLoad[step]!;
     let heatingElectric = 0;
     let hotWaterElectric = 0;
     let heatDelivered = 0;
@@ -178,7 +178,7 @@ export function simulate(
       // time spent reheating the tank and heating the building adds up to no more than the step.
       const hotWaterHeat = tank.heatWantedKWh(heatPump.maxStepKWh, step);
       const spaceHeat = Math.min(
-        building.heatWantedKWh(slot, outdoorC, base),
+        building.heatWantedKWh(slot, outdoorC, appliance),
         heatPump.maxStepKWh - hotWaterHeat,
       );
       hotWaterCop = heatPump.hotWaterCop(outdoorC);
@@ -187,7 +187,7 @@ export function simulate(
       heatDelivered = hotWaterHeat + spaceHeat;
       heatPumpSpareKWh = Math.max(0, heatPump.maxStepKWh - heatDelivered);
       tank.apply(hotWaterHeat);
-      building.apply(spaceHeat, outdoorC, base);
+      building.apply(spaceHeat, outdoorC, appliance);
     }
     // A legionella cycle that is running, or must start now to finish in time, is not the
     // strategy's choice, so it counts as fixed load.
@@ -196,7 +196,7 @@ export function simulate(
       ? Math.min(tank.immersionStepKWh, tank.legionellaRemainingKWh())
       : 0;
     const fixedLoad =
-      base + heatingElectric + hotWaterElectric + (legionellaForced ? legionellaStepKWh : 0);
+      appliance + heatingElectric + hotWaterElectric + (legionellaForced ? legionellaStepKWh : 0);
     if (ev) ev.advance(step);
 
     // 4. Control decides the flexible flows.
@@ -324,7 +324,7 @@ export function simulate(
     solarToBatteryKWh[step] = solarToBattery;
     solarClippedKWh[step] = clipped;
     conversionLossKWh[step] = loss;
-    baseLoadKWh[step] = base;
+    applianceLoadKWh[step] = appliance;
     heatingKWh[step] = heatingElectric;
     hotWaterKWh[step] = hotWaterElectric + hotWaterTopUp;
     heatDeliveredKWh[step] = heatDelivered + hotWaterTopUp * hotWaterCop;
