@@ -31,6 +31,12 @@ export interface DispatchInput {
   evNeededKWh: number;
   /** Steps until the EV next leaves. */
   evStepsUntilDeparture: number;
+  /**
+   * Most the home can import from, and export to, the grid this step. The engine keeps
+   * within them whatever the strategy decides, by cutting flexible flows and curtailing solar.
+   */
+  gridImportLimitKWh: number;
+  gridExportLimitKWh: number;
 }
 
 /**

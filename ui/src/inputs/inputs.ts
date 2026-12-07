@@ -23,6 +23,7 @@ import {
   DEFAULT_BATTERY,
   DEFAULT_DC_BATTERY,
   DEFAULT_EV,
+  DEFAULT_GRID_CONNECTION,
   DEFAULT_HEATING,
   DEFAULT_SOLAR,
   type ApplianceLoadParams,
@@ -31,6 +32,7 @@ import {
   type BuildingParams,
   type DeviceSelection,
   type ElectricVehicleParams,
+  type GridConnectionParams,
   type HeatPumpParams,
   type HotWaterParams,
   type HouseholdConfig,
@@ -54,6 +56,7 @@ export type WeatherInputs = Omit<WeatherParams, "latitudeDeg" | "longitudeDeg" |
 export interface Inputs {
   readonly devices: DeviceSelection;
   readonly batteryCoupling: BatteryCoupling;
+  readonly grid: GridConnectionParams;
   readonly applianceLoad: ApplianceLoadParams;
   readonly solar: SolarParams;
   /** The battery's coupling lives in batteryCoupling; this field's own copy is ignored. */
@@ -80,6 +83,7 @@ export function defaultInputs(): Inputs {
   return {
     devices: { solar: true, battery: true, heatPump: false, ev: false },
     batteryCoupling: "ac",
+    grid: DEFAULT_GRID_CONNECTION,
     applianceLoad: DEFAULT_APPLIANCE_LOAD,
     solar: DEFAULT_SOLAR,
     battery: DEFAULT_BATTERY,
@@ -124,6 +128,7 @@ export function problems(inputs: Inputs): string[] {
 export function toHousehold(inputs: Inputs): HouseholdConfig {
   const { devices } = inputs;
   return {
+    grid: inputs.grid,
     applianceLoad: inputs.applianceLoad,
     solar: devices.solar ? inputs.solar : null,
     battery: devices.battery ? { ...inputs.battery, coupling: inputs.batteryCoupling } : null,

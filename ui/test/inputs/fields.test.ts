@@ -6,6 +6,7 @@ import {
   CARBON_FIELDS,
   DYNAMIC_TARIFF_FIELDS,
   EV_FIELDS,
+  GRID_CONNECTION_FIELDS,
   type FieldSpec,
   FLAT_TARIFF_FIELDS,
   HEAT_PUMP_FIELDS,
@@ -20,6 +21,7 @@ import { defaultInputs } from "#src/inputs/inputs.ts";
 
 const inputs = defaultInputs();
 const GROUPS: [string, object, Record<string, FieldSpec>][] = [
+  ["grid connection", inputs.grid, GRID_CONNECTION_FIELDS],
   ["appliance load", inputs.applianceLoad, APPLIANCE_LOAD_FIELDS],
   ["solar", inputs.solar, SOLAR_FIELDS],
   ["battery", inputs.battery, BATTERY_FIELDS],

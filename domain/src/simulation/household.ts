@@ -14,11 +14,25 @@ export interface HeatingParams {
 }
 
 /**
+ * The home's connection to the grid. Import is limited by the supply's main fuse; export by
+ * what the network operator allows (in Great Britain, 3.68 kW on a single phase without
+ * prior approval, under Engineering Recommendation G98), often enforced by the inverter.
+ * The two limits are usually different.
+ */
+export interface GridConnectionParams {
+  /** Most power the home can draw from the grid, kW. */
+  readonly importKW: number;
+  /** Most power the home may send to the grid, kW. 0 means no export is allowed. */
+  readonly exportKW: number;
+}
+
+/**
  * Everything that describes one household's energy system. A device set to
  * null is not installed. Without a heat pump, space heating and hot water
  * come from outside the electricity system and are not modelled yet.
  */
 export interface HouseholdConfig {
+  readonly grid: GridConnectionParams;
   readonly applianceLoad: ApplianceLoadParams;
   readonly solar: SolarParams | null;
   readonly battery: BatteryParams | null;
@@ -31,6 +45,12 @@ export interface HouseholdConfig {
  * a typical UK home, not a sourced value. They live in one place so they are
  * easy to see and change.
  */
+
+/** An 80 A single-phase supply (80 A × 230 V) with the G98 export limit (16 A × 230 V). */
+export const DEFAULT_GRID_CONNECTION: GridConnectionParams = {
+  importKW: 18.4,
+  exportKW: 3.68,
+};
 
 export const DEFAULT_APPLIANCE_LOAD: ApplianceLoadParams = {
   annualKWh: 2_700,
@@ -130,6 +150,7 @@ export function defaultHousehold(
 ): HouseholdConfig {
   const battery = batteryCoupling === "dc" ? DEFAULT_DC_BATTERY : DEFAULT_BATTERY;
   return {
+    grid: DEFAULT_GRID_CONNECTION,
     applianceLoad: DEFAULT_APPLIANCE_LOAD,
     solar: devices.solar ? DEFAULT_SOLAR : null,
     battery: devices.battery ? battery : null,
