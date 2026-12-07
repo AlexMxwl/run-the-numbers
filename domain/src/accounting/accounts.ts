@@ -12,6 +12,8 @@ export interface PeriodTotals {
   baseLoadKWh: number;
   heatingKWh: number;
   hotWaterKWh: number;
+  /** Immersion heater electricity for legionella cycles. */
+  legionellaKWh: number;
   evKWh: number;
   importCostPence: number;
   exportCreditPence: number;
@@ -37,6 +39,7 @@ function emptyTotals(): PeriodTotals {
     baseLoadKWh: 0,
     heatingKWh: 0,
     hotWaterKWh: 0,
+    legionellaKWh: 0,
     evKWh: 0,
     importCostPence: 0,
     exportCreditPence: 0,
@@ -71,6 +74,7 @@ export function account(record: SimulationRecord, conditions: Conditions): Accou
     month.baseLoadKWh += record.baseLoadKWh[step]!;
     month.heatingKWh += record.heatingKWh[step]!;
     month.hotWaterKWh += record.hotWaterKWh[step]!;
+    month.legionellaKWh += record.legionellaKWh[step]!;
     month.evKWh += record.evChargeKWh[step]!;
     month.importCostPence += imported * importPrice[step]!;
     month.exportCreditPence += exported * exportPrice[step]!;

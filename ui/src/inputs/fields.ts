@@ -128,6 +128,9 @@ export const HOT_WATER_FIELDS: FieldSpecs<HotWaterParams> = {
   dailyUseKWh: numeric("Hot water used per day", "kWh", 0, 30),
   standingLossKWhPerDay: numeric("Cylinder heat loss per day", "kWh", 0, 5),
   reheatBelowFraction: percent("Reheat below", 0.1, 0.95),
+  legionellaTemperatureC: numeric("Legionella cycle temperature", "°C", 50, 75),
+  legionellaIntervalDays: numeric("Days between legionella cycles (0 for none)", "days", 0, 60),
+  immersionKW: numeric("Immersion heater power", "kW", 0, 6),
 };
 
 export const EV_FIELDS: FieldSpecs<ElectricVehicleParams> = {

@@ -25,8 +25,10 @@ export const CHANNELS = [
   "baseLoadKWh",
   /** Heat pump electricity for space heating. */
   "heatingKWh",
-  /** Heat pump electricity for hot water. */
+  /** Heat pump electricity for hot water: required reheating plus any early top-up. */
   "hotWaterKWh",
+  /** Immersion heater electricity for legionella cycles. */
+  "legionellaKWh",
   /** Heat delivered by the heat pump, space heating plus hot water. */
   "heatDeliveredKWh",
   "evChargeKWh",
@@ -108,6 +110,7 @@ export function simulate(
     baseLoadKWh,
     heatingKWh,
     hotWaterKWh,
+    legionellaKWh,
     heatDeliveredKWh,
     evChargeKWh,
     batteryChargeKWh,
@@ -132,12 +135,18 @@ export function simulate(
     evChargerStepKWh: ev ? ev.maxStepKWh : 0,
     evNeededKWh: 0,
     evStepsUntilDeparture: 1 << 30,
+    hotWaterMaxChargeKWh: 0,
+    legionellaDue: false,
+    legionellaStepKWh: 0,
+    legionellaStepsUntilDue: 1 << 30,
   };
   const out: Dispatch = {
     evChargeKWh: 0,
     batteryChargeFromSolarKWh: 0,
     batteryChargeFromGridKWh: 0,
     batteryDischargeKWh: 0,
+    hotWaterChargeKWh: 0,
+    runLegionella: false,
   };
   strategy.prepare(conditions);
 
@@ -159,20 +168,35 @@ export function simulate(
     let heatingElectric = 0;
     let hotWaterElectric = 0;
     let heatDelivered = 0;
+    // What is left of the heat pump's output after required reheating and space heating,
+    // and the COP for hot water: together they bound an early top-up of the tank.
+    let heatPumpSpareKWh = 0;
+    let hotWaterCop = 1;
     if (heatPump && building && tank) {
       tank.draw(slot);
-      const hotWaterHeat = tank.heatWantedKWh(heatPump.maxStepKWh);
+      // The heat pump serves one circuit at a time, hot water first: within the step, the
+      // time spent reheating the tank and heating the building adds up to no more than the step.
+      const hotWaterHeat = tank.heatWantedKWh(heatPump.maxStepKWh, step);
       const spaceHeat = Math.min(
         building.heatWantedKWh(slot, outdoorC, base),
         heatPump.maxStepKWh - hotWaterHeat,
       );
-      hotWaterElectric = hotWaterHeat / heatPump.hotWaterCop(outdoorC);
+      hotWaterCop = heatPump.hotWaterCop(outdoorC);
+      hotWaterElectric = hotWaterHeat / hotWaterCop;
       heatingElectric = spaceHeat / heatPump.spaceCop(outdoorC);
       heatDelivered = hotWaterHeat + spaceHeat;
+      heatPumpSpareKWh = Math.max(0, heatPump.maxStepKWh - heatDelivered);
       tank.apply(hotWaterHeat);
       building.apply(spaceHeat, outdoorC, base);
     }
-    const fixedLoad = base + heatingElectric + hotWaterElectric;
+    // A legionella cycle that is running, or must start now to finish in time, is not the
+    // strategy's choice, so it counts as fixed load.
+    const legionellaForced = tank !== null && tank.legionellaMustRun(step);
+    const legionellaStepKWh = tank
+      ? Math.min(tank.immersionStepKWh, tank.legionellaRemainingKWh())
+      : 0;
+    const fixedLoad =
+      base + heatingElectric + hotWaterElectric + (legionellaForced ? legionellaStepKWh : 0);
     if (ev) ev.advance(step);
 
     // 4. Control decides the flexible flows.
@@ -204,6 +228,15 @@ export function simulate(
     input.evMaxChargeKWh = ev ? ev.maxChargeKWh() : 0;
     input.evNeededKWh = ev ? ev.neededKWh() : 0;
     input.evStepsUntilDeparture = ev ? ev.stepsUntilDeparture : 1 << 30;
+    input.hotWaterMaxChargeKWh = tank
+      ? Math.min(heatPumpSpareKWh, tank.roomKWh()) / hotWaterCop
+      : 0;
+    // A strategy may only start the cycle once the heat pump has filled the tank to its setpoint.
+    input.legionellaDue =
+      tank !== null && !legionellaForced && tank.legionellaDue(step) && tank.isFull();
+    input.legionellaStepKWh = legionellaStepKWh;
+    input.legionellaStepsUntilDue =
+      tank && Number.isFinite(tank.legionellaDueStep) ? tank.legionellaDueStep - step : 1 << 30;
     strategy.dispatch(input, out);
 
     // 5. Update device state, keeping the strategy within each device's limits.
@@ -261,7 +294,29 @@ export function simulate(
     const batteryChargeAc = dcBattery ? fromGrid : fromSolar + fromGrid;
     const clipped = Math.max(0, solarDc - solarToBattery - solarAc / inverterEfficiency);
     if (ev) ev.apply(evCharge);
-    const net = solarAc + discharge - fixedLoad - evCharge - batteryChargeAc;
+    // Hot water: any legionella cycle on the immersion heater, then an early top-up by the
+    // heat pump into whatever room is left.
+    let legionella = 0;
+    let hotWaterTopUp = 0;
+    if (tank) {
+      if (legionellaForced || (out.runLegionella && input.legionellaDue))
+        legionella = tank.runLegionella(step);
+      hotWaterTopUp = clamp(
+        out.hotWaterChargeKWh,
+        Math.min(input.hotWaterMaxChargeKWh, tank.roomKWh() / hotWaterCop),
+      );
+      tank.apply(hotWaterTopUp * hotWaterCop);
+    }
+    // fixedLoad already holds a forced legionella step; add only what the cycle used beyond it.
+    const legionellaBeyondFixed = legionella - (legionellaForced ? legionellaStepKWh : 0);
+    const net =
+      solarAc +
+      discharge -
+      fixedLoad -
+      evCharge -
+      batteryChargeAc -
+      hotWaterTopUp -
+      legionellaBeyondFixed;
 
     // 6. Record.
     solarKWh[step] = solarAc;
@@ -271,8 +326,9 @@ export function simulate(
     conversionLossKWh[step] = loss;
     baseLoadKWh[step] = base;
     heatingKWh[step] = heatingElectric;
-    hotWaterKWh[step] = hotWaterElectric;
-    heatDeliveredKWh[step] = heatDelivered;
+    hotWaterKWh[step] = hotWaterElectric + hotWaterTopUp;
+    heatDeliveredKWh[step] = heatDelivered + hotWaterTopUp * hotWaterCop;
+    legionellaKWh[step] = legionella;
     evChargeKWh[step] = evCharge;
     batteryChargeKWh[step] = batteryChargeAc;
     batteryDischargeKWh[step] = discharge;

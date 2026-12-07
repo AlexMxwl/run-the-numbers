@@ -98,6 +98,9 @@ export const DEFAULT_HEATING: HeatingParams = {
     dailyUseKWh: 4, // about 2.4 people
     standingLossKWhPerDay: 1.5,
     reheatBelowFraction: 0.6,
+    legionellaTemperatureC: 60,
+    legionellaIntervalDays: 7,
+    immersionKW: 3,
   },
 };
 

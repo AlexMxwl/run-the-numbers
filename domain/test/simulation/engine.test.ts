@@ -4,7 +4,7 @@ import { SelfConsumptionStrategy } from "#src/control/self-consumption.ts";
 import type { ControlStrategy } from "#src/control/strategy.ts";
 import { TimeOfUseStrategy } from "#src/control/time-of-use.ts";
 import type { Conditions } from "#src/shared/conditions.ts";
-import { STEP_HOURS } from "#src/shared/time.ts";
+import { STEP_HOURS, STEPS_PER_DAY } from "#src/shared/time.ts";
 import type { BatteryCoupling } from "#src/simulation/devices/battery.ts";
 import { CHANNELS, type SimulationRecord, createRecord, simulate } from "#src/simulation/engine.ts";
 import {
@@ -79,6 +79,7 @@ function ruleBreaks(
       record.baseLoadKWh[step]! +
       record.heatingKWh[step]! +
       record.hotWaterKWh[step]! +
+      record.legionellaKWh[step]! +
       record.evChargeKWh[step]! +
       charge +
       record.gridExportKWh[step]!;
@@ -146,6 +147,18 @@ function ruleBreaks(
       fail("battery flows without a battery");
     }
     if (!dc && solarToBattery > 0) fail("solar sent straight to a battery that is not DC-coupled");
+
+    if (household.heating) {
+      // One circuit at a time: the heat pump's heat over the step never exceeds its output.
+      const maxHeat = household.heating.heatPump.maxThermalKW * STEP_HOURS;
+      if (record.heatDeliveredKWh[step]! > maxHeat + TOLERANCE_KWH)
+        fail("heat pump over its output");
+      const immersionStep = household.heating.hotWater.immersionKW * STEP_HOURS;
+      if (record.legionellaKWh[step]! > immersionStep + TOLERANCE_KWH)
+        fail("immersion heater over its power");
+    } else if (record.hotWaterKWh[step]! > 0 || record.legionellaKWh[step]! > 0) {
+      fail("hot water heating without a heat pump");
+    }
 
     if (ev) {
       const evStoredKWh = record.evStoredKWh[step]!;
@@ -279,4 +292,61 @@ describe("battery coupling", () => {
       expect(DEFAULT_SOLAR.inverterEfficiency).toBeLessThan(1);
     });
   }
+});
+
+describe("hot water", () => {
+  const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+  const KWH_PER_LITRE_K = 4.186 / 3600;
+  const household = defaultHousehold(ALL_DEVICES);
+  const tank = household.heating!.hotWater;
+  const capacityKWh = tank.volumeLitres * KWH_PER_LITRE_K * (tank.setpointC - tank.coldWaterC);
+  const boostKWh =
+    tank.volumeLitres * KWH_PER_LITRE_K * (tank.legionellaTemperatureC - tank.setpointC);
+  const intervalSteps = tank.legionellaIntervalDays * STEPS_PER_DAY;
+
+  for (const [yearName, conditions] of Object.entries(TEST_YEARS)) {
+    for (const makeStrategy of strategies) {
+      const strategy = makeStrategy();
+      it(`completes a legionella cycle at least once every interval: ${yearName} year, ${strategy.name}`, () => {
+        const record = simulate(household, conditions, strategy);
+        // A cycle ends when the whole cylinder reaches the legionella temperature.
+        const ends: number[] = [];
+        for (let step = 0; step < conditions.steps; step++) {
+          const atTemperature =
+            record.hotWaterStoredKWh[step]! >= capacityKWh + boostKWh - TOLERANCE_KWH;
+          if (atTemperature && record.legionellaKWh[step]! > 0) ends.push(step);
+        }
+        const gaps = ends.map((end, i) => end - (i === 0 ? -1 : ends[i - 1]!));
+        expect(ends.length).toBeGreaterThanOrEqual(Math.floor(conditions.steps / intervalSteps));
+        expect(Math.max(...gaps)).toBeLessThanOrEqual(intervalSteps);
+      });
+    }
+  }
+
+  it("moves hot water heating into cheap hours under time of use", () => {
+    const noSolar = defaultHousehold({ ...ALL_DEVICES, solar: false, battery: false, ev: false });
+    const conditions = TEST_YEARS.smooth;
+    const pricePaid = (record: SimulationRecord) => {
+      const energy: number[] = [];
+      const cost: number[] = [];
+      for (let step = 0; step < conditions.steps; step++) {
+        const kWh = record.hotWaterKWh[step]! + record.legionellaKWh[step]!;
+        energy.push(kWh);
+        cost.push(kWh * conditions.importPencePerKWh[step]!);
+      }
+      return sum(cost) / sum(energy);
+    };
+    const selfConsumption = simulate(noSolar, conditions, new SelfConsumptionStrategy());
+    const timeOfUse = simulate(noSolar, conditions, new TimeOfUseStrategy());
+    expect(pricePaid(timeOfUse)).toBeLessThan(0.9 * pricePaid(selfConsumption));
+  });
+
+  it("tops up the tank with spare solar under self-consumption", () => {
+    const record = simulate(household, TEST_YEARS.smooth, new SelfConsumptionStrategy());
+    let solarTopUps = 0;
+    for (let step = 0; step < TEST_YEARS.smooth.steps; step++) {
+      if (record.hotWaterKWh[step]! > 0 && record.gridImportKWh[step]! === 0) solarTopUps++;
+    }
+    expect(solarTopUps).toBeGreaterThan(0);
+  });
 });

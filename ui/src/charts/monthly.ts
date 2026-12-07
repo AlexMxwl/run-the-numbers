@@ -45,7 +45,7 @@ export function energyByMonth(accounts: Accounts): EnergyRow[] {
     month: MONTH_NAMES[monthIndex]!,
     baseLoad: totals.baseLoadKWh,
     heating: totals.heatingKWh,
-    hotWater: totals.hotWaterKWh,
+    hotWater: totals.hotWaterKWh + totals.legionellaKWh,
     ev: totals.evKWh,
     solarSelfUsed: totals.selfConsumedSolarKWh,
     solarExported: totals.gridExportKWh,

@@ -42,7 +42,12 @@ const SOLAR: Series<EnergyRow>[] = [
 export function EnergyChart({ accounts }: { readonly accounts: Accounts }) {
   const rows = energyByMonth(accounts);
   const { annual } = accounts;
-  const usedKWh = annual.baseLoadKWh + annual.heatingKWh + annual.hotWaterKWh + annual.evKWh;
+  const usedKWh =
+    annual.baseLoadKWh +
+    annual.heatingKWh +
+    annual.hotWaterKWh +
+    annual.legionellaKWh +
+    annual.evKWh;
   const present = (series: Series<EnergyRow>) => rows.some((row) => row[series.key] !== 0);
   const use = USE.filter(present);
   const solar = SOLAR.filter(present);

@@ -31,6 +31,18 @@ export interface DispatchInput {
   evNeededKWh: number;
   /** Steps until the EV next leaves. */
   evStepsUntilDeparture: number;
+  /**
+   * Most electricity the heat pump can use this step to top up the hot water tank early,
+   * before it falls low enough to need reheating (0 without a heat pump, or if the tank is
+   * full or the heat pump is busy). Required reheating is already in fixedLoadKWh.
+   */
+  hotWaterMaxChargeKWh: number;
+  /** True when a legionella cycle may be run: in the last day before it is due. */
+  legionellaDue: boolean;
+  /** Electricity the immersion heater would use this step if the legionella cycle ran. */
+  legionellaStepKWh: number;
+  /** Steps until the legionella cycle must have finished (a large number if none is due). */
+  legionellaStepsUntilDue: number;
 }
 
 /**
@@ -44,6 +56,13 @@ export interface Dispatch {
   batteryChargeFromSolarKWh: number;
   batteryChargeFromGridKWh: number;
   batteryDischargeKWh: number;
+  /** Electricity the heat pump uses to top up the hot water tank early. */
+  hotWaterChargeKWh: number;
+  /**
+   * Run the legionella cycle this step. Only acted on while one is due; once started, it runs
+   * to the end. If a strategy leaves it too late, the engine starts it in time to finish.
+   */
+  runLegionella: boolean;
 }
 
 /** A set of rules that decides how flexible devices run in each step. */

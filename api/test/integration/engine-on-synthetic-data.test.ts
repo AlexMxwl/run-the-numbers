@@ -73,6 +73,7 @@ function ruleBreaks(
       record.baseLoadKWh[step]! +
       record.heatingKWh[step]! +
       record.hotWaterKWh[step]! +
+      record.legionellaKWh[step]! +
       record.evChargeKWh[step]! +
       record.batteryChargeKWh[step]! +
       record.gridExportKWh[step]!;
