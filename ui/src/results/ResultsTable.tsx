@@ -30,7 +30,7 @@ export function ResultsTable({ runs, selectedId, onSelect }: ResultsTableProps) 
             Solar, kWh
           </th>
           <th scope="col" className="number">
-            Carbon, kgCO2
+            Carbon, kgCO2e
           </th>
           <th scope="col" className="number">
             Engine time

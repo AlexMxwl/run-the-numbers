@@ -28,4 +28,16 @@ describe("battery", () => {
     }
     expect(delivered).toBeCloseTo(2 * 0.9, 6);
   });
+
+  it("reports the energy it loses, so a full round trip loses what it does not return", () => {
+    const battery = new Battery(DEFAULT_BATTERY);
+    let lost = battery.apply(2, 0);
+    let delivered = 0;
+    while (battery.maxDischargeKWh() > 0) {
+      const out = battery.maxDischargeKWh();
+      lost += battery.apply(0, out);
+      delivered += out;
+    }
+    expect(lost).toBeCloseTo(2 - delivered, 6);
+  });
 });

@@ -1,4 +1,4 @@
-import type { BaseLoadParams } from "./devices/base-load.ts";
+import type { ApplianceLoadParams } from "./devices/appliance-load.ts";
 import type { BatteryCoupling, BatteryParams } from "./devices/battery.ts";
 import type { BuildingParams } from "./devices/building.ts";
 import type { ElectricVehicleParams } from "./devices/electric-vehicle.ts";
@@ -14,12 +14,26 @@ export interface HeatingParams {
 }
 
 /**
+ * The home's connection to the grid. Import is limited by the supply's main fuse; export by
+ * what the network operator allows (in Great Britain, 3.68 kW on a single phase without
+ * prior approval, under Engineering Recommendation G98), often enforced by the inverter.
+ * The two limits are usually different.
+ */
+export interface GridConnectionParams {
+  /** Most power the home can draw from the grid, kW. */
+  readonly importKW: number;
+  /** Most power the home may send to the grid, kW. 0 means no export is allowed. */
+  readonly exportKW: number;
+}
+
+/**
  * Everything that describes one household's energy system. A device set to
  * null is not installed. Without a heat pump, space heating and hot water
  * come from outside the electricity system and are not modelled yet.
  */
 export interface HouseholdConfig {
-  readonly baseLoad: BaseLoadParams;
+  readonly grid: GridConnectionParams;
+  readonly applianceLoad: ApplianceLoadParams;
   readonly solar: SolarParams | null;
   readonly battery: BatteryParams | null;
   readonly heating: HeatingParams | null;
@@ -32,7 +46,13 @@ export interface HouseholdConfig {
  * easy to see and change.
  */
 
-export const DEFAULT_BASE_LOAD: BaseLoadParams = {
+/** An 80 A single-phase supply (80 A × 230 V) with the G98 export limit (16 A × 230 V). */
+export const DEFAULT_GRID_CONNECTION: GridConnectionParams = {
+  importKW: 18.4,
+  exportKW: 3.68,
+};
+
+export const DEFAULT_APPLIANCE_LOAD: ApplianceLoadParams = {
   annualKWh: 2_700,
   seasonalSwing: 0.15,
 };
@@ -98,6 +118,9 @@ export const DEFAULT_HEATING: HeatingParams = {
     dailyUseKWh: 4, // about 2.4 people
     standingLossKWhPerDay: 1.5,
     reheatBelowFraction: 0.6,
+    legionellaTemperatureC: 60,
+    legionellaIntervalDays: 7,
+    immersionKW: 3,
   },
 };
 
@@ -130,7 +153,8 @@ export function defaultHousehold(
 ): HouseholdConfig {
   const battery = batteryCoupling === "dc" ? DEFAULT_DC_BATTERY : DEFAULT_BATTERY;
   return {
-    baseLoad: DEFAULT_BASE_LOAD,
+    grid: DEFAULT_GRID_CONNECTION,
+    applianceLoad: DEFAULT_APPLIANCE_LOAD,
     solar: devices.solar ? DEFAULT_SOLAR : null,
     battery: devices.battery ? battery : null,
     heating: devices.heatPump ? DEFAULT_HEATING : null,

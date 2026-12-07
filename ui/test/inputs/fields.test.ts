@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
-  BASE_LOAD_FIELDS,
+  APPLIANCE_LOAD_FIELDS,
   BATTERY_FIELDS,
   BOILER_FIELDS,
   BUILDING_FIELDS,
   CARBON_FIELDS,
   DYNAMIC_TARIFF_FIELDS,
   EV_FIELDS,
+  GRID_CONNECTION_FIELDS,
   type FieldSpec,
   FLAT_TARIFF_FIELDS,
   FUEL_CARBON_FIELDS,
@@ -24,7 +25,8 @@ import { defaultInputs } from "#src/inputs/inputs.ts";
 
 const inputs = defaultInputs();
 const GROUPS: [string, object, Record<string, FieldSpec>][] = [
-  ["base load", inputs.baseLoad, BASE_LOAD_FIELDS],
+  ["grid connection", inputs.grid, GRID_CONNECTION_FIELDS],
+  ["appliance load", inputs.applianceLoad, APPLIANCE_LOAD_FIELDS],
   ["solar", inputs.solar, SOLAR_FIELDS],
   ["battery", inputs.battery, BATTERY_FIELDS],
   ["heat pump", inputs.heatPump, HEAT_PUMP_FIELDS],

@@ -1,7 +1,7 @@
 import type { ControlStrategy, Dispatch, DispatchInput } from "#src/control/strategy.ts";
 import type { Conditions } from "#src/shared/conditions.ts";
-import { STEPS_PER_DAY } from "#src/shared/time.ts";
-import { BaseLoad } from "./devices/base-load.ts";
+import { STEP_HOURS, STEPS_PER_DAY } from "#src/shared/time.ts";
+import { ApplianceLoad } from "./devices/appliance-load.ts";
 import { Battery } from "./devices/battery.ts";
 import { Building } from "./devices/building.ts";
 import { ElectricVehicle } from "./devices/electric-vehicle.ts";
@@ -20,13 +20,24 @@ export const CHANNELS = [
   "solarToBatteryKWh",
   /** Panel energy wasted because the inverter was at its limit, DC. */
   "solarClippedKWh",
+  /** Panel energy not used because exporting it would exceed the grid connection's export limit, DC. */
+  "solarCurtailedKWh",
   /** Energy lost turning DC into AC, or AC into DC, in the solar or hybrid inverter. */
   "conversionLossKWh",
-  "baseLoadKWh",
+  /**
+   * Energy lost inside the battery, between its terminals and its cells. For an
+   * AC-coupled battery this includes its own inverter; for a DC-coupled one, the cells alone.
+   */
+  "batteryLossKWh",
+  /** Energy lost charging the EV: drawn from the wall but not stored in the car's battery. */
+  "evChargingLossKWh",
+  "applianceLoadKWh",
   /** Heat pump electricity for space heating. */
   "heatingKWh",
-  /** Heat pump electricity for hot water. */
+  /** Heat pump electricity for hot water: required reheating plus any early top-up. */
   "hotWaterKWh",
+  /** Immersion heater electricity for legionella cycles. */
+  "legionellaKWh",
   /** Heat delivered by the heat pump, space heating plus hot water. */
   "heatDeliveredKWh",
   "evChargeKWh",
@@ -35,6 +46,11 @@ export const CHANNELS = [
   "batteryDischargeKWh",
   "gridImportKWh",
   "gridExportKWh",
+  /**
+   * Grid import above the connection's import limit. Flexible loads give way to stay within
+   * the limit, but fixed loads are always met, so this is only above 0 when they alone exceed it.
+   */
+  "gridImportOverLimitKWh",
   /** End-of-step states. */
   "batteryStoredKWh",
   "evStoredKWh",
@@ -57,7 +73,7 @@ export function createRecord(steps: number): SimulationRecord {
 /**
  * Simulate one household for one year of conditions.
  *
- * Each step follows the six-step loop in DOMAIN.md: read conditions, ask the
+ * Each step follows the six-step loop in docs/04-domain-model.md: read conditions, ask the
  * generators what they produce, ask the loads what they want, let the
  * strategy decide the flexible flows, update device state, and record. Grid
  * import and export are whatever balances the step, so energy is conserved
@@ -76,7 +92,7 @@ export function simulate(
   const steps = conditions.steps;
   const year = conditions.year;
 
-  const baseLoad = new BaseLoad(household.baseLoad, year, steps).perStepKWh;
+  const applianceLoad = new ApplianceLoad(household.applianceLoad, year, steps).perStepKWh;
   const solar = household.solar ? new SolarArray(household.solar) : null;
   const battery = household.battery ? new Battery(household.battery) : null;
   const heatPump = household.heating ? new HeatPump(household.heating.heatPump) : null;
@@ -97,6 +113,10 @@ export function simulate(
   const storesClippedSolar =
     dcBattery && household.solar !== null && household.solar.storesClippedSolar;
 
+  // Energy = power × time: kW × hours per step = kWh per step.
+  const importLimitStepKWh = household.grid.importKW * STEP_HOURS;
+  const exportLimitStepKWh = household.grid.exportKW * STEP_HOURS;
+
   const temperature = conditions.temperatureC;
   const irradiance = conditions.irradianceWm2;
   const {
@@ -104,16 +124,21 @@ export function simulate(
     solarGeneratedKWh,
     solarToBatteryKWh,
     solarClippedKWh,
+    solarCurtailedKWh,
     conversionLossKWh,
-    baseLoadKWh,
+    batteryLossKWh,
+    evChargingLossKWh,
+    applianceLoadKWh,
     heatingKWh,
     hotWaterKWh,
+    legionellaKWh,
     heatDeliveredKWh,
     evChargeKWh,
     batteryChargeKWh,
     batteryDischargeKWh,
     gridImportKWh,
     gridExportKWh,
+    gridImportOverLimitKWh,
     batteryStoredKWh,
     evStoredKWh,
     hotWaterStoredKWh,
@@ -132,12 +157,20 @@ export function simulate(
     evChargerStepKWh: ev ? ev.maxStepKWh : 0,
     evNeededKWh: 0,
     evStepsUntilDeparture: 1 << 30,
+    hotWaterMaxChargeKWh: 0,
+    legionellaDue: false,
+    legionellaStepKWh: 0,
+    legionellaStepsUntilDue: 1 << 30,
+    gridImportLimitKWh: importLimitStepKWh,
+    gridExportLimitKWh: exportLimitStepKWh,
   };
   const out: Dispatch = {
     evChargeKWh: 0,
     batteryChargeFromSolarKWh: 0,
     batteryChargeFromGridKWh: 0,
     batteryDischargeKWh: 0,
+    hotWaterChargeKWh: 0,
+    runLegionella: false,
   };
   strategy.prepare(conditions);
 
@@ -155,24 +188,39 @@ export function simulate(
     const solarAvailable = storesClippedSolar ? solarAsAc : Math.min(solarAsAc, inverterStepKWh);
 
     // 3. Demand. The heat pump serves hot water first, then space heating with what capacity is left.
-    const base = baseLoad[step]!;
+    const appliance = applianceLoad[step]!;
     let heatingElectric = 0;
     let hotWaterElectric = 0;
     let heatDelivered = 0;
+    // What is left of the heat pump's output after required reheating and space heating,
+    // and the COP for hot water: together they bound an early top-up of the tank.
+    let heatPumpSpareKWh = 0;
+    let hotWaterCop = 1;
     if (heatPump && building && tank) {
       tank.draw(slot);
-      const hotWaterHeat = tank.heatWantedKWh(heatPump.maxStepKWh);
+      // The heat pump serves one circuit at a time, hot water first: within the step, the
+      // time spent reheating the tank and heating the building adds up to no more than the step.
+      const hotWaterHeat = tank.heatWantedKWh(heatPump.maxStepKWh, step);
       const spaceHeat = Math.min(
-        building.heatWantedKWh(slot, outdoorC, base),
+        building.heatWantedKWh(slot, outdoorC, appliance),
         heatPump.maxStepKWh - hotWaterHeat,
       );
-      hotWaterElectric = hotWaterHeat / heatPump.hotWaterCop(outdoorC);
+      hotWaterCop = heatPump.hotWaterCop(outdoorC);
+      hotWaterElectric = hotWaterHeat / hotWaterCop;
       heatingElectric = spaceHeat / heatPump.spaceCop(outdoorC);
       heatDelivered = hotWaterHeat + spaceHeat;
+      heatPumpSpareKWh = Math.max(0, heatPump.maxStepKWh - heatDelivered);
       tank.apply(hotWaterHeat);
-      building.apply(spaceHeat, outdoorC, base);
+      building.apply(spaceHeat, outdoorC, appliance);
     }
-    const fixedLoad = base + heatingElectric + hotWaterElectric;
+    // A legionella cycle that is running, or must start now to finish in time, is not the
+    // strategy's choice, so it counts as fixed load.
+    const legionellaForced = tank !== null && tank.legionellaMustRun(step);
+    const legionellaStepKWh = tank
+      ? Math.min(tank.immersionStepKWh, tank.legionellaRemainingKWh())
+      : 0;
+    const fixedLoad =
+      appliance + heatingElectric + hotWaterElectric + (legionellaForced ? legionellaStepKWh : 0);
     if (ev) ev.advance(step);
 
     // 4. Control decides the flexible flows.
@@ -204,11 +252,20 @@ export function simulate(
     input.evMaxChargeKWh = ev ? ev.maxChargeKWh() : 0;
     input.evNeededKWh = ev ? ev.neededKWh() : 0;
     input.evStepsUntilDeparture = ev ? ev.stepsUntilDeparture : 1 << 30;
+    input.hotWaterMaxChargeKWh = tank
+      ? Math.min(heatPumpSpareKWh, tank.roomKWh()) / hotWaterCop
+      : 0;
+    // A strategy may only start the cycle once the heat pump has filled the tank to its setpoint.
+    input.legionellaDue =
+      tank !== null && !legionellaForced && tank.legionellaDue(step) && tank.isFull();
+    input.legionellaStepKWh = legionellaStepKWh;
+    input.legionellaStepsUntilDue =
+      tank && Number.isFinite(tank.legionellaDueStep) ? tank.legionellaDueStep - step : 1 << 30;
     strategy.dispatch(input, out);
 
     // 5. Update device state, keeping the strategy within each device's limits.
     // Charging comes from solar first, then the grid fills whatever room is left.
-    const evCharge = clamp(out.evChargeKWh, input.evMaxChargeKWh);
+    let evCharge = clamp(out.evChargeKWh, input.evMaxChargeKWh);
     const maxFromSolar = Math.min(input.batteryMaxChargeFromSolarKWh, solarAvailable);
     let fromSolar = clamp(out.batteryChargeFromSolarKWh, maxFromSolar);
     // Solar above the inverter's limit would be wasted, so an inverter that can store it
@@ -219,7 +276,6 @@ export function simulate(
     let solarToBattery = 0;
     let fromGrid: number;
     let discharge: number;
-    let loss: number;
     if (dcBattery) {
       // Solar into the battery skips the inverter: X kWh of AC-equivalent is X / efficiency of DC.
       solarToBattery = fromSolar / inverterEfficiency;
@@ -241,43 +297,119 @@ export function simulate(
             out.batteryDischargeKWh,
             Math.min(input.batteryMaxDischargeKWh, inverterStepKWh - solarAc),
           );
+    } else {
+      solarAc = solarAvailable;
+      fromGrid = clamp(out.batteryChargeFromGridKWh, input.batteryMaxChargeFromGridKWh - fromSolar);
+      const charging = fromSolar + fromGrid > 0;
+      discharge = charging ? 0 : clamp(out.batteryDischargeKWh, input.batteryMaxDischargeKWh);
+    }
+
+    // Keep within the grid connection. Grid import and export are whatever balances the
+    // step, so the engine meets the limits by cutting the flows that caused the excess.
+    // On the AC side, an AC-coupled battery's solar charge is just more AC drawn from the wiring.
+    // Hot water: an optional legionella cycle on the immersion heater, then an early top-up by
+    // the heat pump into whatever room is left. A forced cycle step is already in fixedLoad.
+    let runLegionella = !legionellaForced && out.runLegionella && input.legionellaDue;
+    const legionellaPlanned = legionellaForced || runLegionella ? legionellaStepKWh : 0;
+    let hotWaterTopUp = tank
+      ? clamp(
+          out.hotWaterChargeKWh,
+          Math.min(
+            input.hotWaterMaxChargeKWh,
+            Math.max(0, tank.roomKWh() - legionellaPlanned) / hotWaterCop,
+          ),
+        )
+      : 0;
+    let legionella = 0;
+    const balance = () =>
+      solarAc +
+      discharge -
+      fixedLoad -
+      evCharge -
+      (dcBattery ? fromGrid : fromSolar + fromGrid) -
+      hotWaterTopUp -
+      (runLegionella ? legionellaStepKWh : 0);
+    let net = balance();
+    let curtailedAc = 0;
+    let importOverLimit = 0;
+    if (net > exportLimitStepKWh) {
+      // Too much export: the battery stops discharging into the grid, then solar is curtailed.
+      let excess = net - exportLimitStepKWh;
+      const lessDischarge = Math.min(excess, discharge);
+      discharge -= lessDischarge;
+      excess -= lessDischarge;
+      curtailedAc = Math.min(excess, solarAc);
+      solarAc -= curtailedAc;
+      net = balance();
+    } else if (-net > importLimitStepKWh) {
+      // Too much import: flexible loads give way, grid charging of the battery first, then an
+      // early hot water top-up, then an optional legionella step, then the EV. Fixed loads
+      // are always met, so if they alone exceed the limit, the excess is recorded.
+      let excess = -net - importLimitStepKWh;
+      const lessFromGrid = Math.min(excess, fromGrid);
+      fromGrid -= lessFromGrid;
+      excess -= lessFromGrid;
+      const lessTopUp = Math.min(excess, hotWaterTopUp);
+      hotWaterTopUp -= lessTopUp;
+      excess -= lessTopUp;
+      if (excess > 0 && runLegionella) {
+        runLegionella = false;
+        excess = Math.max(0, excess - legionellaStepKWh);
+      }
+      const lessEv = Math.min(excess, evCharge);
+      evCharge -= lessEv;
+      importOverLimit = excess - lessEv;
+      net = balance();
+    }
+
+    let loss: number;
+    let batteryLoss = 0;
+    if (dcBattery) {
       const dischargeDc = discharge / inverterEfficiency;
       const fromGridDc = fromGrid * rectifierEfficiency;
-      if (battery) battery.apply(solarToBattery + fromGridDc, dischargeDc);
+      if (battery) batteryLoss = battery.apply(solarToBattery + fromGridDc, dischargeDc);
       loss =
         solarAc / inverterEfficiency -
         solarAc +
         (dischargeDc - discharge) +
         (fromGrid - fromGridDc);
     } else {
-      solarAc = solarAvailable;
-      fromGrid = clamp(out.batteryChargeFromGridKWh, input.batteryMaxChargeFromGridKWh - fromSolar);
-      const charging = fromSolar + fromGrid > 0;
-      discharge = charging ? 0 : clamp(out.batteryDischargeKWh, input.batteryMaxDischargeKWh);
-      if (battery) battery.apply(fromSolar + fromGrid, discharge);
+      if (battery) batteryLoss = battery.apply(fromSolar + fromGrid, discharge);
       loss = solarAc / inverterEfficiency - solarAc;
     }
-    // On the AC side, an AC-coupled battery's solar charge is just more AC drawn from the wiring.
     const batteryChargeAc = dcBattery ? fromGrid : fromSolar + fromGrid;
-    const clipped = Math.max(0, solarDc - solarToBattery - solarAc / inverterEfficiency);
-    if (ev) ev.apply(evCharge);
-    const net = solarAc + discharge - fixedLoad - evCharge - batteryChargeAc;
+    // Curtailed solar is panel output the inverter never took, measured on the DC side like clipping.
+    const curtailed = curtailedAc / inverterEfficiency;
+    const clipped = Math.max(
+      0,
+      solarDc - solarToBattery - solarAc / inverterEfficiency - curtailed,
+    );
+    const evChargingLoss = ev ? ev.apply(evCharge) : 0;
+    if (tank) {
+      if (legionellaForced || runLegionella) legionella = tank.runLegionella(step);
+      tank.apply(hotWaterTopUp * hotWaterCop);
+    }
 
     // 6. Record.
     solarKWh[step] = solarAc;
     solarGeneratedKWh[step] = solarDc;
     solarToBatteryKWh[step] = solarToBattery;
     solarClippedKWh[step] = clipped;
+    solarCurtailedKWh[step] = curtailed;
     conversionLossKWh[step] = loss;
-    baseLoadKWh[step] = base;
+    batteryLossKWh[step] = batteryLoss;
+    evChargingLossKWh[step] = evChargingLoss;
+    applianceLoadKWh[step] = appliance;
     heatingKWh[step] = heatingElectric;
-    hotWaterKWh[step] = hotWaterElectric;
-    heatDeliveredKWh[step] = heatDelivered;
+    hotWaterKWh[step] = hotWaterElectric + hotWaterTopUp;
+    heatDeliveredKWh[step] = heatDelivered + hotWaterTopUp * hotWaterCop;
+    legionellaKWh[step] = legionella;
     evChargeKWh[step] = evCharge;
     batteryChargeKWh[step] = batteryChargeAc;
     batteryDischargeKWh[step] = discharge;
     gridImportKWh[step] = net < 0 ? -net : 0;
     gridExportKWh[step] = net > 0 ? net : 0;
+    gridImportOverLimitKWh[step] = importOverLimit;
     batteryStoredKWh[step] = battery ? battery.stateOfChargeKWh : 0;
     evStoredKWh[step] = ev ? ev.stateOfChargeKWh : 0;
     hotWaterStoredKWh[step] = tank ? tank.storedKWh : 0;

@@ -89,7 +89,10 @@ export class ElectricVehicle {
     return this.pluggedIn ? Math.min(this.maxStepKWh, this.neededKWh()) : 0;
   }
 
-  apply(chargeKWh: number): void {
-    this.stateOfChargeKWh += chargeKWh * this.params.chargingEfficiency;
+  /** Charge with energy drawn from the wall, kWh, and return the energy lost in charging, kWh. */
+  apply(chargeKWh: number): number {
+    const storedKWh = chargeKWh * this.params.chargingEfficiency;
+    this.stateOfChargeKWh += storedKWh;
+    return chargeKWh - storedKWh;
   }
 }

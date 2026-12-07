@@ -80,7 +80,8 @@ export function compareWithBaseline(
 ): BaselineComparison {
   // The baseline home's electricity: everyday use only, all from the grid.
   const gridOnly: HouseholdConfig = {
-    baseLoad: household.baseLoad,
+    grid: household.grid,
+    applianceLoad: household.applianceLoad,
     solar: null,
     battery: null,
     heating: null,
@@ -92,7 +93,7 @@ export function compareWithBaseline(
   // A heat pump household's own building and cylinder, so both heat sources serve the same home.
   const heated = household.heating ?? config;
   const gas = gasHeating(
-    household.baseLoad,
+    household.applianceLoad,
     heated.building,
     heated.hotWater,
     config.fossil,

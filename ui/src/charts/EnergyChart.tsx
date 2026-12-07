@@ -23,7 +23,7 @@ import { type EnergyRow, energyByMonth } from "./monthly.ts";
 
 /** Electricity used, by end use: one stacked bar per month. */
 const USE: Series<EnergyRow>[] = [
-  { key: "baseLoad", label: "Everyday use", colour: "var(--series-1)" },
+  { key: "applianceLoad", label: "Everyday use", colour: "var(--series-1)" },
   { key: "heating", label: "Heating", colour: "var(--series-2)" },
   { key: "hotWater", label: "Hot water", colour: "var(--series-3)" },
   { key: "ev", label: "EV charging", colour: "var(--series-4)" },
@@ -42,7 +42,12 @@ const SOLAR: Series<EnergyRow>[] = [
 export function EnergyChart({ accounts }: { readonly accounts: Accounts }) {
   const rows = energyByMonth(accounts);
   const { annual } = accounts;
-  const usedKWh = annual.baseLoadKWh + annual.heatingKWh + annual.hotWaterKWh + annual.evKWh;
+  const usedKWh =
+    annual.applianceLoadKWh +
+    annual.heatingKWh +
+    annual.hotWaterKWh +
+    annual.legionellaKWh +
+    annual.evKWh;
   const present = (series: Series<EnergyRow>) => rows.some((row) => row[series.key] !== 0);
   const use = USE.filter(present);
   const solar = SOLAR.filter(present);

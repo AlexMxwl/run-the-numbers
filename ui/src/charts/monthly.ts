@@ -1,6 +1,6 @@
 /**
  * Shape a run's monthly totals into the rows each chart draws: one row per
- * month, money in pounds, energy in kWh, carbon in kgCO2.
+ * month, money in pounds, energy in kWh, carbon in kgCO2e.
  */
 import type { Accounts } from "@rtn/domain";
 import { MONTH_NAMES, penceToPounds } from "#src/format.ts";
@@ -16,7 +16,7 @@ export interface CostRow {
 
 export interface EnergyRow {
   readonly month: string;
-  readonly baseLoad: number;
+  readonly applianceLoad: number;
   readonly heating: number;
   readonly hotWater: number;
   readonly ev: number;
@@ -43,9 +43,9 @@ export function costByMonth(accounts: Accounts): CostRow[] {
 export function energyByMonth(accounts: Accounts): EnergyRow[] {
   return accounts.monthly.map((totals, monthIndex) => ({
     month: MONTH_NAMES[monthIndex]!,
-    baseLoad: totals.baseLoadKWh,
+    applianceLoad: totals.applianceLoadKWh,
     heating: totals.heatingKWh,
-    hotWater: totals.hotWaterKWh,
+    hotWater: totals.hotWaterKWh + totals.legionellaKWh,
     ev: totals.evKWh,
     solarSelfUsed: totals.selfConsumedSolarKWh,
     solarExported: totals.gridExportKWh,

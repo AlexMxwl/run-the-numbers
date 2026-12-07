@@ -4,7 +4,7 @@ import { SelfConsumptionStrategy } from "#src/control/self-consumption.ts";
 import type { ControlStrategy } from "#src/control/strategy.ts";
 import { TimeOfUseStrategy } from "#src/control/time-of-use.ts";
 import type { Conditions } from "#src/shared/conditions.ts";
-import { STEP_HOURS } from "#src/shared/time.ts";
+import { STEP_HOURS, STEPS_PER_DAY } from "#src/shared/time.ts";
 import type { BatteryCoupling } from "#src/simulation/devices/battery.ts";
 import { CHANNELS, type SimulationRecord, createRecord, simulate } from "#src/simulation/engine.ts";
 import {
@@ -76,9 +76,10 @@ function ruleBreaks(
     // 1. The home's AC wiring balances: energy in equals energy out.
     const sourcesKWh = solarAc + record.gridImportKWh[step]! + discharge;
     const sinksKWh =
-      record.baseLoadKWh[step]! +
+      record.applianceLoadKWh[step]! +
       record.heatingKWh[step]! +
       record.hotWaterKWh[step]! +
+      record.legionellaKWh[step]! +
       record.evChargeKWh[step]! +
       charge +
       record.gridExportKWh[step]!;
@@ -87,9 +88,38 @@ function ruleBreaks(
       fail("importing and exporting at once");
     }
 
-    // 2. Every kWh the panels make is used, stored, clipped or lost in the inverter.
+    // The grid connection's limits hold. Export never goes over; import only goes over to meet
+    // fixed loads, and then by exactly the amount recorded as over the limit.
+    const exportLimit = household.grid.exportKW * STEP_HOURS;
+    const importLimit = household.grid.importKW * STEP_HOURS;
+    const overLimit = record.gridImportOverLimitKWh[step]!;
+    if (record.gridExportKWh[step]! > exportLimit + TOLERANCE_KWH) fail("export over its limit");
+    if (
+      Math.abs(Math.max(0, record.gridImportKWh[step]! - importLimit) - overLimit) > TOLERANCE_KWH
+    )
+      fail("import over its limit not recorded");
+    if (overLimit > TOLERANCE_KWH) {
+      // Over the limit, any legionella step is a forced one, so it counts as fixed load.
+      const fixedLoad =
+        record.applianceLoadKWh[step]! +
+        record.heatingKWh[step]! +
+        record.hotWaterKWh[step]! +
+        record.legionellaKWh[step]!;
+      if (charge > TOLERANCE_KWH && !dc) fail("charging the battery while over the import limit");
+      if (record.evChargeKWh[step]! > TOLERANCE_KWH)
+        fail("charging the EV while over the import limit");
+      if (fixedLoad < importLimit) fail("over the import limit with fixed load below it");
+    }
+    if (record.solarCurtailedKWh[step]! > TOLERANCE_KWH) {
+      if (record.gridExportKWh[step]! < exportLimit - TOLERANCE_KWH)
+        fail("curtailed solar below the export limit");
+      if (discharge > TOLERANCE_KWH) fail("curtailed solar while discharging the battery");
+    }
+
+    // 2. Every kWh the panels make is used, stored, clipped, curtailed or lost in the inverter.
     const solarInverterLoss = solarAc / inverterEfficiency - solarAc;
-    const solarAccounted = solarAc + solarToBattery + clipped + solarInverterLoss;
+    const curtailed = record.solarCurtailedKWh[step]!;
+    const solarAccounted = solarAc + solarToBattery + clipped + curtailed + solarInverterLoss;
     if (Math.abs(record.solarGeneratedKWh[step]! - solarAccounted) > TOLERANCE_KWH) {
       fail("solar does not balance");
     }
@@ -126,6 +156,10 @@ function ruleBreaks(
         previousStoredKWh + inKWh * oneWayEfficiency - outKWh / oneWayEfficiency;
       if (Math.abs(storedKWh - expectedStoredKWh) > TOLERANCE_KWH)
         fail("battery state does not follow its flows");
+      // The battery balances: what goes in equals what comes out, plus what it stores, plus its losses.
+      const batteryLoss = record.batteryLossKWh[step]!;
+      if (Math.abs(inKWh - outKWh - (storedKWh - previousStoredKWh) - batteryLoss) > TOLERANCE_KWH)
+        fail("battery does not balance");
       if (inKWh > 0 && outKWh > 0) fail("battery charging and discharging at once");
       if (storedKWh < battery.capacityKWh * battery.reserveFraction - TOLERANCE_KWH)
         fail("battery below reserve");
@@ -142,10 +176,27 @@ function ruleBreaks(
         if (!full && !atPowerLimit) fail("clipped while the DC battery had room");
       }
       previousStoredKWh = storedKWh;
-    } else if (solarToBattery > 0 || charge > 0 || discharge > 0) {
+    } else if (
+      solarToBattery > 0 ||
+      charge > 0 ||
+      discharge > 0 ||
+      record.batteryLossKWh[step]! > 0
+    ) {
       fail("battery flows without a battery");
     }
     if (!dc && solarToBattery > 0) fail("solar sent straight to a battery that is not DC-coupled");
+
+    if (household.heating) {
+      // One circuit at a time: the heat pump's heat over the step never exceeds its output.
+      const maxHeat = household.heating.heatPump.maxThermalKW * STEP_HOURS;
+      if (record.heatDeliveredKWh[step]! > maxHeat + TOLERANCE_KWH)
+        fail("heat pump over its output");
+      const immersionStep = household.heating.hotWater.immersionKW * STEP_HOURS;
+      if (record.legionellaKWh[step]! > immersionStep + TOLERANCE_KWH)
+        fail("immersion heater over its power");
+    } else if (record.hotWaterKWh[step]! > 0 || record.legionellaKWh[step]! > 0) {
+      fail("hot water heating without a heat pump");
+    }
 
     if (ev) {
       const evStoredKWh = record.evStoredKWh[step]!;
@@ -154,9 +205,19 @@ function ruleBreaks(
       }
       if (record.evChargeKWh[step]! > ev.chargerKW * STEP_HOURS + TOLERANCE_KWH)
         fail("EV over charger limit");
+      const expectedEvLoss = record.evChargeKWh[step]! * (1 - ev.chargingEfficiency);
+      if (Math.abs(record.evChargingLossKWh[step]! - expectedEvLoss) > TOLERANCE_KWH)
+        fail("EV charging loss is wrong");
+    } else if (record.evChargeKWh[step]! > 0 || record.evChargingLossKWh[step]! > 0) {
+      fail("EV flows without an EV");
     }
   }
   return wrong;
+}
+
+/** A household on a weak grid connection, so both limits bind often. */
+function withTightGrid(household: HouseholdConfig): HouseholdConfig {
+  return { ...household, grid: { importKW: 3, exportKW: 0.5 } };
 }
 
 /** Every household to check: all device combinations with an AC battery, and those that can take a DC one. */
@@ -168,6 +229,7 @@ function householdsToCheck(): [string, HouseholdConfig][] {
       const name = `${label(devices)}${devices.battery ? `, ${coupling}-coupled` : ""}`;
       const household = defaultHousehold(devices, coupling);
       households.push([name, household]);
+      households.push([`${name}, tight grid connection`, withTightGrid(household)]);
       if (devices.solar) households.push([`${name}, small inverter`, withSmallInverter(household)]);
       if (coupling === "dc") {
         households.push([
@@ -279,4 +341,119 @@ describe("battery coupling", () => {
       expect(DEFAULT_SOLAR.inverterEfficiency).toBeLessThan(1);
     });
   }
+});
+
+describe("hot water", () => {
+  const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+  const KWH_PER_LITRE_K = 4.186 / 3600;
+  const household = defaultHousehold(ALL_DEVICES);
+  const tank = household.heating!.hotWater;
+  const capacityKWh = tank.volumeLitres * KWH_PER_LITRE_K * (tank.setpointC - tank.coldWaterC);
+  const boostKWh =
+    tank.volumeLitres * KWH_PER_LITRE_K * (tank.legionellaTemperatureC - tank.setpointC);
+  const intervalSteps = tank.legionellaIntervalDays * STEPS_PER_DAY;
+
+  for (const [yearName, conditions] of Object.entries(TEST_YEARS)) {
+    for (const makeStrategy of strategies) {
+      const strategy = makeStrategy();
+      it(`completes a legionella cycle at least once every interval: ${yearName} year, ${strategy.name}`, () => {
+        const record = simulate(household, conditions, strategy);
+        // A cycle ends when the whole cylinder reaches the legionella temperature.
+        const ends: number[] = [];
+        for (let step = 0; step < conditions.steps; step++) {
+          const atTemperature =
+            record.hotWaterStoredKWh[step]! >= capacityKWh + boostKWh - TOLERANCE_KWH;
+          if (atTemperature && record.legionellaKWh[step]! > 0) ends.push(step);
+        }
+        const gaps = ends.map((end, i) => end - (i === 0 ? -1 : ends[i - 1]!));
+        expect(ends.length).toBeGreaterThanOrEqual(Math.floor(conditions.steps / intervalSteps));
+        expect(Math.max(...gaps)).toBeLessThanOrEqual(intervalSteps);
+      });
+    }
+  }
+
+  it("moves hot water heating into cheap hours under time of use", () => {
+    const noSolar = defaultHousehold({ ...ALL_DEVICES, solar: false, battery: false, ev: false });
+    const conditions = TEST_YEARS.smooth;
+    const pricePaid = (record: SimulationRecord) => {
+      const energy: number[] = [];
+      const cost: number[] = [];
+      for (let step = 0; step < conditions.steps; step++) {
+        const kWh = record.hotWaterKWh[step]! + record.legionellaKWh[step]!;
+        energy.push(kWh);
+        cost.push(kWh * conditions.importPencePerKWh[step]!);
+      }
+      return sum(cost) / sum(energy);
+    };
+    const selfConsumption = simulate(noSolar, conditions, new SelfConsumptionStrategy());
+    const timeOfUse = simulate(noSolar, conditions, new TimeOfUseStrategy());
+    expect(pricePaid(timeOfUse)).toBeLessThan(0.9 * pricePaid(selfConsumption));
+  });
+
+  it("tops up the tank with spare solar under self-consumption", () => {
+    const record = simulate(household, TEST_YEARS.smooth, new SelfConsumptionStrategy());
+    let solarTopUps = 0;
+    for (let step = 0; step < TEST_YEARS.smooth.steps; step++) {
+      if (record.hotWaterKWh[step]! > 0 && record.gridImportKWh[step]! === 0) solarTopUps++;
+    }
+    expect(solarTopUps).toBeGreaterThan(0);
+  });
+});
+
+describe("grid connection", () => {
+  const sum = (series: Float32Array) => series.reduce((total, value) => total + value, 0);
+  const max = (series: Float32Array) => series.reduce((most, value) => Math.max(most, value), 0);
+  const withGrid = (household: HouseholdConfig, importKW: number, exportKW: number) => ({
+    ...household,
+    grid: { importKW, exportKW },
+  });
+  const solarOnly = defaultHousehold({
+    ...ALL_DEVICES,
+    battery: false,
+    heatPump: false,
+    ev: false,
+  });
+
+  it("curtails solar it may not export", () => {
+    const record = simulate(
+      withGrid(solarOnly, 20, 0.5),
+      conditions,
+      new SelfConsumptionStrategy(),
+    );
+    expect(sum(record.solarCurtailedKWh)).toBeGreaterThan(0);
+    expect(max(record.gridExportKWh)).toBeLessThanOrEqual(0.5 * STEP_HOURS + TOLERANCE_KWH);
+  });
+
+  it("exports nothing when export is not allowed", () => {
+    const record = simulate(withGrid(solarOnly, 20, 0), conditions, new SelfConsumptionStrategy());
+    expect(max(record.gridExportKWh)).toBe(0);
+  });
+
+  it("stores solar in the battery before curtailing it", () => {
+    const devices = { ...ALL_DEVICES, heatPump: false, ev: false };
+    const strategy = new SelfConsumptionStrategy();
+    const without = simulate(withGrid(solarOnly, 20, 0.5), conditions, strategy);
+    const withBattery = simulate(
+      withGrid(defaultHousehold(devices), 20, 0.5),
+      conditions,
+      new SelfConsumptionStrategy(),
+    );
+    expect(sum(withBattery.solarCurtailedKWh)).toBeLessThan(sum(without.solarCurtailedKWh));
+  });
+
+  it("holds back battery and EV charging from the grid at the import limit", () => {
+    const household = defaultHousehold(ALL_DEVICES);
+    const open = simulate(household, conditions, new TimeOfUseStrategy());
+    const tight = simulate(withGrid(household, 6, 3.68), conditions, new TimeOfUseStrategy());
+    expect(max(open.gridImportKWh)).toBeGreaterThan(6 * STEP_HOURS);
+    expect(sum(tight.evChargeKWh)).toBeLessThanOrEqual(sum(open.evChargeKWh) + TOLERANCE_KWH);
+    expect(sum(tight.gridImportOverLimitKWh)).toBe(0);
+  });
+
+  it("records import over the limit when fixed loads alone exceed it", () => {
+    const household = withGrid(defaultHousehold(ALL_DEVICES), 0.5, 3.68);
+    const record = simulate(household, conditions, new SelfConsumptionStrategy());
+    expect(sum(record.gridImportOverLimitKWh)).toBeGreaterThan(0);
+    expect(ruleBreaks(household, conditions, record)).toEqual([]);
+  });
 });

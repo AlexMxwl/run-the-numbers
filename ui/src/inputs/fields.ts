@@ -13,7 +13,7 @@ import type {
   TimeOfUseTariffParams,
 } from "@rtn/api";
 import type {
-  BaseLoadParams,
+  ApplianceLoadParams,
   BoilerParams,
   FuelCarbon,
   FuelPrices,
@@ -21,6 +21,7 @@ import type {
   BatteryParams,
   BuildingParams,
   ElectricVehicleParams,
+  GridConnectionParams,
   HeatPumpParams,
   HotWaterParams,
   SolarParams,
@@ -84,7 +85,12 @@ const percent = (label: string, min = 0, max = 1): PercentField => ({
 const slot = (label: string): SlotField => ({ kind: "slot", label });
 const toggle = (label: string): ToggleField => ({ kind: "toggle", label });
 
-export const BASE_LOAD_FIELDS: FieldSpecs<BaseLoadParams> = {
+export const GRID_CONNECTION_FIELDS: FieldSpecs<GridConnectionParams> = {
+  importKW: numeric("Import limit (main fuse)", "kW", 1, 100),
+  exportKW: numeric("Export limit", "kW", 0, 100),
+};
+
+export const APPLIANCE_LOAD_FIELDS: FieldSpecs<ApplianceLoadParams> = {
   annualKWh: numeric("Annual use", "kWh", 0, 20_000),
   seasonalSwing: percent("Winter rise and summer fall"),
 };
@@ -132,6 +138,9 @@ export const HOT_WATER_FIELDS: FieldSpecs<HotWaterParams> = {
   dailyUseKWh: numeric("Hot water used per day", "kWh", 0, 30),
   standingLossKWhPerDay: numeric("Cylinder heat loss per day", "kWh", 0, 5),
   reheatBelowFraction: percent("Reheat below", 0.1, 0.95),
+  legionellaTemperatureC: numeric("Legionella cycle temperature", "°C", 50, 75),
+  legionellaIntervalDays: numeric("Days between legionella cycles (0 for none)", "days", 0, 60),
+  immersionKW: numeric("Immersion heater power", "kW", 0, 6),
 };
 
 export const EV_FIELDS: FieldSpecs<ElectricVehicleParams> = {
@@ -165,14 +174,14 @@ export const WEATHER_FIELDS: FieldSpecs<WeatherInputs> = {
 };
 
 export const CARBON_FIELDS: FieldSpecs<CarbonParams> = {
-  meanGPerKWh: numeric("Annual mean", "gCO2/kWh", 0, 1_000),
-  seasonalSwingGPerKWh: numeric("Winter rise and summer fall", "gCO2/kWh", 0, 500),
-  eveningPeakGPerKWh: numeric("Extra at the evening peak", "gCO2/kWh", 0, 500),
-  solarReductionGPerKWh: numeric("Cut per kW/m² of sunshine", "gCO2/kWh", 0, 500),
-  windReductionGPerKWh: numeric("Cut on the windiest days", "gCO2/kWh", 0, 500),
+  meanGPerKWh: numeric("Annual mean", "gCO2e/kWh", 0, 1_000),
+  seasonalSwingGPerKWh: numeric("Winter rise and summer fall", "gCO2e/kWh", 0, 500),
+  eveningPeakGPerKWh: numeric("Extra at the evening peak", "gCO2e/kWh", 0, 500),
+  solarReductionGPerKWh: numeric("Cut per kW/m² of sunshine", "gCO2e/kWh", 0, 500),
+  windReductionGPerKWh: numeric("Cut on the windiest days", "gCO2e/kWh", 0, 500),
   windSpellDays: numeric("Windy or calm spell length", "days", 0.5, 30),
-  minGPerKWh: numeric("Lowest", "gCO2/kWh", 0, 1_000),
-  maxGPerKWh: numeric("Highest", "gCO2/kWh", 0, 2_000),
+  minGPerKWh: numeric("Lowest", "gCO2e/kWh", 0, 1_000),
+  maxGPerKWh: numeric("Highest", "gCO2e/kWh", 0, 2_000),
 };
 
 export const FLAT_TARIFF_FIELDS: FieldSpecs<FlatTariffParams> = {

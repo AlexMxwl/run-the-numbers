@@ -2,16 +2,22 @@ import type { Conditions } from "#src/shared/conditions.ts";
 import { STEPS_PER_DAY, monthOfStep } from "#src/shared/time.ts";
 import type { SimulationRecord } from "#src/simulation/engine.ts";
 
-/** Totals for a month or a year. Energies in kWh, money in pence, carbon in kgCO2. */
+/** Totals for a month or a year. Energies in kWh, money in pence, carbon in kgCO2e. */
 export interface PeriodTotals {
   solarKWh: number;
   /** Solar used in the home or stored, rather than exported. */
   selfConsumedSolarKWh: number;
   gridImportKWh: number;
   gridExportKWh: number;
-  baseLoadKWh: number;
+  /** Solar not used because exporting it would exceed the export limit, DC. */
+  solarCurtailedKWh: number;
+  /** Import above the connection's limit, needed to meet fixed loads. */
+  gridImportOverLimitKWh: number;
+  applianceLoadKWh: number;
   heatingKWh: number;
   hotWaterKWh: number;
+  /** Immersion heater electricity for legionella cycles. */
+  legionellaKWh: number;
   evKWh: number;
   importCostPence: number;
   exportCreditPence: number;
@@ -34,9 +40,12 @@ function emptyTotals(): PeriodTotals {
     selfConsumedSolarKWh: 0,
     gridImportKWh: 0,
     gridExportKWh: 0,
-    baseLoadKWh: 0,
+    solarCurtailedKWh: 0,
+    gridImportOverLimitKWh: 0,
+    applianceLoadKWh: 0,
     heatingKWh: 0,
     hotWaterKWh: 0,
+    legionellaKWh: 0,
     evKWh: 0,
     importCostPence: 0,
     exportCreditPence: 0,
@@ -68,9 +77,12 @@ export function account(record: SimulationRecord, conditions: Conditions): Accou
     month.selfConsumedSolarKWh += Math.max(0, solar - exported);
     month.gridImportKWh += imported;
     month.gridExportKWh += exported;
-    month.baseLoadKWh += record.baseLoadKWh[step]!;
+    month.solarCurtailedKWh += record.solarCurtailedKWh[step]!;
+    month.gridImportOverLimitKWh += record.gridImportOverLimitKWh[step]!;
+    month.applianceLoadKWh += record.applianceLoadKWh[step]!;
     month.heatingKWh += record.heatingKWh[step]!;
     month.hotWaterKWh += record.hotWaterKWh[step]!;
+    month.legionellaKWh += record.legionellaKWh[step]!;
     month.evKWh += record.evChargeKWh[step]!;
     month.importCostPence += imported * importPrice[step]!;
     month.exportCreditPence += exported * exportPrice[step]!;

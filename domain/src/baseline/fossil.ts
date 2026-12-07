@@ -10,7 +10,7 @@
  */
 import type { Conditions } from "#src/shared/conditions.ts";
 import { STEP_HOURS, STEPS_PER_DAY, isWeekend } from "#src/shared/time.ts";
-import { BaseLoad, type BaseLoadParams } from "#src/simulation/devices/base-load.ts";
+import { ApplianceLoad, type ApplianceLoadParams } from "#src/simulation/devices/appliance-load.ts";
 import { Building, type BuildingParams } from "#src/simulation/devices/building.ts";
 import { HotWaterTank, type HotWaterParams } from "#src/simulation/devices/hot-water.ts";
 
@@ -89,7 +89,7 @@ export interface GasHeating extends FuelUse {
  * the heat pump does, so the two meet the same demand.
  */
 export function gasHeating(
-  baseLoad: BaseLoadParams,
+  applianceLoad: ApplianceLoadParams,
   building: BuildingParams,
   hotWater: HotWaterParams,
   fossil: FossilParams,
@@ -97,9 +97,12 @@ export function gasHeating(
 ): GasHeating {
   const { boiler, prices, carbon } = fossil;
   const home = new Building(building);
-  const tank = new HotWaterTank(hotWater);
+  // A boiler can store water hot enough to keep bacteria down, so its cylinder needs no
+  // separate legionella cycle and the immersion heater stays off.
+  const tank = new HotWaterTank({ ...hotWater, legionellaIntervalDays: 0 });
   // Electricity used indoors ends up as heat, so it counts towards warming the home.
-  const indoorElectricity = new BaseLoad(baseLoad, conditions.year, conditions.steps).perStepKWh;
+  const indoorElectricity = new ApplianceLoad(applianceLoad, conditions.year, conditions.steps)
+    .perStepKWh;
   const maxStepKWh = boiler.maxOutputKW * STEP_HOURS;
 
   let heatDeliveredKWh = 0;
@@ -108,7 +111,7 @@ export function gasHeating(
     const outdoorC = conditions.temperatureC[step]!;
     const gains = indoorElectricity[step]!;
     tank.draw(slot);
-    const hotWaterHeat = tank.heatWantedKWh(maxStepKWh);
+    const hotWaterHeat = tank.heatWantedKWh(maxStepKWh, step);
     const spaceHeat = Math.min(
       home.heatWantedKWh(slot, outdoorC, gains),
       maxStepKWh - hotWaterHeat,

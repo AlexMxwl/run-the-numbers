@@ -8,7 +8,11 @@ import {
 import { SelfConsumptionStrategy } from "#src/control/self-consumption.ts";
 import { STEPS_PER_DAY, isWeekend } from "#src/shared/time.ts";
 import { simulate } from "#src/simulation/engine.ts";
-import { DEFAULT_BASE_LOAD, DEFAULT_HEATING, defaultHousehold } from "#src/simulation/household.ts";
+import {
+  DEFAULT_APPLIANCE_LOAD,
+  DEFAULT_HEATING,
+  defaultHousehold,
+} from "#src/simulation/household.ts";
 import { roughYear, smoothYear } from "../test-conditions.ts";
 
 const YEARS = [
@@ -39,7 +43,7 @@ describe.each(YEARS)("gas heating: %s year", (_, conditions) => {
 
   it("burns the heat it delivers divided by the boiler's efficiency, and prices and counts carbon on that gas", () => {
     for (const fossil of FOSSIL_VARIANTS) {
-      const heating = gasHeating(DEFAULT_BASE_LOAD, building, hotWater, fossil, conditions);
+      const heating = gasHeating(DEFAULT_APPLIANCE_LOAD, building, hotWater, fossil, conditions);
       expect(heating.heatDeliveredKWh).toBeGreaterThan(0);
       expect(heating.amount).toBeCloseTo(heating.heatDeliveredKWh / fossil.boiler.efficiency, 6);
       expect(heating.costPence).toBeCloseTo(
@@ -54,8 +58,22 @@ describe.each(YEARS)("gas heating: %s year", (_, conditions) => {
   it("delivers the same heat as a heat pump with the same output, because both serve the same home", () => {
     const heatPumpKW = DEFAULT_HEATING.heatPump.maxThermalKW;
     const boiler = { ...DEFAULT_FOSSIL, boiler: { efficiency: 0.9, maxOutputKW: heatPumpKW } };
-    const gas = gasHeating(DEFAULT_BASE_LOAD, building, hotWater, boiler, conditions);
-    const household = defaultHousehold({ solar: false, battery: false, heatPump: true, ev: false });
+    const gas = gasHeating(DEFAULT_APPLIANCE_LOAD, building, hotWater, boiler, conditions);
+    // No solar, so no top-ups from spare solar, and no legionella cycle: the heat pump then
+    // serves only the demand the boiler serves.
+    const withHeatPump = defaultHousehold({
+      solar: false,
+      battery: false,
+      heatPump: true,
+      ev: false,
+    });
+    const household = {
+      ...withHeatPump,
+      heating: {
+        ...withHeatPump.heating!,
+        hotWater: { ...withHeatPump.heating!.hotWater, legionellaIntervalDays: 0 },
+      },
+    };
     const record = simulate(household, conditions, new SelfConsumptionStrategy());
     const heatPumpHeat = record.heatDeliveredKWh.reduce((total, value) => total + value, 0);
     // The engine records in single precision, so allow a small relative difference.
@@ -66,7 +84,7 @@ describe.each(YEARS)("gas heating: %s year", (_, conditions) => {
     const delivered = [4, 8, 16, 32].map(
       (maxOutputKW) =>
         gasHeating(
-          DEFAULT_BASE_LOAD,
+          DEFAULT_APPLIANCE_LOAD,
           building,
           hotWater,
           { ...DEFAULT_FOSSIL, boiler: { efficiency: 0.9, maxOutputKW } },

@@ -144,3 +144,48 @@ describe("hot water tank", () => {
     });
   }
 });
+
+describe("legionella cycle", () => {
+  const KWH_PER_LITRE_K = 4.186 / 3600;
+  const params = DEFAULT_TANK;
+  const intervalSteps = params.legionellaIntervalDays * STEPS_PER_DAY;
+
+  it("needs the heat to raise the whole cylinder from its setpoint to the legionella temperature", () => {
+    const tank = new HotWaterTank(params);
+    const expected =
+      params.volumeLitres * KWH_PER_LITRE_K * (params.legionellaTemperatureC - params.setpointC);
+    expect(tank.legionellaBoostKWh).toBeCloseTo(expected, 9);
+  });
+
+  it("is due only in the last day before its deadline", () => {
+    const tank = new HotWaterTank(params);
+    expect(tank.legionellaDue(intervalSteps - STEPS_PER_DAY - 1)).toBe(false);
+    expect(tank.legionellaDue(intervalSteps - STEPS_PER_DAY)).toBe(true);
+  });
+
+  it("must run only when it would otherwise miss its deadline", () => {
+    const tank = new HotWaterTank(params);
+    const stepsNeeded = Math.ceil(tank.legionellaRemainingKWh() / tank.immersionStepKWh) + 1;
+    expect(tank.legionellaMustRun(intervalSteps - stepsNeeded - 1)).toBe(false);
+    expect(tank.legionellaMustRun(intervalSteps - stepsNeeded)).toBe(true);
+  });
+
+  it("raises a full cylinder by the boost, then sets the next deadline an interval later", () => {
+    const tank = new HotWaterTank(params);
+    const start = intervalSteps - STEPS_PER_DAY;
+    let heat = 0;
+    let step = start;
+    do heat += tank.runLegionella(step++);
+    while (tank.legionellaRunning);
+    expect(heat).toBeCloseTo(tank.legionellaBoostKWh, 9);
+    expect(tank.storedKWh).toBeCloseTo(tank.capacityKWh + tank.legionellaBoostKWh, 9);
+    expect(tank.legionellaDueStep).toBe(step + intervalSteps);
+    expect(heat / (step - start)).toBeLessThanOrEqual(tank.immersionStepKWh + TOLERANCE);
+  });
+
+  it("is never due when turned off", () => {
+    const tank = new HotWaterTank({ ...params, legionellaIntervalDays: 0 });
+    expect(tank.legionellaDue(1_000_000)).toBe(false);
+    expect(tank.legionellaMustRun(1_000_000)).toBe(false);
+  });
+});
