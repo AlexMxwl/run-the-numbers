@@ -161,14 +161,14 @@ export const WEATHER_FIELDS: FieldSpecs<WeatherInputs> = {
 };
 
 export const CARBON_FIELDS: FieldSpecs<CarbonParams> = {
-  meanGPerKWh: numeric("Annual mean", "gCO2/kWh", 0, 1_000),
-  seasonalSwingGPerKWh: numeric("Winter rise and summer fall", "gCO2/kWh", 0, 500),
-  eveningPeakGPerKWh: numeric("Extra at the evening peak", "gCO2/kWh", 0, 500),
-  solarReductionGPerKWh: numeric("Cut per kW/m² of sunshine", "gCO2/kWh", 0, 500),
-  windReductionGPerKWh: numeric("Cut on the windiest days", "gCO2/kWh", 0, 500),
+  meanGPerKWh: numeric("Annual mean", "gCO2e/kWh", 0, 1_000),
+  seasonalSwingGPerKWh: numeric("Winter rise and summer fall", "gCO2e/kWh", 0, 500),
+  eveningPeakGPerKWh: numeric("Extra at the evening peak", "gCO2e/kWh", 0, 500),
+  solarReductionGPerKWh: numeric("Cut per kW/m² of sunshine", "gCO2e/kWh", 0, 500),
+  windReductionGPerKWh: numeric("Cut on the windiest days", "gCO2e/kWh", 0, 500),
   windSpellDays: numeric("Windy or calm spell length", "days", 0.5, 30),
-  minGPerKWh: numeric("Lowest", "gCO2/kWh", 0, 1_000),
-  maxGPerKWh: numeric("Highest", "gCO2/kWh", 0, 2_000),
+  minGPerKWh: numeric("Lowest", "gCO2e/kWh", 0, 1_000),
+  maxGPerKWh: numeric("Highest", "gCO2e/kWh", 0, 2_000),
 };
 
 export const FLAT_TARIFF_FIELDS: FieldSpecs<FlatTariffParams> = {

@@ -18,8 +18,8 @@ export function CarbonChart({ accounts }: { readonly accounts: Accounts }) {
   const rows = carbonByMonth(accounts);
   return (
     <ChartFrame
-      title={`Carbon: ${formatWhole(accounts.annual.carbonKg)} kgCO2 a year from grid imports`}
-      unit="kgCO2"
+      title={`Carbon: ${formatWhole(accounts.annual.carbonKg)} kgCO2e a year from grid imports`}
+      unit="kgCO2e"
       rows={rows}
       series={[CARBON]}
       format={formatWhole}
@@ -35,7 +35,7 @@ export function CarbonChart({ accounts }: { readonly accounts: Accounts }) {
           <YAxis {...AXIS_PROPS} tickFormatter={formatWhole} width={56} />
           <Tooltip
             {...TOOLTIP_PROPS}
-            formatter={(value) => `${formatWhole(Number(value))} kgCO2`}
+            formatter={(value) => `${formatWhole(Number(value))} kgCO2e`}
           />
           <Bar
             dataKey={CARBON.key}

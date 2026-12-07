@@ -106,7 +106,7 @@ describe("synthetic conditions", () => {
   });
 
   describe("carbon intensity", () => {
-    it("averages 150 gCO2/kWh within 30 to 350", () => {
+    it("averages 150 gCO2e/kWh within 30 to 350", () => {
       expect(mean(conditions.carbonGPerKWh)).toBeGreaterThan(140);
       expect(mean(conditions.carbonGPerKWh)).toBeLessThan(160);
       expect(Math.min(...conditions.carbonGPerKWh)).toBeGreaterThanOrEqual(30);
