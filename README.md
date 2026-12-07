@@ -1,26 +1,31 @@
-# RunTheNumbers.Energy
+# Run The Numbers
 
-RunTheNumbers.Energy is a simulation tool for modelling domestic energy systems. It allows users to create a digital twin of a proposed household energy system, including assets such as solar panels, electric vehicles, heating systems, and batteries.
+Run The Numbers is a simulation tool for modelling domestic energy systems. It allows users to create a digital twin of a proposed household energy system, including devices such as solar panels, electric vehicles, heating systems, and batteries.
 
-The tool simulates demand, generation, storage, and the associated energy flows over time, taking into account factors such as tariffs, weather conditions, and occupancy patterns. Users can test different control strategies to optimise for objectives like minimising cost, minimising carbon emissions, or maximising independence from the grid. The tool also provides reporting features for analysing the performance of the energy system and comparing it to a baseline scenario, e.g. a household using fossil fuel systems.
-
-The project is built using TypeScript and runs in the browser, with a web worker handling the computationally intensive simulation tasks to keep the user interface responsive. The architecture is designed to be modular and extensible, allowing for the addition of new asset types, control strategies, and data sources as needed.
+The tool simulates demand, generation, storage, and the associated energy flows over time, taking into account factors such as tariffs, weather conditions, and occupancy patterns. Users can test different control strategies to optimise for objectives like minimising cost, minimising carbon emissions, or maximising independence from the grid. The tool also provides reporting features for analysing the performance of the energy system and comparing it to a baseline, e.g. a household using fossil fuel systems.
 
 ## Documentation
 
-- [Architecture](ARCHITECTURE.md) - an overview of the system's architecture and how the different components interact.
-- [Domain Model](domain/DOMAIN.md) - a detailed description of the domain model, including the ubiquitous language and bounded contexts used in the project.
+The design documents explain why this tool exists, who it is for, and how it works. They are written to be read in order, but each one stands on its own.
+
+1. [Problem Statement](/docs/01-problem-statement.md): why home electrification decisions are hard to make, and what this project sets out to change.
+2. [Users and Use Cases](/docs/02-users-and-use-cases.md): the people the tool is for, the questions they need it to answer, and the resulting approach taken by this project.
+3. [Modelling Methodology](/docs/03-modelling-methodology.md): how a simulation of energy use over the course of a year answers those questions, and the data it needs.
+4. [Domain Model](/docs/04-domain-model.md): the shared vocabulary used in the documentation, the user interface and the code, as well as units, sign conventions and rules.
+5. [System Architecture](/docs/05-system-architecture.md): why the simulation runs in the browser, and how that keeps the tool fast, private, and cheap to operate.
 
 ## Development
 
+The project is built using TypeScript and predominantly runs in the browser, with a web worker handling the computationally intensive simulation tasks to keep the user interface responsive. The architecture is designed to be modular and extensible, allowing for the addition of new devices, control strategies, and data sources as needed.
+
 The repository is a pnpm workspace managed with [Vite+](https://viteplus.dev/) (`vp`):
 
-| Package       | Folder    | Purpose                                                                         |
-| ------------- | --------- | ------------------------------------------------------------------------------- |
-| `@rtn/domain` | `domain/` | Pure simulation core: shared units and time, simulation, control and accounting |
-| `@rtn/api`    | `api/`    | Providers of external conditions: weather, carbon intensity and tariffs         |
-| `@rtn/worker` | `worker/` | Web worker scenario runner, message protocol and worker pool                    |
-| `ui`          | `ui/`     | React app                                                                       |
+| Package       | Folder                | Purpose                                                                         |
+| ------------- | --------------------- | ------------------------------------------------------------------------------- |
+| `@rtn/api`    | [`api/`](/api/)       | Provides external conditions, such as weather, carbon intensity and tariffs     |
+| `@rtn/domain` | [`domain/`](/domain/) | Pure simulation core: shared units and time, simulation, control and accounting |
+| `ui`          | [`ui/`](/ui/)         | React app                                                                       |
+| `@rtn/worker` | [`worker/`](/worker/) | Web worker scenario runner, message protocol and worker pool                    |
 
 Packages import each other from source (`workspace:*`), so there is no build step between them.
 

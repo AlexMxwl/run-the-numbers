@@ -1,0 +1,11 @@
+# 1. Problem Statement
+
+Between 2023 and 2025, I had solar panels, a battery, an air source heat pump, and an electric vehicle charger installed in my home, one at a time. Addicted to graphs of energy production and usage, and tinkering to bring my bills and emissions down, I was surprised by how much each device made the others more valuable. In summer, the car and heat pump soaked up surplus solar power; in winter, the battery let me run all day on a cheap tariff only open to heat pump owners. Together they saved far more than the quotes I'd been given, each of which priced its device as if the others didn't exist.
+
+Homeowners considering electrification face a genuinely hard decision, and the information landscape doesn’t help. Devices are typically marketed and procured separately, yet their value is systemic. Myths about their economic viability are pervasive. Quoted savings are usually presented as a precise number but are in truth highly uncertain due to future energy prices, the weather of any given year, and how the household actually lives. A back-of-the-envelope calculation or spreadsheet can barely account for these interacting variables in a credible way.
+
+Meanwhile, the context in which people make these capital decisions is changing. As weather-dependent generation grows, the future rewards households that can shift load, store energy, and respond to prices. At the same time, more frequent extreme weather events and a less stable geopolitical picture mean that uninterrupted access to the grid can no longer be taken entirely for granted. Home electrification is quietly becoming as much about self-determination as it is about savings; realising that potential requires changes in consumer attitudes and behaviour.
+
+Finally, there is a trust deficit to overcome; the case for electrification hasn’t been demonstrated convincingly to the people being asked to pay for it. Arguing harder won’t fix that. Giving people the means of intuitively understanding the trade-offs and opportunities *does*. I started working on the Run The Numbers project in January 2026 with the aspiration to do exactly that.
+
+[Next: 2. Users and Use Cases](/docs/02-users-and-use-cases.md)
