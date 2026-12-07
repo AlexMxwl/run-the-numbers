@@ -19,13 +19,13 @@ import {
   type WeatherParams,
 } from "@rtn/api";
 import {
-  DEFAULT_BASE_LOAD,
+  DEFAULT_APPLIANCE_LOAD,
   DEFAULT_BATTERY,
   DEFAULT_DC_BATTERY,
   DEFAULT_EV,
   DEFAULT_HEATING,
   DEFAULT_SOLAR,
-  type BaseLoadParams,
+  type ApplianceLoadParams,
   type BatteryCoupling,
   type BatteryParams,
   type BuildingParams,
@@ -54,7 +54,7 @@ export type WeatherInputs = Omit<WeatherParams, "latitudeDeg" | "longitudeDeg" |
 export interface Inputs {
   readonly devices: DeviceSelection;
   readonly batteryCoupling: BatteryCoupling;
-  readonly baseLoad: BaseLoadParams;
+  readonly applianceLoad: ApplianceLoadParams;
   readonly solar: SolarParams;
   /** The battery's coupling lives in batteryCoupling; this field's own copy is ignored. */
   readonly battery: BatteryParams;
@@ -80,7 +80,7 @@ export function defaultInputs(): Inputs {
   return {
     devices: { solar: true, battery: true, heatPump: false, ev: false },
     batteryCoupling: "ac",
-    baseLoad: DEFAULT_BASE_LOAD,
+    applianceLoad: DEFAULT_APPLIANCE_LOAD,
     solar: DEFAULT_SOLAR,
     battery: DEFAULT_BATTERY,
     heatPump: DEFAULT_HEATING.heatPump,
@@ -124,7 +124,7 @@ export function problems(inputs: Inputs): string[] {
 export function toHousehold(inputs: Inputs): HouseholdConfig {
   const { devices } = inputs;
   return {
-    baseLoad: inputs.baseLoad,
+    applianceLoad: inputs.applianceLoad,
     solar: devices.solar ? inputs.solar : null,
     battery: devices.battery ? { ...inputs.battery, coupling: inputs.batteryCoupling } : null,
     heating: devices.heatPump

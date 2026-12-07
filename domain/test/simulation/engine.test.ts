@@ -76,7 +76,7 @@ function ruleBreaks(
     // 1. The home's AC wiring balances: energy in equals energy out.
     const sourcesKWh = solarAc + record.gridImportKWh[step]! + discharge;
     const sinksKWh =
-      record.baseLoadKWh[step]! +
+      record.applianceLoadKWh[step]! +
       record.heatingKWh[step]! +
       record.hotWaterKWh[step]! +
       record.evChargeKWh[step]! +

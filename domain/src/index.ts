@@ -5,7 +5,7 @@ export * from "./control/time-of-use.ts";
 export * from "./shared/conditions.ts";
 export * from "./shared/time.ts";
 export * from "./shared/units.ts";
-export * from "./simulation/devices/base-load.ts";
+export * from "./simulation/devices/appliance-load.ts";
 export * from "./simulation/devices/battery.ts";
 export * from "./simulation/devices/building.ts";
 export * from "./simulation/devices/electric-vehicle.ts";
