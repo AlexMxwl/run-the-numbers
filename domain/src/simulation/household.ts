@@ -98,7 +98,10 @@ export const DEFAULT_HEATING: HeatingParams = {
     maxThermalKW: 8,
     spaceFlowTemperatureC: 45,
     hotWaterFlowTemperatureC: 55,
-    carnotFraction: 0.45,
+    // Chosen so the default home's seasonal COP, including the immersion heater's legionella
+    // cycles, is about 2.8 on the default synthetic year: the median for air-source heat pumps
+    // in the UK Electrification of Heat trial (Energy Systems Catapult, 2023). 0.45 gave about 3.6.
+    carnotFraction: 0.35,
     minCop: 1.5,
     maxCop: 5,
   },

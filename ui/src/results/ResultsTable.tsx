@@ -21,6 +21,9 @@ export function ResultsTable({ runs, selectedId, onSelect }: ResultsTableProps) 
             Net cost a year
           </th>
           <th scope="col" className="number">
+            Saving against gas and petrol
+          </th>
+          <th scope="col" className="number">
             Grid import, kWh
           </th>
           <th scope="col" className="number">
@@ -37,6 +40,7 @@ export function ResultsTable({ runs, selectedId, onSelect }: ResultsTableProps) 
       <tbody>
         {runs.map((run) => {
           const { annual } = run.outcome.result.accounts;
+          const { comparison } = run.outcome.result;
           const selected = run.id === selectedId;
           return (
             <tr
@@ -57,6 +61,9 @@ export function ResultsTable({ runs, selectedId, onSelect }: ResultsTableProps) 
               <td>{run.tariff}</td>
               <td>{run.strategy}</td>
               <td className="number">{formatPence(annual.netCostPence)}</td>
+              <td className="number">
+                {comparison === undefined ? "–" : formatPence(comparison.savingPence)}
+              </td>
               <td className="number">{formatWhole(annual.gridImportKWh)}</td>
               <td className="number">{formatWhole(annual.solarKWh)}</td>
               <td className="number">{formatWhole(annual.carbonKg)}</td>

@@ -11,32 +11,34 @@ import { ALL_DEVICES, smoothYear } from "../test-conditions.ts";
  * test year. A model change that moves these should be deliberate: update
  * the numbers in the same change and say why.
  *
- * Last changed when hot water became flexible and the weekly legionella cycle
- * was added: strategies now top up the tank with spare solar (and, under time
- * of use, in cheap hours), and the immersion heater adds about 140 kWh a year.
+ * Last changed when the default heat pump's Carnot fraction fell from 0.45
+ * to 0.35, bringing its seasonal COP down to the UK field median of about
+ * 2.8: heating and hot water electricity rose by about 30%, and imports,
+ * cost and carbon with them. (Before that: hot water became flexible and the
+ * weekly legionella cycle was added.)
  */
 const GOLDEN: Record<string, Partial<PeriodTotals>> = {
   "Self-consumption": {
     solarKWh: 4475,
-    gridImportKWh: 4726,
-    gridExportKWh: 645,
-    heatingKWh: 2767,
-    hotWaterKWh: 569,
+    gridImportKWh: 5619,
+    gridExportKWh: 587,
+    heatingKWh: 3558,
+    hotWaterKWh: 732,
     legionellaKWh: 140,
     evKWh: 2204,
-    netCostPence: 144508,
-    carbonKg: 804,
+    netCostPence: 171729,
+    carbonKg: 955,
   },
   "Time of use": {
     solarKWh: 4475,
-    gridImportKWh: 6082,
-    gridExportKWh: 1898,
-    heatingKWh: 2779,
-    hotWaterKWh: 574,
+    gridImportKWh: 6870,
+    gridExportKWh: 1708,
+    heatingKWh: 3573,
+    hotWaterKWh: 738,
     legionellaKWh: 139,
     evKWh: 2199,
-    netCostPence: 57270,
-    carbonKg: 979,
+    netCostPence: 79726,
+    carbonKg: 1116,
   },
 };
 

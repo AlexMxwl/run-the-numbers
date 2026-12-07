@@ -14,6 +14,10 @@ import type {
 } from "@rtn/api";
 import type {
   ApplianceLoadParams,
+  BoilerParams,
+  FuelCarbon,
+  FuelPrices,
+  PetrolCarParams,
   BatteryParams,
   BuildingParams,
   ElectricVehicleParams,
@@ -200,6 +204,26 @@ export const DYNAMIC_TARIFF_FIELDS: FieldSpecs<DynamicTariffParams> = {
   minImportPencePerKWh: numeric("Lowest import price", "p/kWh", -100, 100),
   exportShareOfImport: percent("Export price as share of import"),
   standingChargePencePerDay: numeric("Standing charge", "p/day", 0, 200),
+};
+
+export const BOILER_FIELDS: FieldSpecs<BoilerParams> = {
+  efficiency: percent("Seasonal efficiency", 0.5, 1),
+  maxOutputKW: numeric("Maximum heat output", "kW", 4, 60),
+};
+
+export const PETROL_CAR_FIELDS: FieldSpecs<PetrolCarParams> = {
+  litresPer100Km: numeric("Fuel use", "L/100 km", 2, 20),
+};
+
+export const FUEL_PRICE_FIELDS: FieldSpecs<FuelPrices> = {
+  gasPencePerKWh: numeric("Gas price", "p/kWh", 0, 50),
+  gasStandingChargePencePerDay: numeric("Gas standing charge", "p/day", 0, 200),
+  petrolPencePerLitre: numeric("Petrol price", "p/litre", 50, 400),
+};
+
+export const FUEL_CARBON_FIELDS: FieldSpecs<FuelCarbon> = {
+  gasKgPerKWh: numeric("Gas emissions", "kgCO2e/kWh", 0, 1),
+  petrolKgPerLitre: numeric("Petrol emissions", "kgCO2e/L", 0, 5),
 };
 
 /** "07:00" for slot 14. */

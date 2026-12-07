@@ -7,14 +7,18 @@ import { ParamFields } from "./ParamFields.tsx";
 import {
   APPLIANCE_LOAD_FIELDS,
   BATTERY_FIELDS,
+  BOILER_FIELDS,
   BUILDING_FIELDS,
   CARBON_FIELDS,
   DYNAMIC_TARIFF_FIELDS,
   EV_FIELDS,
   GRID_CONNECTION_FIELDS,
   FLAT_TARIFF_FIELDS,
+  FUEL_CARBON_FIELDS,
+  FUEL_PRICE_FIELDS,
   HEAT_PUMP_FIELDS,
   HOT_WATER_FIELDS,
+  PETROL_CAR_FIELDS,
   SITE_FIELDS,
   SOLAR_FIELDS,
   TIME_OF_USE_TARIFF_FIELDS,
@@ -188,6 +192,28 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
             onChange={set("dynamicTariff")}
           />
         )}
+      </Group>
+      <Group title="Gas boiler and petrol car to compare with">
+        <ParamFields
+          values={inputs.fossil.boiler}
+          specs={BOILER_FIELDS}
+          onChange={(boiler) => set("fossil")({ ...inputs.fossil, boiler })}
+        />
+        <ParamFields
+          values={inputs.fossil.car}
+          specs={PETROL_CAR_FIELDS}
+          onChange={(car) => set("fossil")({ ...inputs.fossil, car })}
+        />
+        <ParamFields
+          values={inputs.fossil.prices}
+          specs={FUEL_PRICE_FIELDS}
+          onChange={(prices) => set("fossil")({ ...inputs.fossil, prices })}
+        />
+        <ParamFields
+          values={inputs.fossil.carbon}
+          specs={FUEL_CARBON_FIELDS}
+          onChange={(carbon) => set("fossil")({ ...inputs.fossil, carbon })}
+        />
       </Group>
       <Group title="Site and panel direction">
         <ParamFields values={inputs.site} specs={SITE_FIELDS} onChange={set("site")} />

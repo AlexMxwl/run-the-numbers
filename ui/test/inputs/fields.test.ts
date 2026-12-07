@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   APPLIANCE_LOAD_FIELDS,
   BATTERY_FIELDS,
+  BOILER_FIELDS,
   BUILDING_FIELDS,
   CARBON_FIELDS,
   DYNAMIC_TARIFF_FIELDS,
@@ -9,8 +10,11 @@ import {
   GRID_CONNECTION_FIELDS,
   type FieldSpec,
   FLAT_TARIFF_FIELDS,
+  FUEL_CARBON_FIELDS,
+  FUEL_PRICE_FIELDS,
   HEAT_PUMP_FIELDS,
   HOT_WATER_FIELDS,
+  PETROL_CAR_FIELDS,
   SITE_FIELDS,
   SOLAR_FIELDS,
   TIME_OF_USE_TARIFF_FIELDS,
@@ -35,6 +39,10 @@ const GROUPS: [string, object, Record<string, FieldSpec>][] = [
   ["flat tariff", inputs.flatTariff, FLAT_TARIFF_FIELDS],
   ["time-of-use tariff", inputs.timeOfUseTariff, TIME_OF_USE_TARIFF_FIELDS],
   ["dynamic tariff", inputs.dynamicTariff, DYNAMIC_TARIFF_FIELDS],
+  ["boiler", inputs.fossil.boiler, BOILER_FIELDS],
+  ["petrol car", inputs.fossil.car, PETROL_CAR_FIELDS],
+  ["fuel price", inputs.fossil.prices, FUEL_PRICE_FIELDS],
+  ["fuel carbon", inputs.fossil.carbon, FUEL_CARBON_FIELDS],
 ];
 
 describe("field specs", () => {

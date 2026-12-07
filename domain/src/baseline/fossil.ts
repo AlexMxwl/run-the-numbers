@@ -1,0 +1,150 @@
+/**
+ * A fossil-fuel baseline: the same home heated by a gas boiler and driven
+ * by a petrol car, with no solar or battery. It is the "before" picture, so
+ * a system's savings can be shown against the way most UK homes run today.
+ *
+ * Heating uses the same building and hot water cylinder models as the heat
+ * pump, so both serve exactly the same heat demand; only the fuel, its
+ * conversion efficiency, its price and its carbon differ. The car drives the
+ * same weekday trips the electric vehicle would.
+ */
+import type { Conditions } from "#src/shared/conditions.ts";
+import { STEP_HOURS, STEPS_PER_DAY, isWeekend } from "#src/shared/time.ts";
+import { ApplianceLoad, type ApplianceLoadParams } from "#src/simulation/devices/appliance-load.ts";
+import { Building, type BuildingParams } from "#src/simulation/devices/building.ts";
+import { HotWaterTank, type HotWaterParams } from "#src/simulation/devices/hot-water.ts";
+
+export interface BoilerParams {
+  /**
+   * Share of the gas's energy that ends up as useful heat, over a year, 0 to
+   * 1. Condensing boilers are rated near 90%, but often run hotter than they
+   * need to in real homes and achieve less.
+   */
+  readonly efficiency: number;
+  /** Most heat it can deliver, kW. */
+  readonly maxOutputKW: number;
+}
+
+export interface PetrolCarParams {
+  /** Fuel used per 100 km driven, litres. */
+  readonly litresPer100Km: number;
+}
+
+export interface FuelPrices {
+  /** Gas price per kWh of gas burned, pence. */
+  readonly gasPencePerKWh: number;
+  /** Paid every day the home has a gas supply, pence. */
+  readonly gasStandingChargePencePerDay: number;
+  readonly petrolPencePerLitre: number;
+}
+
+export interface FuelCarbon {
+  /** Emissions per kWh of gas burned, kgCO2e. */
+  readonly gasKgPerKWh: number;
+  /** Emissions per litre of petrol burned, kgCO2e. */
+  readonly petrolKgPerLitre: number;
+}
+
+export interface FossilParams {
+  readonly boiler: BoilerParams;
+  readonly car: PetrolCarParams;
+  readonly prices: FuelPrices;
+  readonly carbon: FuelCarbon;
+}
+
+/*
+ * Default figures. Prices are UK figures for winter 2026-27 and the carbon
+ * factors are the UK government's 2026 reporting factors, so they are
+ * sourced; the boiler and car are typical placeholders.
+ *
+ * - Gas: Ofgem price cap, 1 January to 31 March 2027, direct debit, GB
+ *   average including VAT: 10.96 p/kWh and 29.65 p/day.
+ * - Petrol: UK average E10 pump price, November 2026: about 164 p/litre.
+ * - Carbon: natural gas 0.18231 kgCO2e/kWh (gross calorific value); petrol
+ *   with the average biofuel blend 2.075 kgCO2e/litre.
+ */
+export const DEFAULT_FOSSIL: FossilParams = {
+  boiler: { efficiency: 0.85, maxOutputKW: 24 },
+  car: { litresPer100Km: 6.5 }, // about 43 miles per UK gallon
+  prices: { gasPencePerKWh: 10.96, gasStandingChargePencePerDay: 29.65, petrolPencePerLitre: 164 },
+  carbon: { gasKgPerKWh: 0.18231, petrolKgPerLitre: 2.075 },
+};
+
+/** A year of gas or petrol use, cost in pence and carbon in kgCO2e. */
+export interface FuelUse {
+  /** kWh of gas, or litres of petrol. */
+  readonly amount: number;
+  readonly costPence: number;
+  readonly carbonKg: number;
+}
+
+/** Heat delivered by a gas boiler, and the gas it burned to do it. */
+export interface GasHeating extends FuelUse {
+  readonly heatDeliveredKWh: number;
+}
+
+/**
+ * Heat the home and its hot water with a gas boiler for a year. The boiler
+ * serves hot water first, then space heating with what output is left, as
+ * the heat pump does, so the two meet the same demand.
+ */
+export function gasHeating(
+  applianceLoad: ApplianceLoadParams,
+  building: BuildingParams,
+  hotWater: HotWaterParams,
+  fossil: FossilParams,
+  conditions: Conditions,
+): GasHeating {
+  const { boiler, prices, carbon } = fossil;
+  const home = new Building(building);
+  // A boiler can store water hot enough to keep bacteria down, so its cylinder needs no
+  // separate legionella cycle and the immersion heater stays off.
+  const tank = new HotWaterTank({ ...hotWater, legionellaIntervalDays: 0 });
+  // Electricity used indoors ends up as heat, so it counts towards warming the home.
+  const indoorElectricity = new ApplianceLoad(applianceLoad, conditions.year, conditions.steps)
+    .perStepKWh;
+  const maxStepKWh = boiler.maxOutputKW * STEP_HOURS;
+
+  let heatDeliveredKWh = 0;
+  let slot = 0;
+  for (let step = 0; step < conditions.steps; step++) {
+    const outdoorC = conditions.temperatureC[step]!;
+    const gains = indoorElectricity[step]!;
+    tank.draw(slot);
+    const hotWaterHeat = tank.heatWantedKWh(maxStepKWh, step);
+    const spaceHeat = Math.min(
+      home.heatWantedKWh(slot, outdoorC, gains),
+      maxStepKWh - hotWaterHeat,
+    );
+    tank.apply(hotWaterHeat);
+    home.apply(spaceHeat, outdoorC, gains);
+    heatDeliveredKWh += hotWaterHeat + spaceHeat;
+    if (++slot === STEPS_PER_DAY) slot = 0;
+  }
+
+  const gasKWh = heatDeliveredKWh / boiler.efficiency;
+  const days = conditions.steps / STEPS_PER_DAY;
+  return {
+    heatDeliveredKWh,
+    amount: gasKWh,
+    costPence: gasKWh * prices.gasPencePerKWh + days * prices.gasStandingChargePencePerDay,
+    carbonKg: gasKWh * carbon.gasKgPerKWh,
+  };
+}
+
+/** Drive `weekdayKm` on every weekday of the year in a petrol car. Amount is litres. */
+export function petrolDriving(
+  weekdayKm: number,
+  fossil: FossilParams,
+  conditions: Conditions,
+): FuelUse {
+  const days = conditions.steps / STEPS_PER_DAY;
+  let weekdays = 0;
+  for (let day = 0; day < days; day++) if (!isWeekend(conditions.year, day)) weekdays++;
+  const litres = (weekdays * weekdayKm * fossil.car.litresPer100Km) / 100;
+  return {
+    amount: litres,
+    costPence: litres * fossil.prices.petrolPencePerLitre,
+    carbonKg: litres * fossil.carbon.petrolKgPerLitre,
+  };
+}

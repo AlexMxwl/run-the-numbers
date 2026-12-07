@@ -35,6 +35,7 @@ function outcome(timings: Partial<RunTimings>, overheadMs: number): PoolResult {
     inputCached: true,
     simulateMs: 0,
     accountingMs: 0,
+    baselineMs: 0,
     totalMs: 0,
     runIndex: 1,
     ...timings,

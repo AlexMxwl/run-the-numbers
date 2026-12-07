@@ -21,6 +21,8 @@ export function CarbonChart({ accounts }: { readonly accounts: Accounts }) {
       title={`Carbon: ${formatWhole(accounts.annual.carbonKg)} kgCO2e a year from grid imports`}
       unit="kgCO2e"
       rows={rows}
+      labelKey="month"
+      labelHeading="Month"
       series={[CARBON]}
       format={formatWhole}
     >

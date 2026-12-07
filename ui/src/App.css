@@ -289,3 +289,24 @@ thead th {
   color: var(--text-secondary);
   padding-bottom: 6px;
 }
+
+.note {
+  color: var(--text-secondary);
+  max-width: 80ch;
+}
+
+.comparison-heading {
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+
+.comparison-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+}
+
+.comparison .chart h3 {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
