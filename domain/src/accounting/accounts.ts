@@ -9,7 +9,7 @@ export interface PeriodTotals {
   selfConsumedSolarKWh: number;
   gridImportKWh: number;
   gridExportKWh: number;
-  baseLoadKWh: number;
+  applianceLoadKWh: number;
   heatingKWh: number;
   hotWaterKWh: number;
   evKWh: number;
@@ -34,7 +34,7 @@ function emptyTotals(): PeriodTotals {
     selfConsumedSolarKWh: 0,
     gridImportKWh: 0,
     gridExportKWh: 0,
-    baseLoadKWh: 0,
+    applianceLoadKWh: 0,
     heatingKWh: 0,
     hotWaterKWh: 0,
     evKWh: 0,
@@ -68,7 +68,7 @@ export function account(record: SimulationRecord, conditions: Conditions): Accou
     month.selfConsumedSolarKWh += Math.max(0, solar - exported);
     month.gridImportKWh += imported;
     month.gridExportKWh += exported;
-    month.baseLoadKWh += record.baseLoadKWh[step]!;
+    month.applianceLoadKWh += record.applianceLoadKWh[step]!;
     month.heatingKWh += record.heatingKWh[step]!;
     month.hotWaterKWh += record.hotWaterKWh[step]!;
     month.evKWh += record.evChargeKWh[step]!;

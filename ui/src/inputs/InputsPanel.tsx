@@ -5,7 +5,7 @@ import type { StrategyName } from "@rtn/worker";
 import type { ReactNode } from "react";
 import { ParamFields } from "./ParamFields.tsx";
 import {
-  BASE_LOAD_FIELDS,
+  APPLIANCE_LOAD_FIELDS,
   BATTERY_FIELDS,
   BUILDING_FIELDS,
   CARBON_FIELDS,
@@ -122,7 +122,11 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
       </fieldset>
 
       <Group title="Everyday electricity use">
-        <ParamFields values={inputs.baseLoad} specs={BASE_LOAD_FIELDS} onChange={set("baseLoad")} />
+        <ParamFields
+          values={inputs.applianceLoad}
+          specs={APPLIANCE_LOAD_FIELDS}
+          onChange={set("applianceLoad")}
+        />
       </Group>
       {devices.solar && (
         <Group title="Solar panels and inverter">

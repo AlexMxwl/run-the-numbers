@@ -13,7 +13,7 @@ import type {
   TimeOfUseTariffParams,
 } from "@rtn/api";
 import type {
-  BaseLoadParams,
+  ApplianceLoadParams,
   BatteryParams,
   BuildingParams,
   ElectricVehicleParams,
@@ -80,7 +80,7 @@ const percent = (label: string, min = 0, max = 1): PercentField => ({
 const slot = (label: string): SlotField => ({ kind: "slot", label });
 const toggle = (label: string): ToggleField => ({ kind: "toggle", label });
 
-export const BASE_LOAD_FIELDS: FieldSpecs<BaseLoadParams> = {
+export const APPLIANCE_LOAD_FIELDS: FieldSpecs<ApplianceLoadParams> = {
   annualKWh: numeric("Annual use", "kWh", 0, 20_000),
   seasonalSwing: percent("Winter rise and summer fall"),
 };

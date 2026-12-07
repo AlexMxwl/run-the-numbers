@@ -13,7 +13,7 @@ export interface Run {
   readonly outcome: PoolResult;
 }
 
-/** "Solar, battery (DC)" or "No devices" for the base load alone. */
+/** "Solar, battery (DC)" or "No devices" for the appliance load alone. */
 export function describeHousehold(inputs: Inputs): string {
   const { devices } = inputs;
   const parts: string[] = [];

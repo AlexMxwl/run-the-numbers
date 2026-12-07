@@ -16,7 +16,7 @@ export interface CostRow {
 
 export interface EnergyRow {
   readonly month: string;
-  readonly baseLoad: number;
+  readonly applianceLoad: number;
   readonly heating: number;
   readonly hotWater: number;
   readonly ev: number;
@@ -43,7 +43,7 @@ export function costByMonth(accounts: Accounts): CostRow[] {
 export function energyByMonth(accounts: Accounts): EnergyRow[] {
   return accounts.monthly.map((totals, monthIndex) => ({
     month: MONTH_NAMES[monthIndex]!,
-    baseLoad: totals.baseLoadKWh,
+    applianceLoad: totals.applianceLoadKWh,
     heating: totals.heatingKWh,
     hotWater: totals.hotWaterKWh,
     ev: totals.evKWh,
