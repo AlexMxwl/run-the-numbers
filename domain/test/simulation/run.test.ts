@@ -10,27 +10,33 @@ import { ALL_DEVICES, smoothYear } from "../test-conditions.ts";
  * Annual totals for the default household with every device, on the smooth
  * test year. A model change that moves these should be deliberate: update
  * the numbers in the same change and say why.
+ *
+ * Last changed when hot water became flexible and the weekly legionella cycle
+ * was added: strategies now top up the tank with spare solar (and, under time
+ * of use, in cheap hours), and the immersion heater adds about 140 kWh a year.
  */
 const GOLDEN: Record<string, Partial<PeriodTotals>> = {
   "Self-consumption": {
     solarKWh: 4475,
-    gridImportKWh: 4681,
-    gridExportKWh: 695,
-    heatingKWh: 2765,
-    hotWaterKWh: 614,
+    gridImportKWh: 4726,
+    gridExportKWh: 645,
+    heatingKWh: 2767,
+    hotWaterKWh: 569,
+    legionellaKWh: 140,
     evKWh: 2204,
-    netCostPence: 141230,
-    carbonKg: 795,
+    netCostPence: 144508,
+    carbonKg: 804,
   },
   "Time of use": {
     solarKWh: 4475,
-    gridImportKWh: 5950,
-    gridExportKWh: 1859,
-    heatingKWh: 2765,
-    hotWaterKWh: 614,
+    gridImportKWh: 6082,
+    gridExportKWh: 1898,
+    heatingKWh: 2779,
+    hotWaterKWh: 574,
+    legionellaKWh: 139,
     evKWh: 2199,
-    netCostPence: 58084,
-    carbonKg: 959,
+    netCostPence: 57270,
+    carbonKg: 979,
   },
 };
 

@@ -1,5 +1,6 @@
 import type { Conditions } from "#src/shared/conditions.ts";
 import { STEPS_PER_DAY } from "#src/shared/time.ts";
+import { runOnSpareSolar } from "./self-consumption.ts";
 import type { ControlStrategy, Dispatch, DispatchInput } from "./strategy.ts";
 
 /** Share of each day's half-hours treated as cheap. */
@@ -8,10 +9,11 @@ const CHEAP_QUANTILE = 0.25;
 /**
  * Shift grid use into the cheapest half-hours. At the start of each day it
  * ranks the next 24 hours of import prices; the cheapest quarter counts as
- * cheap. In cheap half-hours the battery fills from the grid and the EV
- * charges at full power. Otherwise it behaves like self-consumption, except
- * that the EV only takes spare solar unless it must charge now to reach its
- * target by departure. A flat price has no cheap half-hours.
+ * cheap. In cheap half-hours the battery fills from the grid, the EV charges
+ * at full power, the hot water tank is topped up, and a due legionella cycle
+ * runs. Otherwise it behaves like self-consumption, except that the EV only
+ * takes spare solar unless it must charge now to reach its target by
+ * departure. A flat price has no cheap half-hours.
  */
 export class TimeOfUseStrategy implements ControlStrategy {
   readonly name = "Time of use";
@@ -48,6 +50,12 @@ export class TimeOfUseStrategy implements ControlStrategy {
       out.batteryChargeFromGridKWh = 0;
       out.batteryDischargeKWh = net < 0 ? Math.min(-net, input.batteryMaxDischargeKWh) : 0;
     }
+    const spare = Math.max(0, net - out.batteryChargeFromSolarKWh);
+    out.hotWaterChargeKWh = cheap
+      ? input.hotWaterMaxChargeKWh
+      : Math.min(spare, input.hotWaterMaxChargeKWh);
+    out.runLegionella =
+      (cheap && input.legionellaDue) || runOnSpareSolar(input, spare - out.hotWaterChargeKWh);
   }
 
   /** Set the cheap threshold from the prices of the 24 hours starting at `step`. */
