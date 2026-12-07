@@ -70,9 +70,16 @@ export class Battery {
     );
   }
 
-  /** Apply this step's flows at the terminals. Callers keep within maxChargeKWh and maxDischargeKWh. */
-  apply(chargeKWh: number, dischargeKWh: number): void {
-    this.stateOfChargeKWh +=
-      chargeKWh * this.oneWayEfficiency - dischargeKWh / this.oneWayEfficiency;
+  /**
+   * Apply this step's flows at the terminals, and return the energy lost
+   * inside the battery doing so, kWh: whatever went in or was taken out that
+   * neither reached the cells nor left at the terminals. Callers keep within
+   * maxChargeKWh and maxDischargeKWh.
+   */
+  apply(chargeKWh: number, dischargeKWh: number): number {
+    const storedKWh = chargeKWh * this.oneWayEfficiency;
+    const drawnKWh = dischargeKWh / this.oneWayEfficiency;
+    this.stateOfChargeKWh += storedKWh - drawnKWh;
+    return chargeKWh - storedKWh + (drawnKWh - dischargeKWh);
   }
 }
