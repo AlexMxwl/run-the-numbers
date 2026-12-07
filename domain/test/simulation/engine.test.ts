@@ -76,7 +76,7 @@ function ruleBreaks(
     // 1. The home's AC wiring balances: energy in equals energy out.
     const sourcesKWh = solarAc + record.gridImportKWh[step]! + discharge;
     const sinksKWh =
-      record.baseLoadKWh[step]! +
+      record.applianceLoadKWh[step]! +
       record.heatingKWh[step]! +
       record.hotWaterKWh[step]! +
       record.evChargeKWh[step]! +
@@ -99,7 +99,7 @@ function ruleBreaks(
       fail("import over its limit not recorded");
     if (overLimit > TOLERANCE_KWH) {
       const fixedLoad =
-        record.baseLoadKWh[step]! + record.heatingKWh[step]! + record.hotWaterKWh[step]!;
+        record.applianceLoadKWh[step]! + record.heatingKWh[step]! + record.hotWaterKWh[step]!;
       if (charge > TOLERANCE_KWH && !dc) fail("charging the battery while over the import limit");
       if (record.evChargeKWh[step]! > TOLERANCE_KWH)
         fail("charging the EV while over the import limit");

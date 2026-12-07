@@ -2,7 +2,7 @@ import type { Conditions } from "#src/shared/conditions.ts";
 import { STEPS_PER_DAY, monthOfStep } from "#src/shared/time.ts";
 import type { SimulationRecord } from "#src/simulation/engine.ts";
 
-/** Totals for a month or a year. Energies in kWh, money in pence, carbon in kgCO2. */
+/** Totals for a month or a year. Energies in kWh, money in pence, carbon in kgCO2e. */
 export interface PeriodTotals {
   solarKWh: number;
   /** Solar used in the home or stored, rather than exported. */
@@ -13,7 +13,7 @@ export interface PeriodTotals {
   solarCurtailedKWh: number;
   /** Import above the connection's limit, needed to meet fixed loads. */
   gridImportOverLimitKWh: number;
-  baseLoadKWh: number;
+  applianceLoadKWh: number;
   heatingKWh: number;
   hotWaterKWh: number;
   evKWh: number;
@@ -40,7 +40,7 @@ function emptyTotals(): PeriodTotals {
     gridExportKWh: 0,
     solarCurtailedKWh: 0,
     gridImportOverLimitKWh: 0,
-    baseLoadKWh: 0,
+    applianceLoadKWh: 0,
     heatingKWh: 0,
     hotWaterKWh: 0,
     evKWh: 0,
@@ -76,7 +76,7 @@ export function account(record: SimulationRecord, conditions: Conditions): Accou
     month.gridExportKWh += exported;
     month.solarCurtailedKWh += record.solarCurtailedKWh[step]!;
     month.gridImportOverLimitKWh += record.gridImportOverLimitKWh[step]!;
-    month.baseLoadKWh += record.baseLoadKWh[step]!;
+    month.applianceLoadKWh += record.applianceLoadKWh[step]!;
     month.heatingKWh += record.heatingKWh[step]!;
     month.hotWaterKWh += record.hotWaterKWh[step]!;
     month.evKWh += record.evChargeKWh[step]!;

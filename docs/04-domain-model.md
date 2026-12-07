@@ -1,0 +1,198 @@
+# 4. Domain Model
+
+This chapter defines the language used to describe the simulation. The same words appear in these documents, in the user interface and in the code, so that each term means one thing wherever it is read. Terms in **bold** are defined in Table 4.1. Most of the chapter is reference material, to be looked up rather than read from start to finish:
+
+- [4.1 Simulation Loop](#41-simulation-loop) gives a short overview of how a simulation runs, in the terms defined here.
+
+- [4.2 Definitions](#42-definitions): every term, in alphabetical order, with the names the code uses for it.
+
+- [4.3 Bounded Contexts](#43-bounded-contexts): the parts the model is divided into, and their responsibilities.
+
+- [4.4 Units and Sign Conventions](#44-units-and-sign-conventions): the unit of every quantity, and how the direction of a flow is expressed.
+
+- [4.5 Invariants](#45-invariants): the rules that every simulation run obeys.
+
+## 4.1 Simulation Loop
+
+A simulation run takes a **Household**, a year of **Conditions** and a **Control Strategy**, and steps through the year one **Step** (half an hour) at a time. Each step follows the same sequence:
+
+1. Read **Conditions** for the current **Step**.
+1. Ask the **Solar Array** what it generates under those **Conditions**.
+1. Ask each consuming **Device** what it needs during that **Step**: the **Appliance Load**, and the **Heat Pump** for the **Hot Water Tank** and **Building**. Together these are the **Fixed Load**.
+1. The **Control Strategy** decides the **Flexible Load**: how much to charge the **Electric Vehicle**, how much to charge or discharge the **Battery**, how much **Hot Water Top-up** to give, and whether to start a due **Legionella Cycle**.
+1. Keep the **Step** within the **Grid Connection**: above the **Export Limit**, the **Battery** stops discharging into the grid and then solar is curtailed; above the **Import Limit**, battery charging from the grid gives way and then EV charging.
+1. Update the state of each **Device** within its limits. **Grid Import** or **Grid Export** is whatever balances the **Step**.
+1. Record every **Channel** in the **Simulation Record** for reporting and analysis.
+
+Once every step has run, the Accounting context rolls the **Simulation Record** up into monthly and annual **Period Totals**.
+
+## 4.2 Definitions
+
+**Table 4.1 - Definitions**
+
+| Term | Definition | In code |
+| --- | --- | --- |
+| **Accounts** | The **Period Totals** for one **Run**: one per month (starting in January) and one for the year. | `Accounts` |
+| **Appliance Load** | Electricity used by everything that is not space heating, hot water or the **Electric Vehicle**: lights, appliances, cooking and electronics. | `ApplianceLoad`, `ApplianceLoadParams`, `applianceLoadKWh` |
+| **Baseline** | The same home run the way most UK homes run today: grid electricity for the **Appliance Load**, a gas boiler for space heating and hot water, a petrol car for the same weekday driving, and no solar or battery. It is the "before" picture that a **System** is compared with. | `BaselineConfig`, `FossilParams`, `BoilerParams`, `PetrolCarParams` |
+| **Baseline Comparison** | The **Whole-home Totals** of the **Baseline** and of the **System** for one year, with the **Saving** and **Carbon Saved** between them. | `BaselineComparison`, `compareWithBaseline` |
+| **Battery** | A stationary home battery. It stores electricity between steps, within its usable capacity and above its **Reserve**. | `Battery`, `BatteryParams` |
+| **Battery Coupling** | How a **Battery** connects to the home. _AC-coupled_: it has its own inverter and connects to the home's AC wiring. _DC-coupled_: it shares a **Hybrid Inverter** with the **Solar Array** and sits on the panels' DC side, so solar charges it without conversion. | `BatteryCoupling` (`"ac"`, `"dc"`) |
+| **Battery Loss** | Energy lost inside a **Battery** between its **Terminals** and its cells, when charging and when discharging. For an AC-coupled battery it includes the battery's own inverter; for a DC-coupled battery it covers the cells alone. | `batteryLossKWh` |
+| **Building** | The thermal model of the home: heat loss, thermal mass and thermostat setpoints (day and night). It tracks the indoor temperature and asks for the heat needed to reach the setpoint. | `Building`, `BuildingParams`, `indoorTemperatureC` |
+| **Carbon Intensity** | The emissions per kWh of electricity imported from the grid, in a given **Step**, in gCO₂e/kWh. Where a data source only reports CO₂, its values are used as they are and that limitation is stated with the results. | `carbonGPerKWh` |
+| **Carbon Saved** | **Baseline** carbon minus **System** carbon over a year. Positive means the system emits less. | `carbonSavedKg` |
+| **Channel** | One named series in a **Simulation Record**, with one value per **Step**, such as `gridImportKWh`. | `Channel`, `CHANNELS` |
+| **Clipping** | Solar energy wasted because the inverter is already at its AC power limit. A **Hybrid Inverter** may send it to a DC-coupled **Battery** instead. Not to be confused with **Curtailment**, which is set by the **Export Limit** rather than the inverter. | `solarClippedKWh`, `storesClippedSolar` |
+| **Conditions** | Everything that arrives from outside the household boundary for one simulated year: outdoor temperature, solar irradiance, **Carbon Intensity**, and the **Tariff** (import price, export price, **Standing Charge**). Occupancy is not part of Conditions: it is expressed in device schedules, such as EV departure times and thermostat setpoints. | `Conditions` |
+| **Conditions Provider** | A source of **Conditions** for a request (year, location, panel orientation, **Tariff Kind**). Synthetic generators provide them now; real weather, tariff and carbon intensity data sources will provide them later. | `ConditionsProvider`, `ConditionsRequest` |
+| **Control Strategy** | A set of rules that decides the **Flexible Load** in each **Step**. _Self-consumption_: use solar first, then the battery, then the grid. _Time of use_: fill the battery and charge the EV in the cheapest quarter of each day's half-hours. | `ControlStrategy`, `SelfConsumptionStrategy`, `TimeOfUseStrategy`, `StrategyName` |
+| **Conversion Loss** | Energy lost converting DC to AC, or AC to DC, in the solar inverter or **Hybrid Inverter**. An AC-coupled battery's own conversion losses are inside its **Round-trip Efficiency**, not here. | `conversionLossKWh` |
+| **COP (Coefficient of Performance)** | Heat delivered by the **Heat Pump** per unit of electricity used. It falls as the outdoor air gets colder and as the flow temperature rises, so it is lower for hot water than for space heating. | `spaceCop`, `hotWaterCop` |
+| **Curtailment** | Solar energy the panels could have delivered but that is not used, because exporting it would exceed the **Export Limit**. Measured on the DC side, like **Clipping**. | `solarCurtailedKWh` |
+| **Device** | Anything in the household that produces, consumes or stores energy or heat: **Appliance Load**, **Battery**, **Building**, **Electric Vehicle**, **Heat Pump**, **Hot Water Tank** and **Solar Array**. | `simulation/devices/` |
+| **Dispatch** | A **Control Strategy**'s decision for one **Step**: how much to charge the **Electric Vehicle**, how much to charge the **Battery** from solar and from the grid, how much to discharge it, how much **Hot Water Top-up** to give, and whether to start a due **Legionella Cycle**. | `Dispatch` |
+| **Dispatch Input** | What a **Control Strategy** knows when it decides one **Step**: the step and **Slot**, available solar, the **Fixed Load**, each flexible device's limits, the EV's remaining need and time until departure, the room for a **Hot Water Top-up**, whether a **Legionella Cycle** is due, and the **Import Limit** and **Export Limit**. | `DispatchInput` |
+| **Electric Vehicle (EV)** | A car with a weekday commute. It is plugged in whenever it is at home, and charges towards a target share of its capacity before the next departure. Each trip's energy comes off its battery when it returns. | `ElectricVehicle`, `ElectricVehicleParams`, `evChargeKWh` |
+| **Energy Flow** | A directed quantity of energy in one **Step**, between **Devices**, the home's wiring and the grid. Each flow is recorded as its own **Channel**. | `*KWh` channels |
+| **EV Charging Loss** | Energy drawn from the wall by the **Electric Vehicle**'s charger but not stored in the car's battery. | `evChargingLossKWh` |
+| **Export Limit** | The most power the home may send to the grid, set by the network operator. In Great Britain a single-phase installation may export up to 3.68 kW (16 A) without prior approval, under Engineering Recommendation G98; more needs approval under G99, and is often capped by an export-limiting inverter. Usually much lower than the **Import Limit**. 0 means no export is allowed. | `exportKW` |
+| **Fixed Load** | **Load** that must be met in the **Step** it arises: the **Appliance Load**, the **Heat Pump**'s electricity for space heating and **Required Reheat**, and a **Legionella Cycle** that is running or must start to finish on time. | `fixedLoadKWh` |
+| **Flexible Load** | **Load** whose timing a **Control Strategy** decides: **Electric Vehicle** charging, **Battery** charging, **Hot Water Top-up**, and starting a due **Legionella Cycle**. | `Dispatch` |
+| **Fuel Use** | A year's amount, cost and carbon for one fuel: electricity, gas or petrol. | `FuelUse` |
+| **Generation** | Energy produced by the **Solar Array**. _Generated_ is the DC output of the panels; _solar_ is what reaches the home's AC wiring after the inverter. | `solarGeneratedKWh` (DC), `solarKWh` (AC) |
+| **Grid Connection** | The home's connection to the grid, described by its **Import Limit** and **Export Limit**. Within them, the grid supplies or absorbs whatever balances each **Step**. | `GridConnectionParams`, `HouseholdConfig.grid` |
+| **Grid Export** | Electricity sent to the grid in a **Step**: whatever surplus is left once every flow in the home is settled, up to the **Export Limit**. | `gridExportKWh` |
+| **Grid Import** | Electricity drawn from the grid in a **Step**: whatever shortfall is left once every flow in the home is settled, up to the **Import Limit**. | `gridImportKWh` |
+| **Heat Pump** | An air-source heat pump that serves both space heating and hot water, up to its maximum heat output. It serves one circuit at a time, switching between them with a diverter valve: within a **Step** it reheats the **Hot Water Tank** first, and heats the **Building** for the rest of the step. | `HeatPump`, `HeatPumpParams`, `heatingKWh`, `hotWaterKWh`, `heatDeliveredKWh` |
+| **Heating** | The **Heat Pump** together with the **Building** it heats and the **Hot Water Tank** it reheats. A **Household** has all three or none of them. | `HeatingParams` |
+| **Hot Water Tank** | The hot water cylinder. Daily use and standing losses draw heat from it. It is heated in three ways: **Required Reheat** and **Hot Water Top-up** by the **Heat Pump**, and the **Legionella Cycle** by the **Immersion Heater**. | `HotWaterTank`, `HotWaterParams`, `hotWaterStoredKWh` |
+| **Hot Water Top-up** | Heating the **Hot Water Tank** early, before it needs a **Required Reheat**, for example with spare solar or in cheap hours. A **Flexible Load**: the **Control Strategy** decides it, using only the **Heat Pump** capacity left after required reheating and space heating. | `hotWaterChargeKWh`, `hotWaterMaxChargeKWh` |
+| **Household** | The energy system being simulated, and the primary unit of analysis: a **Grid Connection** and an **Appliance Load**, plus any of **Solar Array**, **Battery**, **Heating** and **Electric Vehicle**. A device that is absent is not installed. | `HouseholdConfig`, `DeviceSelection` |
+| **Hybrid Inverter** | The solar inverter when a DC-coupled **Battery** shares it. It turns DC into AC for solar and battery discharge, and works in reverse (as a rectifier) to charge the battery from the grid. Its AC power limit is shared by everything that passes through it. | `inverterKW`, `inverterEfficiency`, `rectifierEfficiency` |
+| **Immersion Heater** | An electric element in the **Hot Water Tank** that turns all its electricity into heat. Used for the **Legionella Cycle**, because a heat pump reaches the required temperature poorly. | `immersionKW` |
+| **Import Limit** | The most power the home can draw from the grid, set by the rating of the supply's main fuse (commonly 60 A to 100 A on a single phase, or about 14 kW to 23 kW). | `importKW` |
+| **Import Over Limit** | Grid import above the **Import Limit**, needed because the **Fixed Load** alone exceeds it. **Flexible Load** always gives way first, so this is only above 0 when the connection is too small for the household. In reality it would blow the main fuse, so it signals a problem to fix rather than a normal operating state. | `gridImportOverLimitKWh` |
+| **Legionella Cycle** | Raising the whole **Hot Water Tank** to a pasteurisation temperature (60 °C by default) at least once every interval (7 days by default), to control legionella bacteria. The **Heat Pump** first fills the tank to its setpoint, then the **Immersion Heater** adds the final boost. A **Control Strategy** may start it at any time in the last day before it is due; if it has not, the engine starts it just in time to finish, as **Fixed Load**. Once started, it runs to the end. | `legionellaKWh`, `runLegionella`, `legionellaTemperatureC`, `legionellaIntervalDays` |
+| **Load** | Energy a **Device** consumes in a **Step**. It is either a **Fixed Load** or a **Flexible Load**. | `*KWh` channels |
+| **Loss** | Energy that leaves the system as waste heat in a conversion, rather than being used or stored. The electrical losses are **Battery Loss**, **Conversion Loss** and **EV Charging Loss**; **Clipping** and **Curtailment** are energy the panels could have made but did not deliver. | `*LossKWh` channels |
+| **Net Cost** | Import cost plus **Standing Charge**, minus export credit, over a period. | `netCostPence` |
+| **Period Totals** | Energy, cost and carbon totals for one month or one year of a **Run**. | `PeriodTotals` |
+| **Required Reheat** | Reheating the **Hot Water Tank** by the **Heat Pump** once it falls below its reheat threshold, until it is full again. It is **Fixed Load**, so hot water stays available whatever the strategy does. | `reheatBelowFraction`, `hotWaterKWh` |
+| **Reserve** | The share of a **Battery**'s capacity that is kept back and never discharged. | `reserveFraction` |
+| **Round-trip Efficiency** | The share of energy a **Battery** gives back at its **Terminals** for each unit it takes in. Losses are split evenly between charging and discharging (the _one-way efficiency_ is its square root). For an AC-coupled battery it includes the battery's own inverter; for a DC-coupled battery it covers the cells alone. | `roundTripEfficiency`, `oneWayEfficiency` |
+| **Run** | One simulation of a **Household** over a year of **Conditions** with one **Control Strategy**, together with its **Accounts**. | `runScenario`, `RunResult` |
+| **Saving** | **Baseline** cost minus **System** cost over a year. Positive means the system is cheaper. | `savingPence` |
+| **Scenario** | A request for one **Run**: a **Household**, a **Control Strategy**, and how to obtain its **Conditions** (a request and a seed). | `Scenario` |
+| **Self-consumed Solar** | Solar energy used in the home or stored, rather than exported. | `selfConsumedSolarKWh` |
+| **Simulation Record** | The complete half-hourly record of a **Run**: one series per **Channel**, from which any component's behaviour can be reconstructed and aggregated. | `SimulationRecord` |
+| **Slot** | A half-hour of the day, numbered from 0 (00:00) to 47 (23:30). Daily schedules, such as EV departure and thermostat setpoints, are given in slots. | `slot`, `departureSlot`, `dayStartSlot` |
+| **Solar Array** | The solar panels. They produce DC energy, which falls as the cells heat up. | `SolarArray`, `SolarParams` |
+| **Standing Charge** | A fixed charge for each day the home has a supply connection, independent of energy used. | `standingChargePencePerDay`, `gasStandingChargePencePerDay` |
+| **State of Charge** | The energy stored in a **Battery** or **Electric Vehicle** at a given moment. | `stateOfChargeKWh`, `batteryStoredKWh`, `evStoredKWh` |
+| **Step** | One fixed 30-minute period of the simulated year, numbered from 0 at 00:00 UTC on 1 January. Energy flows, generation, load and state are resolved and recorded once per step. | `step`, `STEP_MINUTES`, `stepsInYear` |
+| **System** | The **Household**'s own configuration in a **Baseline Comparison**, including gas and petrol for anything it does not electrify. | `BaselineComparison.system` |
+| **Tariff** | The prices of grid electricity in each **Step**: import price, export price and **Standing Charge**. It arrives as part of the **Conditions**. | `importPencePerKWh`, `exportPencePerKWh` |
+| **Tariff Kind** | The shape of a **Tariff**. _Flat_: one price all day. _Time-of-use_: fixed cheaper and dearer windows. _Dynamic_: a price that changes every half-hour. | `TariffKind` (`"flat"`, `"time-of-use"`, `"dynamic"`) |
+| **Terminals** | The point at which a **Battery**'s flows are measured: AC for an AC-coupled battery, DC for a DC-coupled one. | |
+| **Whole-home Totals** | A year's cost and carbon across every fuel the home uses: electricity, gas and petrol. | `WholeHomeTotals` |
+
+## 4.3 Bounded Contexts
+
+**Table 4.2 - Bounded Contexts**
+
+| Bounded Context | Description | In code |
+| --- | --- | --- |
+| **Accounting** | Rolls the half-hourly **Simulation Record** up into monthly and annual energy, cost and carbon. | `domain/src/accounting` |
+| **Baseline Comparison** | Compares a **System** with the fossil-fuel **Baseline** for the same home, across every fuel. | `domain/src/baseline` |
+| **Conditions** | Obtains the **Conditions** for a simulated year and location, from synthetic generators now and external data sources later. | `api/src` |
+| **Control** | Decides the **Flexible Load** in each **Step** to meet a strategy's objective. It is called by the Simulation in every step. | `domain/src/control` |
+| **Shared Kernel** | The time model, unit conversions and the **Conditions** type that every context relies on. | `domain/src/shared` |
+| **Simulation** | Simulates the behaviour of the household's devices step by step. This deals with the physics and engineering. | `domain/src/simulation` |
+
+## 4.4 Units and Sign Conventions
+
+**Table 4.3 - Units**
+
+| Quantity | Unit | Name suffix in code | Example |
+| --- | --- | --- | --- |
+| Distance | km | `Km` | `weekdayKm` |
+| Efficiencies, shares and fractions | 0 to 1 | `Efficiency`, `Fraction` | `reserveFraction` |
+| Emissions | kgCO₂e | `Kg` | `carbonKg` |
+| Energy | kWh per **Step** (unless the name says otherwise, e.g. `annualKWh`, `dailyUseKWh`) | `KWh` | `gridImportKWh` |
+| Energy stored as heat per degree | kWh/K | `KWhPerK` | `thermalMassKWhPerK` |
+| Grid carbon intensity | gCO₂e/kWh | `GPerKWh` | `carbonGPerKWh` |
+| Heat loss | W/K | `WPerK` | `heatLossWPerK` |
+| Interval | days | `Days` | `legionellaIntervalDays` |
+| Money | pence (GBP) | `Pence` | `netCostPence` |
+| Power | kW | `KW` | `inverterKW`, `chargerKW`, `importKW` |
+| Price | pence/kWh, pence/litre or pence/day | `PencePerKWh`, `PencePerLitre`, `PencePerDay` | `importPencePerKWh` |
+| Solar irradiance | W/m² on the plane of the panels | `Wm2` | `irradianceWm2` |
+| Temperature | °C (converted to kelvin only where physics requires absolute temperature) | `C` | `indoorTemperatureC` |
+| Thermal power | kW of heat | `ThermalKW` | `maxThermalKW` |
+| Time | **Step** index from 0, 30 minutes long; 17,520 steps in a common year and 17,568 in a leap year | | `step` |
+| Time of day | half-hour **Slot**, 0 to 47 | `Slot` | `departureSlot` |
+
+Note: every emission figure is CO₂-equivalent (CO₂e), so that grid electricity, gas, petrol and embodied emissions can be added together.
+
+**Sign and measurement conventions**
+
+- **Flows are never negative.** Direction is carried by paired names rather than by a sign: import and export, charge and discharge. A step never records both halves of a pair.
+- **Savings are positive when the System is better.** **Saving** and **Carbon Saved** are both Baseline minus System.
+- **Energy is measured on the home's AC wiring** unless the name says otherwise. The DC-side channels are `solarGeneratedKWh`, `solarToBatteryKWh` and `solarClippedKWh`. **Battery** flows are measured at its **Terminals**, and recorded on the AC side as `batteryChargeKWh` and `batteryDischargeKWh`.
+- **Control Strategies work in AC terms throughout.** The Simulation converts their decisions into DC flows and **Conversion Losses**.
+- **EV energy is measured at the wall.** `evChargeKWh` is what the charger draws, before charging losses.
+- **States are recorded at the end of each Step**, and flows are totals over the step. Energy in a step is power × 0.5 h.
+- **Time is in UTC**, starting at 00:00 on 1 January. Clock changes are ignored, so every day has 48 steps.
+- **A value that does not apply is zero**, except indoor temperature, which is `NaN` when the household has no **Heating**.
+- **The temperature coefficient of the solar panels is negative**, because output falls as the cells heat up.
+
+## 4.5 Invariants
+
+These rules hold for every **Run**. Most are enforced by the engine rather than left to the **Control Strategy**.
+
+**Table 4.4 - Invariants: Energy balance**
+
+| Rule | Description |
+| --- | --- |
+| **AC balance** | Energy balances on the home's AC wiring in every **Step**: solar (AC) + battery discharge + grid import = appliance load + heat pump electricity + EV charge + battery charge (AC side) + grid export. *There is no loss term because every flow is measured on the wiring: each **Device**'s losses happen on its own side of that point, and are covered by the device balance.* |
+| **Device balance** | Every **Device**'s energy balances in every **Step**: energy in = energy out + change in stored energy + **Loss**. For the **Battery**: energy in at its **Terminals** = energy out at its terminals + change in **State of Charge** + **Battery Loss**. For the **Electric Vehicle**: EV charge = change in State of Charge (while plugged in) + **EV Charging Loss**. For a **Hybrid Inverter**: energy in = energy out + **Conversion Loss**. |
+| **Grid balances the step** | **Grid Import** and **Grid Export** are never decided by a **Control Strategy**: they are whatever is left once every other flow is settled. |
+| **No simultaneous import and export** | A **Step** never both imports and exports. |
+| **Export within limit** | **Grid Export** never exceeds the **Export Limit**. Above it, the **Battery** stops discharging into the grid first, and then solar is curtailed. |
+| **Import within limit** | **Grid Import** never exceeds the **Import Limit**, except by the **Import Over Limit**. Above it, battery charging from the grid gives way first, and then EV charging. **Fixed Load** is always met. |
+| **Solar accounted for** | The panels' DC output = solar sent straight to a DC-coupled **Battery** + solar reaching the inverter + **Clipping** + **Curtailment**. |
+
+**Table 4.5 - Invariants: Devices**
+
+| Rule | Description |
+| --- | --- |
+| **Battery within bounds** | A **Battery**'s **State of Charge** stays between its **Reserve** and its capacity. |
+| **Battery one direction per step** | A **Battery** never charges and discharges in the same **Step**. |
+| **Battery charges from solar first** | A **Battery** charges from solar first, then from the grid with whatever room is left. |
+| **Power limits** | No **Device** exceeds its power limit in a **Step**. The engine keeps every **Dispatch** decision within the limits it gave the strategy. |
+| **DC battery needs solar** | A DC-coupled **Battery** requires a **Solar Array**, because it shares the solar inverter. A **Household** without one is rejected. |
+| **Shared inverter limit** | Everything passing through a **Hybrid Inverter** shares its power limit: solar output and battery discharge together never exceed the inverter's rating. |
+| **EV charges only at home** | An **Electric Vehicle** only charges while it is plugged in at home, and never beyond its target. |
+| **One circuit at a time** | The **Heat Pump** serves either the **Hot Water Tank** or the **Building**, never both at once. Within a **Step**, the time spent on each adds up to no more than the step (equivalently, the heat delivered to both never exceeds its maximum output over the step), and hot water takes priority. |
+| **Hot water always available** | A **Required Reheat** is **Fixed Load**: once the **Hot Water Tank** falls below its reheat threshold, the **Heat Pump** reheats it to full whatever the **Control Strategy** decides. |
+| **Top-up uses spare capacity** | A **Hot Water Top-up** only uses **Heat Pump** capacity left after **Required Reheat** and space heating, and never fills the tank beyond its setpoint. |
+| **Legionella cycle on time** | A **Legionella Cycle** finishes at least once in every interval. A strategy can only start one in the last day before it is due, once the tank is full; otherwise the engine starts it in time. The **Immersion Heater** never exceeds its power. |
+| **Heating is all or nothing** | A **Household** has **Heating** as a whole or not at all: **Heat Pump**, **Building** and **Hot Water Tank** together. |
+
+**Table 4.6 - Invariants: Time and records**
+
+| Rule | Description |
+| --- | --- |
+| **One value per step** | Every **Conditions** series and every **Channel** has exactly one value per **Step** of the simulated year. |
+| **Complete record** | Every **Channel** is written in every **Step**, and every electrical **Loss** is recorded, so any electrical result, including where every kWh went, can be rebuilt from the **Simulation Record** alone. Thermal flows (the **Building**'s heat loss and the **Hot Water Tank**'s draw and standing loss) and the energy used by driving are not recorded yet. |
+
+**Table 4.7 - Invariants: Accounting and comparison**
+
+| Rule | Description |
+| --- | --- |
+| **Net cost** | **Net Cost** = import cost + **Standing Charge** − export credit. |
+| **Annual is the sum of months** | Annual totals are the sum of the monthly totals. |
+| **Same home** | The **Baseline** and the **System** serve the same home: the same **Appliance Load**, the same heat demand (the same **Building** and **Hot Water Tank** models) and the same weekday driving. Only the fuels, their conversion efficiency, their price and their carbon differ. |
+
+[Next: 5. System Architecture](/docs/05-system-architecture.md)
