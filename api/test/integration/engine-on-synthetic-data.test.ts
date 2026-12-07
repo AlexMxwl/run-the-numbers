@@ -70,7 +70,7 @@ function ruleBreaks(
     const sourcesKWh =
       record.solarKWh[step]! + record.gridImportKWh[step]! + record.batteryDischargeKWh[step]!;
     const sinksKWh =
-      record.baseLoadKWh[step]! +
+      record.applianceLoadKWh[step]! +
       record.heatingKWh[step]! +
       record.hotWaterKWh[step]! +
       record.evChargeKWh[step]! +

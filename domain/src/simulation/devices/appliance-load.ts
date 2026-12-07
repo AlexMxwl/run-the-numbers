@@ -1,6 +1,6 @@
 import { STEP_HOURS, STEPS_PER_DAY, isWeekend } from "#src/shared/time.ts";
 
-export interface BaseLoadParams {
+export interface ApplianceLoadParams {
   /** Electricity used by lights, appliances, cooking and electronics per year, kWh. */
   readonly annualKWh: number;
   /** How much more is used in midwinter than on average (and less in midsummer), 0 to 1. */
@@ -23,11 +23,11 @@ const WEEKEND_HOURLY = [
  * daily profile, with a weekend variant, scaled by season (more lighting in
  * winter) so the year adds up to `annualKWh`.
  */
-export class BaseLoad {
+export class ApplianceLoad {
   /** Energy used in every step of the year, kWh. */
   readonly perStepKWh: Float32Array;
 
-  constructor(params: BaseLoadParams, year: number, steps: number) {
+  constructor(params: ApplianceLoadParams, year: number, steps: number) {
     const days = steps / STEPS_PER_DAY;
     const perStep = new Float32Array(steps);
     let total = 0;

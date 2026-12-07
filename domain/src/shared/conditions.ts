@@ -12,7 +12,12 @@ export interface Conditions {
   readonly temperatureC: Float32Array;
   /** Solar irradiance on the plane of the solar panels, W/m². */
   readonly irradianceWm2: Float32Array;
-  /** Carbon intensity of electricity imported from the grid, gCO2/kWh. */
+  /**
+   * Carbon intensity of electricity imported from the grid, gCO2e/kWh. Every emission
+   * figure in the model is CO2-equivalent; where a data source only reports CO2 (for
+   * example, the GB Carbon Intensity API), its values are used as they are and the
+   * source's limitation is stated alongside the results.
+   */
   readonly carbonGPerKWh: Float32Array;
   /** Price paid for electricity imported from the grid, pence/kWh. */
   readonly importPencePerKWh: Float32Array;
