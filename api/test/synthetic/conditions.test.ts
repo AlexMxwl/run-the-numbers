@@ -1,6 +1,7 @@
 import { STEPS_PER_DAY, monthOfStep, type Conditions } from "@rtn/domain";
 import { describe, expect, it } from "vite-plus/test";
 import {
+  DEFAULT_FLAT_TARIFF,
   DEFAULT_REQUEST,
   createSyntheticProvider,
   generateSyntheticConditions,
@@ -123,9 +124,14 @@ describe("synthetic conditions", () => {
   describe("tariffs", () => {
     it("charges one price all year on the flat tariff", () => {
       const flat = generateSyntheticConditions(request("flat"), { seed: 1 });
-      expect(new Set(flat.importPencePerKWh)).toEqual(new Set([25]));
-      expect(new Set(flat.exportPencePerKWh)).toEqual(new Set([15]));
-      expect(flat.standingChargePencePerDay).toBe(55);
+      // Float32 storage rounds the prices, so compare after the same rounding.
+      expect(new Set(flat.importPencePerKWh)).toEqual(
+        new Set([Math.fround(DEFAULT_FLAT_TARIFF.importPencePerKWh)]),
+      );
+      expect(new Set(flat.exportPencePerKWh)).toEqual(
+        new Set([Math.fround(DEFAULT_FLAT_TARIFF.exportPencePerKWh)]),
+      );
+      expect(flat.standingChargePencePerDay).toBe(DEFAULT_FLAT_TARIFF.standingChargePencePerDay);
     });
 
     it("is cheap from 23:30 to 05:30 on the time-of-use tariff", () => {

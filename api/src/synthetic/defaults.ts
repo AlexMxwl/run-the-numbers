@@ -36,10 +36,21 @@ export const DEFAULT_CARBON: CarbonParams = {
   maxGPerKWh: 350,
 };
 
+/*
+ * Electricity standing charges, and the flat tariff's import price, follow
+ * the Ofgem price cap for 1 January to 31 March 2027 (standard variable,
+ * direct debit, GB average): 32.69 p/kWh and 54.77 p/day. Electricity
+ * carries no VAT under the cap in that period. The gas baseline in
+ * @rtn/domain uses the same cap period, so the two fuels are compared on
+ * prices from the same quarter. The export, time-of-use and dynamic rates
+ * remain illustrative placeholders.
+ */
+export const ELECTRICITY_STANDING_CHARGE_PENCE_PER_DAY = 54.77;
+
 export const DEFAULT_FLAT_TARIFF: FlatTariffParams = {
-  importPencePerKWh: 25,
+  importPencePerKWh: 32.69,
   exportPencePerKWh: 15,
-  standingChargePencePerDay: 55,
+  standingChargePencePerDay: ELECTRICITY_STANDING_CHARGE_PENCE_PER_DAY,
 };
 
 export const DEFAULT_TIME_OF_USE_TARIFF: TimeOfUseTariffParams = {
@@ -48,7 +59,7 @@ export const DEFAULT_TIME_OF_USE_TARIFF: TimeOfUseTariffParams = {
     { start: "23:30", pencePerKWh: 7 },
   ],
   exportPencePerKWh: 15,
-  standingChargePencePerDay: 55,
+  standingChargePencePerDay: ELECTRICITY_STANDING_CHARGE_PENCE_PER_DAY,
 };
 
 export const DEFAULT_DYNAMIC_TARIFF: DynamicTariffParams = {
@@ -58,5 +69,5 @@ export const DEFAULT_DYNAMIC_TARIFF: DynamicTariffParams = {
   peakEndSlot: 38, // 19:00
   minImportPencePerKWh: -5,
   exportShareOfImport: 0.6,
-  standingChargePencePerDay: 55,
+  standingChargePencePerDay: ELECTRICITY_STANDING_CHARGE_PENCE_PER_DAY,
 };
