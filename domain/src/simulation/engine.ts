@@ -22,6 +22,13 @@ export const CHANNELS = [
   "solarClippedKWh",
   /** Energy lost turning DC into AC, or AC into DC, in the solar or hybrid inverter. */
   "conversionLossKWh",
+  /**
+   * Energy lost inside the battery, between its terminals and its cells. For an
+   * AC-coupled battery this includes its own inverter; for a DC-coupled one, the cells alone.
+   */
+  "batteryLossKWh",
+  /** Energy lost charging the EV: drawn from the wall but not stored in the car's battery. */
+  "evChargingLossKWh",
   "baseLoadKWh",
   /** Heat pump electricity for space heating. */
   "heatingKWh",
@@ -57,7 +64,7 @@ export function createRecord(steps: number): SimulationRecord {
 /**
  * Simulate one household for one year of conditions.
  *
- * Each step follows the six-step loop in DOMAIN.md: read conditions, ask the
+ * Each step follows the six-step loop in docs/04-domain-model.md: read conditions, ask the
  * generators what they produce, ask the loads what they want, let the
  * strategy decide the flexible flows, update device state, and record. Grid
  * import and export are whatever balances the step, so energy is conserved
@@ -105,6 +112,8 @@ export function simulate(
     solarToBatteryKWh,
     solarClippedKWh,
     conversionLossKWh,
+    batteryLossKWh,
+    evChargingLossKWh,
     baseLoadKWh,
     heatingKWh,
     hotWaterKWh,
@@ -220,6 +229,7 @@ export function simulate(
     let fromGrid: number;
     let discharge: number;
     let loss: number;
+    let batteryLoss = 0;
     if (dcBattery) {
       // Solar into the battery skips the inverter: X kWh of AC-equivalent is X / efficiency of DC.
       solarToBattery = fromSolar / inverterEfficiency;
@@ -243,7 +253,7 @@ export function simulate(
           );
       const dischargeDc = discharge / inverterEfficiency;
       const fromGridDc = fromGrid * rectifierEfficiency;
-      if (battery) battery.apply(solarToBattery + fromGridDc, dischargeDc);
+      if (battery) batteryLoss = battery.apply(solarToBattery + fromGridDc, dischargeDc);
       loss =
         solarAc / inverterEfficiency -
         solarAc +
@@ -254,13 +264,13 @@ export function simulate(
       fromGrid = clamp(out.batteryChargeFromGridKWh, input.batteryMaxChargeFromGridKWh - fromSolar);
       const charging = fromSolar + fromGrid > 0;
       discharge = charging ? 0 : clamp(out.batteryDischargeKWh, input.batteryMaxDischargeKWh);
-      if (battery) battery.apply(fromSolar + fromGrid, discharge);
+      if (battery) batteryLoss = battery.apply(fromSolar + fromGrid, discharge);
       loss = solarAc / inverterEfficiency - solarAc;
     }
     // On the AC side, an AC-coupled battery's solar charge is just more AC drawn from the wiring.
     const batteryChargeAc = dcBattery ? fromGrid : fromSolar + fromGrid;
     const clipped = Math.max(0, solarDc - solarToBattery - solarAc / inverterEfficiency);
-    if (ev) ev.apply(evCharge);
+    const evChargingLoss = ev ? ev.apply(evCharge) : 0;
     const net = solarAc + discharge - fixedLoad - evCharge - batteryChargeAc;
 
     // 6. Record.
@@ -269,6 +279,8 @@ export function simulate(
     solarToBatteryKWh[step] = solarToBattery;
     solarClippedKWh[step] = clipped;
     conversionLossKWh[step] = loss;
+    batteryLossKWh[step] = batteryLoss;
+    evChargingLossKWh[step] = evChargingLoss;
     baseLoadKWh[step] = base;
     heatingKWh[step] = heatingElectric;
     hotWaterKWh[step] = hotWaterElectric;
