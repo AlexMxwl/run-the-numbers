@@ -151,6 +151,10 @@ function ruleBreaks(
         previousStoredKWh + inKWh * oneWayEfficiency - outKWh / oneWayEfficiency;
       if (Math.abs(storedKWh - expectedStoredKWh) > TOLERANCE_KWH)
         fail("battery state does not follow its flows");
+      // The battery balances: what goes in equals what comes out, plus what it stores, plus its losses.
+      const batteryLoss = record.batteryLossKWh[step]!;
+      if (Math.abs(inKWh - outKWh - (storedKWh - previousStoredKWh) - batteryLoss) > TOLERANCE_KWH)
+        fail("battery does not balance");
       if (inKWh > 0 && outKWh > 0) fail("battery charging and discharging at once");
       if (storedKWh < battery.capacityKWh * battery.reserveFraction - TOLERANCE_KWH)
         fail("battery below reserve");
@@ -167,7 +171,12 @@ function ruleBreaks(
         if (!full && !atPowerLimit) fail("clipped while the DC battery had room");
       }
       previousStoredKWh = storedKWh;
-    } else if (solarToBattery > 0 || charge > 0 || discharge > 0) {
+    } else if (
+      solarToBattery > 0 ||
+      charge > 0 ||
+      discharge > 0 ||
+      record.batteryLossKWh[step]! > 0
+    ) {
       fail("battery flows without a battery");
     }
     if (!dc && solarToBattery > 0) fail("solar sent straight to a battery that is not DC-coupled");
@@ -179,6 +188,11 @@ function ruleBreaks(
       }
       if (record.evChargeKWh[step]! > ev.chargerKW * STEP_HOURS + TOLERANCE_KWH)
         fail("EV over charger limit");
+      const expectedEvLoss = record.evChargeKWh[step]! * (1 - ev.chargingEfficiency);
+      if (Math.abs(record.evChargingLossKWh[step]! - expectedEvLoss) > TOLERANCE_KWH)
+        fail("EV charging loss is wrong");
+    } else if (record.evChargeKWh[step]! > 0 || record.evChargingLossKWh[step]! > 0) {
+      fail("EV flows without an EV");
     }
   }
   return wrong;
