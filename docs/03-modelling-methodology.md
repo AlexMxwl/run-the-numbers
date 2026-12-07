@@ -89,6 +89,36 @@ Notes for Table 4:
 
 The simulation records a snapshot of the state of every part of the system at the end of each half-hour time step. These snapshots are output as arrays of numbers and cross-referenced against an array of timestamps, from which the behaviour of any component can be reconstructed, aggregated, and summarised. Because the record is complete and uniformly structured, the same dataset can be post-processed to address a wide range of use cases, not limited to the ones identified in [Section 2](/docs/02-users-and-use-cases.md).
 
+Each array is called a channel. Table 5 lists them all. Energy channels are totals over the half-hour step, and are measured on the home's AC wiring unless marked otherwise: DC is on the panel side of the inverter, heat is thermal energy rather than electricity, and loss is energy that leaves the system as waste heat. State channels are readings at the end of the step.
+
+**Table 5 - Data Outputs: the channels recorded at every time step**
+
+| Group | Channel | Meaning | Unit | Measured |
+| --- | --- | --- | --- | --- |
+| Solar | `solarGeneratedKWh` | Energy made by the panels, before the inverter | kWh | DC |
+| Solar | `solarKWh` | Solar energy delivered to the home's wiring | kWh | AC |
+| Solar | `solarToBatteryKWh` | Solar energy sent straight into a DC-coupled battery (always 0 for an AC-coupled one) | kWh | DC |
+| Solar | `solarClippedKWh` | Panel energy wasted because the inverter was at its limit | kWh | DC |
+| Solar | `solarCurtailedKWh` | Panel energy not used because exporting it would exceed the export limit | kWh | DC |
+| Loads | `applianceLoadKWh` | Electricity used by lights, appliances and everything else that is not heating or the EV | kWh | AC |
+| Loads | `heatingKWh` | Heat pump electricity for space heating | kWh | AC |
+| Loads | `hotWaterKWh` | Heat pump electricity for hot water: required reheating plus any early top-up | kWh | AC |
+| Loads | `legionellaKWh` | Immersion heater electricity for legionella cycles | kWh | AC |
+| Loads | `heatDeliveredKWh` | Heat delivered by the heat pump, space heating plus hot water | kWh | Heat |
+| Loads | `evChargeKWh` | Electricity drawn by the EV charger | kWh | AC |
+| Storage | `batteryChargeKWh` | Energy the battery takes from the home's wiring | kWh | AC |
+| Storage | `batteryDischargeKWh` | Energy the battery gives back to the home's wiring | kWh | AC |
+| Grid | `gridImportKWh` | Electricity imported from the grid | kWh | AC |
+| Grid | `gridExportKWh` | Electricity exported to the grid | kWh | AC |
+| Grid | `gridImportOverLimitKWh` | Import above the import limit, needed to meet fixed loads that alone exceed it | kWh | AC |
+| Losses | `conversionLossKWh` | Energy lost converting between DC and AC in the solar or hybrid inverter | kWh | Loss |
+| Losses | `batteryLossKWh` | Energy lost inside the battery (including its own inverter, if AC-coupled) | kWh | Loss |
+| Losses | `evChargingLossKWh` | Energy drawn by the charger but not stored in the car's battery | kWh | Loss |
+| States | `batteryStoredKWh` | Energy stored in the battery | kWh | State |
+| States | `evStoredKWh` | Energy stored in the EV's battery | kWh | State |
+| States | `hotWaterStoredKWh` | Heat stored in the hot water tank, above mains water temperature | kWh | State |
+| States | `indoorTemperatureC` | Indoor air temperature | °C | State |
+
 ## 3.5 Validation
 
 A model that purports to counter misinformation must itself be demonstrably trustworthy. Validation proceeds on three fronts:
