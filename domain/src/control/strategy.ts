@@ -43,6 +43,12 @@ export interface DispatchInput {
   legionellaStepKWh: number;
   /** Steps until the legionella cycle must have finished (a large number if none is due). */
   legionellaStepsUntilDue: number;
+  /**
+   * Most the home can import from, and export to, the grid this step. The engine keeps
+   * within them whatever the strategy decides, by cutting flexible flows and curtailing solar.
+   */
+  gridImportLimitKWh: number;
+  gridExportLimitKWh: number;
 }
 
 /**
