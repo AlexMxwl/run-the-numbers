@@ -310,3 +310,13 @@ thead th {
   font-size: 14px;
   color: var(--text-secondary);
 }
+
+.site-footer {
+  margin-top: 24px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.site-footer a {
+  color: var(--accent);
+}

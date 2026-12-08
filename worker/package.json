@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "Web worker scenario runner, message protocol and the WorkerPool client used by the UI.",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "imports": {
     "#src/*": "./src/*"
