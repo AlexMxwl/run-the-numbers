@@ -6,7 +6,8 @@
 import type { BatchSummary } from "./statistics.ts";
 
 export const REPORT_FORMAT = "run-the-numbers-benchmark";
-export const REPORT_VERSION = 1;
+/** 2 added calculations and calculations per second to each summary. */
+export const REPORT_VERSION = 2;
 
 export interface Environment {
   readonly userAgent: string;

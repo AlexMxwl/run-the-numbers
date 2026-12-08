@@ -41,7 +41,12 @@ function outcome(timings: Partial<RunTimings>, overheadMs: number): PoolResult {
     ...timings,
   };
   return {
-    result: { id: "x", accounts: { monthly: [], annual: {} as never }, timings: full },
+    result: {
+      id: "x",
+      accounts: { monthly: [], annual: {} as never },
+      timings: full,
+      calculations: 1000,
+    },
     workerIndex: 0,
     roundTripMs: full.totalMs + overheadMs,
     overheadMs,
@@ -68,6 +73,11 @@ describe("batch summary", () => {
       wallMs: 80,
       runsPerSecond: 50,
     });
+  });
+
+  it("adds up every run's calculations and divides by the batch time", () => {
+    expect(summary.calculations).toBe(4000);
+    expect(summary.calculationsPerSecond).toBe(50_000);
   });
 
   it("times inputs only from runs that generated them", () => {

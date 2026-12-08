@@ -1,7 +1,8 @@
+import { CHANNELS } from "@rtn/domain";
 import { type FormEvent, useState } from "react";
 import { BenchmarkPanel } from "./benchmark/BenchmarkPanel.tsx";
 import { Charts } from "./charts/Charts.tsx";
-import { formatMs } from "./format.ts";
+import { formatMs, formatWhole } from "./format.ts";
 import { InputsPanel } from "./inputs/InputsPanel.tsx";
 import { defaultInputs, problems, toScenario } from "./inputs/inputs.ts";
 import { ResultsTable } from "./results/ResultsTable.tsx";
@@ -100,7 +101,9 @@ export function App() {
                     charts below are electricity only.
                   </p>
                   <p className="timings">
-                    Engine loop {formatMs(selected.outcome.result.timings.simulateMs)}, inputs{" "}
+                    {formatWhole(selected.outcome.result.calculations)} calculations, one for each
+                    of {CHANNELS.length} channels at every half-hour step. Engine loop{" "}
+                    {formatMs(selected.outcome.result.timings.simulateMs)}, inputs{" "}
                     {selected.outcome.result.timings.inputCached
                       ? "reused from cache"
                       : formatMs(selected.outcome.result.timings.inputMs)}

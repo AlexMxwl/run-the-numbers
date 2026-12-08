@@ -1,6 +1,6 @@
 import { createBrowserPool, defaultPoolSize } from "@rtn/worker";
 import { useState } from "react";
-import { formatDecimal, formatWhole } from "#src/format.ts";
+import { formatDecimal, formatMillions, formatWhole } from "#src/format.ts";
 import { type BenchmarkProgress, runBenchmark } from "./run-benchmark.ts";
 import {
   type Environment,
@@ -166,7 +166,7 @@ export function BenchmarkPanel() {
           <table className="benchmark-results">
             <caption>
               Times in milliseconds. Where two figures are shown, they are the median and the 95th
-              percentile.
+              percentile. A calculation is one channel's value at one half-hour step.
             </caption>
             <thead>
               <tr>
@@ -187,6 +187,12 @@ export function BenchmarkPanel() {
                 </th>
                 <th scope="col" className="number">
                   Runs per second
+                </th>
+                <th scope="col" className="number">
+                  Calculations
+                </th>
+                <th scope="col" className="number">
+                  Calculations per second
                 </th>
                 <th scope="col" className="number">
                   Engine loop
@@ -228,6 +234,8 @@ export function BenchmarkPanel() {
                     <td className="number">{optionalMs(summary.startupMs)}</td>
                     <td className="number">{formatDecimal(summary.wallMs)}</td>
                     <td className="number">{formatWhole(summary.runsPerSecond)}</td>
+                    <td className="number">{formatMillions(summary.calculations)}</td>
+                    <td className="number">{formatMillions(summary.calculationsPerSecond)}</td>
                     <td className="number">{spreadText(summary.engine)}</td>
                     <td className="number">{spreadText(summary.input)}</td>
                     <td className="number">{spreadText(summary.accounting)}</td>

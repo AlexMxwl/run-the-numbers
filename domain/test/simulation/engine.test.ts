@@ -6,7 +6,13 @@ import { TimeOfUseStrategy } from "#src/control/time-of-use.ts";
 import type { Conditions } from "#src/shared/conditions.ts";
 import { STEP_HOURS, STEPS_PER_DAY } from "#src/shared/time.ts";
 import type { BatteryCoupling } from "#src/simulation/devices/battery.ts";
-import { CHANNELS, type SimulationRecord, createRecord, simulate } from "#src/simulation/engine.ts";
+import {
+  CHANNELS,
+  type SimulationRecord,
+  calculationCount,
+  createRecord,
+  simulate,
+} from "#src/simulation/engine.ts";
 import {
   DEFAULT_BATTERY,
   DEFAULT_DC_BATTERY,
@@ -250,6 +256,12 @@ describe("simulation engine", () => {
       new SelfConsumptionStrategy(),
     );
     for (const channel of CHANNELS) expect(record[channel].length).toBe(conditions.steps);
+  });
+
+  it("counts one calculation per channel per step", () => {
+    expect(CHANNELS.length).toBe(23);
+    expect(calculationCount(17_520)).toBe(402_960);
+    expect(calculationCount(17_568)).toBe(404_064);
   });
 
   for (const [yearName, conditions] of Object.entries(TEST_YEARS)) {
