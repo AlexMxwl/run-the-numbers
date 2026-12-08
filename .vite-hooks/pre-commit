@@ -1,1 +1,6 @@
 vp staged
+# Block commits that add secrets, when gitleaks is installed locally
+# (https://github.com/gitleaks/gitleaks#installing). CI scans every PR regardless.
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --pre-commit --staged --redact --no-banner
+fi

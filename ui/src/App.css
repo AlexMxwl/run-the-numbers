@@ -320,3 +320,20 @@ thead th {
 .site-footer a {
   color: var(--accent);
 }
+
+.prototype-banner {
+  background: var(--notice-surface);
+  border-bottom: 1px solid var(--notice-border);
+  color: var(--notice-text);
+}
+
+.prototype-banner p {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 10px 24px;
+}
+
+.prototype-banner a {
+  color: inherit;
+  font-weight: 600;
+}
