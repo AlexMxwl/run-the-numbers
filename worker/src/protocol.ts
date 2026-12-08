@@ -55,6 +55,8 @@ export interface ScenarioResult {
   readonly id: string;
   readonly accounts: Accounts;
   readonly timings: RunTimings;
+  /** Calculations the engine made: one per channel per step. */
+  readonly calculations: number;
   readonly record?: SimulationRecord;
   readonly comparison?: BaselineComparison;
 }

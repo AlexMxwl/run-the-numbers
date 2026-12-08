@@ -60,6 +60,16 @@ export const CHANNELS = [
 
 export type Channel = (typeof CHANNELS)[number];
 
+/**
+ * How many calculations a run of `steps` steps makes, counting one for each
+ * channel's value at each step. Every channel is recorded whatever the
+ * household has, so this depends on the number of steps alone: a common year
+ * is 17,520 steps × 23 channels = 402,960.
+ */
+export function calculationCount(steps: number): number {
+  return steps * CHANNELS.length;
+}
+
 /** The full half-hourly record of a run: one Float32Array per channel. */
 export type SimulationRecord = { readonly [K in Channel]: Float32Array };
 

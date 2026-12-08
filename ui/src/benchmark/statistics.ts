@@ -35,6 +35,10 @@ export interface BatchSummary {
   /** From sending the first scenario to receiving the last result, milliseconds. */
   readonly wallMs: number;
   readonly runsPerSecond: number;
+  /** Calculations the engine made across the batch: one per channel per step of every run. */
+  readonly calculations: number;
+  /** Calculations divided by the batch time. */
+  readonly calculationsPerSecond: number;
   /** The engine loop alone. */
   readonly engine: Spread;
   /** Generating conditions, only for runs that did not find them cached. */
@@ -63,6 +67,7 @@ export function summariseBatch(
   const generated = timings.filter((timing) => !timing.inputCached);
   const cold = timings.filter((timing) => timing.runIndex === 0);
   const warm = timings.filter((timing) => timing.runIndex > 0);
+  const calculations = results.reduce((sum, outcome) => sum + outcome.result.calculations, 0);
   return {
     benchmark,
     pass,
@@ -71,6 +76,8 @@ export function summariseBatch(
     startupMs,
     wallMs: batch.wallMs,
     runsPerSecond: batch.runsPerSecond,
+    calculations,
+    calculationsPerSecond: batch.wallMs > 0 ? calculations / (batch.wallMs / 1000) : 0,
     engine: spread(timings.map((timing) => timing.simulateMs)),
     input: generated.length > 0 ? spread(generated.map((timing) => timing.inputMs)) : null,
     accounting: spread(timings.map((timing) => timing.accountingMs)),

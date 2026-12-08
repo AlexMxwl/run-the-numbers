@@ -36,6 +36,7 @@ describe("scenario runner", () => {
     const direct = runScenario(defaultHousehold(ALL_DEVICES), conditions, new TimeOfUseStrategy());
     expect(result.accounts).toEqual(direct.accounts);
     expect(result.id).toBe("a");
+    expect(result.calculations).toBe(conditions.steps * CHANNELS.length);
   });
 
   it("generates each year of conditions once, keyed by request and generator settings", () => {

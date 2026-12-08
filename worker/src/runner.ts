@@ -6,6 +6,7 @@ import {
   TimeOfUseStrategy,
   account,
   compareWithBaseline,
+  calculationCount,
   simulate,
 } from "@rtn/domain";
 import type { Scenario, ScenarioResult, StrategyName } from "./protocol.ts";
@@ -69,6 +70,7 @@ export class ScenarioRunner {
     const result: ScenarioResult = {
       id: scenario.id,
       accounts,
+      calculations: calculationCount(conditions.steps),
       timings: {
         inputMs: afterInput - start,
         inputCached,

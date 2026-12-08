@@ -14,6 +14,8 @@ export const formatPounds = (amount: number): string => pounds.format(amount);
 export const formatPence = (pence: number): string => pounds.format(penceToPounds(pence));
 export const formatWhole = (value: number): string => whole.format(value);
 export const formatDecimal = (value: number): string => oneDecimal.format(value);
+/** Large counts in millions, to one decimal place: "36.3 million". */
+export const formatMillions = (value: number): string => `${formatDecimal(value / 1e6)} million`;
 export const formatMs = (ms: number): string => `${formatDecimal(ms)} ms`;
 
 export const MONTH_NAMES = [
