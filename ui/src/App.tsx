@@ -48,7 +48,7 @@ export function App() {
       <PrototypeBanner />
       <main>
         <header>
-          <h1>Run the numbers</h1>
+          <h1>Run The Numbers</h1>
           <p>
             A year of half-hourly simulation for one household, on synthetic weather, grid carbon
             and tariffs. Change the settings, press Run, and compare runs in the table.
