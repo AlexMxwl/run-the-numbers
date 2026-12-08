@@ -54,4 +54,4 @@ The licence is chosen so that the way the tool reaches its conclusions stays ope
 
 ### Name
 
-The licence covers the code, not the name. "Run The Numbers" and runthenumbers identify the official instance of this tool, maintained by the author. If you run a modified version, please give it a different name so that its results are not mistaken for those of the official tool.
+The licence covers the code, not the name. "Run The Numbers" and runthenumbers.energy identify the official instance of this tool, maintained by the author. If you run a modified version, please give it a different name so that its results are not mistaken for those of the official tool.
