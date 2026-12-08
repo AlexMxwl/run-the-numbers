@@ -41,3 +41,17 @@ vp dev ui       # start the UI dev server
 vp build ui     # production build of the UI
 vp run bench    # time the simulation engine in Node
 ```
+
+## Licence
+
+Copyright (C) 2025-2026 Alex Maxwell
+
+Run The Numbers is free software: you can redistribute it and/or modify it under the terms of the [GNU Affero General Public License](/LICENSE) as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version (`AGPL-3.0-or-later`).
+
+It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+The licence is chosen so that the way the tool reaches its conclusions stays open and can be checked by anyone. The AGPL requires anyone who runs a modified version of this code as a public service to offer its users the source of that modified version, so no hosted copy can quietly change the calculations.
+
+### Name
+
+The licence covers the code, not the name. "Run The Numbers" and runthenumbers identify the official instance of this tool, maintained by the author. If you run a modified version, please give it a different name so that its results are not mistaken for those of the official tool.

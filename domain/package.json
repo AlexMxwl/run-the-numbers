@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "Pure simulation core: shared units and time, simulation, control and accounting. No DOM or worker APIs.",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "imports": {
     "#src/*": "./src/*"
