@@ -11,6 +11,9 @@
   --border: rgba(11, 11, 11, 0.1);
   --accent: #257de0;
   --problem: #b42318;
+  --notice-surface: #fff6e0;
+  --notice-border: #f2c94c;
+  --notice-text: #4d3800;
 
   --series-1: #257de0;
   --series-2: #f47230;
@@ -41,6 +44,9 @@
     --border: rgba(255, 255, 255, 0.1);
     --accent: #338ced;
     --problem: #f97066;
+    --notice-surface: #2a2108;
+    --notice-border: #6b5210;
+    --notice-text: #f5dc9b;
 
     --series-1: #338ced;
     --series-2: #e76624;
