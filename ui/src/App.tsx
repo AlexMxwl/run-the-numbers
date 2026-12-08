@@ -9,6 +9,9 @@ import { type Run, describeRun } from "./results/runs.ts";
 import { sharedPool } from "./simulation/pool.ts";
 import "./App.css";
 
+/** The AGPL asks a hosted copy to offer its users the source, so the footer links to it. */
+const sourceUrl = "https://github.com/AlexMxwl/run-the-numbers";
+
 export function App() {
   const [inputs, setInputs] = useState(defaultInputs);
   const [runs, setRuns] = useState<Run[]>([]);
@@ -120,6 +123,11 @@ export function App() {
       </form>
 
       <BenchmarkPanel />
+
+      <footer className="site-footer">
+        Open source under <a href={`${sourceUrl}/blob/main/LICENSE`}>AGPL-3.0</a> ·{" "}
+        <a href={sourceUrl}>View source</a>
+      </footer>
     </main>
   );
 }
