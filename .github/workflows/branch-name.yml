@@ -1,0 +1,29 @@
+name: Branch name
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions: {}
+
+jobs:
+  # Make "Branch name" a required status check on main so that a branch
+  # with a non-conforming name cannot be merged.
+  branch-name:
+    name: Branch name
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the branch name follows <type>/<short-kebab-description>
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          pattern='^(main|(feat|fix|build|chore|ci|docs|style|refactor|perf|test)/[a-z0-9-]+)$'
+          if [[ "$BRANCH" =~ $pattern ]]; then
+            echo "Branch name '$BRANCH' is valid."
+          else
+            echo "::error::Branch name '$BRANCH' does not match <type>/<short-kebab-description>."
+            echo "<type> is one of: feat, fix, build, chore, ci, docs, style, refactor, perf, test."
+            echo "The description uses lowercase letters, digits and hyphens, e.g. feat/run-every-setup."
+            exit 1
+          fi
