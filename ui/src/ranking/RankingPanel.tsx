@@ -7,6 +7,7 @@ import { rankingKey } from "./permutations.ts";
 import { recordDrawn, startStep } from "./render-cost.ts";
 import {
   type Objective,
+  type Parts,
   type RankedRow,
   type Sort,
   type SortDirection,
@@ -63,18 +64,26 @@ function Setup({ row }: { readonly row: RankedRow }) {
   );
 }
 
-/** The year's cost for the home and for driving, then their total, so it is plain both count. */
-function CostSplit({ row }: { readonly row: RankedRow }) {
+/** A year's figure for the home and for driving, then their total, so it is plain both count. */
+function SplitFigure({
+  parts,
+  total,
+  format,
+}: {
+  readonly parts: Parts;
+  readonly total: number;
+  readonly format: (value: number) => string;
+}) {
   return (
-    <span className="cost-split">
-      <span className="cost-part">
-        <span className="cost-name">Home</span> {formatPence(row.homeCostPence)}
+    <span className="split">
+      <span className="split-part">
+        <span className="split-name">Home</span> {format(parts.home)}
       </span>
-      <span className="cost-part">
-        <span className="cost-name">Transport</span> {formatPence(row.transportCostPence)}
+      <span className="split-part">
+        <span className="split-name">Transport</span> {format(parts.transport)}
       </span>
-      <span className="cost-total">
-        <span className="cost-name">Total</span> {formatPence(row.totalCostPence)}
+      <span className="split-total">
+        <span className="split-name">Total</span> {format(total)}
       </span>
     </span>
   );
@@ -96,13 +105,18 @@ const COLUMNS: readonly Column[] = [
     label: "Total cost per year",
     number: true,
     cell: (row) => formatPence(row.totalCostPence),
-    render: (row) => <CostSplit row={row} />,
+    render: (row) => (
+      <SplitFigure parts={row.costParts} total={row.totalCostPence} format={formatPence} />
+    ),
   },
   {
     key: "savingPence",
     label: "Saving per year",
     number: true,
     cell: (row) => formatPence(row.savingPence),
+    render: (row) => (
+      <SplitFigure parts={row.savingParts} total={row.savingPence} format={formatPence} />
+    ),
     tone: (row) => row.savingPence,
   },
   {
@@ -110,12 +124,18 @@ const COLUMNS: readonly Column[] = [
     label: "Carbon per year, kgCO2e",
     number: true,
     cell: (row) => formatWhole(row.totalCarbonKg),
+    render: (row) => (
+      <SplitFigure parts={row.carbonParts} total={row.totalCarbonKg} format={formatWhole} />
+    ),
   },
   {
     key: "carbonSavedKg",
     label: "Carbon saved, kgCO2e",
     number: true,
     cell: (row) => formatWhole(row.carbonSavedKg),
+    render: (row) => (
+      <SplitFigure parts={row.carbonSavedParts} total={row.carbonSavedKg} format={formatWhole} />
+    ),
     tone: (row) => row.carbonSavedKg,
   },
   {

@@ -357,7 +357,7 @@ thead th {
 
 /* Wide enough in the table that a setup reads in two or three lines, not six. */
 .ranking-table .setup {
-  min-width: 12em;
+  min-width: 11em;
 }
 
 .setup-devices {
@@ -368,25 +368,25 @@ thead th {
   color: var(--text-secondary);
 }
 
-/* A cost as home and transport, then their total below a rule. */
-.cost-split {
+/* A figure as home and transport, then their total below a rule. */
+.split {
   display: inline-grid;
   justify-items: end;
   white-space: nowrap;
 }
 
-.cost-part {
+.split-part {
   color: var(--text-secondary);
   font-size: 12px;
 }
 
-.cost-total {
+.split-total {
   border-top: 1px solid var(--border);
   margin-top: 2px;
   padding-top: 2px;
 }
 
-.cost-name {
+.split-name {
   color: var(--text-secondary);
   font-weight: 400;
 }
@@ -795,7 +795,7 @@ button.card-head:focus-visible {
 }
 
 /* On a card the split reads left to right, like the other figures. */
-.card-figures .cost-split {
+.card-figures .split {
   justify-items: start;
 }
 
@@ -1129,4 +1129,11 @@ button.menu-button {
   .chart details summary {
     padding: 12px 0;
   }
+}
+
+/* Four figures now stack home, transport and total, so the ranking packs its columns closer. */
+.ranking-table th,
+.ranking-table td {
+  padding-left: 6px;
+  padding-right: 6px;
 }

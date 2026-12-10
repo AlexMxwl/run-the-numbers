@@ -6,23 +6,36 @@ import type { BaselineComparison, WholeHomeTotals } from "@rtn/domain";
 import type { ScenarioResult } from "@rtn/worker";
 import type { Variant } from "./permutations.ts";
 
+/** A figure for the year split between the home and driving; the two add up to its total. */
+export interface Parts {
+  /** Everything but driving. */
+  readonly home: number;
+  /** Driving: petrol, or the EV's share of the electricity. */
+  readonly transport: number;
+}
+
+const minus = (a: Parts, b: Parts): Parts => ({
+  home: a.home - b.home,
+  transport: a.transport - b.transport,
+});
+
 /** One setup's year, counting every fuel the home uses unless a field says otherwise. */
 export interface RankedRow {
   readonly variant: Variant;
   /** Electricity, gas and petrol, pence a year. */
   readonly totalCostPence: number;
-  /** The part of the total for the home: everything but driving. */
-  readonly homeCostPence: number;
-  /** The part of the total for driving: petrol, or the EV's share of the electricity. */
-  readonly transportCostPence: number;
+  readonly costParts: Parts;
   /**
    * Against the baseline, today's home (gas boiler, petrol car, no devices)
    * on the flat tariff: positive is cheaper. See againstBaseline.
    */
   readonly savingPence: number;
+  readonly savingParts: Parts;
   /** Electricity, gas and petrol, kgCO2e a year. */
   readonly totalCarbonKg: number;
+  readonly carbonParts: Parts;
   readonly carbonSavedKg: number;
+  readonly carbonSavedParts: Parts;
   /** Electricity alone: imports less export payments, pence a year. */
   readonly electricityCostPence: number;
   readonly gridImportKWh: number;
@@ -34,15 +47,12 @@ export interface RankedRow {
 }
 
 /**
- * What driving costs a year: petrol, or for an EV its share of the
- * electricity bill. The bill is one account, so the EV is given the part of
- * it that matches its part of the electricity the home uses: a car that
- * takes a third of the kWh carries a third of the net cost, standing charge
- * and export credit included.
+ * The EV's share of the electricity the home uses. The bill and the grid's
+ * carbon are one account, so the EV is given this share of each: a car that
+ * takes a third of the kWh carries a third of the net cost (standing charge
+ * and export credit included) and of the import carbon.
  */
-export function transportCost(result: ScenarioResult): number {
-  const { comparison } = result;
-  if (comparison === undefined) return 0;
+function evShare(result: ScenarioResult): number {
   const { annual } = result.accounts;
   const used =
     annual.applianceLoadKWh +
@@ -50,25 +60,36 @@ export function transportCost(result: ScenarioResult): number {
     annual.hotWaterKWh +
     annual.legionellaKWh +
     annual.evKWh;
-  const evShare = used > 0 ? annual.evKWh / used : 0;
-  return (
-    (comparison.system.petrol?.costPence ?? 0) + evShare * comparison.system.electricity.costPence
-  );
+  return used > 0 ? annual.evKWh / used : 0;
+}
+
+/** Split a whole-home total into the home and driving, given the EV's share of the electricity. */
+function split(totals: WholeHomeTotals, share: number, measure: "costPence" | "carbonKg"): Parts {
+  const transport = (totals.petrol?.[measure] ?? 0) + share * totals.electricity[measure];
+  const total = measure === "costPence" ? totals.totalCostPence : totals.totalCarbonKg;
+  return { home: total - transport, transport };
 }
 
 export function toRow(variant: Variant, result: ScenarioResult): RankedRow {
   const { comparison } = result;
   if (comparison === undefined) throw new Error(`Run ${variant.id} has no baseline comparison.`);
   const { annual } = result.accounts;
-  const transportCostPence = transportCost(result);
+  const share = evShare(result);
+  const costParts = split(comparison.system, share, "costPence");
+  const carbonParts = split(comparison.system, share, "carbonKg");
+  // The run's own baseline drives on petrol, so none of its electricity is for driving.
+  const baselineCost = split(comparison.baseline, 0, "costPence");
+  const baselineCarbon = split(comparison.baseline, 0, "carbonKg");
   return {
     variant,
     totalCostPence: comparison.system.totalCostPence,
-    homeCostPence: comparison.system.totalCostPence - transportCostPence,
-    transportCostPence,
+    costParts,
     savingPence: comparison.savingPence,
+    savingParts: minus(baselineCost, costParts),
     totalCarbonKg: comparison.system.totalCarbonKg,
+    carbonParts,
     carbonSavedKg: comparison.carbonSavedKg,
+    carbonSavedParts: minus(baselineCarbon, carbonParts),
     electricityCostPence: annual.netCostPence,
     gridImportKWh: annual.gridImportKWh,
     gridIntensityGPerKWh:
@@ -95,7 +116,9 @@ export function againstBaseline(rows: readonly RankedRow[]): RankedRow[] {
   return rows.map((row) => ({
     ...row,
     savingPence: baseline.totalCostPence - row.totalCostPence,
+    savingParts: minus(baseline.costParts, row.costParts),
     carbonSavedKg: baseline.totalCarbonKg - row.totalCarbonKg,
+    carbonSavedParts: minus(baseline.carbonParts, row.carbonParts),
   }));
 }
 
