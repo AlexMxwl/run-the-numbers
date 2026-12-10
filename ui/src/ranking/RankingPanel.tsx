@@ -289,6 +289,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
     return (
       <Charts
         accounts={result.accounts}
+        home={result.comparison?.system}
         comparison={
           // The baseline against itself would only show two equal bars.
           isBaseline(row)

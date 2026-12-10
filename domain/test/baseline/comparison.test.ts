@@ -38,8 +38,12 @@ function compare(
   strategy: ControlStrategy = new SelfConsumptionStrategy(),
 ) {
   const household = defaultHousehold(devices);
-  const annual = account(simulate(household, conditions, strategy), conditions).annual;
-  return { annual, comparison: compareWithBaseline(household, annual, CONFIG, conditions) };
+  const accounts = account(simulate(household, conditions, strategy), conditions);
+  return {
+    annual: accounts.annual,
+    monthly: accounts.monthly,
+    comparison: compareWithBaseline(household, accounts, CONFIG, conditions),
+  };
 }
 
 function expectTotalsAddUp(totals: WholeHomeTotals) {
@@ -52,6 +56,11 @@ function expectTotalsAddUp(totals: WholeHomeTotals) {
     fuels.reduce((sum, fuel) => sum + fuel!.carbonKg, 0),
     6,
   );
+  // Each fuel's months add up to its year.
+  for (const fuel of fuels) {
+    expect(fuel!.monthlyCarbonKg).toHaveLength(12);
+    expect(fuel!.monthlyCarbonKg.reduce((sum, kg) => sum + kg, 0)).toBeCloseTo(fuel!.carbonKg, 6);
+  }
 }
 
 describe.each(YEARS)("baseline comparison: %s year", (_, conditions) => {
@@ -80,11 +89,12 @@ describe.each(YEARS)("baseline comparison: %s year", (_, conditions) => {
 
   it("counts the system's electricity from its own run, and adds every fuel into the totals", () => {
     for (const devices of allCombinations) {
-      const { annual, comparison } = compare(devices, conditions);
+      const { annual, monthly, comparison } = compare(devices, conditions);
       expect(comparison.system.electricity).toEqual({
         amount: annual.gridImportKWh,
         costPence: annual.netCostPence,
         carbonKg: annual.carbonKg,
+        monthlyCarbonKg: monthly.map((month) => month.carbonKg),
       });
       expectTotalsAddUp(comparison.system);
       expectTotalsAddUp(comparison.baseline);

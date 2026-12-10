@@ -69,7 +69,7 @@ describe("monthly chart rows", () => {
 
   it("adds up to the year's carbon", () => {
     for (const accounts of ACCOUNTS) {
-      const yearly = sum(carbonByMonth(accounts).map((row) => row.carbon));
+      const yearly = sum(carbonByMonth(accounts).map((row) => row.electricity));
       expect(yearly).toBeCloseTo(accounts.annual.carbonKg, TOLERANCE_DIGITS);
     }
   });

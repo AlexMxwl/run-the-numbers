@@ -4,7 +4,7 @@
  * pump still heats with gas, and one without an electric vehicle still
  * drives a petrol car, so those stay in its total.
  */
-import { account, type PeriodTotals } from "#src/accounting/accounts.ts";
+import { type Accounts, account } from "#src/accounting/accounts.ts";
 import { SelfConsumptionStrategy } from "#src/control/self-consumption.ts";
 import type { Conditions } from "#src/shared/conditions.ts";
 import type { BuildingParams } from "#src/simulation/devices/building.ts";
@@ -45,11 +45,12 @@ export interface BaselineComparison {
   readonly carbonSavedKg: number;
 }
 
-function electricity(annual: PeriodTotals): FuelUse {
+function electricity({ annual, monthly }: Accounts): FuelUse {
   return {
     amount: annual.gridImportKWh,
     costPence: annual.netCostPence,
     carbonKg: annual.carbonKg,
+    monthlyCarbonKg: monthly.map((month) => month.carbonKg),
   };
 }
 
@@ -69,12 +70,12 @@ function wholeHome(
 }
 
 /**
- * Compare the system's annual electricity totals, from a run of `household`
+ * Compare the system's electricity accounts, from a run of `household`
  * on `conditions`, with the fossil-fuel baseline for the same home.
  */
 export function compareWithBaseline(
   household: HouseholdConfig,
-  systemAnnual: PeriodTotals,
+  systemAccounts: Accounts,
   config: BaselineConfig,
   conditions: Conditions,
 ): BaselineComparison {
@@ -88,7 +89,7 @@ export function compareWithBaseline(
     ev: null,
   };
   const baselineElectricity = electricity(
-    account(simulate(gridOnly, conditions, new SelfConsumptionStrategy()), conditions).annual,
+    account(simulate(gridOnly, conditions, new SelfConsumptionStrategy()), conditions),
   );
   // A heat pump household's own building and cylinder, so both heat sources serve the same home.
   const heated = household.heating ?? config;
@@ -103,7 +104,7 @@ export function compareWithBaseline(
 
   const baseline = wholeHome(baselineElectricity, gas, petrol);
   const system = wholeHome(
-    electricity(systemAnnual),
+    electricity(systemAccounts),
     household.heating === null ? gas : null,
     household.ev === null ? petrol : null,
   );

@@ -2,7 +2,7 @@
  * Shape a run's monthly totals into the rows each chart draws: one row per
  * month, money in pounds, energy in kWh, carbon in kgCO2e.
  */
-import type { Accounts } from "@rtn/domain";
+import type { Accounts, WholeHomeTotals } from "@rtn/domain";
 import { MONTH_NAMES, penceToPounds } from "#src/format.ts";
 
 export interface CostRow {
@@ -25,9 +25,12 @@ export interface EnergyRow {
   readonly solarExported: number;
 }
 
+/** A month's carbon by fuel, kgCO2e: grid electricity, and gas and petrol where the home still burns them. */
 export interface CarbonRow {
   readonly month: string;
-  readonly carbon: number;
+  readonly electricity: number;
+  readonly gas: number;
+  readonly petrol: number;
 }
 
 export function costByMonth(accounts: Accounts): CostRow[] {
@@ -52,9 +55,15 @@ export function energyByMonth(accounts: Accounts): EnergyRow[] {
   }));
 }
 
-export function carbonByMonth(accounts: Accounts): CarbonRow[] {
+/**
+ * Carbon for each month, by fuel. Without whole-home totals, as when a run
+ * had no baseline comparison, only grid electricity is known.
+ */
+export function carbonByMonth(accounts: Accounts, home?: WholeHomeTotals): CarbonRow[] {
   return accounts.monthly.map((totals, monthIndex) => ({
     month: MONTH_NAMES[monthIndex]!,
-    carbon: totals.carbonKg,
+    electricity: totals.carbonKg,
+    gas: home?.gas?.monthlyCarbonKg[monthIndex] ?? 0,
+    petrol: home?.petrol?.monthlyCarbonKg[monthIndex] ?? 0,
   }));
 }

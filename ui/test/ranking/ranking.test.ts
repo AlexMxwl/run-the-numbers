@@ -79,7 +79,7 @@ describe("savings against the baseline", () => {
 
 describe("measuring an opened row's charts like its row", () => {
   it("rebases a comparison on the baseline", () => {
-    const fuel = { amount: 0, costPence: 0, carbonKg: 0 };
+    const fuel = { amount: 0, costPence: 0, carbonKg: 0, monthlyCarbonKg: [] };
     const totals = (cost: number, carbon: number) => ({
       electricity: fuel,
       gas: null,
