@@ -28,6 +28,10 @@ interface Column {
   readonly label: string;
   readonly number?: boolean;
   readonly cell: (row: RankedRow) => string;
+  /** What the cell shows, when it is more than the text from `cell`. */
+  readonly render?: (row: RankedRow) => ReactNode;
+  /** False for a column that only describes the row, so its heading does not sort. */
+  readonly sortable?: boolean;
   /** For a saving: whether this row's value is a gain or a loss. */
   readonly tone?: (row: RankedRow) => number;
 }
@@ -42,23 +46,57 @@ function toneClass(value: number): string | undefined {
   return undefined;
 }
 
+const devicesOf = (row: RankedRow) => (isBaseline(row) ? "Baseline" : row.variant.deviceSet.label);
+const tariffOf = (row: RankedRow) => TARIFF_NAMES[row.variant.tariff];
+const strategyOf = (row: RankedRow) =>
+  row.variant.strategy === null ? undefined : STRATEGY_NAMES[row.variant.strategy];
+
+/** The devices, then the tariff and strategy named, since the two can share a name. */
+function Setup({ row }: { readonly row: RankedRow }) {
+  const strategy = strategyOf(row);
+  return (
+    <span className="setup">
+      <span className="setup-devices">{devicesOf(row)}</span>
+      <span className="setup-detail">Tariff: {tariffOf(row)}</span>
+      {strategy !== undefined && <span className="setup-detail">Strategy: {strategy}</span>}
+    </span>
+  );
+}
+
+/** The year's cost for the home and for driving, then their total, so it is plain both count. */
+function CostSplit({ row }: { readonly row: RankedRow }) {
+  return (
+    <span className="cost-split">
+      <span className="cost-part">
+        <span className="cost-name">Home</span> {formatPence(row.homeCostPence)}
+      </span>
+      <span className="cost-part">
+        <span className="cost-name">Transport</span> {formatPence(row.transportCostPence)}
+      </span>
+      <span className="cost-total">
+        <span className="cost-name">Total</span> {formatPence(row.totalCostPence)}
+      </span>
+    </span>
+  );
+}
+
 const COLUMNS: readonly Column[] = [
   {
     key: "deviceSet",
-    label: "Devices",
-    cell: (row) => (isBaseline(row) ? "Baseline" : row.variant.deviceSet.label),
-  },
-  { key: "tariff", label: "Tariff", cell: (row) => TARIFF_NAMES[row.variant.tariff] },
-  {
-    key: "strategy",
-    label: "Strategy",
-    cell: (row) => (row.variant.strategy === null ? "–" : STRATEGY_NAMES[row.variant.strategy]),
+    label: "Setup",
+    sortable: false,
+    cell: (row) =>
+      [devicesOf(row), tariffOf(row), strategyOf(row)]
+        .filter((part) => part !== undefined)
+        .join(", "),
+    render: (row) => <Setup row={row} />,
   },
   {
     key: "totalCostPence",
     label: "Total cost per year",
     number: true,
     cell: (row) => formatPence(row.totalCostPence),
+    render: (row) => <CostSplit row={row} />,
   },
   {
     key: "savingPence",
@@ -312,7 +350,6 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                   const requestedAt = open.get(row.variant.id);
                   const isOpen = requestedAt !== undefined;
                   const detailId = `charts-${row.variant.id}`;
-                  const strategy = columnFor("strategy").cell(row);
                   return (
                     <li
                       key={row.variant.id}
@@ -337,14 +374,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                         >
                           <span className="card-rank">{index + 1}</span>
                           <span className="card-name">
-                            <span className="card-devices">{columnFor("deviceSet").cell(row)}</span>
-                            {/* Named, since a tariff and a strategy can share a name. */}
-                            <span className="card-variant">
-                              Tariff: {columnFor("tariff").cell(row)}
-                            </span>
-                            {strategy !== "–" && (
-                              <span className="card-variant">Strategy: {strategy}</span>
-                            )}
+                            <Setup row={row} />
                           </span>
                           <span aria-hidden="true" className="expand-icon">
                             ▶
@@ -381,6 +411,13 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                       </th>
                       {COLUMNS.map((column) => {
                         const active = sort.key === column.key;
+                        if (column.sortable === false) {
+                          return (
+                            <th key={column.key} scope="col">
+                              {column.label}
+                            </th>
+                          );
+                        }
                         return (
                           <th
                             key={column.key}
@@ -439,7 +476,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                             <td className="number">{index + 1}</td>
                             {COLUMNS.map((column) => (
                               <td key={column.key} className={cellClass(column, row)}>
-                                {column.cell(row)}
+                                {column.render?.(row) ?? column.cell(row)}
                               </td>
                             ))}
                           </tr>
@@ -473,7 +510,7 @@ function Figures({ row, keys }: { readonly row: RankedRow; readonly keys: readon
             <dt>
               <Subscripted text={column.label} />
             </dt>
-            <dd className={cellClass(column, row)}>{column.cell(row)}</dd>
+            <dd className={cellClass(column, row)}>{column.render?.(row) ?? column.cell(row)}</dd>
           </div>
         );
       })}

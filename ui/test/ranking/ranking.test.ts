@@ -13,6 +13,8 @@ function row(variant: Variant, cost: number, carbon: number, intensity: number |
   return {
     variant,
     totalCostPence: cost,
+    homeCostPence: cost,
+    transportCostPence: 0,
     savingPence: 1000 - cost,
     totalCarbonKg: carbon,
     carbonSavedKg: 500 - carbon,

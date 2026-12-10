@@ -350,10 +350,45 @@ thead th {
   color: var(--accent);
 }
 
-.ranking-table td:nth-child(3),
-.ranking-table td:nth-child(4),
-.ranking-table td:nth-child(5) {
+/* Setup: the devices, with the tariff and strategy beneath them. */
+.setup {
+  display: grid;
+}
+
+/* Wide enough in the table that a setup reads in two or three lines, not six. */
+.ranking-table .setup {
+  min-width: 12em;
+}
+
+.setup-devices {
+  font-weight: 600;
+}
+
+.setup-detail {
+  color: var(--text-secondary);
+}
+
+/* A cost as home and transport, then their total below a rule. */
+.cost-split {
+  display: inline-grid;
+  justify-items: end;
   white-space: nowrap;
+}
+
+.cost-part {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.cost-total {
+  border-top: 1px solid var(--border);
+  margin-top: 2px;
+  padding-top: 2px;
+}
+
+.cost-name {
+  color: var(--text-secondary);
+  font-weight: 400;
 }
 
 /* Every heading shows it can be sorted; the faint mark becomes an arrow on the sorted column. */
@@ -754,13 +789,14 @@ button.card-head:focus-visible {
   display: grid;
 }
 
-.card-devices {
+.card-name .setup-devices {
   font-weight: 700;
   font-size: 16px;
 }
 
-.card-variant {
-  color: var(--text-secondary);
+/* On a card the split reads left to right, like the other figures. */
+.card-figures .cost-split {
+  justify-items: start;
 }
 
 button.card-head .expand-icon {

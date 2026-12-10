@@ -11,6 +11,10 @@ export interface RankedRow {
   readonly variant: Variant;
   /** Electricity, gas and petrol, pence a year. */
   readonly totalCostPence: number;
+  /** The part of the total for the home: everything but driving. */
+  readonly homeCostPence: number;
+  /** The part of the total for driving: petrol, or the EV's share of the electricity. */
+  readonly transportCostPence: number;
   /**
    * Against the baseline, today's home (gas boiler, petrol car, no devices)
    * on the flat tariff: positive is cheaper. See againstBaseline.
@@ -29,13 +33,39 @@ export interface RankedRow {
   readonly gridIntensityGPerKWh: number | null;
 }
 
+/**
+ * What driving costs a year: petrol, or for an EV its share of the
+ * electricity bill. The bill is one account, so the EV is given the part of
+ * it that matches its part of the electricity the home uses: a car that
+ * takes a third of the kWh carries a third of the net cost, standing charge
+ * and export credit included.
+ */
+export function transportCost(result: ScenarioResult): number {
+  const { comparison } = result;
+  if (comparison === undefined) return 0;
+  const { annual } = result.accounts;
+  const used =
+    annual.applianceLoadKWh +
+    annual.heatingKWh +
+    annual.hotWaterKWh +
+    annual.legionellaKWh +
+    annual.evKWh;
+  const evShare = used > 0 ? annual.evKWh / used : 0;
+  return (
+    (comparison.system.petrol?.costPence ?? 0) + evShare * comparison.system.electricity.costPence
+  );
+}
+
 export function toRow(variant: Variant, result: ScenarioResult): RankedRow {
   const { comparison } = result;
   if (comparison === undefined) throw new Error(`Run ${variant.id} has no baseline comparison.`);
   const { annual } = result.accounts;
+  const transportCostPence = transportCost(result);
   return {
     variant,
     totalCostPence: comparison.system.totalCostPence,
+    homeCostPence: comparison.system.totalCostPence - transportCostPence,
+    transportCostPence,
     savingPence: comparison.savingPence,
     totalCarbonKg: comparison.system.totalCarbonKg,
     carbonSavedKg: comparison.carbonSavedKg,

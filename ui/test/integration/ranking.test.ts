@@ -17,6 +17,13 @@ describe("ranking every setup for the default household", () => {
     }
   });
 
+  it("splits each total cost into home and driving", () => {
+    for (const row of rows) {
+      expect(row.homeCostPence + row.transportCostPence).toBeCloseTo(row.totalCostPence, 6);
+      expect(row.transportCostPence).toBeGreaterThan(0);
+    }
+  });
+
   it("finds no saving for today's home on its own tariff, which is the baseline itself", () => {
     for (const row of rows.filter((r) => r.variant.deviceSet.key === "none")) {
       expect(row.savingPence).toBeCloseTo(0, 6);
