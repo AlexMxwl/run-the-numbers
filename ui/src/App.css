@@ -357,7 +357,7 @@ thead th {
 
 /* Wide enough in the table that a setup reads in two or three lines, not six. */
 .ranking-table .setup {
-  min-width: 11em;
+  min-width: 10em;
 }
 
 .setup-devices {

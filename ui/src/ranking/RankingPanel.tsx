@@ -139,19 +139,6 @@ const COLUMNS: readonly Column[] = [
     tone: (row) => row.carbonSavedKg,
   },
   {
-    key: "gridIntensityGPerKWh",
-    label: "Grid import intensity, gCO2e/kWh",
-    number: true,
-    cell: (row) =>
-      row.gridIntensityGPerKWh === null ? "–" : formatWhole(row.gridIntensityGPerKWh),
-  },
-  {
-    key: "electricityCostPence",
-    label: "Electricity cost per year",
-    number: true,
-    cell: (row) => formatPence(row.electricityCostPence),
-  },
-  {
     key: "gridImportKWh",
     label: "Grid import, kWh",
     number: true,
@@ -182,11 +169,7 @@ const KEY_FIGURES: readonly SortKey[] = [
 ];
 
 /** On a card, the rest of the figures, shown once it opens. */
-const MORE_FIGURES: readonly SortKey[] = [
-  "electricityCostPence",
-  "gridImportKWh",
-  "gridIntensityGPerKWh",
-];
+const MORE_FIGURES: readonly SortKey[] = ["gridImportKWh"];
 
 /** How each direction reads in the sort menu, which has no column headings to show it. */
 function directionLabel(column: Column, direction: SortDirection): string {
