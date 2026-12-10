@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { type Preferences, THEMES } from "./preferences.ts";
 
 interface PageToolsProps {
@@ -44,6 +45,50 @@ export function PageTools({ preferences, workers, onChange }: PageToolsProps) {
           </label>
         ))}
       </fieldset>
+    </div>
+  );
+}
+
+/**
+ * On a phone, the same tools behind a menu button to the right of the title,
+ * so they do not push the page down.
+ */
+export function PageToolsMenu(props: PageToolsProps) {
+  const [open, setOpen] = useState(false);
+  const menu = useRef<HTMLDivElement>(null);
+  // A tap outside the menu, or Escape, closes it.
+  useEffect(() => {
+    if (!open) return;
+    function outside(event: PointerEvent) {
+      if (!menu.current?.contains(event.target as Node)) setOpen(false);
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+  return (
+    <div className="page-menu" ref={menu}>
+      <button
+        type="button"
+        className="menu-button"
+        aria-expanded={open}
+        aria-controls="page-menu-panel"
+        aria-label="Menu"
+        onClick={() => setOpen(!open)}
+      >
+        <span aria-hidden="true">{open ? "✕" : "☰"}</span>
+      </button>
+      {open && (
+        <div className="page-menu-panel" id="page-menu-panel">
+          <PageTools {...props} />
+        </div>
+      )}
     </div>
   );
 }

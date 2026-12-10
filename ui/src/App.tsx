@@ -3,7 +3,7 @@ import { type FormEvent, useEffect, useState } from "react";
 import { DevicePicker } from "./inputs/DevicePicker.tsx";
 import { InputsPanel } from "./inputs/InputsPanel.tsx";
 import { defaultInputs } from "./inputs/inputs.ts";
-import { PageTools } from "./preferences/PageTools.tsx";
+import { PageTools, PageToolsMenu } from "./preferences/PageTools.tsx";
 import {
   type Preferences,
   applyTheme,
@@ -14,6 +14,7 @@ import { PerformancePanel } from "./ranking/PerformancePanel.tsx";
 import { RankingPanel } from "./ranking/RankingPanel.tsx";
 import { useRanking } from "./ranking/use-ranking.ts";
 import { setSharedPoolSize } from "./simulation/pool.ts";
+import { useNarrow } from "./use-narrow.ts";
 import "./App.css";
 
 /** The AGPL asks a hosted copy to offer its users the source, so the footer links to it. */
@@ -28,6 +29,9 @@ export function App() {
   const ranking = useRanking();
   const [preferences, setPreferences] = useState(loadPreferences);
   const workers = workersFor(preferences);
+  const narrow = useNarrow();
+  // On a phone the settings start folded away, below the devices and Run.
+  const [settingsOpen, setSettingsOpen] = useState(false);
   useEffect(() => {
     void setSharedPoolSize(workers);
   }, [workers]);
@@ -43,6 +47,17 @@ export function App() {
     void ranking.rank(inputs);
   }
 
+  const settings = (
+    <>
+      <InputsPanel inputs={inputs} onChange={setInputs} />
+      <div className="actions">
+        <button type="button" onClick={() => setInputs(defaultInputs())}>
+          Reset to defaults
+        </button>
+      </div>
+    </>
+  );
+
   return (
     <>
       <PrototypeBanner />
@@ -50,7 +65,15 @@ export function App() {
         <header>
           <div className="title-row">
             <h1>Run The Numbers</h1>
-            <PageTools preferences={preferences} workers={workers} onChange={changePreferences} />
+            {narrow ? (
+              <PageToolsMenu
+                preferences={preferences}
+                workers={workers}
+                onChange={changePreferences}
+              />
+            ) : (
+              <PageTools preferences={preferences} workers={workers} onChange={changePreferences} />
+            )}
           </div>
         </header>
 
@@ -66,18 +89,35 @@ export function App() {
           className="layout"
           onSubmit={submit}
           // A setting out of range may sit in a closed group: open it so the browser can point to it.
-          onInvalidCapture={(event) =>
-            (event.target as HTMLElement).closest("details")?.setAttribute("open", "")
-          }
+          // On a phone the whole settings box may be closed too, so open every one it is inside.
+          onInvalidCapture={(event) => {
+            for (
+              let details = (event.target as HTMLElement).closest("details");
+              details !== null;
+              details = details.parentElement?.closest("details") ?? null
+            ) {
+              if (details.classList.contains("settings")) setSettingsOpen(true);
+              details.open = true;
+            }
+          }}
         >
-          <section className="settings" aria-label="Settings">
-            <InputsPanel inputs={inputs} onChange={setInputs} />
-            <div className="actions">
-              <button type="button" onClick={() => setInputs(defaultInputs())}>
-                Reset to defaults
-              </button>
-            </div>
-          </section>
+          {narrow ? (
+            <details
+              className="settings"
+              aria-label="Settings"
+              open={settingsOpen}
+              onToggle={(event) => setSettingsOpen(event.currentTarget.open)}
+            >
+              <summary className="settings-summary">
+                <h2>Settings</h2>
+              </summary>
+              {settings}
+            </details>
+          ) : (
+            <section className="settings" aria-label="Settings">
+              {settings}
+            </section>
+          )}
 
           <RankingPanel ranking={ranking} inputs={inputs} />
         </form>
