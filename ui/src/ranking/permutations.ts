@@ -1,0 +1,202 @@
+/**
+ * Every setup a household could choose: each set of devices, on each tariff,
+ * under each control strategy that has something to control. The household
+ * itself (its home, appliances, site, year and the size of each device) stays
+ * as set on the page, so the setups differ only in what is installed and how
+ * it is run.
+ *
+ * A DC-coupled battery shares the solar inverter and cannot run without
+ * solar, so "solar with a DC battery" is one system choice, not two devices.
+ * An AC-coupled battery stands alone and combines freely with solar.
+ *
+ * Issue #56 (Interaction Effect) needs the same runs and the same "best
+ * variant of each device set" choice, so both live here.
+ */
+import type { TariffKind } from "@rtn/api";
+import type { BatteryCoupling, BatteryParams, DeviceSelection } from "@rtn/domain";
+import type { Scenario, StrategyName } from "@rtn/worker";
+import { type Inputs, toScenario } from "#src/inputs/inputs.ts";
+
+export const RANKED_TARIFFS: readonly TariffKind[] = ["flat", "time-of-use", "dynamic"];
+export const RANKED_STRATEGIES: readonly StrategyName[] = ["self-consumption", "time-of-use"];
+/** Today's home, with no devices, runs on the flat tariff only: it is the fixed baseline. */
+export const BASELINE_TARIFFS: readonly TariffKind[] = ["flat"];
+
+/** What can sit on the solar and storage side of a home: none, either, both, or a hybrid. */
+export type PowerChoice = "none" | "solar" | "ac-battery" | "solar+ac-battery" | "solar+dc-battery";
+
+export const POWER_CHOICES: readonly PowerChoice[] = [
+  "none",
+  "solar",
+  "ac-battery",
+  "solar+ac-battery",
+  "solar+dc-battery",
+];
+
+/** One set of devices: a power choice, with or without a heat pump and an EV. */
+export interface DeviceSet {
+  /** Stable key, such as "solar+dc-battery/heat-pump/ev". */
+  readonly key: string;
+  readonly power: PowerChoice;
+  readonly devices: DeviceSelection;
+  /** Null without a battery. */
+  readonly batteryCoupling: BatteryCoupling | null;
+  /** In words, such as "Solar with DC battery, heat pump, EV". */
+  readonly label: string;
+}
+
+/** One setup to simulate: a device set on a tariff, run by a strategy. */
+export interface Variant {
+  readonly id: string;
+  readonly deviceSet: DeviceSet;
+  readonly tariff: TariffKind;
+  /**
+   * Null when nothing in the device set can be scheduled (no battery, heat
+   * pump or EV): both strategies would behave the same, so it runs once.
+   */
+  readonly strategy: StrategyName | null;
+}
+
+const POWER_LABELS: Record<PowerChoice, string | null> = {
+  none: null,
+  solar: "Solar",
+  "ac-battery": "Battery (AC)",
+  "solar+ac-battery": "Solar, battery (AC)",
+  "solar+dc-battery": "Solar with DC battery",
+};
+
+function deviceSetLabel(power: PowerChoice, heatPump: boolean, ev: boolean): string {
+  const parts = [POWER_LABELS[power], heatPump ? "heat pump" : null, ev ? "EV" : null].filter(
+    (part): part is string => part !== null,
+  );
+  if (parts.length === 0) return "No devices";
+  const text = parts.join(", ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** Every device the page can consider. */
+export const ALL_DEVICES: DeviceSelection = {
+  solar: true,
+  battery: true,
+  heatPump: true,
+  ev: true,
+};
+
+/**
+ * Every device set made from the devices on offer, including none. With all
+ * four on offer that is 5 power choices × heat pump or not × EV or not = 20.
+ * The empty set is today's home (gas boiler, petrol car) and is always
+ * included, as the baseline the rest are measured from. Solar with a DC
+ * battery needs both solar and a battery on offer.
+ */
+export function deviceSets(offered: DeviceSelection = ALL_DEVICES): DeviceSet[] {
+  const sets: DeviceSet[] = [];
+  for (const heatPump of offered.heatPump ? [false, true] : [false]) {
+    for (const ev of offered.ev ? [false, true] : [false]) {
+      for (const power of POWER_CHOICES) {
+        const solar = power.startsWith("solar");
+        const battery = power.includes("battery");
+        if ((solar && !offered.solar) || (battery && !offered.battery)) continue;
+        sets.push({
+          key: [power, heatPump ? "heat-pump" : null, ev ? "ev" : null]
+            .filter((part) => part !== null)
+            .join("/"),
+          power,
+          devices: { solar, battery, heatPump, ev },
+          batteryCoupling: battery ? (power.includes("dc") ? "dc" : "ac") : null,
+          label: deviceSetLabel(power, heatPump, ev),
+        });
+      }
+    }
+  }
+  return sets;
+}
+
+/** True when a strategy has something to schedule: a battery, a heat pump or an EV. */
+export function hasFlexibleDevice(devices: DeviceSelection): boolean {
+  return devices.battery || devices.heatPump || devices.ev;
+}
+
+/**
+ * Every setup to simulate from the devices on offer, with no duplicate or
+ * impossible ones. Today's home runs once, on the flat tariff, as the baseline.
+ */
+export function variants(offered: DeviceSelection = ALL_DEVICES): Variant[] {
+  const all: Variant[] = [];
+  for (const deviceSet of deviceSets(offered)) {
+    const strategies = hasFlexibleDevice(deviceSet.devices) ? RANKED_STRATEGIES : [null];
+    // Today's home is the baseline, and the baseline is on the flat tariff alone.
+    const tariffs = deviceSet.key === "none" ? BASELINE_TARIFFS : RANKED_TARIFFS;
+    for (const tariff of tariffs) {
+      for (const strategy of strategies) {
+        all.push({
+          id: `${deviceSet.key}|${tariff}|${strategy ?? "none"}`,
+          deviceSet,
+          tariff,
+          strategy,
+        });
+      }
+    }
+  }
+  return all;
+}
+
+/**
+ * The page's battery, recoupled. The page holds one set of battery settings,
+ * for the coupling chosen there. The cells are the same either way; only the
+ * conversions move. A DC battery's round trip leaves out the shared
+ * inverter's two conversions, which the solar settings count instead (see
+ * DEFAULT_DC_BATTERY), so moving between couplings multiplies or divides by
+ * those two efficiencies. Capacity, power and reserve carry over unchanged.
+ */
+export function batteryFor(inputs: Inputs, coupling: BatteryCoupling): BatteryParams {
+  const conversions = inputs.solar.rectifierEfficiency * inputs.solar.inverterEfficiency;
+  const from = inputs.batteryCoupling;
+  let roundTripEfficiency = inputs.battery.roundTripEfficiency;
+  if (from === "ac" && coupling === "dc") roundTripEfficiency /= conversions;
+  if (from === "dc" && coupling === "ac") roundTripEfficiency *= conversions;
+  return { ...inputs.battery, coupling, roundTripEfficiency: Math.min(1, roundTripEfficiency) };
+}
+
+/** The page's inputs set up as this variant: the same household with other devices and choices. */
+export function inputsFor(inputs: Inputs, variant: Variant): Inputs {
+  const { devices, batteryCoupling } = variant.deviceSet;
+  const coupling = batteryCoupling ?? inputs.batteryCoupling;
+  return {
+    ...inputs,
+    devices,
+    batteryCoupling: coupling,
+    battery: batteryFor(inputs, coupling),
+    tariff: variant.tariff,
+    // With nothing to schedule the strategy makes no difference; keep the page's choice.
+    strategy: variant.strategy ?? inputs.strategy,
+  };
+}
+
+/**
+ * One scenario per variant, each compared with the gas and petrol baseline.
+ * The page's device selection says which devices are on offer.
+ */
+export function rankingBatch(inputs: Inputs): { variant: Variant; scenario: Scenario }[] {
+  return variants(inputs.devices).map((variant) => ({
+    variant,
+    scenario: toScenario(inputsFor(inputs, variant), variant.id),
+  }));
+}
+
+/**
+ * The part of the inputs a ranking depends on. Tariff, strategy and coupling
+ * are what a ranking varies, so they do not make it out of date; anything
+ * else does, including which devices are on offer.
+ */
+export function rankingKey(inputs: Inputs): string {
+  const battery = batteryFor(inputs, "ac");
+  return JSON.stringify({
+    ...inputs,
+    batteryCoupling: null,
+    tariff: null,
+    strategy: null,
+    // Recoupling multiplies and divides, which can leave a last-digit difference.
+    battery: { ...battery, roundTripEfficiency: Number(battery.roundTripEfficiency.toFixed(9)) },
+  });
+}

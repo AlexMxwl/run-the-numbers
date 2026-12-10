@@ -10,6 +10,7 @@ import {
   TOOLTIP_PROPS,
 } from "./chart-style.ts";
 import { type CarbonRow, carbonByMonth } from "./monthly.ts";
+import { Subscripted } from "#src/Subscripted.tsx";
 
 const CARBON: Series<CarbonRow> = { key: "carbon", label: "Emissions", colour: "var(--series-1)" };
 
@@ -18,7 +19,11 @@ export function CarbonChart({ accounts }: { readonly accounts: Accounts }) {
   const rows = carbonByMonth(accounts);
   return (
     <ChartFrame
-      title={`Carbon: ${formatWhole(accounts.annual.carbonKg)} kgCO2e a year from grid imports`}
+      title={
+        <Subscripted
+          text={`Carbon: ${formatWhole(accounts.annual.carbonKg)} kgCO2e a Year from Grid Imports`}
+        />
+      }
       unit="kgCO2e"
       rows={rows}
       labelKey="month"
@@ -37,7 +42,7 @@ export function CarbonChart({ accounts }: { readonly accounts: Accounts }) {
           <YAxis {...AXIS_PROPS} tickFormatter={formatWhole} width={56} />
           <Tooltip
             {...TOOLTIP_PROPS}
-            formatter={(value) => `${formatWhole(Number(value))} kgCO2e`}
+            formatter={(value) => `${formatWhole(Number(value))} kgCO₂e`}
           />
           <Bar
             dataKey={CARBON.key}

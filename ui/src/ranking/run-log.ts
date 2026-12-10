@@ -1,0 +1,64 @@
+/**
+ * A log of every press of Run on this page, so their execution times
+ * can be compared: after changing the worker count, say, or the devices.
+ */
+import type { DeviceSelection } from "@rtn/domain";
+import type { BatchResult } from "@rtn/worker";
+
+export interface RunLogEntry {
+  /** From 1, in the order the runs were made on this page. */
+  readonly number: number;
+  readonly startedAt: Date;
+  /** The devices on offer, in words: "Solar, battery, heat pump, EV" or "None". */
+  readonly devices: string;
+  readonly runs: number;
+  readonly workers: number;
+  /** From sending the first scenario to receiving the last, milliseconds. */
+  readonly wallMs: number;
+  readonly runsPerSecond: number;
+  /** Mean time of the engine loop alone, inside the workers, milliseconds. */
+  readonly meanEngineMs: number;
+  /** Mean time of a whole run inside a worker, including inputs, accounting and baseline. */
+  readonly meanWorkerMs: number;
+  /** Runs that were their worker's first, so slower: a new pool starts cold. */
+  readonly coldRuns: number;
+}
+
+const DEVICE_WORDS: readonly [keyof DeviceSelection, string][] = [
+  ["solar", "solar"],
+  ["battery", "battery"],
+  ["heatPump", "heat pump"],
+  ["ev", "EV"],
+];
+
+export function describeOffered(devices: DeviceSelection): string {
+  const words = DEVICE_WORDS.filter(([key]) => devices[key]).map(([, word]) => word);
+  if (words.length === 0) return "None";
+  const text = words.join(", ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+const mean = (values: readonly number[]) =>
+  values.length === 0 ? 0 : values.reduce((total, value) => total + value, 0) / values.length;
+
+export function logEntry(
+  number: number,
+  startedAt: Date,
+  devices: DeviceSelection,
+  workers: number,
+  batch: BatchResult,
+): RunLogEntry {
+  const timings = batch.results.map((result) => result.result.timings);
+  return {
+    number,
+    startedAt,
+    devices: describeOffered(devices),
+    runs: batch.results.length,
+    workers,
+    wallMs: batch.wallMs,
+    runsPerSecond: batch.runsPerSecond,
+    meanEngineMs: mean(timings.map((timing) => timing.simulateMs)),
+    meanWorkerMs: mean(timings.map((timing) => timing.totalMs)),
+    coldRuns: timings.filter((timing) => timing.runIndex === 0).length,
+  };
+}

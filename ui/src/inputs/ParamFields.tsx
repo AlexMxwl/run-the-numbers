@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { type FieldSpec, type FieldSpecs, slotTime } from "./fields.ts";
+import { Subscripted } from "#src/Subscripted.tsx";
 
 const SLOTS_PER_DAY = 48;
 
@@ -120,7 +121,7 @@ function Field({ spec, value, onChange }: FieldProps) {
     <div className={`field field-${spec.kind}`}>
       <label htmlFor={id}>{spec.label}</label>
       {control}
-      <span className="unit">{unit}</span>
+      <span className="unit">{unit === undefined ? undefined : <Subscripted text={unit} />}</span>
     </div>
   );
 }

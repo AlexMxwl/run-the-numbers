@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Subscripted } from "#src/Subscripted.tsx";
 
 /** A series drawn in a chart and listed in its table. */
 export interface Series<Row> {
@@ -45,7 +46,7 @@ export function ChartFrame<Row>({
               <th scope="col">{labelHeading}</th>
               {series.map((entry) => (
                 <th key={entry.key} scope="col" className="number">
-                  {entry.label}, {unit}
+                  {entry.label}, <Subscripted text={unit} />
                 </th>
               ))}
             </tr>
