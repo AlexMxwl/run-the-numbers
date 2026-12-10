@@ -257,7 +257,9 @@ thead th {
   white-space: nowrap;
 }
 
+/* The caption wraps, so its length does not stretch the table past the panel. */
 .performance-table caption {
+  white-space: normal;
   text-align: left;
   color: var(--text-secondary);
   padding-bottom: 6px;

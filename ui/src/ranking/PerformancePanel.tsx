@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { formatDecimal, formatMs, formatWhole } from "#src/format.ts";
+import { formatDecimal, formatMillions, formatMs, formatWhole } from "#src/format.ts";
 import { useNarrow } from "#src/use-narrow.ts";
 import { CHARTS_PER_ROW, type RenderStep } from "./render-cost.ts";
 import type { RunLogEntry } from "./run-log.ts";
@@ -49,7 +49,7 @@ function PerfCard({
 }
 
 const RUN_LOG_CAPTION =
-  "Each press of Run, newest first. Total is from sending the first run to the workers to receiving the last; engine and worker times are the mean per run, measured inside the workers. A cold run is a worker's first, which is slower.";
+  "Each press of Run, newest first. Calculations count every value the engine works out: one per quantity it records, each half-hour of each run. Total is from sending the first run to the workers to receiving the last; engine and worker times are the mean per run, measured inside the workers. A cold run is a worker's first, which is slower.";
 
 const RENDER_COST_CAPTION =
   "Chart drawing as rows open: from the click until the last of the step's charts is on screen, newest first.";
@@ -72,6 +72,7 @@ function RunLog({ log }: { readonly log: readonly RunLogEntry[] }) {
               figures={[
                 ["Devices on offer", entry.devices],
                 ["Runs", entry.runs],
+                ["Calculations", formatMillions(entry.calculations)],
                 ["Workers", entry.workers],
                 ["Total", formatMs(entry.wallMs)],
                 ["Runs a second", formatDecimal(entry.runsPerSecond)],
@@ -100,6 +101,9 @@ function RunLog({ log }: { readonly log: readonly RunLogEntry[] }) {
               Runs
             </th>
             <th scope="col" className="number">
+              Calculations
+            </th>
+            <th scope="col" className="number">
               Workers
             </th>
             <th scope="col" className="number">
@@ -126,6 +130,7 @@ function RunLog({ log }: { readonly log: readonly RunLogEntry[] }) {
               <td>{clock.format(entry.startedAt)}</td>
               <td>{entry.devices}</td>
               <td className="number">{entry.runs}</td>
+              <td className="number">{formatMillions(entry.calculations)}</td>
               <td className="number">{entry.workers}</td>
               <td className="number">{formatMs(entry.wallMs)}</td>
               <td className="number">{formatDecimal(entry.runsPerSecond)}</td>

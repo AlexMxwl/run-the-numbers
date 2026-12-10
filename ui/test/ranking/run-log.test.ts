@@ -5,6 +5,7 @@ import { describeOffered, logEntry } from "#src/ranking/run-log.ts";
 function result(simulateMs: number, totalMs: number, runIndex: number): PoolResult {
   return {
     result: {
+      calculations: 402_960,
       timings: { simulateMs, totalMs, runIndex },
     } as PoolResult["result"],
     workerIndex: 0,
@@ -36,6 +37,7 @@ describe("the run log", () => {
       startedAt,
       devices: "Solar, battery",
       runs: 3,
+      calculations: 3 * 402_960,
       workers: 3,
       wallMs: 30,
       runsPerSecond: 100,
