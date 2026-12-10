@@ -9,6 +9,12 @@ export interface Series<Row> {
   readonly colour: string;
 }
 
+/** A column in the table that adds up some of the series, row by row. */
+export interface Total<Row> {
+  readonly label: string;
+  readonly keys: readonly (keyof Row & string)[];
+}
+
 interface ChartFrameProps<Row> {
   readonly title: ReactNode;
   /** Added to each column heading. Leave out when `format` already shows it, as £ does. */
@@ -19,8 +25,8 @@ interface ChartFrameProps<Row> {
   readonly labelHeading: string;
   readonly series: readonly Series<Row>[];
   readonly format: (value: number) => string;
-  /** Add a Total column summing the series, when there is more than one. */
-  readonly total?: boolean;
+  /** Total columns after the series, each summing some of them; one summing a single series is left out. */
+  readonly totals?: readonly Total<Row>[];
   readonly children: ReactNode;
 }
 
@@ -33,10 +39,10 @@ export function ChartFrame<Row>({
   labelHeading,
   series,
   format,
-  total = false,
+  totals = [],
   children,
 }: ChartFrameProps<Row>) {
-  const withTotal = total && series.length > 1;
+  const shownTotals = totals.filter((total) => total.keys.length > 1);
   return (
     <figure className="chart">
       <figcaption>
@@ -56,11 +62,11 @@ export function ChartFrame<Row>({
                     <Heading label={entry.label} unit={unit} />
                   </th>
                 ))}
-                {withTotal && (
-                  <th scope="col" className="number">
-                    <Heading label="Total" unit={unit} />
+                {shownTotals.map((total) => (
+                  <th key={total.label} scope="col" className="number">
+                    <Heading label={total.label} unit={unit} />
                   </th>
-                )}
+                ))}
               </tr>
             </thead>
             <tbody>
@@ -72,11 +78,11 @@ export function ChartFrame<Row>({
                       {format(row[entry.key] as number)}
                     </td>
                   ))}
-                  {withTotal && (
-                    <td className="number total">
-                      {format(series.reduce((sum, entry) => sum + (row[entry.key] as number), 0))}
+                  {shownTotals.map((total) => (
+                    <td key={total.label} className="number total">
+                      {format(total.keys.reduce((sum, key) => sum + (row[key] as number), 0))}
                     </td>
-                  )}
+                  ))}
                 </tr>
               ))}
             </tbody>

@@ -58,13 +58,26 @@ export function EnergyChart({ accounts }: { readonly accounts: Accounts }) {
     ));
   return (
     <ChartFrame
-      title="Electricity use and generation per month (kWh)"
+      // Solar is the only generation, so without it the chart is use alone.
+      title={
+        solar.length === 0
+          ? "Electricity use per month (kWh)"
+          : "Electricity use and generation per month (kWh)"
+      }
       unit="kWh"
       rows={rows}
       labelKey="month"
       labelHeading="Month"
       series={[...use, ...solar]}
       format={formatWhole}
+      totals={
+        solar.length === 0
+          ? [{ label: "Total", keys: use.map((series) => series.key) }]
+          : [
+              { label: "Total use", keys: use.map((series) => series.key) },
+              { label: "Total generation", keys: solar.map((series) => series.key) },
+            ]
+      }
     >
       <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
         <BarChart

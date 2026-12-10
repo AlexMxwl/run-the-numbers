@@ -49,7 +49,7 @@ export function CarbonChart({ accounts, home }: CarbonChartProps) {
       labelHeading="Month"
       series={fuels}
       format={formatWhole}
-      total
+      totals={[{ label: "Total", keys: fuels.map((fuel) => fuel.key) }]}
     >
       <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
         <BarChart
