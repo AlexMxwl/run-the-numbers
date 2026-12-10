@@ -1,0 +1,51 @@
+import { ScenarioRunner } from "@rtn/worker";
+import { describe, expect, it } from "vite-plus/test";
+import { defaultInputs } from "#src/inputs/inputs.ts";
+import { RANKED_STRATEGIES, inputsFor, rankingBatch } from "#src/ranking/permutations.ts";
+import { againstBaseline, bestPerDeviceSet, isBaseline, toRow } from "#src/ranking/ranking.ts";
+import { toScenario } from "#src/inputs/inputs.ts";
+
+describe("ranking every setup for the default household", () => {
+  const runner = new ScenarioRunner(() => performance.now());
+  const batch = rankingBatch(defaultInputs());
+  const rows = batch.map(({ variant, scenario }) => toRow(variant, runner.run(scenario).result));
+
+  it("runs every setup to a finite result", () => {
+    for (const row of rows) {
+      expect(Number.isFinite(row.totalCostPence)).toBe(true);
+      expect(Number.isFinite(row.totalCarbonKg)).toBe(true);
+    }
+  });
+
+  it("finds no saving for today's home on its own tariff, which is the baseline itself", () => {
+    for (const row of rows.filter((r) => r.variant.deviceSet.key === "none")) {
+      expect(row.savingPence).toBeCloseTo(0, 6);
+      expect(row.carbonSavedKg).toBeCloseTo(0, 6);
+    }
+  });
+
+  it("measures savings from the baseline, which saves nothing against itself", () => {
+    const measured = againstBaseline(rows);
+    const baseline = measured.filter(isBaseline);
+    expect(baseline).toHaveLength(1);
+    expect(baseline[0]!.savingPence).toBe(0);
+    expect(baseline[0]!.carbonSavedKg).toBe(0);
+  });
+
+  it("is right to run a set with nothing to schedule once: both strategies give the same year", () => {
+    for (const { variant } of batch.filter(({ variant }) => variant.strategy === null)) {
+      const [first, second] = RANKED_STRATEGIES.map(
+        (strategy) =>
+          runner.run(
+            toScenario({ ...inputsFor(defaultInputs(), variant), strategy }, `${variant.id}-check`),
+          ).result.accounts.annual,
+      );
+      expect(second).toEqual(first);
+    }
+  });
+
+  it("picks one best variant for each of the 20 device sets", () => {
+    expect(bestPerDeviceSet(rows, "cost")).toHaveLength(20);
+    expect(bestPerDeviceSet(rows, "carbon")).toHaveLength(20);
+  });
+});

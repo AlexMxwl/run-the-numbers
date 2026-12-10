@@ -1,30 +1,40 @@
 /*
  * Page colours. Chart colours follow a validated categorical palette, in a
- * fixed order, with separate steps for light and dark backgrounds.
+ * fixed order, with separate steps for light and dark backgrounds. Each
+ * colour is light-dark(light, dark), picked by the root's color-scheme.
  */
 :root {
+  /* Follow the system unless the page's theme switch picks one (see theme.ts). */
   color-scheme: light dark;
-  --surface: #ffffff;
-  --page: #f9f9f9;
-  --text-primary: #191919;
-  --text-secondary: #666666;
-  --border: rgba(11, 11, 11, 0.1);
-  --accent: #257de0;
-  --problem: #b42318;
-  --notice-surface: #fff6e0;
-  --notice-border: #f2c94c;
-  --notice-text: #4d3800;
+  --surface: light-dark(#ffffff, #191919);
+  --page: light-dark(#f9f9f9, #0b0b0b);
+  --text-primary: light-dark(#191919, #efefef);
+  --text-secondary: light-dark(#666666, #9c9c9c);
+  --border: light-dark(rgba(11, 11, 11, 0.1), rgba(255, 255, 255, 0.1));
+  --accent: light-dark(#257de0, #338ced);
+  --problem: light-dark(#b42318, #f97066);
+  --notice-surface: light-dark(#fff6e0, #2a2108);
+  --notice-border: light-dark(#f2c94c, #6b5210);
+  --notice-text: light-dark(#4d3800, #f5dc9b);
+  /* Performance data: a muted red, so it reads as a developer's view apart from the results. */
+  --perf: light-dark(#a23b3b, #e39494);
+  --perf-surface: light-dark(#fbf1f0, #2a1515);
+  --perf-border: light-dark(#e2b4b0, #6a3030);
+  /* Savings, and the baseline row they are measured from. */
+  --gain: light-dark(#13803b, #4cc27a);
+  --loss: light-dark(#b42318, #f97066);
+  --baseline-surface: light-dark(#e6f0fb, #14243a);
 
-  --series-1: #257de0;
-  --series-2: #f47230;
-  --series-3: #00b894;
-  --series-4: #f2a600;
-  --series-5: #ee7fac;
-  --series-6: #008a17;
-  --chart-grid: #e7e7e7;
-  --chart-axis: #c2c2c2;
-  --chart-border: rgba(11, 11, 11, 0.1);
-  --chart-hover: rgba(11, 11, 11, 0.05);
+  --series-1: light-dark(#257de0, #338ced);
+  --series-2: light-dark(#f47230, #e76624);
+  --series-3: light-dark(#00b894, #00a888);
+  --series-4: light-dark(#f2a600, #d28e05);
+  --series-5: light-dark(#ee7fac, #e24d8b);
+  --series-6: light-dark(#008a17, #0aac23);
+  --chart-grid: light-dark(#e7e7e7, #303030);
+  --chart-axis: light-dark(#c2c2c2, #474747);
+  --chart-border: light-dark(rgba(11, 11, 11, 0.1), rgba(255, 255, 255, 0.1));
+  --chart-hover: light-dark(rgba(11, 11, 11, 0.05), rgba(255, 255, 255, 0.06));
 
   font:
     15px/1.45 system-ui,
@@ -35,30 +45,12 @@
   background: var(--page);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --surface: #191919;
-    --page: #0b0b0b;
-    --text-primary: #efefef;
-    --text-secondary: #9c9c9c;
-    --border: rgba(255, 255, 255, 0.1);
-    --accent: #338ced;
-    --problem: #f97066;
-    --notice-surface: #2a2108;
-    --notice-border: #6b5210;
-    --notice-text: #f5dc9b;
+:root[data-theme="light"] {
+  color-scheme: light;
+}
 
-    --series-1: #338ced;
-    --series-2: #e76624;
-    --series-3: #00a888;
-    --series-4: #d28e05;
-    --series-5: #e24d8b;
-    --series-6: #0aac23;
-    --chart-grid: #303030;
-    --chart-axis: #474747;
-    --chart-border: rgba(255, 255, 255, 0.1);
-    --chart-hover: rgba(255, 255, 255, 0.06);
-  }
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 * {
@@ -67,4 +59,9 @@
 
 body {
   margin: 0;
+}
+
+/* The 2 in CO2: keep it from pushing lines apart. */
+sub {
+  line-height: 0;
 }

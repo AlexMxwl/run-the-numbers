@@ -13,7 +13,7 @@ export interface FuelRow {
   readonly petrol: number;
 }
 
-export const BASELINE_NAME = "Gas boiler and petrol car";
+export const BASELINE_NAME = "Baseline";
 export const SYSTEM_NAME = "This system";
 
 function row(setup: string, totals: WholeHomeTotals, measure: "costPence" | "carbonKg"): FuelRow {

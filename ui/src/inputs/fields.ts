@@ -215,15 +215,34 @@ export const PETROL_CAR_FIELDS: FieldSpecs<PetrolCarParams> = {
   litresPer100Km: numeric("Fuel use", "L/100 km", 2, 20),
 };
 
-export const FUEL_PRICE_FIELDS: FieldSpecs<FuelPrices> = {
+/* Fuel prices and emissions, split by fuel so the gas boiler and petrol car can have a group each. */
+export const GAS_PRICE_FIELDS: FieldSpecs<
+  Pick<FuelPrices, "gasPencePerKWh" | "gasStandingChargePencePerDay">
+> = {
   gasPencePerKWh: numeric("Gas price", "p/kWh", 0, 50),
   gasStandingChargePencePerDay: numeric("Gas standing charge", "p/day", 0, 200),
-  petrolPencePerLitre: numeric("Petrol price", "p/litre", 50, 400),
+};
+
+export const PETROL_PRICE_FIELDS: FieldSpecs<Pick<FuelPrices, "petrolPencePerLitre">> = {
+  petrolPencePerLitre: numeric("Fuel price", "p/litre", 50, 400),
+};
+
+export const GAS_CARBON_FIELDS: FieldSpecs<Pick<FuelCarbon, "gasKgPerKWh">> = {
+  gasKgPerKWh: numeric("Gas emissions", "kgCO2e/kWh", 0, 1),
+};
+
+export const PETROL_CARBON_FIELDS: FieldSpecs<Pick<FuelCarbon, "petrolKgPerLitre">> = {
+  petrolKgPerLitre: numeric("Emissions", "kgCO2e/L", 0, 5),
+};
+
+export const FUEL_PRICE_FIELDS: FieldSpecs<FuelPrices> = {
+  ...GAS_PRICE_FIELDS,
+  ...PETROL_PRICE_FIELDS,
 };
 
 export const FUEL_CARBON_FIELDS: FieldSpecs<FuelCarbon> = {
-  gasKgPerKWh: numeric("Gas emissions", "kgCO2e/kWh", 0, 1),
-  petrolKgPerLitre: numeric("Petrol emissions", "kgCO2e/L", 0, 5),
+  ...GAS_CARBON_FIELDS,
+  ...PETROL_CARBON_FIELDS,
 };
 
 /** "07:00" for slot 14. */

@@ -1,0 +1,62 @@
+import type { DeviceSelection } from "@rtn/domain";
+import { deviceSets, variants } from "#src/ranking/permutations.ts";
+
+const DEVICES: readonly { readonly key: keyof DeviceSelection; readonly label: string }[] = [
+  { key: "solar", label: "Solar panels" },
+  { key: "battery", label: "Battery" },
+  { key: "heatPump", label: "Heat pump" },
+  { key: "ev", label: "Electric vehicle" },
+];
+
+interface DevicePickerProps {
+  readonly devices: DeviceSelection;
+  readonly onChange: (devices: DeviceSelection) => void;
+  /** The id of the settings form, which the Run button submits so the browser checks it first. */
+  readonly form: string;
+  readonly running: boolean;
+}
+
+/**
+ * The devices to consider, and the button that runs them. Every combination
+ * of the picked ones is run, along with the baseline: today's home with none
+ * of them, on the flat tariff.
+ */
+export function DevicePicker({ devices, onChange, form, running }: DevicePickerProps) {
+  const sets = deviceSets(devices).length;
+  const runs = variants(devices).length;
+  return (
+    <section className="device-picker" aria-label="Devices to consider">
+      <span className="device-picker-label">Devices to Consider</span>
+      <div className="device-buttons">
+        {DEVICES.map(({ key, label }) => (
+          <button
+            key={key}
+            type="button"
+            className="device-toggle"
+            aria-pressed={devices[key]}
+            onClick={() => onChange({ ...devices, [key]: !devices[key] })}
+          >
+            <span aria-hidden="true" className="tick">
+              {devices[key] ? "✓" : "+"}
+            </span>
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="run">
+        <span className="device-picker-count">
+          {sets} system combination{sets === 1 ? "" : "s"}: {runs} run{runs === 1 ? "" : "s"}
+        </span>
+        <button type="submit" form={form} className="run-button" disabled={running}>
+          {/* Both labels take the same space, so the button keeps its size while it runs. */}
+          <span className="run-label" aria-hidden={running}>
+            Run
+          </span>
+          <span className="run-label" aria-hidden={!running}>
+            Running…
+          </span>
+        </button>
+      </div>
+    </section>
+  );
+}

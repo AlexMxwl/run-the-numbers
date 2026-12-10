@@ -1,12 +1,7 @@
 main {
-  max-width: 1440px;
+  max-width: 2200px;
   margin: 0 auto;
   padding: 24px;
-}
-
-header p {
-  color: var(--text-secondary);
-  max-width: 70ch;
 }
 
 h1 {
@@ -21,7 +16,7 @@ h2 {
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(320px, 400px) 1fr;
+  grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
   gap: 24px;
   align-items: start;
 }
@@ -40,11 +35,9 @@ h2 {
   padding: 16px;
 }
 
+/* The settings box grows with its open sections, so it never scrolls inside itself. */
 .settings {
-  position: sticky;
-  top: 16px;
-  max-height: calc(100vh - 32px);
-  overflow-y: auto;
+  align-self: start;
 }
 
 .choices {
@@ -86,7 +79,7 @@ h2 {
 
 .field {
   display: grid;
-  grid-template-columns: 1fr 96px 56px;
+  grid-template-columns: 1fr 88px 84px;
   gap: 6px;
   align-items: center;
 }
@@ -217,7 +210,7 @@ thead th {
   color: var(--text-secondary) !important;
 }
 
-.benchmark {
+.panel {
   margin-top: 24px;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -225,38 +218,8 @@ thead th {
   padding: 16px;
 }
 
-.benchmark h2 {
+.panel h2 {
   margin-top: 0;
-}
-
-.benchmark-controls {
-  display: grid;
-  grid-template-columns: minmax(240px, 320px) 1fr;
-  gap: 24px;
-  align-items: start;
-}
-
-@media (max-width: 900px) {
-  .benchmark-controls {
-    grid-template-columns: 1fr;
-  }
-}
-
-.benchmark-controls fieldset {
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  display: grid;
-  gap: 4px;
-  margin: 0;
-}
-
-.benchmark-side {
-  display: grid;
-  gap: 8px;
-}
-
-.benchmark-side select {
-  width: auto;
 }
 
 .description {
@@ -279,12 +242,12 @@ thead th {
   margin-top: 16px;
 }
 
-.benchmark-results {
+.performance-table {
   font-size: 13px;
   white-space: nowrap;
 }
 
-.benchmark-results caption {
+.performance-table caption {
   text-align: left;
   color: var(--text-secondary);
   padding-bottom: 6px;
@@ -327,8 +290,9 @@ thead th {
   color: var(--notice-text);
 }
 
+/* The same width and side padding as main, so the text lines up with the boxes below. */
 .prototype-banner p {
-  max-width: 1440px;
+  max-width: 2200px;
   margin: 0 auto;
   padding: 10px 24px;
 }
@@ -336,4 +300,382 @@ thead th {
 .prototype-banner a {
   color: inherit;
   font-weight: 600;
+}
+
+.ranking h2 {
+  margin-top: 0;
+}
+
+.ranking-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: 12px;
+}
+
+.ranking-controls select {
+  width: auto;
+}
+
+.ranking-controls .progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+}
+
+.ranking-table {
+  font-size: 13px;
+}
+
+.ranking-table th {
+  vertical-align: bottom;
+}
+
+/* Headings are buttons so they can be sorted by keyboard, but read as headings. */
+.ranking-table button.sort {
+  all: unset;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.ranking-table button.sort:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ranking-table th[aria-sort="ascending"],
+.ranking-table th[aria-sort="descending"] {
+  color: var(--accent);
+}
+
+.ranking-table td:nth-child(3),
+.ranking-table td:nth-child(4),
+.ranking-table td:nth-child(5) {
+  white-space: nowrap;
+}
+
+/* Every heading shows it can be sorted; the faint mark becomes an arrow on the sorted column. */
+.ranking-table .sort-mark {
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.ranking-table th[aria-sort="ascending"] .sort-mark,
+.ranking-table th[aria-sort="descending"] .sort-mark {
+  color: inherit;
+}
+
+/* The title, with the worker count and theme switch level with it on the right. */
+.title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.title-row h1 {
+  margin: 0;
+}
+
+/* Worker count and theme switch, top right beside the title. */
+.page-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px 20px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* The worker count is performance data, so it shares that muted red. */
+.page-tools .workers {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--perf-border);
+  border-radius: 6px;
+  background: var(--perf-surface);
+  color: var(--perf);
+  font-weight: 600;
+}
+
+.page-tools .workers select {
+  width: auto;
+}
+
+.page-tools .workers .unit {
+  color: inherit;
+  font-weight: 400;
+}
+
+.segmented {
+  display: inline-flex;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.segmented label {
+  padding: 3px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.segmented label.on {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segmented label:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Tall ranking rows, so the table reads without feeling crowded. */
+.ranking-table td {
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+.ranking-table th {
+  padding-bottom: 10px;
+}
+
+/* The button that opens a row's charts: a labelled pill, so it is plain that rows open. */
+.ranking-table button.expand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px 4px 10px;
+  border-radius: 999px;
+  border-color: var(--accent);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+/* The same triangle, at the same size, as the browser's own on Show as a table. */
+.ranking-table button.expand .expand-icon {
+  display: inline-block;
+  font-size: 10px;
+  transition: transform 0.15s;
+}
+
+.ranking-table button.expand[aria-expanded="true"] {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.ranking-table button.expand[aria-expanded="true"] .expand-icon {
+  transform: rotate(90deg);
+}
+
+.ranking-table tbody tr:not(.row-detail):hover button.expand[aria-expanded="false"] {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+/* Performance data at the foot of the page, in the same muted red. */
+.panel.performance {
+  background: var(--perf-surface);
+  border-color: var(--perf-border);
+  border-left: 4px solid var(--perf);
+}
+
+.panel.performance h2,
+.panel.performance .timings,
+.panel.performance caption {
+  color: var(--perf);
+}
+
+.panel.performance th,
+.panel.performance td {
+  border-bottom-color: var(--perf-border);
+}
+
+.ranking .progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+}
+
+.ranking-table tr.open {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.ranking-table tr.row-detail,
+.ranking-table tr.row-detail:hover {
+  cursor: default;
+  background: var(--page);
+  font-style: normal;
+}
+
+.ranking-table tr.row-detail > td {
+  padding: 16px;
+  white-space: normal;
+  font-size: 15px;
+}
+
+.performance-table {
+  margin-top: 8px;
+}
+
+/* The devices to consider, as four toggle buttons across the page. */
+.device-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  /* The same space above, to the title row, as below, to the settings and results. */
+  margin: 20px 0;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.device-picker-label {
+  font-weight: 600;
+}
+
+.device-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+button.device-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+button.device-toggle[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+button.device-toggle .tick {
+  display: inline-block;
+  width: 1em;
+  text-align: center;
+}
+
+/* Run sits at the far right of the device row: the one main action on the page. */
+.device-picker .run {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+}
+
+.device-picker-count {
+  color: var(--text-secondary);
+}
+
+button.run-button {
+  padding: 12px 28px;
+  font-size: 17px;
+  font-weight: 700;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+button.run-button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 88%, #000000);
+}
+
+/* Savings: green when the setup beats today's home, red when it does worse. */
+.ranking-table td.gain {
+  color: var(--gain);
+  font-weight: 600;
+}
+
+.ranking-table td.loss {
+  color: var(--loss);
+  font-weight: 600;
+}
+
+/* The baseline itself: today's home, no devices, on the flat tariff. */
+.ranking-table tbody tr.baseline {
+  background: var(--baseline-surface);
+}
+
+/* Sections of the settings box, each below a line under a small heading. */
+.settings-section {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 2px solid var(--text-secondary);
+}
+
+.settings-section .group:first-of-type {
+  border-top: none;
+}
+
+.settings-heading {
+  margin: 0;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+.settings-section .note {
+  margin: 4px 0 8px;
+  font-size: 13px;
+}
+
+.settings-section .choices {
+  margin: 8px 0;
+}
+
+/* Run and Running… share one grid cell, so the button is always as wide as the longer. */
+button.run-button {
+  display: inline-grid;
+}
+
+button.run-button .run-label {
+  grid-area: 1 / 1;
+}
+
+button.run-button .run-label[aria-hidden="true"] {
+  visibility: hidden;
+}
+
+.note.full-width {
+  max-width: none;
+}
+
+.settings-title {
+  margin: 0 0 4px;
 }

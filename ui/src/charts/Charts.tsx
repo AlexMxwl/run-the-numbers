@@ -1,5 +1,5 @@
 import type { Accounts, BaselineComparison } from "@rtn/domain";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatMs } from "#src/format.ts";
 import { CarbonChart } from "./CarbonChart.tsx";
 import { ComparisonChart } from "./ComparisonChart.tsx";
@@ -8,10 +8,14 @@ import { EnergyChart } from "./EnergyChart.tsx";
 
 interface ChartsProps {
   readonly accounts: Accounts;
-  /** Whole-home comparison with a gas boiler and petrol car, when the run asked for one. */
+  /** Whole-home comparison with the baseline (a gas boiler and petrol car), when the run asked for one. */
   readonly comparison: BaselineComparison | undefined;
   /** performance.now() when these accounts were asked for: a run finished or a row was clicked. */
   readonly requestedAt: number;
+  /** Show how long the charts took to reach the screen. */
+  readonly showTimings: boolean;
+  /** Told how long the charts took to reach the screen, once they have. */
+  readonly onDrawn?: (drawnMs: number) => void;
 }
 
 /**
@@ -20,20 +24,31 @@ interface ChartsProps {
  * a slow engine. It runs until two animation frames after the charts are
  * committed, by which time the browser has laid them out and painted.
  */
-export function Charts({ accounts, comparison, requestedAt }: ChartsProps) {
+export function Charts({ accounts, comparison, requestedAt, showTimings, onDrawn }: ChartsProps) {
   const [drawnMs, setDrawnMs] = useState<number>();
+  // Read through a ref so a new callback each render does not restart the timing.
+  const reportDrawn = useRef(onDrawn);
+  useEffect(() => {
+    reportDrawn.current = onDrawn;
+  });
   useEffect(() => {
     let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => setDrawnMs(performance.now() - requestedAt));
+      frame = requestAnimationFrame(() => {
+        const elapsed = performance.now() - requestedAt;
+        setDrawnMs(elapsed);
+        reportDrawn.current?.(elapsed);
+      });
     });
     return () => cancelAnimationFrame(frame);
   }, [requestedAt]);
 
   return (
     <>
-      <p className="timings">
-        Charts on screen in {drawnMs === undefined ? "…" : formatMs(drawnMs)}.
-      </p>
+      {showTimings && (
+        <p className="timings">
+          Charts on screen in {drawnMs === undefined ? "…" : formatMs(drawnMs)}.
+        </p>
+      )}
       <div className="charts">
         {comparison !== undefined && <ComparisonChart comparison={comparison} />}
         <CostChart accounts={accounts} />

@@ -81,11 +81,11 @@ export interface Inputs {
   readonly seed: number;
 }
 
-/** The default household (solar and battery) on the default synthetic year. */
+/** The default household, offered every device, on the default synthetic year. */
 export function defaultInputs(): Inputs {
   const { latitudeDeg, longitudeDeg, plane, ...weather } = DEFAULT_WEATHER;
   return {
-    devices: { solar: true, battery: true, heatPump: false, ev: false },
+    devices: { solar: true, battery: true, heatPump: true, ev: true },
     batteryCoupling: "ac",
     grid: DEFAULT_GRID_CONNECTION,
     applianceLoad: DEFAULT_APPLIANCE_LOAD,
