@@ -21,7 +21,7 @@ export function CarbonChart({ accounts }: { readonly accounts: Accounts }) {
     <ChartFrame
       title={
         <Subscripted
-          text={`Carbon: ${formatWhole(accounts.annual.carbonKg)} kgCO2e a Year from Grid Imports`}
+          text={`Carbon: ${formatWhole(accounts.annual.carbonKg)} kgCO2e a year from grid imports`}
         />
       }
       unit="kgCO2e"

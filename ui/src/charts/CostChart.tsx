@@ -49,7 +49,7 @@ export function CostChart({ accounts }: { readonly accounts: Accounts }) {
   const rows = costByMonth(accounts);
   return (
     <ChartFrame
-      title={`Cost: ${formatPence(accounts.annual.netCostPence)} a Year, Net`}
+      title={`Cost: ${formatPence(accounts.annual.netCostPence)} a year, net`}
       unit="£"
       rows={rows}
       labelKey="month"

@@ -79,25 +79,25 @@ export function ComparisonChart({ comparison }: { readonly comparison: BaselineC
   const savedKg = comparison.carbonSavedKg;
   const cheaper =
     saving >= 0
-      ? `${formatPounds(saving)} a Year Cheaper`
-      : `${formatPounds(-saving)} a Year Dearer`;
+      ? `${formatPounds(saving)} a year cheaper`
+      : `${formatPounds(-saving)} a year dearer`;
   const cleaner =
-    savedKg >= 0 ? `${formatWhole(savedKg)} kgCO2e Less` : `${formatWhole(-savedKg)} kgCO2e More`;
+    savedKg >= 0 ? `${formatWhole(savedKg)} kgCO2e less` : `${formatWhole(-savedKg)} kgCO2e more`;
   return (
     <div className="comparison">
       <h3 className="comparison-heading">
-        <Subscripted text={`Against the Baseline: ${cheaper}, ${cleaner}`} />
+        <Subscripted text={`Against the baseline: ${cheaper}, ${cleaner}`} />
       </h3>
       <div className="comparison-charts">
         <SetupChart
-          title="Whole-Home Cost a Year"
+          title="Whole-home cost a year"
           unit="£"
           rows={costBySetup(comparison)}
           format={formatPounds}
           tick={(value) => `£${formatWhole(value)}`}
         />
         <SetupChart
-          title="Whole-Home Carbon a Year"
+          title="Whole-home carbon a year"
           unit="kgCO2e"
           rows={carbonBySetup(comparison)}
           format={(value) => `${formatWhole(value)} kgCO₂e`}
