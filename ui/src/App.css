@@ -890,17 +890,20 @@ button.menu-button {
   margin-left: auto;
 }
 
+/* Each option as wide as its text plus the same padding, so the highlight fits its word. */
 .page-menu-panel .segmented {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+  display: flex;
+}
+
+.page-menu-panel .segmented label {
+  flex: 1 1 auto;
 }
 
 .page-menu-panel .segmented label {
   display: grid;
   place-items: center;
   min-height: 44px;
-  padding: 3px 6px;
+  padding: 3px 14px;
   white-space: nowrap;
 }
 

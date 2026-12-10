@@ -136,6 +136,11 @@ function directionLabel(column: Column, direction: SortDirection): string {
   return direction === "ascending" ? "lowest first" : "highest first";
 }
 
+/** A column's name in the sort menu: lower case, like the Show menu, with the 2 in CO₂ set small. */
+function sortLabel(column: Column): string {
+  return (column.label[0].toLowerCase() + column.label.slice(1)).replace("CO2", "CO₂");
+}
+
 const SORT_CHOICES: readonly Sort[] = COLUMNS.flatMap((column) => {
   const first = firstDirection(column.key);
   const second: SortDirection = first === "ascending" ? "descending" : "ascending";
@@ -280,8 +285,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                     const column = columnFor(choice.key);
                     return (
                       <option key={sortValue(choice)} value={sortValue(choice)}>
-                        {column.label.replace("CO2", "CO₂")},{" "}
-                        {directionLabel(column, choice.direction)}
+                        {sortLabel(column)}, {directionLabel(column, choice.direction)}
                       </option>
                     );
                   })}
@@ -328,10 +332,13 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                           <span className="card-rank">{index + 1}</span>
                           <span className="card-name">
                             <span className="card-devices">{columnFor("deviceSet").cell(row)}</span>
+                            {/* Named, since a tariff and a strategy can share a name. */}
                             <span className="card-variant">
-                              {columnFor("tariff").cell(row)}
-                              {strategy === "–" ? "" : ` · ${strategy}`}
+                              Tariff: {columnFor("tariff").cell(row)}
                             </span>
+                            {strategy !== "–" && (
+                              <span className="card-variant">Strategy: {strategy}</span>
+                            )}
                           </span>
                           <span aria-hidden="true" className="expand-icon">
                             ▶
