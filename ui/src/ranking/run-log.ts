@@ -12,6 +12,8 @@ export interface RunLogEntry {
   /** The devices on offer, in words: "Solar, battery, heat pump, EV" or "None". */
   readonly devices: string;
   readonly runs: number;
+  /** Values the engine worked out across every run: one per channel per half-hour step. */
+  readonly calculations: number;
   readonly workers: number;
   /** From sending the first scenario to receiving the last, milliseconds. */
   readonly wallMs: number;
@@ -54,6 +56,7 @@ export function logEntry(
     startedAt,
     devices: describeOffered(devices),
     runs: batch.results.length,
+    calculations: batch.results.reduce((total, run) => total + run.result.calculations, 0),
     workers,
     wallMs: batch.wallMs,
     runsPerSecond: batch.runsPerSecond,

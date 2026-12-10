@@ -1,4 +1,4 @@
-import type { Accounts } from "@rtn/domain";
+import type { Accounts, WholeHomeTotals } from "@rtn/domain";
 import {
   Bar,
   CartesianGrid,
@@ -10,7 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { formatPence, formatPounds } from "#src/format.ts";
+import { formatPounds } from "#src/format.ts";
 import { ChartFrame, type Series } from "./ChartFrame.tsx";
 import {
   AXIS_PROPS,
@@ -24,37 +24,53 @@ import { type CostRow, costByMonth } from "./monthly.ts";
 
 const importCost: Series<CostRow> = {
   key: "importCost",
-  label: "Import cost",
+  label: "Electricity import",
   colour: "var(--series-1)",
 };
 const standingCharge: Series<CostRow> = {
   key: "standingCharge",
-  label: "Standing charge",
-  colour: "var(--series-2)",
+  label: "Electricity standing charge",
+  colour: "var(--series-4)",
 };
+/** Gas burned and its own standing charge, for a home that still heats with a boiler. */
+// Gas and petrol in the same colours as in the carbon and baseline charts.
+const gas: Series<CostRow> = { key: "gas", label: "Gas", colour: "var(--series-2)" };
+const petrol: Series<CostRow> = { key: "petrol", label: "Petrol", colour: "var(--series-3)" };
 const exportCredit: Series<CostRow> = {
   key: "exportCredit",
   label: "Export credit",
-  colour: "var(--series-3)",
+  colour: "var(--series-6)",
 };
 const netCost: Series<CostRow> = {
   key: "netCost",
   label: "Net cost",
   colour: "var(--text-primary)",
 };
-const SERIES = [importCost, standingCharge, exportCredit, netCost];
 
-/** Monthly bills: what is paid above zero, export credit below, and the net cost as a line. */
-export function CostChart({ accounts }: { readonly accounts: Accounts }) {
-  const rows = costByMonth(accounts);
+interface CostChartProps {
+  readonly accounts: Accounts;
+  /** Every fuel the home uses, so a gas boiler and a petrol car are paid for with the electricity. */
+  readonly home: WholeHomeTotals | undefined;
+}
+
+/** Monthly bills for every fuel: what is paid above zero, export credit below, and the net cost as a line. */
+export function CostChart({ accounts, home }: CostChartProps) {
+  const rows = costByMonth(accounts, home);
+  const present = (series: Series<CostRow>) => rows.some((row) => row[series.key] !== 0);
+  // Gas and petrol only where the home still uses them; the electricity bill always.
+  const paid = [importCost, standingCharge, gas, petrol].filter(
+    (series) => series === importCost || series === standingCharge || present(series),
+  );
+  const credited = present(exportCredit);
+  const series = [...paid, ...(credited ? [exportCredit] : []), netCost];
+  const top = paid.at(-1)!.key;
   return (
     <ChartFrame
-      title={`Cost: ${formatPence(accounts.annual.netCostPence)} a year, net`}
-      unit="£"
+      title="Net energy expenditure per month"
       rows={rows}
       labelKey="month"
       labelHeading="Month"
-      series={SERIES}
+      series={series}
       format={formatPounds}
     >
       <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
@@ -69,29 +85,27 @@ export function CostChart({ accounts }: { readonly accounts: Accounts }) {
           <YAxis {...AXIS_PROPS} tickFormatter={(value: number) => `£${value}`} width={56} />
           <Tooltip {...TOOLTIP_PROPS} formatter={(value) => formatPounds(Number(value))} />
           <Legend {...LEGEND_PROPS} />
-          <Bar
-            dataKey={importCost.key}
-            name={importCost.label}
-            stackId="cost"
-            fill={importCost.colour}
-            stroke="var(--surface)"
-          />
-          <Bar
-            dataKey={standingCharge.key}
-            name={standingCharge.label}
-            stackId="cost"
-            fill={standingCharge.colour}
-            stroke="var(--surface)"
-            radius={[4, 4, 0, 0]}
-          />
-          <Bar
-            dataKey={exportCredit.key}
-            name={exportCredit.label}
-            stackId="cost"
-            fill={exportCredit.colour}
-            stroke="var(--surface)"
-            radius={[0, 0, 4, 4]}
-          />
+          {paid.map((bar) => (
+            <Bar
+              key={bar.key}
+              dataKey={bar.key}
+              name={bar.label}
+              stackId="cost"
+              fill={bar.colour}
+              stroke="var(--surface)"
+              radius={bar.key === top ? [4, 4, 0, 0] : undefined}
+            />
+          ))}
+          {credited && (
+            <Bar
+              dataKey={exportCredit.key}
+              name={exportCredit.label}
+              stackId="cost"
+              fill={exportCredit.colour}
+              stroke="var(--surface)"
+              radius={[0, 0, 4, 4]}
+            />
+          )}
           <Line
             dataKey={netCost.key}
             name={netCost.label}

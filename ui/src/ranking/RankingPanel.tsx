@@ -1,4 +1,4 @@
-import { Fragment, useState } from "react";
+import { Fragment, type ReactNode, useState } from "react";
 import { Charts } from "#src/charts/Charts.tsx";
 import { formatPence, formatWhole } from "#src/format.ts";
 import type { Inputs } from "#src/inputs/inputs.ts";
@@ -7,8 +7,10 @@ import { rankingKey } from "./permutations.ts";
 import { recordDrawn, startStep } from "./render-cost.ts";
 import {
   type Objective,
+  type Parts,
   type RankedRow,
   type Sort,
+  type SortDirection,
   type SortKey,
   bestPerDeviceSet,
   firstDirection,
@@ -18,6 +20,7 @@ import {
 } from "./ranking.ts";
 import type { Ranking } from "./use-ranking.ts";
 import { Subscripted } from "#src/Subscripted.tsx";
+import { useNarrow } from "#src/use-narrow.ts";
 
 type Show = "all" | Objective;
 
@@ -26,6 +29,10 @@ interface Column {
   readonly label: string;
   readonly number?: boolean;
   readonly cell: (row: RankedRow) => string;
+  /** What the cell shows, when it is more than the text from `cell`. */
+  readonly render?: (row: RankedRow) => ReactNode;
+  /** False for a column that only describes the row, so its heading does not sort. */
+  readonly sortable?: boolean;
   /** For a saving: whether this row's value is a gain or a loss. */
   readonly tone?: (row: RankedRow) => number;
 }
@@ -40,64 +47,182 @@ function toneClass(value: number): string | undefined {
   return undefined;
 }
 
+const devicesOf = (row: RankedRow) => (isBaseline(row) ? "Baseline" : row.variant.deviceSet.label);
+const tariffOf = (row: RankedRow) => TARIFF_NAMES[row.variant.tariff];
+const strategyOf = (row: RankedRow) =>
+  row.variant.strategy === null ? undefined : STRATEGY_NAMES[row.variant.strategy];
+
+/** The devices, then the tariff and strategy named, since the two can share a name. */
+function Setup({ row }: { readonly row: RankedRow }) {
+  const strategy = strategyOf(row);
+  return (
+    <span className="setup">
+      <span className="setup-devices">{devicesOf(row)}</span>
+      <span className="setup-detail">Tariff: {tariffOf(row)}</span>
+      {strategy !== undefined && <span className="setup-detail">Strategy: {strategy}</span>}
+    </span>
+  );
+}
+
+/** A year's figure for the home and for driving, then their total, so it is plain both count. */
+function SplitFigure({
+  parts,
+  total,
+  format,
+  unit,
+}: {
+  readonly parts: Parts;
+  readonly total: number;
+  readonly format: (value: number) => string;
+  /** Shown once, on the total, so the column stays narrow enough to fit. */
+  readonly unit?: string;
+}) {
+  return (
+    <span className="split">
+      <span className="split-part">
+        <span className="split-name">Home</span> {format(parts.home)}
+      </span>
+      <span className="split-part">
+        <span className="split-name">Transport</span> <Subscripted text={format(parts.transport)} />
+      </span>
+      <span className="split-total">
+        <span className="split-name">Total</span> {format(total)}
+        {unit !== undefined && (
+          <span className="split-unit">
+            {" "}
+            <Subscripted text={unit} />
+          </span>
+        )}
+      </span>
+    </span>
+  );
+}
+
+/** Units go with the figures rather than the headings. */
+const formatCarbon = (kg: number) => `${formatWhole(kg)} kgCO2e`;
+const formatEnergy = (kWh: number) => `${formatWhole(kWh)} kWh`;
+
 const COLUMNS: readonly Column[] = [
   {
     key: "deviceSet",
-    label: "Devices",
-    cell: (row) => (isBaseline(row) ? "Baseline" : row.variant.deviceSet.label),
-  },
-  { key: "tariff", label: "Tariff", cell: (row) => TARIFF_NAMES[row.variant.tariff] },
-  {
-    key: "strategy",
-    label: "Strategy",
-    cell: (row) => (row.variant.strategy === null ? "–" : STRATEGY_NAMES[row.variant.strategy]),
+    label: "Setup",
+    sortable: false,
+    cell: (row) =>
+      [devicesOf(row), tariffOf(row), strategyOf(row)]
+        .filter((part) => part !== undefined)
+        .join(", "),
+    render: (row) => <Setup row={row} />,
   },
   {
     key: "totalCostPence",
     label: "Total cost per year",
     number: true,
     cell: (row) => formatPence(row.totalCostPence),
+    render: (row) => (
+      <SplitFigure parts={row.costParts} total={row.totalCostPence} format={formatPence} />
+    ),
   },
   {
     key: "savingPence",
     label: "Saving per year",
     number: true,
     cell: (row) => formatPence(row.savingPence),
+    render: (row) => (
+      <SplitFigure parts={row.savingParts} total={row.savingPence} format={formatPence} />
+    ),
     tone: (row) => row.savingPence,
   },
   {
     key: "totalCarbonKg",
-    label: "Carbon per year, kgCO2e",
+    label: "Carbon per year",
     number: true,
-    cell: (row) => formatWhole(row.totalCarbonKg),
+    cell: (row) => formatCarbon(row.totalCarbonKg),
+    render: (row) => (
+      <SplitFigure
+        parts={row.carbonParts}
+        total={row.totalCarbonKg}
+        format={formatWhole}
+        unit="kgCO2e"
+      />
+    ),
   },
   {
     key: "carbonSavedKg",
-    label: "Carbon saved, kgCO2e",
+    label: "Carbon saved",
     number: true,
-    cell: (row) => formatWhole(row.carbonSavedKg),
+    cell: (row) => formatCarbon(row.carbonSavedKg),
+    render: (row) => (
+      <SplitFigure
+        parts={row.carbonSavedParts}
+        total={row.carbonSavedKg}
+        format={formatWhole}
+        unit="kgCO2e"
+      />
+    ),
     tone: (row) => row.carbonSavedKg,
   },
   {
-    key: "gridIntensityGPerKWh",
-    label: "Grid import intensity, gCO2e/kWh",
-    number: true,
-    cell: (row) =>
-      row.gridIntensityGPerKWh === null ? "–" : formatWhole(row.gridIntensityGPerKWh),
-  },
-  {
-    key: "electricityCostPence",
-    label: "Electricity cost per year",
-    number: true,
-    cell: (row) => formatPence(row.electricityCostPence),
-  },
-  {
     key: "gridImportKWh",
-    label: "Grid import, kWh",
+    label: "Grid import",
     number: true,
-    cell: (row) => formatWhole(row.gridImportKWh),
+    cell: (row) => formatEnergy(row.gridImportKWh),
+    render: (row) => (
+      <SplitFigure
+        parts={row.gridImportParts}
+        total={row.gridImportKWh}
+        format={formatWhole}
+        unit="kWh"
+      />
+    ),
   },
 ];
+
+const columnFor = (key: SortKey) => COLUMNS.find((column) => column.key === key)!;
+
+/** The class for a cell: right-aligned if a number, green or red if a saving. */
+function cellClass(column: Column, row: RankedRow): string | undefined {
+  return (
+    [
+      column.number ? "number" : "",
+      column.tone === undefined ? "" : (toneClass(column.tone(row)) ?? ""),
+    ]
+      .join(" ")
+      .trim() || undefined
+  );
+}
+
+/** On a card, the four figures shown before it opens, two to a line. */
+const KEY_FIGURES: readonly SortKey[] = [
+  "totalCostPence",
+  "savingPence",
+  "totalCarbonKg",
+  "carbonSavedKg",
+];
+
+/** On a card, the rest of the figures, shown once it opens. */
+const MORE_FIGURES: readonly SortKey[] = ["gridImportKWh"];
+
+/** How each direction reads in the sort menu, which has no column headings to show it. */
+function directionLabel(column: Column, direction: SortDirection): string {
+  if (!column.number) return direction === "ascending" ? "A to Z" : "Z to A";
+  return direction === "ascending" ? "lowest first" : "highest first";
+}
+
+/** A column's name in the sort menu: lower case, like the Show menu, with the 2 in CO₂ set small. */
+function sortLabel(column: Column): string {
+  return (column.label[0].toLowerCase() + column.label.slice(1)).replace("CO2", "CO₂");
+}
+
+// Only the figures: sorting cards by devices, tariff or strategy reads as no order at all.
+const SORT_CHOICES: readonly Sort[] = COLUMNS.filter((column) => column.number).flatMap(
+  (column) => {
+    const first = firstDirection(column.key);
+    const second: SortDirection = first === "ascending" ? "descending" : "ascending";
+    return [first, second].map((direction) => ({ key: column.key, direction }));
+  },
+);
+
+const sortValue = (sort: Sort) => `${sort.key} ${sort.direction}`;
 
 interface RankingPanelProps {
   readonly ranking: Ranking;
@@ -115,6 +240,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   const [open, setOpen] = useState<ReadonlyMap<string, number>>(new Map());
   const [sort, setSort] = useState<Sort>({ key: "totalCostPence", direction: "ascending" });
   const [show, setShow] = useState<Show>("all");
+  const narrow = useNarrow();
   // A new ranking closes every row.
   const [shownResults, setShownResults] = useState(results);
   if (shownResults !== results) {
@@ -155,6 +281,29 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   function drawn(requestedAt: number, drawnMs: number) {
     const pageElements = document.getElementsByTagName("*").length;
     setSteps((earlier) => recordDrawn(earlier, requestedAt, drawnMs, pageElements));
+  }
+
+  function chartsFor(row: RankedRow, requestedAt: number): ReactNode {
+    const result = results.get(row.variant.id);
+    if (result === undefined) return null;
+    return (
+      <Charts
+        accounts={result.accounts}
+        home={result.comparison?.system}
+        comparison={
+          // The baseline against itself would only show two equal bars.
+          isBaseline(row)
+            ? undefined
+            : result.comparison === undefined || baseline === undefined
+              ? result.comparison
+              : rebaseComparison(result.comparison, baseline)
+        }
+        requestedAt={requestedAt}
+        // Logged in the performance panel at the foot of the page instead.
+        showTimings={false}
+        onDrawn={(drawnMs) => drawn(requestedAt, drawnMs)}
+      />
+    );
   }
 
   function sortBy(key: SortKey) {
@@ -200,123 +349,206 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                 </option>
               </select>
             </label>
+            {narrow && (
+              <label>
+                Sort by{" "}
+                <select
+                  value={sortValue(sort)}
+                  onChange={(event) =>
+                    setSort(
+                      SORT_CHOICES.find((choice) => sortValue(choice) === event.target.value)!,
+                    )
+                  }
+                >
+                  {SORT_CHOICES.map((choice) => {
+                    const column = columnFor(choice.key);
+                    return (
+                      <option key={sortValue(choice)} value={sortValue(choice)}>
+                        {sortLabel(column)}, {directionLabel(column, choice.direction)}
+                      </option>
+                    );
+                  })}
+                </select>
+              </label>
+            )}
             <button type="button" onClick={() => setOpen(new Map())} disabled={open.size === 0}>
               Hide all charts
             </button>
           </div>
-          <p className="note full-width">
-            Click a column heading to sort by it, and again to reverse. Click a row, or its Charts
-            button, to see that setup&apos;s charts. Several can be open at once.
-          </p>
-          <div className="table-scroll">
-            <table className="results ranking-table">
-              <thead>
-                <tr>
-                  <th scope="col">
-                    <span className="visually-hidden">Charts</span>
-                  </th>
-                  <th scope="col" className="number">
-                    Rank
-                  </th>
-                  {COLUMNS.map((column) => {
-                    const active = sort.key === column.key;
-                    return (
-                      <th
-                        key={column.key}
-                        scope="col"
-                        className={column.number ? "number" : undefined}
-                        aria-sort={active ? sort.direction : "none"}
-                      >
-                        <button type="button" className="sort" onClick={() => sortBy(column.key)}>
-                          <Subscripted text={column.label} />
-                          <span aria-hidden="true" className="sort-mark">
-                            {active
-                              ? sort.direction === "ascending"
-                                ? "\u00a0▲"
-                                : "\u00a0▼"
-                              : "\u00a0⇅"}
-                          </span>
-                        </button>
-                      </th>
-                    );
-                  })}
-                </tr>
-              </thead>
-              <tbody>
+          {narrow ? (
+            <>
+              <p className="note full-width">
+                Tap a setup to see its charts. Several can be open at once.
+              </p>
+              <ol className="result-cards">
                 {shown.map((row, index) => {
                   const requestedAt = open.get(row.variant.id);
                   const isOpen = requestedAt !== undefined;
-                  const result = results.get(row.variant.id);
                   const detailId = `charts-${row.variant.id}`;
                   return (
-                    <Fragment key={row.variant.id}>
-                      <tr
-                        className={[
-                          // The baseline: every other setup is compared with it.
-                          isBaseline(row) ? "baseline" : "",
-                          isOpen ? "open" : "",
-                        ].join(" ")}
+                    <li
+                      key={row.variant.id}
+                      className={[
+                        "result-card",
+                        isBaseline(row) ? "baseline" : "",
+                        isOpen ? "open" : "",
+                      ]
+                        .join(" ")
+                        .trim()}
+                    >
+                      <div
+                        className="card-summary"
                         onClick={(event) => toggle(row, index + 1, event.timeStamp)}
                       >
-                        <td>
-                          <button
-                            type="button"
-                            className="expand"
-                            aria-expanded={isOpen}
-                            aria-controls={isOpen ? detailId : undefined}
-                            // No handler of its own: the click reaches the row, which toggles.
-                          >
-                            <span aria-hidden="true" className="expand-icon">
-                              ▶
-                            </span>
-                            {isOpen ? "Hide" : "Charts"}
-                          </button>
-                        </td>
-                        <td className="number">{index + 1}</td>
-                        {COLUMNS.map((column) => (
-                          <td
-                            key={column.key}
-                            className={
-                              [
-                                column.number ? "number" : "",
-                                column.tone === undefined
-                                  ? ""
-                                  : (toneClass(column.tone(row)) ?? ""),
-                              ]
-                                .join(" ")
-                                .trim() || undefined
-                            }
-                          >
-                            {column.cell(row)}
-                          </td>
-                        ))}
-                      </tr>
-                      {isOpen && result !== undefined && (
-                        <tr className="row-detail" id={detailId}>
-                          <td colSpan={COLUMNS.length + 2}>
-                            <Charts
-                              accounts={result.accounts}
-                              comparison={
-                                result.comparison === undefined || baseline === undefined
-                                  ? result.comparison
-                                  : rebaseComparison(result.comparison, baseline)
-                              }
-                              requestedAt={requestedAt}
-                              // Logged in the performance panel at the foot of the page instead.
-                              showTimings={false}
-                              onDrawn={(drawnMs) => drawn(requestedAt, drawnMs)}
-                            />
-                          </td>
-                        </tr>
+                        <button
+                          type="button"
+                          className="card-head"
+                          aria-expanded={isOpen}
+                          aria-controls={isOpen ? detailId : undefined}
+                          // No handler of its own: the click reaches the card, which toggles.
+                        >
+                          <span className="card-rank">{index + 1}</span>
+                          <span className="card-name">
+                            <Setup row={row} />
+                          </span>
+                          <span aria-hidden="true" className="expand-icon">
+                            ▶
+                          </span>
+                        </button>
+                        <Figures row={row} keys={KEY_FIGURES} />
+                      </div>
+                      {isOpen && (
+                        <div className="card-detail" id={detailId}>
+                          <Figures row={row} keys={MORE_FIGURES} />
+                          {chartsFor(row, requestedAt)}
+                        </div>
                       )}
-                    </Fragment>
+                    </li>
                   );
                 })}
-              </tbody>
-            </table>
-          </div>
+              </ol>
+            </>
+          ) : (
+            <>
+              <p className="note full-width">
+                Click a column heading to sort by it, and again to reverse. Click a row, or its
+                triangle, to see that setup&apos;s charts. Several can be open at once.
+              </p>
+              <div className="table-scroll">
+                <table className="results ranking-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">
+                        <span className="visually-hidden">Charts</span>
+                      </th>
+                      <th scope="col" className="number">
+                        Rank
+                      </th>
+                      {COLUMNS.map((column) => {
+                        const active = sort.key === column.key;
+                        if (column.sortable === false) {
+                          return (
+                            <th key={column.key} scope="col">
+                              {column.label}
+                            </th>
+                          );
+                        }
+                        return (
+                          <th
+                            key={column.key}
+                            scope="col"
+                            className={column.number ? "number" : undefined}
+                            aria-sort={active ? sort.direction : "none"}
+                          >
+                            <button
+                              type="button"
+                              className="sort"
+                              onClick={() => sortBy(column.key)}
+                            >
+                              <Subscripted text={column.label} />
+                              <span aria-hidden="true" className="sort-mark">
+                                {active
+                                  ? sort.direction === "ascending"
+                                    ? "\u00a0▲"
+                                    : "\u00a0▼"
+                                  : "\u00a0⇅"}
+                              </span>
+                            </button>
+                          </th>
+                        );
+                      })}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {shown.map((row, index) => {
+                      const requestedAt = open.get(row.variant.id);
+                      const isOpen = requestedAt !== undefined;
+                      const detailId = `charts-${row.variant.id}`;
+                      return (
+                        <Fragment key={row.variant.id}>
+                          <tr
+                            className={[
+                              // The baseline: every other setup is compared with it.
+                              isBaseline(row) ? "baseline" : "",
+                              isOpen ? "open" : "",
+                            ].join(" ")}
+                            onClick={(event) => toggle(row, index + 1, event.timeStamp)}
+                          >
+                            <td>
+                              <button
+                                type="button"
+                                className="expand"
+                                aria-expanded={isOpen}
+                                aria-controls={isOpen ? detailId : undefined}
+                                aria-label="Charts"
+                                // No handler of its own: the click reaches the row, which toggles.
+                              >
+                                <span aria-hidden="true" className="expand-icon">
+                                  ▶
+                                </span>
+                              </button>
+                            </td>
+                            <td className="number">{index + 1}</td>
+                            {COLUMNS.map((column) => (
+                              <td key={column.key} className={cellClass(column, row)}>
+                                {column.render?.(row) ?? column.cell(row)}
+                              </td>
+                            ))}
+                          </tr>
+                          {isOpen && results.has(row.variant.id) && (
+                            <tr className="row-detail" id={detailId}>
+                              <td colSpan={COLUMNS.length + 2}>{chartsFor(row, requestedAt)}</td>
+                            </tr>
+                          )}
+                        </Fragment>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
         </>
       )}
     </section>
+  );
+}
+
+/** A card's figures, two to a line, each under its name. */
+function Figures({ row, keys }: { readonly row: RankedRow; readonly keys: readonly SortKey[] }) {
+  return (
+    <dl className="card-figures">
+      {keys.map((key) => {
+        const column = columnFor(key);
+        return (
+          <div key={key} className="figure">
+            <dt>
+              <Subscripted text={column.label} />
+            </dt>
+            <dd className={cellClass(column, row)}>{column.render?.(row) ?? column.cell(row)}</dd>
+          </div>
+        );
+      })}
+    </dl>
   );
 }

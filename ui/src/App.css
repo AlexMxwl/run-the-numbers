@@ -200,10 +200,20 @@ thead th {
   margin: 0 0 8px;
 }
 
+/* Show as a table: set apart from the legend above, and plain to see as a control. */
+.chart details {
+  margin-top: 12px;
+}
+
 .chart details summary {
   cursor: pointer;
-  color: var(--text-secondary);
-  font-size: 13px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.chart td.total {
+  font-weight: 600;
 }
 
 .recharts-legend-item-text {
@@ -247,7 +257,9 @@ thead th {
   white-space: nowrap;
 }
 
+/* The caption wraps, so its length does not stretch the table past the panel. */
 .performance-table caption {
+  white-space: normal;
   text-align: left;
   color: var(--text-secondary);
   padding-bottom: 6px;
@@ -258,20 +270,10 @@ thead th {
   max-width: 80ch;
 }
 
-.comparison-heading {
-  font-size: 15px;
-  margin: 0 0 8px;
-}
-
 .comparison-charts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 24px;
-}
-
-.comparison .chart h3 {
-  font-size: 14px;
-  color: var(--text-secondary);
 }
 
 .site-footer {
@@ -350,10 +352,51 @@ thead th {
   color: var(--accent);
 }
 
-.ranking-table td:nth-child(3),
-.ranking-table td:nth-child(4),
-.ranking-table td:nth-child(5) {
+/* Setup: the devices, with the tariff and strategy beneath them. */
+.setup {
+  display: grid;
+}
+
+/* Wide enough in the table that a setup reads in two or three lines, not six. */
+.ranking-table .setup {
+  min-width: 10em;
+}
+
+.setup-devices {
+  font-weight: 600;
+}
+
+.setup-detail {
+  color: var(--text-secondary);
+}
+
+/* A figure as home and transport, then their total below a rule. */
+.split {
+  display: inline-grid;
+  justify-items: end;
   white-space: nowrap;
+}
+
+.split-part {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.split-total {
+  border-top: 1px solid var(--border);
+  margin-top: 2px;
+  padding-top: 2px;
+}
+
+.split-unit {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.split-name {
+  color: var(--text-secondary);
+  font-weight: 400;
 }
 
 /* Every heading shows it can be sorted; the faint mark becomes an arrow on the sorted column. */
@@ -463,38 +506,29 @@ thead th {
   padding-bottom: 10px;
 }
 
-/* The button that opens a row's charts: a labelled pill, so it is plain that rows open. */
+/* The button that opens a row's charts: just a triangle, turning down when open. */
 .ranking-table button.expand {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px 4px 10px;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
   border-radius: 999px;
-  border-color: var(--accent);
+  background: none;
   color: var(--accent);
-  font-size: 13px;
-  font-weight: 600;
-  font-style: normal;
-  white-space: nowrap;
 }
 
-/* The same triangle, at the same size, as the browser's own on Show as a table. */
 .ranking-table button.expand .expand-icon {
-  display: inline-block;
-  font-size: 10px;
+  font-size: 12px;
   transition: transform 0.15s;
-}
-
-.ranking-table button.expand[aria-expanded="true"] {
-  background: var(--accent);
-  color: #ffffff;
 }
 
 .ranking-table button.expand[aria-expanded="true"] .expand-icon {
   transform: rotate(90deg);
 }
 
-.ranking-table tbody tr:not(.row-detail):hover button.expand[aria-expanded="false"] {
+.ranking-table tbody tr:not(.row-detail):hover button.expand {
   background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
@@ -678,4 +712,427 @@ button.run-button .run-label[aria-hidden="true"] {
 
 .settings-title {
   margin: 0 0 4px;
+}
+
+/* ---------------------------------------------------------------------------
+ * Phones and narrow windows: everything below applies only once the page is a
+ * single column (the same width as SINGLE_COLUMN in use-narrow.ts).
+ * ------------------------------------------------------------------------- */
+
+/* Card styles are used only by the narrow layout, but sit outside the query so the
+   markup reads the same whichever width renders it. */
+.result-cards,
+.perf-cards ol {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.result-card,
+.perf-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.result-card.baseline {
+  background: var(--baseline-surface);
+}
+
+.result-card.open {
+  border-color: var(--accent);
+}
+
+.card-summary {
+  cursor: pointer;
+  padding: 12px 14px 14px;
+}
+
+button.card-head {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+button.card-head:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.card-rank {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.card-name {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+
+.card-name .setup-devices {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+/* On a card the split reads left to right, like the other figures. */
+.card-figures .split {
+  justify-items: start;
+}
+
+button.card-head .expand-icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 11px;
+  transition: transform 0.15s;
+}
+
+button.card-head[aria-expanded="true"] .expand-icon {
+  background: var(--accent);
+  color: #ffffff;
+  transform: rotate(90deg);
+}
+
+/* Figures two to a line: never more, so each keeps room for its name. */
+.card-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin: 12px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.card-figures .figure {
+  min-width: 0;
+}
+
+.card-figures dt {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.card-figures dd {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.card-figures dd.number {
+  text-align: left;
+}
+
+.card-figures dd.gain {
+  color: var(--gain);
+}
+
+.card-figures dd.loss {
+  color: var(--loss);
+}
+
+.card-detail {
+  border-top: 1px solid var(--border);
+  padding: 0 14px 16px;
+  background: var(--page);
+}
+
+.card-detail > .card-figures {
+  margin-bottom: 16px;
+}
+
+.perf-cards .caption {
+  color: var(--perf);
+  margin: 16px 0 0;
+}
+
+.perf-card {
+  padding: 12px 14px;
+  border-color: var(--perf-border);
+}
+
+.perf-card h3 {
+  margin: 0;
+  font-size: 15px;
+  color: var(--perf);
+}
+
+/* The menu button and its drop-down, to the right of the title on a phone. */
+.page-menu {
+  position: relative;
+}
+
+button.menu-button {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  font-size: 22px;
+}
+
+.page-menu-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 10;
+  width: min(360px, calc(100vw - 32px));
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.page-menu-panel .page-tools {
+  display: grid;
+  gap: 16px;
+  justify-content: stretch;
+  font-size: 15px;
+}
+
+.page-menu-panel .page-tools .workers {
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 6px 12px;
+}
+
+.page-menu-panel .page-tools .workers select {
+  min-width: 72px;
+  margin-left: auto;
+}
+
+/* Each option as wide as its text plus the same padding, so the highlight fits its word. */
+.page-menu-panel .segmented {
+  display: flex;
+}
+
+.page-menu-panel .segmented label {
+  flex: 1 1 auto;
+}
+
+.page-menu-panel .segmented label {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 3px 14px;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  main {
+    padding: 16px;
+  }
+
+  .prototype-banner p {
+    padding: 10px 16px;
+  }
+
+  .title-row {
+    flex-wrap: nowrap;
+  }
+
+  /* Big enough for a thumb: Apple and Google both ask for about 44 to 48 pixels. */
+  button,
+  select,
+  input[type="number"] {
+    min-height: 44px;
+  }
+
+  /* 16px or more stops phones zooming in when a box is tapped. */
+  select,
+  input[type="number"] {
+    font-size: 16px;
+  }
+
+  input[type="checkbox"] {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* Taller, but still a list item, so the browser's own triangle stays. */
+  .group summary {
+    padding: 11px 0;
+  }
+
+  .field {
+    grid-template-columns: minmax(0, 1fr) 96px minmax(0, 72px);
+  }
+
+  .choices label {
+    align-items: center;
+  }
+
+  .choices select,
+  .choices input {
+    width: auto;
+    max-width: 60%;
+  }
+
+  /* Devices: one full-width button per line, then the count and Run below them. */
+  .device-picker {
+    display: grid;
+    gap: 12px;
+  }
+
+  .device-buttons {
+    display: grid;
+    gap: 10px;
+  }
+
+  button.device-toggle {
+    width: 100%;
+    min-height: 52px;
+    justify-content: flex-start;
+    padding: 12px 20px;
+    font-size: 17px;
+  }
+
+  .device-picker .run {
+    display: grid;
+    gap: 10px;
+    margin-left: 0;
+  }
+
+  .device-picker-count {
+    text-align: center;
+  }
+
+  button.run-button {
+    width: 100%;
+    min-height: 56px;
+  }
+
+  /* The settings box folds into a single tappable heading. */
+  details.settings > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  details.settings > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  details.settings > summary::after {
+    content: "▶";
+    font-size: 12px;
+    color: var(--accent);
+    transition: transform 0.15s;
+  }
+
+  details.settings[open] > summary::after {
+    transform: rotate(90deg);
+  }
+
+  details.settings > summary h2 {
+    margin: 0;
+  }
+
+  details.settings[open] > summary {
+    margin-bottom: 8px;
+  }
+
+  /* The summary already says Settings. */
+  details.settings .settings-title {
+    display: none;
+  }
+
+  .actions button {
+    flex: 1;
+  }
+
+  /* Results: controls stacked full width, and nothing wider than the screen. */
+  .ranking-controls {
+    display: grid;
+    gap: 12px;
+  }
+
+  .ranking-controls label {
+    display: grid;
+    gap: 4px;
+  }
+
+  .ranking-controls select {
+    width: 100%;
+  }
+
+  .output,
+  .panel {
+    padding: 14px;
+  }
+
+  .comparison-charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chart,
+  .plot {
+    min-width: 0;
+  }
+
+  /* A chart's numbers as a table: it scrolls sideways in its own box, with the first column
+     held in place so each row keeps its month while the figures move. */
+  .chart-table {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-top: 4px;
+  }
+
+  .chart-table table {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .chart-table th,
+  .chart-table td {
+    padding: 6px 8px;
+  }
+
+  .chart-table th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--page);
+    box-shadow: 1px 0 0 var(--border);
+  }
+
+  .chart details summary {
+    padding: 12px 0;
+  }
+}
+
+/* Four figures now stack home, transport and total, so the ranking packs its columns closer. */
+.ranking-table th,
+.ranking-table td {
+  padding-left: 6px;
+  padding-right: 6px;
 }

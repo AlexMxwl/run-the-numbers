@@ -63,7 +63,7 @@ export class ScenarioRunner {
     const afterAccounting = this.now();
 
     const comparison = scenario.baseline
-      ? compareWithBaseline(scenario.household, accounts.annual, scenario.baseline, conditions)
+      ? compareWithBaseline(scenario.household, accounts, scenario.baseline, conditions)
       : undefined;
     const end = this.now();
 

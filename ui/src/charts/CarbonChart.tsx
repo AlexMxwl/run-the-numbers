@@ -1,35 +1,55 @@
-import type { Accounts } from "@rtn/domain";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import type { Accounts, WholeHomeTotals } from "@rtn/domain";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { formatWhole } from "#src/format.ts";
 import { ChartFrame, type Series } from "./ChartFrame.tsx";
 import {
   AXIS_PROPS,
   CHART_HEIGHT,
   GRID_PROPS,
+  LEGEND_PROPS,
   MAX_BAR_WIDTH,
   TOOLTIP_PROPS,
 } from "./chart-style.ts";
 import { type CarbonRow, carbonByMonth } from "./monthly.ts";
 import { Subscripted } from "#src/Subscripted.tsx";
 
-const CARBON: Series<CarbonRow> = { key: "carbon", label: "Emissions", colour: "var(--series-1)" };
+/** The same fuels, in the same colours, as the comparison with the baseline. */
+const FUELS: readonly Series<CarbonRow>[] = [
+  { key: "electricity", label: "Electricity", colour: "var(--series-1)" },
+  { key: "gas", label: "Gas", colour: "var(--series-2)" },
+  { key: "petrol", label: "Petrol", colour: "var(--series-3)" },
+];
 
-/** Emissions from electricity imported from the grid. One series, so the heading names it and there is no legend. */
-export function CarbonChart({ accounts }: { readonly accounts: Accounts }) {
-  const rows = carbonByMonth(accounts);
+interface CarbonChartProps {
+  readonly accounts: Accounts;
+  /** Every fuel the home uses, so gas heating and a petrol car are counted with the grid. */
+  readonly home: WholeHomeTotals | undefined;
+}
+
+/** Monthly emissions, stacked by fuel: the grid's, and any gas and petrol the home still burns. */
+export function CarbonChart({ accounts, home }: CarbonChartProps) {
+  const rows = carbonByMonth(accounts, home);
+  const fuels = FUELS.filter((fuel) => rows.some((row) => row[fuel.key] !== 0));
+  const top = fuels.at(-1)?.key;
   return (
     <ChartFrame
-      title={
-        <Subscripted
-          text={`Carbon: ${formatWhole(accounts.annual.carbonKg)} kgCO2e a year from grid imports`}
-        />
-      }
+      title={<Subscripted text="Carbon emissions per month (kgCO2e)" />}
       unit="kgCO2e"
       rows={rows}
       labelKey="month"
       labelHeading="Month"
-      series={[CARBON]}
+      series={fuels}
       format={formatWhole}
+      totals={[{ label: "Total", keys: fuels.map((fuel) => fuel.key) }]}
     >
       <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
         <BarChart
@@ -44,12 +64,18 @@ export function CarbonChart({ accounts }: { readonly accounts: Accounts }) {
             {...TOOLTIP_PROPS}
             formatter={(value) => `${formatWhole(Number(value))} kgCO₂e`}
           />
-          <Bar
-            dataKey={CARBON.key}
-            name={CARBON.label}
-            fill={CARBON.colour}
-            radius={[4, 4, 0, 0]}
-          />
+          {fuels.length > 1 && <Legend {...LEGEND_PROPS} />}
+          {fuels.map((fuel) => (
+            <Bar
+              key={fuel.key}
+              dataKey={fuel.key}
+              name={fuel.label}
+              stackId="carbon"
+              fill={fuel.colour}
+              stroke="var(--surface)"
+              radius={fuel.key === top ? [4, 4, 0, 0] : undefined}
+            />
+          ))}
         </BarChart>
       </ResponsiveContainer>
     </ChartFrame>

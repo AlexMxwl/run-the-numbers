@@ -2,8 +2,13 @@
 
 const PENCE_PER_POUND = 100;
 
-const pounds = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" });
-const whole = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 });
+// signDisplay "negative": a value that rounds to zero reads £0.00, not -£0.00.
+const pounds = new Intl.NumberFormat("en-GB", {
+  style: "currency",
+  currency: "GBP",
+  signDisplay: "negative",
+});
+const whole = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0, signDisplay: "negative" });
 const oneDecimal = new Intl.NumberFormat("en-GB", {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,

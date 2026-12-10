@@ -46,10 +46,9 @@ describe("monthly chart rows", () => {
     for (const accounts of ACCOUNTS) {
       for (const row of costByMonth(accounts)) {
         expect(row.exportCredit).toBeLessThanOrEqual(0);
-        expect(row.importCost + row.standingCharge + row.exportCredit).toBeCloseTo(
-          row.netCost,
-          TOLERANCE_DIGITS,
-        );
+        expect(
+          row.importCost + row.standingCharge + row.gas + row.petrol + row.exportCredit,
+        ).toBeCloseTo(row.netCost, TOLERANCE_DIGITS);
       }
       const yearly = sum(costByMonth(accounts).map((row) => row.netCost));
       expect(yearly).toBeCloseTo(penceToPounds(accounts.annual.netCostPence), TOLERANCE_DIGITS);
@@ -69,7 +68,7 @@ describe("monthly chart rows", () => {
 
   it("adds up to the year's carbon", () => {
     for (const accounts of ACCOUNTS) {
-      const yearly = sum(carbonByMonth(accounts).map((row) => row.carbon));
+      const yearly = sum(carbonByMonth(accounts).map((row) => row.electricity));
       expect(yearly).toBeCloseTo(accounts.annual.carbonKg, TOLERANCE_DIGITS);
     }
   });

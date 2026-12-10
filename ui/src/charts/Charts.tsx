@@ -1,4 +1,4 @@
-import type { Accounts, BaselineComparison } from "@rtn/domain";
+import type { Accounts, BaselineComparison, WholeHomeTotals } from "@rtn/domain";
 import { useEffect, useRef, useState } from "react";
 import { formatMs } from "#src/format.ts";
 import { CarbonChart } from "./CarbonChart.tsx";
@@ -10,6 +10,8 @@ interface ChartsProps {
   readonly accounts: Accounts;
   /** Whole-home comparison with the baseline (a gas boiler and petrol car), when the run asked for one. */
   readonly comparison: BaselineComparison | undefined;
+  /** Every fuel this setup uses, for the cost and carbon charts. Given even where the comparison is not shown. */
+  readonly home: WholeHomeTotals | undefined;
   /** performance.now() when these accounts were asked for: a run finished or a row was clicked. */
   readonly requestedAt: number;
   /** Show how long the charts took to reach the screen. */
@@ -24,7 +26,14 @@ interface ChartsProps {
  * a slow engine. It runs until two animation frames after the charts are
  * committed, by which time the browser has laid them out and painted.
  */
-export function Charts({ accounts, comparison, requestedAt, showTimings, onDrawn }: ChartsProps) {
+export function Charts({
+  accounts,
+  comparison,
+  home,
+  requestedAt,
+  showTimings,
+  onDrawn,
+}: ChartsProps) {
   const [drawnMs, setDrawnMs] = useState<number>();
   // Read through a ref so a new callback each render does not restart the timing.
   const reportDrawn = useRef(onDrawn);
@@ -51,9 +60,9 @@ export function Charts({ accounts, comparison, requestedAt, showTimings, onDrawn
       )}
       <div className="charts">
         {comparison !== undefined && <ComparisonChart comparison={comparison} />}
-        <CostChart accounts={accounts} />
+        <CostChart accounts={accounts} home={home} />
         <EnergyChart accounts={accounts} />
-        <CarbonChart accounts={accounts} />
+        <CarbonChart accounts={accounts} home={home} />
       </div>
     </>
   );

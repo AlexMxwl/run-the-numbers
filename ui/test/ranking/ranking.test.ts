@@ -13,11 +13,16 @@ function row(variant: Variant, cost: number, carbon: number, intensity: number |
   return {
     variant,
     totalCostPence: cost,
+    costParts: { home: cost, transport: 0 },
     savingPence: 1000 - cost,
+    savingParts: { home: 1000 - cost, transport: 0 },
     totalCarbonKg: carbon,
+    carbonParts: { home: carbon, transport: 0 },
     carbonSavedKg: 500 - carbon,
+    carbonSavedParts: { home: 500 - carbon, transport: 0 },
     electricityCostPence: cost,
     gridImportKWh: 1,
+    gridImportParts: { home: 1, transport: 0 },
     gridIntensityGPerKWh: intensity,
   } satisfies RankedRow;
 }
@@ -74,7 +79,13 @@ describe("savings against the baseline", () => {
 
 describe("measuring an opened row's charts like its row", () => {
   it("rebases a comparison on the baseline", () => {
-    const fuel = { amount: 0, costPence: 0, carbonKg: 0 };
+    const fuel = {
+      amount: 0,
+      costPence: 0,
+      carbonKg: 0,
+      monthlyCarbonKg: [],
+      monthlyCostPence: [],
+    };
     const totals = (cost: number, carbon: number) => ({
       electricity: fuel,
       gas: null,

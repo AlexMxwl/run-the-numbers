@@ -9,7 +9,7 @@
  * same weekday trips the electric vehicle would.
  */
 import type { Conditions } from "#src/shared/conditions.ts";
-import { STEP_HOURS, STEPS_PER_DAY, isWeekend } from "#src/shared/time.ts";
+import { STEP_HOURS, STEPS_PER_DAY, isWeekend, monthOfStep } from "#src/shared/time.ts";
 import { ApplianceLoad, type ApplianceLoadParams } from "#src/simulation/devices/appliance-load.ts";
 import { Building, type BuildingParams } from "#src/simulation/devices/building.ts";
 import { HotWaterTank, type HotWaterParams } from "#src/simulation/devices/hot-water.ts";
@@ -76,6 +76,10 @@ export interface FuelUse {
   readonly amount: number;
   readonly costPence: number;
   readonly carbonKg: number;
+  /** The same carbon month by month, January first: twelve entries that add up to carbonKg. */
+  readonly monthlyCarbonKg: readonly number[];
+  /** The same cost month by month, January first: twelve entries that add up to costPence. */
+  readonly monthlyCostPence: readonly number[];
 }
 
 /** Heat delivered by a gas boiler, and the gas it burned to do it. */
@@ -105,6 +109,9 @@ export function gasHeating(
     .perStepKWh;
   const maxStepKWh = boiler.maxOutputKW * STEP_HOURS;
 
+  const months = monthOfStep(conditions.year);
+  const monthlyHeatKWh = Array.from({ length: 12 }, () => 0);
+  const monthlyDays = Array.from({ length: 12 }, () => 0);
   let heatDeliveredKWh = 0;
   let slot = 0;
   for (let step = 0; step < conditions.steps; step++) {
@@ -119,6 +126,8 @@ export function gasHeating(
     tank.apply(hotWaterHeat);
     home.apply(spaceHeat, outdoorC, gains);
     heatDeliveredKWh += hotWaterHeat + spaceHeat;
+    monthlyHeatKWh[months[step]!]! += hotWaterHeat + spaceHeat;
+    if (slot === 0) monthlyDays[months[step]!]!++;
     if (++slot === STEPS_PER_DAY) slot = 0;
   }
 
@@ -129,6 +138,14 @@ export function gasHeating(
     amount: gasKWh,
     costPence: gasKWh * prices.gasPencePerKWh + days * prices.gasStandingChargePencePerDay,
     carbonKg: gasKWh * carbon.gasKgPerKWh,
+    monthlyCarbonKg: monthlyHeatKWh.map(
+      (heatKWh) => (heatKWh / boiler.efficiency) * carbon.gasKgPerKWh,
+    ),
+    monthlyCostPence: monthlyHeatKWh.map(
+      (heatKWh, month) =>
+        (heatKWh / boiler.efficiency) * prices.gasPencePerKWh +
+        monthlyDays[month]! * prices.gasStandingChargePencePerDay,
+    ),
   };
 }
 
@@ -139,12 +156,25 @@ export function petrolDriving(
   conditions: Conditions,
 ): FuelUse {
   const days = conditions.steps / STEPS_PER_DAY;
+  const months = monthOfStep(conditions.year);
+  const monthlyWeekdays = Array.from({ length: 12 }, () => 0);
   let weekdays = 0;
-  for (let day = 0; day < days; day++) if (!isWeekend(conditions.year, day)) weekdays++;
-  const litres = (weekdays * weekdayKm * fossil.car.litresPer100Km) / 100;
+  for (let day = 0; day < days; day++) {
+    if (isWeekend(conditions.year, day)) continue;
+    weekdays++;
+    monthlyWeekdays[months[day * STEPS_PER_DAY]!]!++;
+  }
+  const litresPerDay = (weekdayKm * fossil.car.litresPer100Km) / 100;
+  const litres = weekdays * litresPerDay;
   return {
     amount: litres,
     costPence: litres * fossil.prices.petrolPencePerLitre,
     carbonKg: litres * fossil.carbon.petrolKgPerLitre,
+    monthlyCarbonKg: monthlyWeekdays.map(
+      (count) => count * litresPerDay * fossil.carbon.petrolKgPerLitre,
+    ),
+    monthlyCostPence: monthlyWeekdays.map(
+      (count) => count * litresPerDay * fossil.prices.petrolPencePerLitre,
+    ),
   };
 }

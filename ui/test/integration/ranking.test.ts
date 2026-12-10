@@ -17,6 +17,18 @@ describe("ranking every setup for the default household", () => {
     }
   });
 
+  it("splits each total into home and driving", () => {
+    for (const row of againstBaseline(rows)) {
+      const sum = (parts: { home: number; transport: number }) => parts.home + parts.transport;
+      expect(sum(row.costParts)).toBeCloseTo(row.totalCostPence, 6);
+      expect(sum(row.carbonParts)).toBeCloseTo(row.totalCarbonKg, 6);
+      expect(sum(row.savingParts)).toBeCloseTo(row.savingPence, 6);
+      expect(sum(row.carbonSavedParts)).toBeCloseTo(row.carbonSavedKg, 6);
+      expect(sum(row.gridImportParts)).toBeCloseTo(row.gridImportKWh, 6);
+      expect(row.costParts.transport).toBeGreaterThan(0);
+    }
+  });
+
   it("finds no saving for today's home on its own tariff, which is the baseline itself", () => {
     for (const row of rows.filter((r) => r.variant.deviceSet.key === "none")) {
       expect(row.savingPence).toBeCloseTo(0, 6);
