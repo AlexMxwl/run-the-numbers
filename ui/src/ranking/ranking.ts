@@ -39,6 +39,8 @@ export interface RankedRow {
   /** Electricity alone: imports less export payments, pence a year. */
   readonly electricityCostPence: number;
   readonly gridImportKWh: number;
+  /** The EV's share of the imports, as for cost and carbon. */
+  readonly gridImportParts: Parts;
   /**
    * Average carbon intensity of the electricity the home imports, gCO2e/kWh.
    * Lower when a strategy shifts imports to cleaner hours. Null with no imports.
@@ -92,6 +94,10 @@ export function toRow(variant: Variant, result: ScenarioResult): RankedRow {
     carbonSavedParts: minus(baselineCarbon, carbonParts),
     electricityCostPence: annual.netCostPence,
     gridImportKWh: annual.gridImportKWh,
+    gridImportParts: {
+      home: annual.gridImportKWh * (1 - share),
+      transport: annual.gridImportKWh * share,
+    },
     gridIntensityGPerKWh:
       annual.gridImportKWh > 0 ? (annual.carbonKg * 1000) / annual.gridImportKWh : null,
   };

@@ -22,6 +22,7 @@ function row(variant: Variant, cost: number, carbon: number, intensity: number |
     carbonSavedParts: { home: 500 - carbon, transport: 0 },
     electricityCostPence: cost,
     gridImportKWh: 1,
+    gridImportParts: { home: 1, transport: 0 },
     gridIntensityGPerKWh: intensity,
   } satisfies RankedRow;
 }

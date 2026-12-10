@@ -386,6 +386,12 @@ thead th {
   padding-top: 2px;
 }
 
+.split-unit {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
 .split-name {
   color: var(--text-secondary);
   font-weight: 400;

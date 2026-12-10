@@ -69,10 +69,13 @@ function SplitFigure({
   parts,
   total,
   format,
+  unit,
 }: {
   readonly parts: Parts;
   readonly total: number;
   readonly format: (value: number) => string;
+  /** Shown once, on the total, so the column stays narrow enough to fit. */
+  readonly unit?: string;
 }) {
   return (
     <span className="split">
@@ -80,14 +83,24 @@ function SplitFigure({
         <span className="split-name">Home</span> {format(parts.home)}
       </span>
       <span className="split-part">
-        <span className="split-name">Transport</span> {format(parts.transport)}
+        <span className="split-name">Transport</span> <Subscripted text={format(parts.transport)} />
       </span>
       <span className="split-total">
         <span className="split-name">Total</span> {format(total)}
+        {unit !== undefined && (
+          <span className="split-unit">
+            {" "}
+            <Subscripted text={unit} />
+          </span>
+        )}
       </span>
     </span>
   );
 }
+
+/** Units go with the figures rather than the headings. */
+const formatCarbon = (kg: number) => `${formatWhole(kg)} kgCO2e`;
+const formatEnergy = (kWh: number) => `${formatWhole(kWh)} kWh`;
 
 const COLUMNS: readonly Column[] = [
   {
@@ -121,28 +134,46 @@ const COLUMNS: readonly Column[] = [
   },
   {
     key: "totalCarbonKg",
-    label: "Carbon per year, kgCO2e",
+    label: "Carbon per year",
     number: true,
-    cell: (row) => formatWhole(row.totalCarbonKg),
+    cell: (row) => formatCarbon(row.totalCarbonKg),
     render: (row) => (
-      <SplitFigure parts={row.carbonParts} total={row.totalCarbonKg} format={formatWhole} />
+      <SplitFigure
+        parts={row.carbonParts}
+        total={row.totalCarbonKg}
+        format={formatWhole}
+        unit="kgCO2e"
+      />
     ),
   },
   {
     key: "carbonSavedKg",
-    label: "Carbon saved, kgCO2e",
+    label: "Carbon saved",
     number: true,
-    cell: (row) => formatWhole(row.carbonSavedKg),
+    cell: (row) => formatCarbon(row.carbonSavedKg),
     render: (row) => (
-      <SplitFigure parts={row.carbonSavedParts} total={row.carbonSavedKg} format={formatWhole} />
+      <SplitFigure
+        parts={row.carbonSavedParts}
+        total={row.carbonSavedKg}
+        format={formatWhole}
+        unit="kgCO2e"
+      />
     ),
     tone: (row) => row.carbonSavedKg,
   },
   {
     key: "gridImportKWh",
-    label: "Grid import, kWh",
+    label: "Grid import",
     number: true,
-    cell: (row) => formatWhole(row.gridImportKWh),
+    cell: (row) => formatEnergy(row.gridImportKWh),
+    render: (row) => (
+      <SplitFigure
+        parts={row.gridImportParts}
+        total={row.gridImportKWh}
+        format={formatWhole}
+        unit="kWh"
+      />
+    ),
   },
 ];
 
