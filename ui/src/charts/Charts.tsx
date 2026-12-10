@@ -10,7 +10,7 @@ interface ChartsProps {
   readonly accounts: Accounts;
   /** Whole-home comparison with the baseline (a gas boiler and petrol car), when the run asked for one. */
   readonly comparison: BaselineComparison | undefined;
-  /** Every fuel this setup uses, for the carbon chart. Given even where the comparison is not shown. */
+  /** Every fuel this setup uses, for the cost and carbon charts. Given even where the comparison is not shown. */
   readonly home: WholeHomeTotals | undefined;
   /** performance.now() when these accounts were asked for: a run finished or a row was clicked. */
   readonly requestedAt: number;
@@ -60,7 +60,7 @@ export function Charts({
       )}
       <div className="charts">
         {comparison !== undefined && <ComparisonChart comparison={comparison} />}
-        <CostChart accounts={accounts} />
+        <CostChart accounts={accounts} home={home} />
         <EnergyChart accounts={accounts} />
         <CarbonChart accounts={accounts} home={home} />
       </div>

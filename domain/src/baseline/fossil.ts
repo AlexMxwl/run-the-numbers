@@ -78,6 +78,8 @@ export interface FuelUse {
   readonly carbonKg: number;
   /** The same carbon month by month, January first: twelve entries that add up to carbonKg. */
   readonly monthlyCarbonKg: readonly number[];
+  /** The same cost month by month, January first: twelve entries that add up to costPence. */
+  readonly monthlyCostPence: readonly number[];
 }
 
 /** Heat delivered by a gas boiler, and the gas it burned to do it. */
@@ -109,6 +111,7 @@ export function gasHeating(
 
   const months = monthOfStep(conditions.year);
   const monthlyHeatKWh = Array.from({ length: 12 }, () => 0);
+  const monthlyDays = Array.from({ length: 12 }, () => 0);
   let heatDeliveredKWh = 0;
   let slot = 0;
   for (let step = 0; step < conditions.steps; step++) {
@@ -124,6 +127,7 @@ export function gasHeating(
     home.apply(spaceHeat, outdoorC, gains);
     heatDeliveredKWh += hotWaterHeat + spaceHeat;
     monthlyHeatKWh[months[step]!]! += hotWaterHeat + spaceHeat;
+    if (slot === 0) monthlyDays[months[step]!]!++;
     if (++slot === STEPS_PER_DAY) slot = 0;
   }
 
@@ -136,6 +140,11 @@ export function gasHeating(
     carbonKg: gasKWh * carbon.gasKgPerKWh,
     monthlyCarbonKg: monthlyHeatKWh.map(
       (heatKWh) => (heatKWh / boiler.efficiency) * carbon.gasKgPerKWh,
+    ),
+    monthlyCostPence: monthlyHeatKWh.map(
+      (heatKWh, month) =>
+        (heatKWh / boiler.efficiency) * prices.gasPencePerKWh +
+        monthlyDays[month]! * prices.gasStandingChargePencePerDay,
     ),
   };
 }
@@ -163,6 +172,9 @@ export function petrolDriving(
     carbonKg: litres * fossil.carbon.petrolKgPerLitre,
     monthlyCarbonKg: monthlyWeekdays.map(
       (count) => count * litresPerDay * fossil.carbon.petrolKgPerLitre,
+    ),
+    monthlyCostPence: monthlyWeekdays.map(
+      (count) => count * litresPerDay * fossil.prices.petrolPencePerLitre,
     ),
   };
 }

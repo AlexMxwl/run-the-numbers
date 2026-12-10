@@ -46,10 +46,9 @@ describe("monthly chart rows", () => {
     for (const accounts of ACCOUNTS) {
       for (const row of costByMonth(accounts)) {
         expect(row.exportCredit).toBeLessThanOrEqual(0);
-        expect(row.importCost + row.standingCharge + row.exportCredit).toBeCloseTo(
-          row.netCost,
-          TOLERANCE_DIGITS,
-        );
+        expect(
+          row.importCost + row.standingCharge + row.gas + row.petrol + row.exportCredit,
+        ).toBeCloseTo(row.netCost, TOLERANCE_DIGITS);
       }
       const yearly = sum(costByMonth(accounts).map((row) => row.netCost));
       expect(yearly).toBeCloseTo(penceToPounds(accounts.annual.netCostPence), TOLERANCE_DIGITS);

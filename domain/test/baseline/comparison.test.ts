@@ -60,6 +60,11 @@ function expectTotalsAddUp(totals: WholeHomeTotals) {
   for (const fuel of fuels) {
     expect(fuel!.monthlyCarbonKg).toHaveLength(12);
     expect(fuel!.monthlyCarbonKg.reduce((sum, kg) => sum + kg, 0)).toBeCloseTo(fuel!.carbonKg, 6);
+    expect(fuel!.monthlyCostPence).toHaveLength(12);
+    expect(fuel!.monthlyCostPence.reduce((sum, pence) => sum + pence, 0)).toBeCloseTo(
+      fuel!.costPence,
+      6,
+    );
   }
 }
 
@@ -95,6 +100,7 @@ describe.each(YEARS)("baseline comparison: %s year", (_, conditions) => {
         costPence: annual.netCostPence,
         carbonKg: annual.carbonKg,
         monthlyCarbonKg: monthly.map((month) => month.carbonKg),
+        monthlyCostPence: monthly.map((month) => month.netCostPence),
       });
       expectTotalsAddUp(comparison.system);
       expectTotalsAddUp(comparison.baseline);

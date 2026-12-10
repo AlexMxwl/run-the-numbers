@@ -51,6 +51,7 @@ function electricity({ annual, monthly }: Accounts): FuelUse {
     costPence: annual.netCostPence,
     carbonKg: annual.carbonKg,
     monthlyCarbonKg: monthly.map((month) => month.carbonKg),
+    monthlyCostPence: monthly.map((month) => month.netCostPence),
   };
 }
 
