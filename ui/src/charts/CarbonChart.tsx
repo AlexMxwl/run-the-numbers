@@ -39,19 +39,10 @@ interface CarbonChartProps {
 export function CarbonChart({ accounts, home }: CarbonChartProps) {
   const rows = carbonByMonth(accounts, home);
   const fuels = FUELS.filter((fuel) => rows.some((row) => row[fuel.key] !== 0));
-  const total = home?.totalCarbonKg ?? accounts.annual.carbonKg;
   const top = fuels.at(-1)?.key;
   return (
     <ChartFrame
-      title={
-        <Subscripted
-          text={
-            home === undefined
-              ? `Carbon: ${formatWhole(total)} kgCO2e a year from grid imports`
-              : `Carbon: ${formatWhole(total)} kgCO2e a year`
-          }
-        />
-      }
+      title={<Subscripted text="Carbon emissions per month (kgCO2e)" />}
       unit="kgCO2e"
       rows={rows}
       labelKey="month"

@@ -41,13 +41,6 @@ const SOLAR: Series<EnergyRow>[] = [
  */
 export function EnergyChart({ accounts }: { readonly accounts: Accounts }) {
   const rows = energyByMonth(accounts);
-  const { annual } = accounts;
-  const usedKWh =
-    annual.applianceLoadKWh +
-    annual.heatingKWh +
-    annual.hotWaterKWh +
-    annual.legionellaKWh +
-    annual.evKWh;
   const present = (series: Series<EnergyRow>) => rows.some((row) => row[series.key] !== 0);
   const use = USE.filter(present);
   const solar = SOLAR.filter(present);
@@ -65,7 +58,7 @@ export function EnergyChart({ accounts }: { readonly accounts: Accounts }) {
     ));
   return (
     <ChartFrame
-      title={`Energy: ${formatWhole(usedKWh)} kWh used, ${formatWhole(annual.solarKWh)} kWh of solar generated`}
+      title="Electricity use and generation per month (kWh)"
       unit="kWh"
       rows={rows}
       labelKey="month"

@@ -10,7 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { formatPence, formatPounds } from "#src/format.ts";
+import { formatPounds } from "#src/format.ts";
 import { ChartFrame, type Series } from "./ChartFrame.tsx";
 import {
   AXIS_PROPS,
@@ -64,10 +64,9 @@ export function CostChart({ accounts, home }: CostChartProps) {
   const credited = present(exportCredit);
   const series = [...paid, ...(credited ? [exportCredit] : []), netCost];
   const top = paid.at(-1)!.key;
-  const total = home?.totalCostPence ?? accounts.annual.netCostPence;
   return (
     <ChartFrame
-      title={`Cost: ${formatPence(total)} a year, net`}
+      title="Net energy expenditure per month"
       unit="£"
       rows={rows}
       labelKey="month"
