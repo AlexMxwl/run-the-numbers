@@ -431,7 +431,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
             <>
               <p className="note full-width">
                 Click a column heading to sort by it, and again to reverse. Click a row, or its
-                Charts button, to see that setup&apos;s charts. Several can be open at once.
+                triangle, to see that setup&apos;s charts. Several can be open at once.
               </p>
               <div className="table-scroll">
                 <table className="results ranking-table">
@@ -499,12 +499,12 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                                 className="expand"
                                 aria-expanded={isOpen}
                                 aria-controls={isOpen ? detailId : undefined}
+                                aria-label="Charts"
                                 // No handler of its own: the click reaches the row, which toggles.
                               >
                                 <span aria-hidden="true" className="expand-icon">
                                   ▶
                                 </span>
-                                {isOpen ? "Hide" : "Charts"}
                               </button>
                             </td>
                             <td className="number">{index + 1}</td>
