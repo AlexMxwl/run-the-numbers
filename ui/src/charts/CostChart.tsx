@@ -67,7 +67,6 @@ export function CostChart({ accounts, home }: CostChartProps) {
   return (
     <ChartFrame
       title="Net energy expenditure per month"
-      unit="£"
       rows={rows}
       labelKey="month"
       labelHeading="Month"

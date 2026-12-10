@@ -200,10 +200,20 @@ thead th {
   margin: 0 0 8px;
 }
 
+/* Show as a table: set apart from the legend above, and plain to see as a control. */
+.chart details {
+  margin-top: 12px;
+}
+
 .chart details summary {
   cursor: pointer;
-  color: var(--text-secondary);
-  font-size: 13px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.chart td.total {
+  font-weight: 600;
 }
 
 .recharts-legend-item-text {

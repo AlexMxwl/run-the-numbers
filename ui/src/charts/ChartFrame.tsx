@@ -11,13 +11,16 @@ export interface Series<Row> {
 
 interface ChartFrameProps<Row> {
   readonly title: ReactNode;
-  readonly unit: string;
+  /** Added to each column heading. Leave out when `format` already shows it, as £ does. */
+  readonly unit?: string;
   readonly rows: readonly Row[];
   /** The field that names each row, such as the month, and its column heading. */
   readonly labelKey: keyof Row & string;
   readonly labelHeading: string;
   readonly series: readonly Series<Row>[];
   readonly format: (value: number) => string;
+  /** Add a Total column summing the series, when there is more than one. */
+  readonly total?: boolean;
   readonly children: ReactNode;
 }
 
@@ -30,8 +33,10 @@ export function ChartFrame<Row>({
   labelHeading,
   series,
   format,
+  total = false,
   children,
 }: ChartFrameProps<Row>) {
+  const withTotal = total && series.length > 1;
   return (
     <figure className="chart">
       <figcaption>
@@ -48,9 +53,14 @@ export function ChartFrame<Row>({
                 <th scope="col">{labelHeading}</th>
                 {series.map((entry) => (
                   <th key={entry.key} scope="col" className="number">
-                    {entry.label}, <Subscripted text={unit} />
+                    <Heading label={entry.label} unit={unit} />
                   </th>
                 ))}
+                {withTotal && (
+                  <th scope="col" className="number">
+                    <Heading label="Total" unit={unit} />
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -62,6 +72,11 @@ export function ChartFrame<Row>({
                       {format(row[entry.key] as number)}
                     </td>
                   ))}
+                  {withTotal && (
+                    <td className="number total">
+                      {format(series.reduce((sum, entry) => sum + (row[entry.key] as number), 0))}
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -69,5 +84,15 @@ export function ChartFrame<Row>({
         </div>
       </details>
     </figure>
+  );
+}
+
+function Heading({ label, unit }: { readonly label: string; readonly unit: string | undefined }) {
+  return unit === undefined ? (
+    <>{label}</>
+  ) : (
+    <>
+      {label}, <Subscripted text={unit} />
+    </>
   );
 }

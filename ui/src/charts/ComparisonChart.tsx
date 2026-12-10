@@ -25,14 +25,17 @@ const BAR_WIDTH = 72;
 
 interface SetupChartProps {
   readonly title: string;
-  readonly unit: string;
+  readonly unit?: string;
   readonly rows: FuelRow[];
+  /** For the tooltip, with its unit. */
   readonly format: (value: number) => string;
+  /** For the table, whose headings carry the unit. */
+  readonly tableFormat?: (value: number) => string;
   readonly tick: (value: number) => string;
 }
 
 /** One stacked bar per setup, split by fuel. Electricity can be below zero when export earns more than imports cost. */
-function SetupChart({ title, unit, rows, format, tick }: SetupChartProps) {
+function SetupChart({ title, unit, rows, format, tableFormat = format, tick }: SetupChartProps) {
   const fuels = FUELS.filter((fuel) => rows.some((row) => row[fuel.key] !== 0));
   return (
     <ChartFrame
@@ -42,7 +45,7 @@ function SetupChart({ title, unit, rows, format, tick }: SetupChartProps) {
       labelKey="setup"
       labelHeading="Setup"
       series={fuels}
-      format={format}
+      format={tableFormat}
     >
       <ResponsiveContainer width="100%" height={HEIGHT}>
         <BarChart
@@ -79,7 +82,6 @@ export function ComparisonChart({ comparison }: { readonly comparison: BaselineC
       <div className="comparison-charts">
         <SetupChart
           title="Net energy expenditure per year"
-          unit="£"
           rows={costBySetup(comparison)}
           format={formatPounds}
           tick={(value) => `£${formatWhole(value)}`}
@@ -89,6 +91,7 @@ export function ComparisonChart({ comparison }: { readonly comparison: BaselineC
           unit="kgCO2e"
           rows={carbonBySetup(comparison)}
           format={(value) => `${formatWhole(value)} kgCO₂e`}
+          tableFormat={formatWhole}
           tick={formatWhole}
         />
       </div>
