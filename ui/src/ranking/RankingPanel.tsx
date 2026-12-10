@@ -218,9 +218,12 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
       <Charts
         accounts={result.accounts}
         comparison={
-          result.comparison === undefined || baseline === undefined
-            ? result.comparison
-            : rebaseComparison(result.comparison, baseline)
+          // The baseline against itself would only show two equal bars.
+          isBaseline(row)
+            ? undefined
+            : result.comparison === undefined || baseline === undefined
+              ? result.comparison
+              : rebaseComparison(result.comparison, baseline)
         }
         requestedAt={requestedAt}
         // Logged in the performance panel at the foot of the page instead.
