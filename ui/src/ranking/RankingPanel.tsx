@@ -141,11 +141,14 @@ function sortLabel(column: Column): string {
   return (column.label[0].toLowerCase() + column.label.slice(1)).replace("CO2", "CO₂");
 }
 
-const SORT_CHOICES: readonly Sort[] = COLUMNS.flatMap((column) => {
-  const first = firstDirection(column.key);
-  const second: SortDirection = first === "ascending" ? "descending" : "ascending";
-  return [first, second].map((direction) => ({ key: column.key, direction }));
-});
+// Only the figures: sorting cards by devices, tariff or strategy reads as no order at all.
+const SORT_CHOICES: readonly Sort[] = COLUMNS.filter((column) => column.number).flatMap(
+  (column) => {
+    const first = firstDirection(column.key);
+    const second: SortDirection = first === "ascending" ? "descending" : "ascending";
+    return [first, second].map((direction) => ({ key: column.key, direction }));
+  },
+);
 
 const sortValue = (sort: Sort) => `${sort.key} ${sort.direction}`;
 

@@ -1062,14 +1062,32 @@ button.menu-button {
     min-width: 0;
   }
 
-  /* A chart's numbers as a table: small enough to fit, and wrapped rather than scrolled. */
-  .chart details table {
-    font-size: 12px;
+  /* A chart's numbers as a table: it scrolls sideways in its own box, with the first column
+     held in place so each row keeps its month while the figures move. */
+  .chart-table {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-top: 4px;
   }
 
-  .chart details th,
-  .chart details td {
-    padding: 4px;
+  .chart-table table {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .chart-table th,
+  .chart-table td {
+    padding: 6px 8px;
+  }
+
+  .chart-table th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--page);
+    box-shadow: 1px 0 0 var(--border);
   }
 
   .chart details summary {

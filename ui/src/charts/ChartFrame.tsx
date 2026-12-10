@@ -40,30 +40,33 @@ export function ChartFrame<Row>({
       <div className="plot">{children}</div>
       <details>
         <summary>Show as a table</summary>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">{labelHeading}</th>
-              {series.map((entry) => (
-                <th key={entry.key} scope="col" className="number">
-                  {entry.label}, <Subscripted text={unit} />
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={String(row[labelKey])}>
-                <th scope="row">{String(row[labelKey])}</th>
+        {/* On a phone the table scrolls sideways inside this, with the month held at the left. */}
+        <div className="chart-table">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{labelHeading}</th>
                 {series.map((entry) => (
-                  <td key={entry.key} className="number">
-                    {format(row[entry.key] as number)}
-                  </td>
+                  <th key={entry.key} scope="col" className="number">
+                    {entry.label}, <Subscripted text={unit} />
+                  </th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={String(row[labelKey])}>
+                  <th scope="row">{String(row[labelKey])}</th>
+                  {series.map((entry) => (
+                    <td key={entry.key} className="number">
+                      {format(row[entry.key] as number)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </details>
     </figure>
   );
