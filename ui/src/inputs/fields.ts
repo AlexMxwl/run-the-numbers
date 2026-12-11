@@ -14,6 +14,14 @@ import type {
 } from "@rtn/api";
 import type {
   ApplianceLoadParams,
+  AvoidedCosts,
+  BatteryCosts,
+  ChargerCosts,
+  CarCosts,
+  ElectricVehicleCosts,
+  HeatPumpCosts,
+  LifetimeCostParams,
+  SolarCosts,
   BoilerParams,
   FuelCarbon,
   FuelPrices,
@@ -243,6 +251,76 @@ export const FUEL_PRICE_FIELDS: FieldSpecs<FuelPrices> = {
 export const FUEL_CARBON_FIELDS: FieldSpecs<FuelCarbon> = {
   ...GAS_CARBON_FIELDS,
   ...PETROL_CARBON_FIELDS,
+};
+
+/*
+ * Costs. Prices of devices whose VAT can be chosen are entered before VAT,
+ * with the rate picked beside them; the rest are entered as paid.
+ */
+const pounds = (label: string, max = 100_000) => numeric(label, "£", 0, max);
+const years = (label: string, min = 1) => numeric(label, "years", min, 50);
+
+export const SOLAR_COST_FIELDS: FieldSpecs<Omit<SolarCosts, "vatRate">> = {
+  pricePounds: pounds("Installed price, panels and inverter, before VAT"),
+  lifetimeYears: years("Panel lifetime"),
+  inverterReplacementPounds: pounds("Replacement inverter, fitted, before VAT", 20_000),
+  inverterLifetimeYears: years("Inverter lifetime (0 for no replacements)", 0),
+};
+
+export const BATTERY_COST_FIELDS: FieldSpecs<Omit<BatteryCosts, "vatRate">> = {
+  pricePounds: pounds("Installed price, before VAT"),
+  lifetimeYears: years("Lifetime"),
+};
+
+export const HEAT_PUMP_COST_FIELDS: FieldSpecs<Omit<HeatPumpCosts, "vatRate">> = {
+  pricePounds: pounds("Installed price, before VAT"),
+  replacementPounds: pounds("Replacement unit when it wears out, fitted, before VAT"),
+  lifetimeYears: years("Lifetime"),
+  grantApplied: toggle("Apply a government grant"),
+  grantPounds: pounds("Grant (Boiler Upgrade Scheme)", 50_000),
+};
+
+export const CHARGER_COST_FIELDS: FieldSpecs<ChargerCosts> = {
+  pricePounds: pounds("Charger installed price, VAT included", 10_000),
+  lifetimeYears: years("Charger lifetime"),
+};
+
+/* A car, electric or petrol, bought outright or on finance. */
+export const CAR_CASH_FIELDS: FieldSpecs<Pick<CarCosts, "pricePounds">> = {
+  pricePounds: pounds("Price, VAT included", 500_000),
+};
+
+export const CAR_FINANCE_FIELDS: FieldSpecs<
+  Pick<CarCosts, "depositPounds" | "monthlyPaymentPounds" | "termMonths">
+> = {
+  depositPounds: pounds("Deposit", 500_000),
+  monthlyPaymentPounds: pounds("Monthly payment", 20_000),
+  termMonths: numeric("Term", "months", 1, 120),
+};
+
+export const EV_GRANT_FIELDS: FieldSpecs<
+  Pick<ElectricVehicleCosts, "grantApplied" | "grantPounds">
+> = {
+  grantApplied: toggle("Apply a government grant"),
+  grantPounds: pounds("Grant (Electric Car Grant)", 50_000),
+};
+
+export const CAR_LIFETIME_FIELDS: FieldSpecs<Pick<CarCosts, "lifetimeYears">> = {
+  lifetimeYears: years("Years kept before buying the next"),
+};
+
+export const BOILER_COST_FIELDS: FieldSpecs<
+  Pick<AvoidedCosts, "boilerPounds" | "boilerLifetimeYears">
+> = {
+  boilerPounds: pounds("Replacement boiler, fitted", 50_000),
+  boilerLifetimeYears: years("Boiler lifetime"),
+};
+
+export const PERIOD_FIELDS: FieldSpecs<
+  Pick<LifetimeCostParams, "periodYears" | "energyPriceRise">
+> = {
+  periodYears: years("Years compared"),
+  energyPriceRise: percent("Energy prices rise each year by", -0.1, 0.2),
 };
 
 /** "07:00" for slot 14. */

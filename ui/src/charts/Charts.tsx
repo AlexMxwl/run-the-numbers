@@ -1,10 +1,11 @@
-import type { Accounts, BaselineComparison, WholeHomeTotals } from "@rtn/domain";
+import type { Accounts, BaselineComparison, LifetimeCosts, WholeHomeTotals } from "@rtn/domain";
 import { useEffect, useRef, useState } from "react";
 import { formatMs } from "#src/format.ts";
 import { CarbonChart } from "./CarbonChart.tsx";
 import { ComparisonChart } from "./ComparisonChart.tsx";
 import { CostChart } from "./CostChart.tsx";
 import { EnergyChart } from "./EnergyChart.tsx";
+import { PaybackChart } from "./PaybackChart.tsx";
 
 /** Which charts to show: the ones that go with the results tab that is open. */
 export type ChartSet = "costs" | "emissions" | "self-sufficiency";
@@ -18,6 +19,8 @@ interface ChartsProps {
   readonly home: WholeHomeTotals | undefined;
   /** performance.now() when these accounts were asked for: a run finished or a row was clicked. */
   readonly requestedAt: number;
+  /** What the setup costs and saves over the years compared, when there is anything to show. */
+  readonly lifetime?: { readonly costs: LifetimeCosts; readonly periodYears: number };
   /** Show how long the charts took to reach the screen. */
   readonly showTimings: boolean;
   /** Told how long the charts took to reach the screen, once they have. */
@@ -35,6 +38,7 @@ export function Charts({
   accounts,
   comparison,
   home,
+  lifetime,
   requestedAt,
   showTimings,
   onDrawn,
@@ -68,6 +72,9 @@ export function Charts({
           <>
             <CostChart accounts={accounts} home={home} />
             {comparison !== undefined && <ComparisonChart comparison={comparison} measure="cost" />}
+            {lifetime !== undefined && (
+              <PaybackChart lifetime={lifetime.costs} periodYears={lifetime.periodYears} />
+            )}
           </>
         )}
         {show === "emissions" && (

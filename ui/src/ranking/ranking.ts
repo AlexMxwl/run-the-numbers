@@ -4,8 +4,11 @@
  */
 import {
   type BaselineComparison,
+  type LifetimeCostParams,
+  type LifetimeCosts,
   type WholeHomeTotals,
   consumptionKWh,
+  lifetimeCosts,
   selfSuppliedKWh,
 } from "@rtn/domain";
 import type { ScenarioResult } from "@rtn/worker";
@@ -72,6 +75,11 @@ export interface RankedRow {
    * home's wiring as solar, only as battery discharge.
    */
   readonly selfSufficiency: number | null;
+  /**
+   * Upfront cost, payback and savings over the years compared. Null until
+   * worked out from the costs, which can change without a new run: see withLifetimeCosts.
+   */
+  readonly lifetime: LifetimeCosts | null;
 }
 
 /**
@@ -130,11 +138,27 @@ export function toRow(variant: Variant, result: ScenarioResult): RankedRow {
     consumptionKWh: used,
     consumptionParts: { home: used - annual.evKWh, transport: annual.evKWh },
     selfSufficiency: used > 0 ? selfSupplied / used : null,
+    lifetime: null,
   };
 }
 
 /** Electricity the home and the EV use in a year, kWh. */
 const consumption = (result: ScenarioResult): number => consumptionKWh(result.accounts.annual);
+
+/**
+ * Each row with its upfront cost, payback and savings over the years
+ * compared, from its yearly saving against the baseline. Run after
+ * againstBaseline, so every row is measured from the same starting point.
+ */
+export function withLifetimeCosts(
+  rows: readonly RankedRow[],
+  params: LifetimeCostParams,
+): RankedRow[] {
+  return rows.map((row) => ({
+    ...row,
+    lifetime: lifetimeCosts(params, row.variant.deviceSet.devices, row.savingPence),
+  }));
+}
 
 /** The baseline: today's home, with no devices, on the flat tariff. */
 export function isBaseline(row: RankedRow): boolean {
@@ -176,7 +200,10 @@ export type SortKey =
   | "gridExportKWh"
   | "selfConsumedKWh"
   | "consumptionKWh"
-  | "selfSufficiency";
+  | "selfSufficiency"
+  | "upfrontPounds"
+  | "paybackYears"
+  | "netSavingPounds";
 
 export type SortDirection = "ascending" | "descending";
 
@@ -191,6 +218,7 @@ const MORE_IS_BETTER: readonly SortKey[] = [
   "carbonSavedKg",
   "selfConsumedKWh",
   "selfSufficiency",
+  "netSavingPounds",
 ];
 
 /** The way a column first sorts when picked: best first, so savings go high to low. */
@@ -206,6 +234,12 @@ function value(row: RankedRow, key: SortKey): number | string | null {
       return row.variant.tariff;
     case "strategy":
       return row.variant.strategy ?? "";
+    case "upfrontPounds":
+      return row.lifetime?.upfrontPounds ?? null;
+    case "paybackYears":
+      return row.lifetime?.paybackYears ?? null;
+    case "netSavingPounds":
+      return row.lifetime?.netSavingPounds ?? null;
     default:
       return row[key];
   }
