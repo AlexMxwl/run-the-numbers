@@ -45,6 +45,11 @@ export interface BatteryCosts {
 export interface HeatPumpCosts {
   /** The heat pump, cylinder and any radiator changes, fitted, before VAT. */
   readonly pricePounds: number;
+  /**
+   * A new heat pump when the first wears out, fitted, before VAT. Less than
+   * the first: the pipework, radiators, cylinder and design are already done.
+   */
+  readonly replacementPounds: number;
   readonly vatRate: VatRate;
   readonly lifetimeYears: number;
   /** Take a government grant off the first installation. */
@@ -112,6 +117,10 @@ export interface LifetimeCostParams {
  * - Battery: £4,000 to £8,000 fitted for 10 kWh (Selectra, December 2026).
  * - Heat pump: median installed cost under the Boiler Upgrade Scheme,
  *   2025-26, £13,041 (Nesta). Grant £7,500 for an air source heat pump.
+ *   Replacing it later is "a lot less" than the first installation, as only
+ *   the unit and some control wiring change (Homebuilding & Renovating), and
+ *   gets no grant. No published figure was found: £5,000 is an estimate for
+ *   an 8 kW outdoor unit and a day or two of fitting.
  * - Charger: £700 to £1,200 fitted for 7 kW, most £800 to £1,000 (Selectra, 2026).
  * - EV and petrol car: new EVs have cost about the same as new petrol cars
  *   on average since spring 2026 (Autotrader, May 2026), so both default to
@@ -133,6 +142,7 @@ export const DEFAULT_LIFETIME_COSTS: LifetimeCostParams = {
   battery: { pricePounds: 6_000, vatRate: 0, lifetimeYears: 12 },
   heatPump: {
     pricePounds: 13_000,
+    replacementPounds: 5_000,
     vatRate: 0,
     lifetimeYears: 18,
     grantApplied: true,
@@ -301,6 +311,7 @@ function purchasesFor(
         "heatPump",
         heatPump.lifetimeYears,
         periodMonths,
+        once(withVat(heatPump.replacementPounds, heatPump.vatRate)),
         once(withVat(heatPump.pricePounds, heatPump.vatRate)),
       ),
       ...repeated("boiler", avoided.boilerLifetimeYears, periodMonths, once(-avoided.boilerPounds)),

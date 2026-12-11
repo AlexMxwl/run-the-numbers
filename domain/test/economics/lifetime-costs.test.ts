@@ -88,6 +88,7 @@ describe("lifetime costs", () => {
       ...SIMPLE,
       heatPump: {
         pricePounds: 12_000,
+        replacementPounds: 4_000,
         vatRate: 0,
         lifetimeYears: 10,
         grantApplied: true,
@@ -97,7 +98,9 @@ describe("lifetime costs", () => {
     };
     const costs = lifetimeCosts(params, { ...NONE, heatPump: true }, 0);
     expect(costs.upfrontPounds).toBe(4_500);
-    expect(costs.breakdown.heatPump).toBe(24_000);
+    // The first at full price, the replacement at year 10 at its own lower price.
+    expect(costs.breakdown.heatPump).toBe(16_000);
+    expect(costs.yearlyBreakdown[10]!.heatPump).toBe(4_000);
     expect(costs.breakdown.grant).toBe(-7_500);
     const without = lifetimeCosts(
       { ...params, heatPump: { ...params.heatPump, grantApplied: false } },

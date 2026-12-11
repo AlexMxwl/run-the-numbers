@@ -273,6 +273,7 @@ export const BATTERY_COST_FIELDS: FieldSpecs<Omit<BatteryCosts, "vatRate">> = {
 
 export const HEAT_PUMP_COST_FIELDS: FieldSpecs<Omit<HeatPumpCosts, "vatRate">> = {
   pricePounds: pounds("Installed price, before VAT"),
+  replacementPounds: pounds("Replacement unit when it wears out, fitted, before VAT"),
   lifetimeYears: years("Lifetime"),
   grantApplied: toggle("Apply a government grant"),
   grantPounds: pounds("Grant (Boiler Upgrade Scheme)", 50_000),
