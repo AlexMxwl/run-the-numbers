@@ -124,8 +124,8 @@ export interface LifetimeCostParams {
  * - Charger: £700 to £1,200 fitted for 7 kW, most £800 to £1,000 (Selectra, 2026).
  * - EV and petrol car: new EVs have cost about the same as new petrol cars
  *   on average since spring 2026 (Autotrader, May 2026), so both default to
- *   one mid-size price. Finance: 10% deposit, the rest over four years at
- *   about 8% APR.
+ *   one mid-size price. Both are bought on finance by default, as most new
+ *   cars are: 10% deposit, the rest over four years at about 8% APR.
  * - Boiler: a gas combi boiler fitted, about £3,000, lasting about 15 years.
  *
  * Energy-saving materials fitted in Great Britain are zero-rated for VAT
@@ -150,7 +150,7 @@ export const DEFAULT_LIFETIME_COSTS: LifetimeCostParams = {
   },
   charger: { pricePounds: 1_000, lifetimeYears: 10 },
   ev: {
-    purchase: "cash",
+    purchase: "finance",
     pricePounds: 35_000,
     depositPounds: 3_500,
     monthlyPaymentPounds: 770,
@@ -161,7 +161,7 @@ export const DEFAULT_LIFETIME_COSTS: LifetimeCostParams = {
     boilerPounds: 3_000,
     boilerLifetimeYears: 15,
     petrolCar: {
-      purchase: "cash",
+      purchase: "finance",
       pricePounds: 35_000,
       depositPounds: 3_500,
       monthlyPaymentPounds: 770,
