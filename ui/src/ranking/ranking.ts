@@ -7,7 +7,9 @@ import {
   type LifetimeCostParams,
   type LifetimeCosts,
   type WholeHomeTotals,
+  consumptionKWh,
   lifetimeCosts,
+  selfSuppliedKWh,
 } from "@rtn/domain";
 import type { ScenarioResult } from "@rtn/worker";
 import type { Variant } from "./permutations.ts";
@@ -105,7 +107,7 @@ export function toRow(variant: Variant, result: ScenarioResult): RankedRow {
   const share = evShare(result);
   const used = consumption(result);
   // Imports can exceed use, with a battery's losses or one filled from the grid: none of it is then the home's own.
-  const selfSupplied = Math.max(0, used - annual.gridImportKWh);
+  const selfSupplied = selfSuppliedKWh(annual);
   const costParts = split(comparison.system, share, "costPence");
   const carbonParts = split(comparison.system, share, "carbonKg");
   // The run's own baseline drives on petrol, so none of its electricity is for driving.
@@ -141,16 +143,7 @@ export function toRow(variant: Variant, result: ScenarioResult): RankedRow {
 }
 
 /** Electricity the home and the EV use in a year, kWh. */
-function consumption(result: ScenarioResult): number {
-  const { annual } = result.accounts;
-  return (
-    annual.applianceLoadKWh +
-    annual.heatingKWh +
-    annual.hotWaterKWh +
-    annual.legionellaKWh +
-    annual.evKWh
-  );
-}
+const consumption = (result: ScenarioResult): number => consumptionKWh(result.accounts.annual);
 
 /**
  * Each row with its upfront cost, payback and savings over the years
