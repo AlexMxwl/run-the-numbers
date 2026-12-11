@@ -130,12 +130,13 @@ export interface LifetimeCostParams {
  *   gets no grant. No published figure was found: £5,000 is an estimate for
  *   an 8 kW outdoor unit and a day or two of fitting.
  * - Charger: £700 to £1,200 fitted for 7 kW, most £800 to £1,000 (Selectra, 2026).
- * - EV and petrol car: no premium. After the Electric Car Grant and dealer
- *   discounts, the average new EV has cost about the same as the average new
- *   petrol car since spring 2026: £455 cheaper in April, £40 dearer in July,
- *   from £1,935 dearer a year before (Autotrader). So both default to one
- *   mid-size price. Both are bought on finance by default, as most new
- *   cars are: 10% deposit, the rest over four years at about 8% APR.
+ * - EV and petrol car: a mid-size petrol car at £35,000, and the EV 10%
+ *   dearer at list price, £38,500. After the Electric Car Grant and dealer
+ *   discounts, which averaged 11.7% on EVs in April 2026, the average new EV
+ *   costs about the same as the average new petrol car: £455 cheaper in April
+ *   2026, £40 dearer in July (Autotrader). List prices are used: lower the
+ *   EV's to enter a grant or discount. Both are bought on finance by default,
+ *   as most new cars are: 10% deposit, the rest over four years at about 8% APR.
  * - Boiler: a gas combi boiler fitted, about £3,000, lasting about 15 years.
  *
  * - Discount rate: 3%, HM Treasury's Green Book rate for the first 30 years
@@ -168,9 +169,9 @@ export const DEFAULT_LIFETIME_COSTS: LifetimeCostParams = {
   charger: { pricePounds: 1_000, lifetimeYears: 10 },
   ev: {
     purchase: "finance",
-    pricePounds: 35_000,
-    depositPounds: 3_500,
-    monthlyPaymentPounds: 770,
+    pricePounds: 38_500,
+    depositPounds: 3_850,
+    monthlyPaymentPounds: 847,
     termMonths: 48,
     lifetimeYears: 12,
   },
