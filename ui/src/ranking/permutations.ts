@@ -118,17 +118,47 @@ export function hasFlexibleDevice(devices: DeviceSelection): boolean {
 }
 
 /**
- * Every setup to simulate from the devices on offer, with no duplicate or
- * impossible ones. Today's home runs once, on the flat tariff, as the baseline.
+ * The strategies worth running for a device set on a tariff. Each one left
+ * out would only repeat another run or do nothing it is named for:
+ * - Nothing to schedule: one run, with no strategy.
+ * - No solar: self-consumption has no solar to use, so only time of use.
+ * - Solar on the flat tariff without an EV: time of use finds no cheap
+ *   half-hours and behaves exactly like self-consumption, so only
+ *   self-consumption. With an EV the two still differ: time of use charges
+ *   the car from spare solar and leaves the rest as late as it can.
+ */
+export function strategiesFor(
+  devices: DeviceSelection,
+  tariff: TariffKind,
+): readonly (StrategyName | null)[] {
+  if (!hasFlexibleDevice(devices)) return [null];
+  if (!devices.solar) return ["time-of-use"];
+  if (tariff === "flat" && !devices.ev) return ["self-consumption"];
+  return RANKED_STRATEGIES;
+}
+
+/**
+ * Setups not worth running at all: a battery without solar on the flat
+ * tariff. It has no solar to store and no cheap hours to fill up in, so it
+ * never charges, and the run would only repeat the same set without it.
+ */
+export function isPointless(devices: DeviceSelection, tariff: TariffKind): boolean {
+  return devices.battery && !devices.solar && tariff === "flat";
+}
+
+/**
+ * Every setup to simulate from the devices on offer, with no duplicate,
+ * impossible or pointless ones. Today's home runs once, on the flat tariff,
+ * as the baseline.
  */
 export function variants(offered: DeviceSelection = ALL_DEVICES): Variant[] {
   const all: Variant[] = [];
   for (const deviceSet of deviceSets(offered)) {
-    const strategies = hasFlexibleDevice(deviceSet.devices) ? RANKED_STRATEGIES : [null];
     // Today's home is the baseline, and the baseline is on the flat tariff alone.
     const tariffs = deviceSet.key === "none" ? BASELINE_TARIFFS : RANKED_TARIFFS;
     for (const tariff of tariffs) {
-      for (const strategy of strategies) {
+      if (isPointless(deviceSet.devices, tariff)) continue;
+      for (const strategy of strategiesFor(deviceSet.devices, tariff)) {
         all.push({
           id: `${deviceSet.key}|${tariff}|${strategy ?? "none"}`,
           deviceSet,
@@ -175,12 +205,13 @@ export function inputsFor(inputs: Inputs, variant: Variant): Inputs {
 
 /**
  * One scenario per variant, each compared with the gas and petrol baseline.
- * The page's device selection says which devices are on offer.
+ * The page's device selection says which devices are on offer. With no EV on
+ * offer, driving is left out of every setup and the baseline, so no petrol is counted.
  */
 export function rankingBatch(inputs: Inputs): { variant: Variant; scenario: Scenario }[] {
   return variants(inputs.devices).map((variant) => ({
     variant,
-    scenario: toScenario(inputsFor(inputs, variant), variant.id),
+    scenario: toScenario(inputsFor(inputs, variant), variant.id, inputs.devices.ev),
   }));
 }
 

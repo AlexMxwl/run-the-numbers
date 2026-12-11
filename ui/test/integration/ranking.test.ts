@@ -56,8 +56,50 @@ describe("ranking every setup for the default household", () => {
     }
   });
 
+  it("is right to leave out time of use with solar on the flat tariff and no EV: it repeats self-consumption", () => {
+    const pruned = batch.filter(
+      ({ variant }) =>
+        variant.tariff === "flat" &&
+        variant.deviceSet.devices.solar &&
+        !variant.deviceSet.devices.ev &&
+        variant.strategy !== null,
+    );
+    expect(pruned.length).toBeGreaterThan(0);
+    for (const { variant } of pruned) {
+      const [first, second] = RANKED_STRATEGIES.map(
+        (strategy) =>
+          runner.run(
+            toScenario({ ...inputsFor(defaultInputs(), variant), strategy }, `${variant.id}-check`),
+          ).result.accounts.annual,
+      );
+      expect(second).toEqual(first);
+    }
+  });
+
   it("picks one best variant for each of the 20 device sets", () => {
     expect(bestPerDeviceSet(rows, "cost")).toHaveLength(20);
     expect(bestPerDeviceSet(rows, "carbon")).toHaveLength(20);
+  });
+});
+
+describe("ranking without an EV on offer", () => {
+  const runner = new ScenarioRunner(() => performance.now());
+  const inputs = defaultInputs();
+  const batch = rankingBatch({ ...inputs, devices: { ...inputs.devices, ev: false } });
+  const results = batch.map(({ scenario }) => runner.run(scenario).result);
+
+  it("counts no petrol, in any setup or the baseline", () => {
+    for (const result of results) {
+      expect(result.comparison!.baseline.petrol).toBeNull();
+      expect(result.comparison!.system.petrol).toBeNull();
+    }
+  });
+
+  it("has no driving in any setup's transport share", () => {
+    for (const [index, { variant }] of batch.entries()) {
+      const row = toRow(variant, results[index]!);
+      expect(row.costParts.transport).toBe(0);
+      expect(row.carbonParts.transport).toBe(0);
+    }
   });
 });
