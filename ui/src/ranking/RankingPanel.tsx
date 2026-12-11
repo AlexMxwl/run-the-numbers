@@ -240,18 +240,42 @@ const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
     label: "Grid export",
     number: true,
     cell: (row) => formatEnergy(row.gridExportKWh),
+    render: (row) => (
+      <SplitFigure
+        parts={row.gridExportParts}
+        total={row.gridExportKWh}
+        format={formatWhole}
+        unit="kWh"
+      />
+    ),
   },
   {
     key: "selfConsumedKWh",
     label: "Self-consumption",
     number: true,
     cell: (row) => formatEnergy(row.selfConsumedKWh),
+    render: (row) => (
+      <SplitFigure
+        parts={row.selfConsumedParts}
+        total={row.selfConsumedKWh}
+        format={formatWhole}
+        unit="kWh"
+      />
+    ),
   },
   {
     key: "consumptionKWh",
     label: "Total consumption",
     number: true,
     cell: (row) => formatEnergy(row.consumptionKWh),
+    render: (row) => (
+      <SplitFigure
+        parts={row.consumptionParts}
+        total={row.consumptionKWh}
+        format={formatWhole}
+        unit="kWh"
+      />
+    ),
   },
 ];
 
@@ -287,7 +311,7 @@ function viewFor(priority: Priority, periodYears: number): View {
         columns: SELF_SUFFICIENCY_COLUMNS,
         keyFigures: ["selfSufficiency", "gridImportKWh", "gridExportKWh", "selfConsumedKWh"],
         sort: { key: "selfSufficiency", direction: "descending" },
-        note: "Electricity only. Self-consumption is solar used in the home or stored rather than exported; self-sufficiency is its share of all the electricity the home and EV use.",
+        note: "Electricity only. Self-consumption is solar used in the home or stored rather than exported; self-sufficiency is its share of all the electricity the home and EV use. Transport is the EV's share of imports and self-consumption, as for costs. The EV only charges, so none of the export is transport's.",
       };
   }
 }

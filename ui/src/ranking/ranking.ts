@@ -53,10 +53,16 @@ export interface RankedRow {
    */
   readonly gridIntensityGPerKWh: number | null;
   readonly gridExportKWh: number;
+  /** All the home's: the EV only charges, so none of the export is driving's. */
+  readonly gridExportParts: Parts;
   /** Solar used in the home or stored, rather than exported. */
   readonly selfConsumedKWh: number;
+  /** The EV's share of it, as for the imports. */
+  readonly selfConsumedParts: Parts;
   /** Electricity the home and the EV use, whatever its source. */
   readonly consumptionKWh: number;
+  /** Exact: the EV's own charging, and everything else. */
+  readonly consumptionParts: Parts;
   /** Share of the electricity used that came from the home's own solar, 0 to 1. Null if none is used. */
   readonly selfSufficiency: number | null;
   /**
@@ -114,8 +120,14 @@ export function toRow(variant: Variant, result: ScenarioResult): RankedRow {
     gridIntensityGPerKWh:
       annual.gridImportKWh > 0 ? (annual.carbonKg * 1000) / annual.gridImportKWh : null,
     gridExportKWh: annual.gridExportKWh,
+    gridExportParts: { home: annual.gridExportKWh, transport: 0 },
     selfConsumedKWh: annual.selfConsumedSolarKWh,
+    selfConsumedParts: {
+      home: annual.selfConsumedSolarKWh * (1 - share),
+      transport: annual.selfConsumedSolarKWh * share,
+    },
     consumptionKWh: used,
+    consumptionParts: { home: used - annual.evKWh, transport: annual.evKWh },
     // Stored solar counts when it goes into the battery, before losses, so cap at all of it.
     selfSufficiency: used > 0 ? Math.min(1, annual.selfConsumedSolarKWh / used) : null,
     lifetime: null,

@@ -25,6 +25,10 @@ describe("ranking every setup for the default household", () => {
       expect(sum(row.savingParts)).toBeCloseTo(row.savingPence, 6);
       expect(sum(row.carbonSavedParts)).toBeCloseTo(row.carbonSavedKg, 6);
       expect(sum(row.gridImportParts)).toBeCloseTo(row.gridImportKWh, 6);
+      expect(sum(row.gridExportParts)).toBeCloseTo(row.gridExportKWh, 6);
+      expect(sum(row.selfConsumedParts)).toBeCloseTo(row.selfConsumedKWh, 6);
+      expect(sum(row.consumptionParts)).toBeCloseTo(row.consumptionKWh, 6);
+      expect(row.gridExportParts.transport).toBe(0);
       expect(row.costParts.transport).toBeGreaterThan(0);
     }
   });
