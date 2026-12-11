@@ -321,8 +321,8 @@ function viewFor(priority: Priority, periodYears: number, transportShown: boolea
         keyFigures: ["upfrontPounds", "savingPence", "paybackYears", "netSavingPounds"],
         sort: { key: "netSavingPounds", direction: "descending" },
         note: transportShown
-          ? `Upfront cost is paid on day one: prices with VAT, less any grant, or an EV's deposit on finance. Payback is when the energy savings have covered that, after the boiler and petrol car the setup no longer needs. The net saving over ${periodYears} years also counts replacements, and credits the life left in each device at the end.`
-          : `Upfront cost is paid on day one: prices with VAT, less any grant. Payback is when the energy savings have covered that, after any boiler the setup no longer needs. The net saving over ${periodYears} years also counts replacements, and credits the life left in each device at the end.`,
+          ? `Upfront cost is paid on day one: prices with VAT, less any grant, or an EV's deposit on finance. Payback is when the energy savings have covered that, after the boiler and petrol car the setup no longer needs. The net saving over ${periodYears} years also counts replacements, and credits the life left in each device at the end. Both are discounted to today's money.`
+          : `Upfront cost is paid on day one: prices with VAT, less any grant. Payback is when the energy savings have covered that, after any boiler the setup no longer needs. The net saving over ${periodYears} years also counts replacements, and credits the life left in each device at the end. Both are discounted to today's money.`,
       };
     case "emissions":
       return {

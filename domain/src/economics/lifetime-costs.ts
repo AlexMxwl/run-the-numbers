@@ -8,10 +8,16 @@
  * Money is in pounds here, as prices are quoted, apart from the yearly
  * saving that comes in from the accounts in pence.
  *
+ * Everything is in today's money (real terms). Each month's money is
+ * discounted back to today at the discount rate, so a pound saved in year 20
+ * counts for less than one spent on day one; at a discount rate of 0 every
+ * pound counts the same. The energy price rise is the rise above inflation.
+ *
  * Simplifications, on purpose for a first version:
- * - No discounting: a pound in year 20 counts the same as a pound today.
  * - Every year saves the same as the simulated year, raised by the energy
  *   price rise. Panels and batteries do not degrade.
+ * - Finance payments are taken as fixed in today's money, though a fixed
+ *   payment shrinks a little in real terms as prices rise.
  * - A device that wears out within the period is bought again at today's
  *   price (without the grant). Whatever life is left in any device at the
  *   end of the period is credited back, in proportion to its price.
@@ -112,8 +118,10 @@ export interface LifetimeCostParams {
   readonly avoided: AvoidedCosts;
   /** The years the setups are compared over. */
   readonly periodYears: number;
-  /** Energy prices, and so the yearly saving, rise by this share each year: 0.03 for 3%. */
+  /** Energy prices, and so the yearly saving, rise by this share each year above inflation: 0.02 for 2%. */
   readonly energyPriceRise: number;
+  /** Money a year from now is worth this much less than money today, in real terms: 0.03 for 3%. */
+  readonly discountRate: number;
 }
 
 /*
@@ -131,16 +139,23 @@ export interface LifetimeCostParams {
  *   gets no grant. No published figure was found: £5,000 is an estimate for
  *   an 8 kW outdoor unit and a day or two of fitting.
  * - Charger: £700 to £1,200 fitted for 7 kW, most £800 to £1,000 (Selectra, 2026).
- * - EV and petrol car: no premium. After the Electric Car Grant and dealer
- *   discounts, the average new EV has cost about the same as the average new
- *   petrol car since spring 2026: £455 cheaper in April, £40 dearer in July,
- *   from £1,935 dearer a year before (Autotrader). So both default to one
- *   mid-size price. Both are bought on finance by default, as most new
- *   cars are: 10% deposit, the rest over four years at about 8% APR.
+ * - EV and petrol car: a mid-size petrol car at £35,000, and the EV 10%
+ *   dearer at list price, £38,500. After the Electric Car Grant and dealer
+ *   discounts, which averaged 11.7% on EVs in April 2026, the average new EV
+ *   costs about the same as the average new petrol car: £455 cheaper in April
+ *   2026, £40 dearer in July (Autotrader). List prices are used: lower the
+ *   EV's to enter a dealer discount. Both are bought on finance by default,
+ *   as most new cars are: 10% deposit, the rest over four years at about 8% APR.
  * - Electric Car Grant: up to £3,750 for the most sustainably made EVs (band
  *   1) or £1,500 (band 2), for cars from £37,000 or less, funded to 2030. Most
  *   eligible models are in band 2, so the default is £1,500, applied.
  * - Boiler: a gas combi boiler fitted, about £3,000, lasting about 15 years.
+ * - Discount rate: 3%, HM Treasury's Green Book rate for the first 30 years
+ *   of a proposal, in real terms (cut from 3.5% by the 2026 discount rate review).
+ * - Energy price rise: 2% a year above inflation. Household electricity rose
+ *   36% in real terms from 2010 to 2021, about 2.8% a year, while gas fell from
+ *   2014 (House of Commons Library); real prices then fell 8% in the year to
+ *   mid 2026 (DESNZ Quarterly Energy Prices). A judgement, not a forecast.
  *
  * Energy-saving materials fitted in Great Britain are zero-rated for VAT
  * until 31 March 2027, then 5%; 20% applies to kit bought without fitting.
@@ -165,9 +180,9 @@ export const DEFAULT_LIFETIME_COSTS: LifetimeCostParams = {
   charger: { pricePounds: 1_000, lifetimeYears: 10 },
   ev: {
     purchase: "finance",
-    pricePounds: 35_000,
-    depositPounds: 3_500,
-    monthlyPaymentPounds: 770,
+    pricePounds: 38_500,
+    depositPounds: 3_850,
+    monthlyPaymentPounds: 847,
     termMonths: 48,
     lifetimeYears: 12,
     grantApplied: true,
@@ -186,7 +201,8 @@ export const DEFAULT_LIFETIME_COSTS: LifetimeCostParams = {
     },
   },
   periodYears: 20,
-  energyPriceRise: 0,
+  energyPriceRise: 0.02,
+  discountRate: 0.03,
 };
 
 /** The lines a setup's costs and savings over the period are broken into. */
@@ -213,16 +229,20 @@ export interface LifetimeCosts {
   /** The same, less the boiler and petrol car the home no longer buys on day one. */
   readonly netUpfrontPounds: number;
   /**
-   * Years until the energy savings have paid back the first purchases, to
+   * Years until the discounted energy savings have paid back the first purchases, to
    * the month. 0 when nothing is owed; null when the period ends first.
    * Replacements later in the period are left out, as they come out of
    * savings already made.
    */
   readonly paybackYears: number | null;
-  /** Everything saved less everything spent over the period, replacements and left-over life included. */
+  /**
+   * Everything saved less everything spent over the period, replacements and
+   * left-over life included, each discounted to today: the net present value.
+   */
   readonly netSavingPounds: number;
   readonly breakdown: CostBreakdown;
   /**
+   * The breakdown and the yearly figures below are discounted to today too.
    * The same, for day one and then each year of the period: periodYears + 1
    * entries. They add up to the breakdown.
    */
@@ -383,8 +403,10 @@ export function lifetimeCosts(
   // Money out (+) or in (−) at the end of each month, month 0 being day one.
   const all: number[] = Array.from({ length: periodMonths + 1 }, () => 0);
   const firstOnly: number[] = [...all];
+  // What a pound at the end of a month is worth today.
+  const discount = (month: number) => (1 + params.discountRate) ** (-month / MONTHS_PER_YEAR);
   const add = (flows: number[], month: number, pounds: number) => {
-    flows[month] = flows[month]! + pounds;
+    flows[month] = flows[month]! + pounds * discount(month);
   };
   const breakdown = emptyBreakdown();
   // Day one, then each year: the money that went out or came in during it.
@@ -392,8 +414,8 @@ export function lifetimeCosts(
   /** Money out (+) or in (−) at the end of a month, on one line of the breakdown. */
   const record = (month: number, line: CostLine, pounds: number) => {
     add(all, month, pounds);
-    breakdown[line] += pounds;
-    yearly[Math.ceil(month / MONTHS_PER_YEAR)]![line] += pounds;
+    breakdown[line] += pounds * discount(month);
+    yearly[Math.ceil(month / MONTHS_PER_YEAR)]![line] += pounds * discount(month);
   };
   record(0, "grant", grant);
   add(firstOnly, 0, grant);
