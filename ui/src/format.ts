@@ -37,3 +37,10 @@ export const MONTH_NAMES = [
   "Nov",
   "Dec",
 ];
+
+const percentFormat = new Intl.NumberFormat("en-GB", {
+  style: "percent",
+  maximumFractionDigits: 0,
+});
+/** A 0 to 1 share as a whole percentage: "42%". */
+export const formatPercent = (share: number): string => percentFormat.format(share);

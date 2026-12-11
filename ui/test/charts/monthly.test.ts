@@ -4,6 +4,7 @@ import { ScenarioRunner } from "@rtn/worker";
 import { describe, expect, it } from "vite-plus/test";
 import { carbonByMonth, costByMonth, energyByMonth } from "#src/charts/monthly.ts";
 import { penceToPounds } from "#src/format.ts";
+import { defaultInputs, toScenario } from "#src/inputs/inputs.ts";
 
 const TARIFFS: TariffKind[] = ["flat", "time-of-use", "dynamic"];
 const TOLERANCE_DIGITS = 6;
@@ -70,6 +71,11 @@ describe("monthly chart rows", () => {
           TOLERANCE_DIGITS,
         );
         expect(row.solarExported).toBeCloseTo(month.gridExportKWh, TOLERANCE_DIGITS);
+        // Self-sufficiency is the share of use that came from solar rather than the grid.
+        expect(row.selfSufficiency).not.toBeNull();
+        expect(row.selfSufficiency!).toBeCloseTo(row.solarSelfUsed / use, TOLERANCE_DIGITS);
+        expect(row.selfSufficiency!).toBeGreaterThanOrEqual(0);
+        expect(row.selfSufficiency!).toBeLessThanOrEqual(1);
         // Without solar, nothing is supplied from it.
         if (month.solarKWh === 0) expect(row.solarSelfUsed).toBeCloseTo(0, 4);
       });
@@ -81,5 +87,37 @@ describe("monthly chart rows", () => {
       const yearly = sum(carbonByMonth(accounts).map((row) => row.electricity));
       expect(yearly).toBeCloseTo(accounts.annual.carbonKg, TOLERANCE_DIGITS);
     }
+  });
+});
+
+describe("monthly costs for a home that still burns gas", () => {
+  const inputs = defaultInputs();
+  const result = new ScenarioRunner(() => performance.now()).run(
+    toScenario({ ...inputs, devices: { ...inputs.devices, heatPump: false } }, "gas"),
+  ).result;
+  const home = result.comparison!.system;
+  const rows = costByMonth(result.accounts, home);
+
+  it("puts gas's standing charge with the electricity's, and leaves Gas as the gas burned", () => {
+    const gas = home.gas!;
+    rows.forEach((row, month) => {
+      const gasStanding = penceToPounds(gas.monthlyStandingChargePence[month]!);
+      expect(gasStanding).toBeGreaterThan(0);
+      expect(row.standingCharge).toBeCloseTo(
+        penceToPounds(result.accounts.monthly[month]!.standingChargePence) + gasStanding,
+        TOLERANCE_DIGITS,
+      );
+      expect(row.gas).toBeCloseTo(
+        penceToPounds(gas.monthlyCostPence[month]!) - gasStanding,
+        TOLERANCE_DIGITS,
+      );
+      expect(
+        row.importCost + row.standingCharge + row.gas + row.petrol + row.exportCredit,
+      ).toBeCloseTo(row.netCost, TOLERANCE_DIGITS);
+    });
+    expect(sum(rows.map((row) => row.netCost))).toBeCloseTo(
+      penceToPounds(home.totalCostPence),
+      TOLERANCE_DIGITS,
+    );
   });
 });
