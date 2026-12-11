@@ -37,3 +37,18 @@ export const MONTH_NAMES = [
   "Nov",
   "Dec",
 ];
+
+const wholePounds = new Intl.NumberFormat("en-GB", {
+  style: "currency",
+  currency: "GBP",
+  maximumFractionDigits: 0,
+  signDisplay: "negative",
+});
+/** Prices and savings over years, to the pound: "£12,500". */
+export const formatWholePounds = (amount: number): string => wholePounds.format(amount);
+const percentFormat = new Intl.NumberFormat("en-GB", {
+  style: "percent",
+  maximumFractionDigits: 0,
+});
+/** A 0 to 1 share as a whole percentage: "42%". */
+export const formatPercent = (share: number): string => percentFormat.format(share);

@@ -4,6 +4,7 @@ export * from "./baseline/fossil.ts";
 export * from "./control/self-consumption.ts";
 export * from "./control/strategy.ts";
 export * from "./control/time-of-use.ts";
+export * from "./economics/lifetime-costs.ts";
 export * from "./shared/conditions.ts";
 export * from "./shared/time.ts";
 export * from "./shared/units.ts";

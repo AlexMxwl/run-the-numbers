@@ -2,7 +2,13 @@
  * Turn the finished runs of every setup into rows that can be sorted, and
  * pick each device set's best variant for a measure.
  */
-import type { BaselineComparison, WholeHomeTotals } from "@rtn/domain";
+import {
+  type BaselineComparison,
+  type LifetimeCostParams,
+  type LifetimeCosts,
+  type WholeHomeTotals,
+  lifetimeCosts,
+} from "@rtn/domain";
 import type { ScenarioResult } from "@rtn/worker";
 import type { Variant } from "./permutations.ts";
 
@@ -46,6 +52,18 @@ export interface RankedRow {
    * Lower when a strategy shifts imports to cleaner hours. Null with no imports.
    */
   readonly gridIntensityGPerKWh: number | null;
+  readonly gridExportKWh: number;
+  /** Solar used in the home or stored, rather than exported. */
+  readonly selfConsumedKWh: number;
+  /** Electricity the home and the EV use, whatever its source. */
+  readonly consumptionKWh: number;
+  /** Share of the electricity used that came from the home's own solar, 0 to 1. Null if none is used. */
+  readonly selfSufficiency: number | null;
+  /**
+   * Upfront cost, payback and savings over the years compared. Null until
+   * worked out from the costs, which can change without a new run: see withLifetimeCosts.
+   */
+  readonly lifetime: LifetimeCosts | null;
 }
 
 /**
@@ -55,14 +73,8 @@ export interface RankedRow {
  * and export credit included) and of the import carbon.
  */
 function evShare(result: ScenarioResult): number {
-  const { annual } = result.accounts;
-  const used =
-    annual.applianceLoadKWh +
-    annual.heatingKWh +
-    annual.hotWaterKWh +
-    annual.legionellaKWh +
-    annual.evKWh;
-  return used > 0 ? annual.evKWh / used : 0;
+  const used = consumption(result);
+  return used > 0 ? result.accounts.annual.evKWh / used : 0;
 }
 
 /** Split a whole-home total into the home and driving, given the EV's share of the electricity. */
@@ -77,6 +89,7 @@ export function toRow(variant: Variant, result: ScenarioResult): RankedRow {
   if (comparison === undefined) throw new Error(`Run ${variant.id} has no baseline comparison.`);
   const { annual } = result.accounts;
   const share = evShare(result);
+  const used = consumption(result);
   const costParts = split(comparison.system, share, "costPence");
   const carbonParts = split(comparison.system, share, "carbonKg");
   // The run's own baseline drives on petrol, so none of its electricity is for driving.
@@ -100,7 +113,40 @@ export function toRow(variant: Variant, result: ScenarioResult): RankedRow {
     },
     gridIntensityGPerKWh:
       annual.gridImportKWh > 0 ? (annual.carbonKg * 1000) / annual.gridImportKWh : null,
+    gridExportKWh: annual.gridExportKWh,
+    selfConsumedKWh: annual.selfConsumedSolarKWh,
+    consumptionKWh: used,
+    // Stored solar counts when it goes into the battery, before losses, so cap at all of it.
+    selfSufficiency: used > 0 ? Math.min(1, annual.selfConsumedSolarKWh / used) : null,
+    lifetime: null,
   };
+}
+
+/** Electricity the home and the EV use in a year, kWh. */
+function consumption(result: ScenarioResult): number {
+  const { annual } = result.accounts;
+  return (
+    annual.applianceLoadKWh +
+    annual.heatingKWh +
+    annual.hotWaterKWh +
+    annual.legionellaKWh +
+    annual.evKWh
+  );
+}
+
+/**
+ * Each row with its upfront cost, payback and savings over the years
+ * compared, from its yearly saving against the baseline. Run after
+ * againstBaseline, so every row is measured from the same starting point.
+ */
+export function withLifetimeCosts(
+  rows: readonly RankedRow[],
+  params: LifetimeCostParams,
+): RankedRow[] {
+  return rows.map((row) => ({
+    ...row,
+    lifetime: lifetimeCosts(params, row.variant.deviceSet.devices, row.savingPence),
+  }));
 }
 
 /** The baseline: today's home, with no devices, on the flat tariff. */
@@ -139,7 +185,14 @@ export type SortKey =
   | "carbonSavedKg"
   | "electricityCostPence"
   | "gridImportKWh"
-  | "gridIntensityGPerKWh";
+  | "gridIntensityGPerKWh"
+  | "gridExportKWh"
+  | "selfConsumedKWh"
+  | "consumptionKWh"
+  | "selfSufficiency"
+  | "upfrontPounds"
+  | "paybackYears"
+  | "netSavingPounds";
 
 export type SortDirection = "ascending" | "descending";
 
@@ -148,9 +201,18 @@ export interface Sort {
   readonly direction: SortDirection;
 }
 
+/** Columns where more is better, so they first sort high to low. */
+const MORE_IS_BETTER: readonly SortKey[] = [
+  "savingPence",
+  "carbonSavedKg",
+  "selfConsumedKWh",
+  "selfSufficiency",
+  "netSavingPounds",
+];
+
 /** The way a column first sorts when picked: best first, so savings go high to low. */
 export function firstDirection(key: SortKey): SortDirection {
-  return key === "savingPence" || key === "carbonSavedKg" ? "descending" : "ascending";
+  return MORE_IS_BETTER.includes(key) ? "descending" : "ascending";
 }
 
 function value(row: RankedRow, key: SortKey): number | string | null {
@@ -161,6 +223,12 @@ function value(row: RankedRow, key: SortKey): number | string | null {
       return row.variant.tariff;
     case "strategy":
       return row.variant.strategy ?? "";
+    case "upfrontPounds":
+      return row.lifetime?.upfrontPounds ?? null;
+    case "paybackYears":
+      return row.lifetime?.paybackYears ?? null;
+    case "netSavingPounds":
+      return row.lifetime?.netSavingPounds ?? null;
     default:
       return row[key];
   }

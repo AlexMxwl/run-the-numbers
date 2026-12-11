@@ -24,6 +24,11 @@ function row(variant: Variant, cost: number, carbon: number, intensity: number |
     gridImportKWh: 1,
     gridImportParts: { home: 1, transport: 0 },
     gridIntensityGPerKWh: intensity,
+    gridExportKWh: 0,
+    selfConsumedKWh: 0,
+    consumptionKWh: 1,
+    selfSufficiency: 0,
+    lifetime: null,
   } satisfies RankedRow;
 }
 

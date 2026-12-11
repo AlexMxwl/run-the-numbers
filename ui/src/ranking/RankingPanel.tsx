@@ -1,6 +1,12 @@
 import { Fragment, type ReactNode, useState } from "react";
 import { Charts } from "#src/charts/Charts.tsx";
-import { formatPence, formatWhole } from "#src/format.ts";
+import {
+  formatDecimal,
+  formatPence,
+  formatPercent,
+  formatWhole,
+  formatWholePounds,
+} from "#src/format.ts";
 import type { Inputs } from "#src/inputs/inputs.ts";
 import { STRATEGY_NAMES, TARIFF_NAMES } from "#src/inputs/names.ts";
 import { rankingKey } from "./permutations.ts";
@@ -17,6 +23,7 @@ import {
   rebaseComparison,
   sortRows,
   isBaseline,
+  withLifetimeCosts,
 } from "./ranking.ts";
 import type { Ranking } from "./use-ranking.ts";
 import { Subscripted } from "#src/Subscripted.tsx";
@@ -102,36 +109,80 @@ function SplitFigure({
 const formatCarbon = (kg: number) => `${formatWhole(kg)} kgCO2e`;
 const formatEnergy = (kWh: number) => `${formatWhole(kWh)} kWh`;
 
-const COLUMNS: readonly Column[] = [
-  {
-    key: "deviceSet",
-    label: "Setup",
-    sortable: false,
-    cell: (row) =>
-      [devicesOf(row), tariffOf(row), strategyOf(row)]
-        .filter((part) => part !== undefined)
-        .join(", "),
-    render: (row) => <Setup row={row} />,
-  },
-  {
-    key: "totalCostPence",
-    label: "Total cost per year",
-    number: true,
-    cell: (row) => formatPence(row.totalCostPence),
-    render: (row) => (
-      <SplitFigure parts={row.costParts} total={row.totalCostPence} format={formatPence} />
-    ),
-  },
-  {
-    key: "savingPence",
-    label: "Saving per year",
-    number: true,
-    cell: (row) => formatPence(row.savingPence),
-    render: (row) => (
-      <SplitFigure parts={row.savingParts} total={row.savingPence} format={formatPence} />
-    ),
-    tone: (row) => row.savingPence,
-  },
+/** The results are shown one priority at a time, each with its own columns. */
+export type Priority = "costs" | "emissions" | "self-sufficiency";
+
+const PRIORITIES: readonly { readonly value: Priority; readonly label: string }[] = [
+  { value: "costs", label: "Costs" },
+  { value: "emissions", label: "Emissions" },
+  { value: "self-sufficiency", label: "Self-sufficiency" },
+];
+
+const SETUP_COLUMN: Column = {
+  key: "deviceSet",
+  label: "Setup",
+  sortable: false,
+  cell: (row) =>
+    [devicesOf(row), tariffOf(row), strategyOf(row)]
+      .filter((part) => part !== undefined)
+      .join(", "),
+  render: (row) => <Setup row={row} />,
+};
+
+/** "7.4 years", "Immediate", or why there is none. */
+function paybackText(row: RankedRow, periodYears: number): string {
+  if (isBaseline(row) || row.lifetime === null) return "—";
+  const years = row.lifetime.paybackYears;
+  if (years === null) return row.savingPence > 0 ? `Over ${periodYears} years` : "Never";
+  if (years === 0) return "Immediate";
+  return `${formatDecimal(years)} years`;
+}
+
+function costColumns(periodYears: number): Column[] {
+  return [
+    {
+      key: "upfrontPounds",
+      label: "Upfront cost",
+      number: true,
+      cell: (row) => (row.lifetime === null ? "—" : formatWholePounds(row.lifetime.upfrontPounds)),
+    },
+    {
+      key: "totalCostPence",
+      label: "Running cost per year",
+      number: true,
+      cell: (row) => formatPence(row.totalCostPence),
+      render: (row) => (
+        <SplitFigure parts={row.costParts} total={row.totalCostPence} format={formatPence} />
+      ),
+    },
+    {
+      key: "savingPence",
+      label: "Saving per year",
+      number: true,
+      cell: (row) => formatPence(row.savingPence),
+      render: (row) => (
+        <SplitFigure parts={row.savingParts} total={row.savingPence} format={formatPence} />
+      ),
+      tone: (row) => row.savingPence,
+    },
+    {
+      key: "paybackYears",
+      label: "Payback",
+      number: true,
+      cell: (row) => paybackText(row, periodYears),
+    },
+    {
+      key: "netSavingPounds",
+      label: `Net saving over ${periodYears} years`,
+      number: true,
+      cell: (row) =>
+        row.lifetime === null ? "—" : formatWholePounds(row.lifetime.netSavingPounds),
+      tone: (row) => row.lifetime?.netSavingPounds ?? 0,
+    },
+  ];
+}
+
+const EMISSIONS_COLUMNS: readonly Column[] = [
   {
     key: "totalCarbonKg",
     label: "Carbon per year",
@@ -148,7 +199,7 @@ const COLUMNS: readonly Column[] = [
   },
   {
     key: "carbonSavedKg",
-    label: "Carbon saved",
+    label: "Carbon saved per year",
     number: true,
     cell: (row) => formatCarbon(row.carbonSavedKg),
     render: (row) => (
@@ -160,6 +211,15 @@ const COLUMNS: readonly Column[] = [
       />
     ),
     tone: (row) => row.carbonSavedKg,
+  },
+];
+
+const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
+  {
+    key: "selfSufficiency",
+    label: "Self-sufficiency",
+    number: true,
+    cell: (row) => (row.selfSufficiency === null ? "—" : formatPercent(row.selfSufficiency)),
   },
   {
     key: "gridImportKWh",
@@ -175,9 +235,62 @@ const COLUMNS: readonly Column[] = [
       />
     ),
   },
+  {
+    key: "gridExportKWh",
+    label: "Grid export",
+    number: true,
+    cell: (row) => formatEnergy(row.gridExportKWh),
+  },
+  {
+    key: "selfConsumedKWh",
+    label: "Self-consumption",
+    number: true,
+    cell: (row) => formatEnergy(row.selfConsumedKWh),
+  },
+  {
+    key: "consumptionKWh",
+    label: "Total consumption",
+    number: true,
+    cell: (row) => formatEnergy(row.consumptionKWh),
+  },
 ];
 
-const columnFor = (key: SortKey) => COLUMNS.find((column) => column.key === key)!;
+interface View {
+  /** Every column after the setup. */
+  readonly columns: readonly Column[];
+  /** On a card, the figures shown before it opens, two to a line; the rest show once it opens. */
+  readonly keyFigures: readonly SortKey[];
+  /** How the rows are sorted when the tab is picked. */
+  readonly sort: Sort;
+  /** Says what the figures mean, under the tabs. */
+  readonly note: string;
+}
+
+function viewFor(priority: Priority, periodYears: number): View {
+  switch (priority) {
+    case "costs":
+      return {
+        columns: costColumns(periodYears),
+        keyFigures: ["upfrontPounds", "savingPence", "paybackYears", "netSavingPounds"],
+        sort: { key: "netSavingPounds", direction: "descending" },
+        note: `Upfront cost is paid on day one: prices with VAT, less any grant, or an EV's deposit on finance. Payback is when the energy savings have covered that, after the boiler and petrol car the setup no longer needs. The net saving over ${periodYears} years also counts replacements, and credits the life left in each device at the end.`,
+      };
+    case "emissions":
+      return {
+        columns: EMISSIONS_COLUMNS,
+        keyFigures: ["totalCarbonKg", "carbonSavedKg"],
+        sort: { key: "totalCarbonKg", direction: "ascending" },
+        note: "Carbon from electricity, gas and petrol, for the home and for driving.",
+      };
+    case "self-sufficiency":
+      return {
+        columns: SELF_SUFFICIENCY_COLUMNS,
+        keyFigures: ["selfSufficiency", "gridImportKWh", "gridExportKWh", "selfConsumedKWh"],
+        sort: { key: "selfSufficiency", direction: "descending" },
+        note: "Electricity only. Self-consumption is solar used in the home or stored rather than exported; self-sufficiency is its share of all the electricity the home and EV use.",
+      };
+  }
+}
 
 /** The class for a cell: right-aligned if a number, green or red if a saving. */
 function cellClass(column: Column, row: RankedRow): string | undefined {
@@ -191,16 +304,8 @@ function cellClass(column: Column, row: RankedRow): string | undefined {
   );
 }
 
-/** On a card, the four figures shown before it opens, two to a line. */
-const KEY_FIGURES: readonly SortKey[] = [
-  "totalCostPence",
-  "savingPence",
-  "totalCarbonKg",
-  "carbonSavedKg",
-];
-
-/** On a card, the rest of the figures, shown once it opens. */
-const MORE_FIGURES: readonly SortKey[] = ["gridImportKWh"];
+const columnIn = (columns: readonly Column[], key: SortKey) =>
+  key === "deviceSet" ? SETUP_COLUMN : columns.find((column) => column.key === key)!;
 
 /** How each direction reads in the sort menu, which has no column headings to show it. */
 function directionLabel(column: Column, direction: SortDirection): string {
@@ -214,13 +319,14 @@ function sortLabel(column: Column): string {
 }
 
 // Only the figures: sorting cards by devices, tariff or strategy reads as no order at all.
-const SORT_CHOICES: readonly Sort[] = COLUMNS.filter((column) => column.number).flatMap(
-  (column) => {
-    const first = firstDirection(column.key);
-    const second: SortDirection = first === "ascending" ? "descending" : "ascending";
-    return [first, second].map((direction) => ({ key: column.key, direction }));
-  },
-);
+const sortChoices = (columns: readonly Column[]): Sort[] =>
+  columns
+    .filter((column) => column.number)
+    .flatMap((column) => {
+      const first = firstDirection(column.key);
+      const second: SortDirection = first === "ascending" ? "descending" : "ascending";
+      return [first, second].map((direction) => ({ key: column.key, direction }));
+    });
 
 const sortValue = (sort: Sort) => `${sort.key} ${sort.direction}`;
 
@@ -235,10 +341,21 @@ interface RankingPanelProps {
  * column. A row opens to show that setup's charts; several can be open.
  */
 export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
-  const { rows, results, rankedKey, running, done, total, error, setSteps } = ranking;
+  const { results, rankedKey, running, done, total, error, setSteps } = ranking;
+  // Costs are worked out here, from the costs as they are now, so changing a price needs no new run.
+  const rows = withLifetimeCosts(ranking.rows, inputs.costs);
+  const periodYears = Math.max(1, Math.round(inputs.costs.periodYears));
+  const [priority, setPriority] = useState<Priority>("costs");
+  const view = viewFor(priority, periodYears);
+  const columns = [SETUP_COLUMN, ...view.columns];
+  const columnFor = (key: SortKey) => columnIn(view.columns, key);
+  const moreFigures = view.columns
+    .map((column) => column.key)
+    .filter((key) => !view.keyFigures.includes(key));
+  const choices = sortChoices(view.columns);
   /** The rows open to show their charts, with when each was opened. */
   const [open, setOpen] = useState<ReadonlyMap<string, number>>(new Map());
-  const [sort, setSort] = useState<Sort>({ key: "totalCostPence", direction: "ascending" });
+  const [sort, setSort] = useState<Sort>(viewFor("costs", periodYears).sort);
   const [show, setShow] = useState<Show>("all");
   const narrow = useNarrow();
   // A new ranking closes every row.
@@ -290,6 +407,11 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
       <Charts
         accounts={result.accounts}
         home={result.comparison?.system}
+        lifetime={
+          isBaseline(row) || row.lifetime === null
+            ? undefined
+            : { costs: row.lifetime, periodYears }
+        }
         comparison={
           // The baseline against itself would only show two equal bars.
           isBaseline(row)
@@ -304,6 +426,13 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
         onDrawn={(drawnMs) => drawn(requestedAt, drawnMs)}
       />
     );
+  }
+
+  function pick(next: Priority) {
+    setPriority(next);
+    const nextView = viewFor(next, periodYears);
+    // Keep the sort if the new tab has that column; otherwise sort by what matters there.
+    if (!nextView.columns.some((column) => column.key === sort.key)) setSort(nextView.sort);
   }
 
   function sortBy(key: SortKey) {
@@ -336,6 +465,21 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
       {rows.length === 0 && !running && <p className="empty">Press Run to view results.</p>}
       {rows.length > 0 && (
         <>
+          <div className="result-tabs" role="tablist" aria-label="Priority">
+            {PRIORITIES.map((tab) => (
+              <button
+                key={tab.value}
+                type="button"
+                role="tab"
+                aria-selected={priority === tab.value}
+                className={priority === tab.value ? "on" : undefined}
+                onClick={() => pick(tab.value)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+          <p className="note full-width">{view.note}</p>
           <div className="ranking-controls">
             <label>
               Show{" "}
@@ -355,12 +499,10 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                 <select
                   value={sortValue(sort)}
                   onChange={(event) =>
-                    setSort(
-                      SORT_CHOICES.find((choice) => sortValue(choice) === event.target.value)!,
-                    )
+                    setSort(choices.find((choice) => sortValue(choice) === event.target.value)!)
                   }
                 >
-                  {SORT_CHOICES.map((choice) => {
+                  {choices.map((choice) => {
                     const column = columnFor(choice.key);
                     return (
                       <option key={sortValue(choice)} value={sortValue(choice)}>
@@ -415,11 +557,11 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                             ▶
                           </span>
                         </button>
-                        <Figures row={row} keys={KEY_FIGURES} />
+                        <Figures row={row} keys={view.keyFigures} columnFor={columnFor} />
                       </div>
                       {isOpen && (
                         <div className="card-detail" id={detailId}>
-                          <Figures row={row} keys={MORE_FIGURES} />
+                          <Figures row={row} keys={moreFigures} columnFor={columnFor} />
                           {chartsFor(row, requestedAt)}
                         </div>
                       )}
@@ -444,7 +586,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                       <th scope="col" className="number">
                         Rank
                       </th>
-                      {COLUMNS.map((column) => {
+                      {columns.map((column) => {
                         const active = sort.key === column.key;
                         if (column.sortable === false) {
                           return (
@@ -509,7 +651,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                               </button>
                             </td>
                             <td className="number">{index + 1}</td>
-                            {COLUMNS.map((column) => (
+                            {columns.map((column) => (
                               <td key={column.key} className={cellClass(column, row)}>
                                 {column.render?.(row) ?? column.cell(row)}
                               </td>
@@ -517,7 +659,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                           </tr>
                           {isOpen && results.has(row.variant.id) && (
                             <tr className="row-detail" id={detailId}>
-                              <td colSpan={COLUMNS.length + 2}>{chartsFor(row, requestedAt)}</td>
+                              <td colSpan={columns.length + 2}>{chartsFor(row, requestedAt)}</td>
                             </tr>
                           )}
                         </Fragment>
@@ -535,7 +677,15 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
 }
 
 /** A card's figures, two to a line, each under its name. */
-function Figures({ row, keys }: { readonly row: RankedRow; readonly keys: readonly SortKey[] }) {
+function Figures({
+  row,
+  keys,
+  columnFor,
+}: {
+  readonly row: RankedRow;
+  readonly keys: readonly SortKey[];
+  readonly columnFor: (key: SortKey) => Column;
+}) {
   return (
     <dl className="card-figures">
       {keys.map((key) => {

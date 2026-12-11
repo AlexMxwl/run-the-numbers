@@ -1,9 +1,21 @@
 import type { ReactNode } from "react";
+import { VAT_RATES, type LifetimeCostParams, type VatRate } from "@rtn/domain";
+import { Choice } from "./Choice.tsx";
 import { ParamFields } from "./ParamFields.tsx";
 import {
   APPLIANCE_LOAD_FIELDS,
+  BATTERY_COST_FIELDS,
   BATTERY_FIELDS,
+  BOILER_COST_FIELDS,
   BOILER_FIELDS,
+  CHARGER_COST_FIELDS,
+  EV_CASH_FIELDS,
+  EV_FINANCE_FIELDS,
+  EV_LIFETIME_FIELDS,
+  HEAT_PUMP_COST_FIELDS,
+  PERIOD_FIELDS,
+  PETROL_CAR_COST_FIELDS,
+  SOLAR_COST_FIELDS,
   BUILDING_FIELDS,
   CARBON_FIELDS,
   DYNAMIC_TARIFF_FIELDS,
@@ -52,6 +64,31 @@ function Section({
   );
 }
 
+/** A small heading over a device's costs, below its own settings. */
+function Costs({ children }: { readonly children: ReactNode }) {
+  return (
+    <>
+      <h4 className="fields-heading">Costs</h4>
+      {children}
+    </>
+  );
+}
+
+const VAT_OPTIONS: readonly { value: VatRate; label: string }[] = VAT_RATES.map((rate) => ({
+  value: rate,
+  label: `${rate * 100}%`,
+}));
+
+function VatChoice({
+  value,
+  onChange,
+}: {
+  readonly value: VatRate;
+  readonly onChange: (value: VatRate) => void;
+}) {
+  return <Choice label="VAT" options={VAT_OPTIONS} value={value} onChange={onChange} />;
+}
+
 interface InputsPanelProps {
   readonly inputs: Inputs;
   readonly onChange: (inputs: Inputs) => void;
@@ -62,6 +99,12 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
     <K extends keyof Inputs>(key: K) =>
     (value: Inputs[K]) =>
       onChange({ ...inputs, [key]: value });
+  const { costs } = inputs;
+  /** Change part of one device's costs. */
+  const setCost =
+    <K extends keyof LifetimeCostParams>(key: K) =>
+    (value: Partial<LifetimeCostParams[K]>) =>
+      set("costs")({ ...costs, [key]: { ...(costs[key] as object), ...value } });
 
   return (
     <div className="inputs">
@@ -84,6 +127,17 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
       <Section title="Solar and Battery">
         <Group title="Solar Panels and Inverter">
           <ParamFields values={inputs.solar} specs={SOLAR_FIELDS} onChange={set("solar")} />
+          <Costs>
+            <ParamFields
+              values={costs.solar}
+              specs={SOLAR_COST_FIELDS}
+              onChange={setCost("solar")}
+            />
+            <VatChoice
+              value={costs.solar.vatRate}
+              onChange={(vatRate) => setCost("solar")({ vatRate })}
+            />
+          </Costs>
         </Group>
         <Group title="Site and Panel Direction">
           <ParamFields values={inputs.site} specs={SITE_FIELDS} onChange={set("site")} />
@@ -94,6 +148,17 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
             the same cells skip two conversions, which the solar inverter counts instead.
           </p>
           <ParamFields values={inputs.battery} specs={BATTERY_FIELDS} onChange={set("battery")} />
+          <Costs>
+            <ParamFields
+              values={costs.battery}
+              specs={BATTERY_COST_FIELDS}
+              onChange={setCost("battery")}
+            />
+            <VatChoice
+              value={costs.battery.vatRate}
+              onChange={(vatRate) => setCost("battery")({ vatRate })}
+            />
+          </Costs>
         </Group>
       </Section>
 
@@ -104,6 +169,17 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
             specs={HEAT_PUMP_FIELDS}
             onChange={set("heatPump")}
           />
+          <Costs>
+            <ParamFields
+              values={costs.heatPump}
+              specs={HEAT_PUMP_COST_FIELDS}
+              onChange={setCost("heatPump")}
+            />
+            <VatChoice
+              value={costs.heatPump.vatRate}
+              onChange={(vatRate) => setCost("heatPump")({ vatRate })}
+            />
+          </Costs>
         </Group>
         <Group title="Building">
           <ParamFields
@@ -124,6 +200,28 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
       <Section title="Electric Vehicle">
         <Group title="Electric Vehicle">
           <ParamFields values={inputs.ev} specs={EV_FIELDS} onChange={set("ev")} />
+          <Costs>
+            <Choice
+              label="Bought"
+              options={[
+                { value: "cash", label: "Outright" },
+                { value: "finance", label: "On finance" },
+              ]}
+              value={costs.ev.purchase}
+              onChange={(purchase) => setCost("ev")({ purchase })}
+            />
+            {costs.ev.purchase === "cash" ? (
+              <ParamFields values={costs.ev} specs={EV_CASH_FIELDS} onChange={setCost("ev")} />
+            ) : (
+              <ParamFields values={costs.ev} specs={EV_FINANCE_FIELDS} onChange={setCost("ev")} />
+            )}
+            <ParamFields values={costs.ev} specs={EV_LIFETIME_FIELDS} onChange={setCost("ev")} />
+            <ParamFields
+              values={costs.charger}
+              specs={CHARGER_COST_FIELDS}
+              onChange={setCost("charger")}
+            />
+          </Costs>
         </Group>
       </Section>
 
@@ -145,6 +243,19 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
             onChange={set("dynamicTariff")}
           />
         </Group>
+      </Section>
+
+      <Section
+        title="Payback and Lifetime Savings"
+        note="Each setup's yearly saving is repeated over these years, against what its devices cost to buy and replace. Prices are in each device's Costs."
+      >
+        <div className="fields">
+          <ParamFields
+            values={costs}
+            specs={PERIOD_FIELDS}
+            onChange={(period) => set("costs")({ ...costs, ...period })}
+          />
+        </div>
       </Section>
 
       <Section title="Weather and Grid">
@@ -198,6 +309,14 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
               set("fossil")({ ...inputs.fossil, carbon: { ...inputs.fossil.carbon, ...gas } })
             }
           />
+          <Costs>
+            <p className="unit">Not bought by a home with a heat pump.</p>
+            <ParamFields
+              values={costs.avoided}
+              specs={BOILER_COST_FIELDS}
+              onChange={setCost("avoided")}
+            />
+          </Costs>
         </Group>
         <Group title="Internal Combustion Engine Vehicle">
           <ParamFields
@@ -219,6 +338,14 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
               set("fossil")({ ...inputs.fossil, carbon: { ...inputs.fossil.carbon, ...petrol } })
             }
           />
+          <Costs>
+            <p className="unit">Not bought by a home with an EV. Always bought outright.</p>
+            <ParamFields
+              values={costs.avoided}
+              specs={PETROL_CAR_COST_FIELDS}
+              onChange={setCost("avoided")}
+            />
+          </Costs>
         </Group>
       </Section>
     </div>
