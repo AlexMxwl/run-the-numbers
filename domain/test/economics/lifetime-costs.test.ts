@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
+  type CarCosts,
   DEFAULT_LIFETIME_COSTS,
   type LifetimeCostParams,
   lifetimeCosts,
@@ -21,6 +22,16 @@ const SIMPLE: LifetimeCostParams = {
   },
   periodYears: 20,
   energyPriceRise: 0,
+};
+
+/** A car bought outright and kept for the whole period. */
+const CASH_CAR: CarCosts = {
+  purchase: "cash",
+  pricePounds: 30_000,
+  depositPounds: 0,
+  monthlyPaymentPounds: 0,
+  termMonths: 1,
+  lifetimeYears: 20,
 };
 
 const sum = (breakdown: Record<string, number>) =>
@@ -110,7 +121,7 @@ describe("lifetime costs", () => {
         lifetimeYears: 20,
       },
       charger: { pricePounds: 0, lifetimeYears: 20 },
-      avoided: { ...SIMPLE.avoided, petrolCarPounds: 0, petrolCarLifetimeYears: 20 },
+      avoided: { ...SIMPLE.avoided, petrolCar: { ...CASH_CAR, pricePounds: 0 } },
     };
     const costs = lifetimeCosts(params, { ...NONE, ev: true }, 0);
     expect(costs.upfrontPounds).toBe(3_000);
@@ -131,13 +142,58 @@ describe("lifetime costs", () => {
         lifetimeYears: 20,
       },
       charger: { pricePounds: 0, lifetimeYears: 20 },
-      avoided: { ...SIMPLE.avoided, petrolCarPounds: 20_000, petrolCarLifetimeYears: 20 },
+      avoided: { ...SIMPLE.avoided, petrolCar: { ...CASH_CAR, pricePounds: 20_000 } },
     };
     // Ahead by £20,000 on day one for not buying a petrol car, then £500 a month behind while
     // paying £600 and saving £100. Behind by £10,000 after five years, then back to zero after
     // 100 more months of saving.
     const costs = lifetimeCosts(params, { ...NONE, ev: true }, 120_000);
     expect(costs.paybackYears).toBeCloseTo(160 / 12, 6);
+  });
+
+  it("evens out when the EV and the petrol car are financed on the same terms", () => {
+    const financed: CarCosts = {
+      purchase: "finance",
+      pricePounds: 30_000,
+      depositPounds: 3_000,
+      monthlyPaymentPounds: 600,
+      termMonths: 48,
+      lifetimeYears: 20,
+    };
+    const params: LifetimeCostParams = {
+      ...SIMPLE,
+      ev: financed,
+      charger: { pricePounds: 0, lifetimeYears: 20 },
+      avoided: { ...SIMPLE.avoided, petrolCar: financed },
+    };
+    const costs = lifetimeCosts(params, { ...NONE, ev: true }, 120_000);
+    expect(costs.breakdown.ev + costs.breakdown.petrolCar).toBe(0);
+    expect(costs.upfrontPounds).toBe(3_000);
+    expect(costs.netUpfrontPounds).toBeCloseTo(0, 6);
+    // Nothing owed at any point, and £1,200 a year saved.
+    expect(costs.paybackYears).toBe(0);
+    expect(costs.netSavingPounds).toBeCloseTo(20 * 1_200, 6);
+  });
+
+  it("credits a financed petrol car's payments as they would have been paid", () => {
+    const params: LifetimeCostParams = {
+      ...SIMPLE,
+      ev: { ...CASH_CAR, pricePounds: 0 },
+      charger: { pricePounds: 0, lifetimeYears: 20 },
+      avoided: {
+        ...SIMPLE.avoided,
+        petrolCar: {
+          ...CASH_CAR,
+          purchase: "finance",
+          depositPounds: 1_000,
+          monthlyPaymentPounds: 500,
+          termMonths: 24,
+        },
+      },
+    };
+    const costs = lifetimeCosts(params, { ...NONE, ev: true }, 0);
+    expect(costs.breakdown.petrolCar).toBe(-(1_000 + 24 * 500));
+    expect(costs.yearlyPositionPounds[1]).toBe(1_000 + 12 * 500);
   });
 
   it("is paid back at once when nothing is spent and the saving is positive", () => {

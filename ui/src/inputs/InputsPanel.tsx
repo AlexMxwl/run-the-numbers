@@ -1,5 +1,11 @@
 import type { ReactNode } from "react";
-import { VAT_RATES, type LifetimeCostParams, type VatRate } from "@rtn/domain";
+import {
+  VAT_RATES,
+  type CarCosts,
+  type CarPurchase,
+  type LifetimeCostParams,
+  type VatRate,
+} from "@rtn/domain";
 import { Choice } from "./Choice.tsx";
 import { ParamFields } from "./ParamFields.tsx";
 import {
@@ -9,12 +15,11 @@ import {
   BOILER_COST_FIELDS,
   BOILER_FIELDS,
   CHARGER_COST_FIELDS,
-  EV_CASH_FIELDS,
-  EV_FINANCE_FIELDS,
-  EV_LIFETIME_FIELDS,
+  CAR_CASH_FIELDS,
+  CAR_FINANCE_FIELDS,
+  CAR_LIFETIME_FIELDS,
   HEAT_PUMP_COST_FIELDS,
   PERIOD_FIELDS,
-  PETROL_CAR_COST_FIELDS,
   SOLAR_COST_FIELDS,
   BUILDING_FIELDS,
   CARBON_FIELDS,
@@ -87,6 +92,37 @@ function VatChoice({
   readonly onChange: (value: VatRate) => void;
 }) {
   return <Choice label="VAT" options={VAT_OPTIONS} value={value} onChange={onChange} />;
+}
+
+const PURCHASE_OPTIONS: readonly { value: CarPurchase; label: string }[] = [
+  { value: "cash", label: "Outright" },
+  { value: "finance", label: "On finance" },
+];
+
+/** A car bought outright (its price) or on finance (deposit, payments, term), and how long it is kept. */
+function CarCostFields({
+  car,
+  onChange,
+}: {
+  readonly car: CarCosts;
+  readonly onChange: (car: Partial<CarCosts>) => void;
+}) {
+  return (
+    <>
+      <Choice
+        label="Bought"
+        options={PURCHASE_OPTIONS}
+        value={car.purchase}
+        onChange={(purchase) => onChange({ purchase })}
+      />
+      {car.purchase === "cash" ? (
+        <ParamFields values={car} specs={CAR_CASH_FIELDS} onChange={onChange} />
+      ) : (
+        <ParamFields values={car} specs={CAR_FINANCE_FIELDS} onChange={onChange} />
+      )}
+      <ParamFields values={car} specs={CAR_LIFETIME_FIELDS} onChange={onChange} />
+    </>
+  );
 }
 
 interface InputsPanelProps {
@@ -201,21 +237,7 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
         <Group title="Electric Vehicle">
           <ParamFields values={inputs.ev} specs={EV_FIELDS} onChange={set("ev")} />
           <Costs>
-            <Choice
-              label="Bought"
-              options={[
-                { value: "cash", label: "Outright" },
-                { value: "finance", label: "On finance" },
-              ]}
-              value={costs.ev.purchase}
-              onChange={(purchase) => setCost("ev")({ purchase })}
-            />
-            {costs.ev.purchase === "cash" ? (
-              <ParamFields values={costs.ev} specs={EV_CASH_FIELDS} onChange={setCost("ev")} />
-            ) : (
-              <ParamFields values={costs.ev} specs={EV_FINANCE_FIELDS} onChange={setCost("ev")} />
-            )}
-            <ParamFields values={costs.ev} specs={EV_LIFETIME_FIELDS} onChange={setCost("ev")} />
+            <CarCostFields car={costs.ev} onChange={setCost("ev")} />
             <ParamFields
               values={costs.charger}
               specs={CHARGER_COST_FIELDS}
@@ -339,11 +361,12 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
             }
           />
           <Costs>
-            <p className="unit">Not bought by a home with an EV. Always bought outright.</p>
-            <ParamFields
-              values={costs.avoided}
-              specs={PETROL_CAR_COST_FIELDS}
-              onChange={setCost("avoided")}
+            <p className="unit">A comparable car. Not bought by a home with an EV.</p>
+            <CarCostFields
+              car={costs.avoided.petrolCar}
+              onChange={(petrolCar) =>
+                setCost("avoided")({ petrolCar: { ...costs.avoided.petrolCar, ...petrolCar } })
+              }
             />
           </Costs>
         </Group>

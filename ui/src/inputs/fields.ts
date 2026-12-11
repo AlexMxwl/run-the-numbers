@@ -17,7 +17,7 @@ import type {
   AvoidedCosts,
   BatteryCosts,
   ChargerCosts,
-  ElectricVehicleCosts,
+  CarCosts,
   HeatPumpCosts,
   LifetimeCostParams,
   SolarCosts,
@@ -283,19 +283,20 @@ export const CHARGER_COST_FIELDS: FieldSpecs<ChargerCosts> = {
   lifetimeYears: years("Charger lifetime"),
 };
 
-export const EV_CASH_FIELDS: FieldSpecs<Pick<ElectricVehicleCosts, "pricePounds">> = {
+/* A car, electric or petrol, bought outright or on finance. */
+export const CAR_CASH_FIELDS: FieldSpecs<Pick<CarCosts, "pricePounds">> = {
   pricePounds: pounds("Price, VAT included", 500_000),
 };
 
-export const EV_FINANCE_FIELDS: FieldSpecs<
-  Pick<ElectricVehicleCosts, "depositPounds" | "monthlyPaymentPounds" | "termMonths">
+export const CAR_FINANCE_FIELDS: FieldSpecs<
+  Pick<CarCosts, "depositPounds" | "monthlyPaymentPounds" | "termMonths">
 > = {
   depositPounds: pounds("Deposit", 500_000),
   monthlyPaymentPounds: pounds("Monthly payment", 20_000),
   termMonths: numeric("Term", "months", 1, 120),
 };
 
-export const EV_LIFETIME_FIELDS: FieldSpecs<Pick<ElectricVehicleCosts, "lifetimeYears">> = {
+export const CAR_LIFETIME_FIELDS: FieldSpecs<Pick<CarCosts, "lifetimeYears">> = {
   lifetimeYears: years("Years kept before buying the next"),
 };
 
@@ -304,13 +305,6 @@ export const BOILER_COST_FIELDS: FieldSpecs<
 > = {
   boilerPounds: pounds("Replacement boiler, fitted", 50_000),
   boilerLifetimeYears: years("Boiler lifetime"),
-};
-
-export const PETROL_CAR_COST_FIELDS: FieldSpecs<
-  Pick<AvoidedCosts, "petrolCarPounds" | "petrolCarLifetimeYears">
-> = {
-  petrolCarPounds: pounds("Price of a comparable car, VAT included", 500_000),
-  petrolCarLifetimeYears: years("Years kept before buying the next"),
 };
 
 export const PERIOD_FIELDS: FieldSpecs<

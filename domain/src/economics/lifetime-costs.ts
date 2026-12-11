@@ -60,7 +60,8 @@ export interface ChargerCosts {
 
 export type CarPurchase = "cash" | "finance";
 
-export interface ElectricVehicleCosts {
+/** A car bought outright or on finance, and replaced the same way when it is due. */
+export interface CarCosts {
   readonly purchase: CarPurchase;
   /** The price paid in cash, VAT included. */
   readonly pricePounds: number;
@@ -73,6 +74,8 @@ export interface ElectricVehicleCosts {
   readonly lifetimeYears: number;
 }
 
+export type ElectricVehicleCosts = CarCosts;
+
 /**
  * What today's home would otherwise spend: its gas boiler wears out and its
  * petrol car is replaced. A setup with a heat pump no longer buys boilers,
@@ -82,9 +85,8 @@ export interface AvoidedCosts {
   /** A new gas boiler, fitted, VAT included. */
   readonly boilerPounds: number;
   readonly boilerLifetimeYears: number;
-  /** A comparable petrol car, bought in cash, VAT included. */
-  readonly petrolCarPounds: number;
-  readonly petrolCarLifetimeYears: number;
+  /** A comparable petrol car, VAT included, bought outright or on finance. */
+  readonly petrolCar: CarCosts;
 }
 
 export interface LifetimeCostParams {
@@ -148,8 +150,14 @@ export const DEFAULT_LIFETIME_COSTS: LifetimeCostParams = {
   avoided: {
     boilerPounds: 3_000,
     boilerLifetimeYears: 15,
-    petrolCarPounds: 35_000,
-    petrolCarLifetimeYears: 12,
+    petrolCar: {
+      purchase: "cash",
+      pricePounds: 35_000,
+      depositPounds: 3_500,
+      monthlyPaymentPounds: 770,
+      termMonths: 48,
+      lifetimeYears: 12,
+    },
   },
   periodYears: 20,
   energyPriceRise: 0,
@@ -240,13 +248,14 @@ function inverterReplacements(solar: SolarCosts, periodMonths: number): Purchase
   );
 }
 
-function evPayments(ev: ElectricVehicleCosts): Purchase["payments"] {
-  if (ev.purchase === "cash") return [{ afterMonths: 0, pounds: ev.pricePounds }];
+/** What a car costs, when: all at once, or a deposit then monthly payments. Negated for one not bought. */
+function carPayments(car: CarCosts, sign = 1): Purchase["payments"] {
+  if (car.purchase === "cash") return [{ afterMonths: 0, pounds: sign * car.pricePounds }];
   return [
-    { afterMonths: 0, pounds: ev.depositPounds },
-    ...Array.from({ length: Math.round(ev.termMonths) }, (_, index) => ({
+    { afterMonths: 0, pounds: sign * car.depositPounds },
+    ...Array.from({ length: Math.round(car.termMonths) }, (_, index) => ({
       afterMonths: index + 1,
-      pounds: ev.monthlyPaymentPounds,
+      pounds: sign * car.monthlyPaymentPounds,
     })),
   ];
 }
@@ -294,13 +303,13 @@ function purchasesFor(
   }
   if (devices.ev) {
     purchases.push(
-      ...repeated("ev", ev.lifetimeYears, periodMonths, evPayments(ev)),
+      ...repeated("ev", ev.lifetimeYears, periodMonths, carPayments(ev)),
       ...repeated("charger", charger.lifetimeYears, periodMonths, once(charger.pricePounds)),
       ...repeated(
         "petrolCar",
-        avoided.petrolCarLifetimeYears,
+        avoided.petrolCar.lifetimeYears,
         periodMonths,
-        once(-avoided.petrolCarPounds),
+        carPayments(avoided.petrolCar, -1),
       ),
     );
   }
