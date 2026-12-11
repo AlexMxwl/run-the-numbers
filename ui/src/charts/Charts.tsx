@@ -5,7 +5,7 @@ import { CarbonChart } from "./CarbonChart.tsx";
 import { ComparisonChart } from "./ComparisonChart.tsx";
 import { CostChart } from "./CostChart.tsx";
 import { EnergyChart } from "./EnergyChart.tsx";
-import { LifetimeChart } from "./LifetimeChart.tsx";
+import { PaybackChart } from "./PaybackChart.tsx";
 
 /** Which charts to show: the ones that go with the results tab that is open. */
 export type ChartSet = "costs" | "emissions" | "self-sufficiency";
@@ -73,7 +73,7 @@ export function Charts({
             <CostChart accounts={accounts} home={home} />
             {comparison !== undefined && <ComparisonChart comparison={comparison} measure="cost" />}
             {lifetime !== undefined && (
-              <LifetimeChart lifetime={lifetime.costs} periodYears={lifetime.periodYears} />
+              <PaybackChart lifetime={lifetime.costs} periodYears={lifetime.periodYears} />
             )}
           </>
         )}

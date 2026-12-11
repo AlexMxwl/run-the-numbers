@@ -44,6 +44,14 @@ describe("lifetime costs", () => {
     expect(costs.paybackYears).toBeCloseTo(10, 6);
   });
 
+  it("puts day one's purchases in year 0 and the saving in the years after", () => {
+    const costs = lifetimeCosts(SIMPLE, SOLAR, 50_000);
+    expect(costs.yearlyBreakdown[0]!.solar).toBe(5_000);
+    expect(costs.yearlyBreakdown[0]!.energy).toBe(0);
+    expect(costs.yearlyBreakdown[1]!.energy).toBeCloseTo(-500, 6);
+    expect(costs.yearlyBreakdown[20]!.leftOver).toBeCloseTo(-1_000, 6);
+  });
+
   it("credits the life left in the panels at the end of the period", () => {
     const costs = lifetimeCosts(SIMPLE, SOLAR, 50_000);
     // 5 of 25 years left: a fifth of £5,000.
@@ -57,6 +65,12 @@ describe("lifetime costs", () => {
       expect(-sum(costs.breakdown)).toBeCloseTo(costs.netSavingPounds, 6);
       expect(costs.yearlyPositionPounds).toHaveLength(DEFAULT_LIFETIME_COSTS.periodYears + 1);
       expect(costs.yearlyPositionPounds.at(-1)).toBeCloseTo(costs.netSavingPounds, 6);
+      // Each year's lines move the running total by exactly that year's change.
+      expect(costs.yearlyBreakdown).toHaveLength(costs.yearlyPositionPounds.length);
+      costs.yearlyBreakdown.forEach((year, index) => {
+        const before = index === 0 ? 0 : costs.yearlyPositionPounds[index - 1]!;
+        expect(before - sum(year)).toBeCloseTo(costs.yearlyPositionPounds[index]!, 6);
+      });
     }
   });
 

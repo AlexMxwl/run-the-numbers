@@ -195,6 +195,11 @@ export interface LifetimeCosts {
   /** Everything saved less everything spent over the period, replacements and left-over life included. */
   readonly netSavingPounds: number;
   readonly breakdown: CostBreakdown;
+  /**
+   * The same, for day one and then each year of the period: periodYears + 1
+   * entries. They add up to the breakdown.
+   */
+  readonly yearlyBreakdown: readonly CostBreakdown[];
   /** The running total of savings less spending at the end of each year, year 0 first: periodYears + 1 entries. */
   readonly yearlyPositionPounds: readonly number[];
 }
@@ -353,9 +358,16 @@ export function lifetimeCosts(
     flows[month] = flows[month]! + pounds;
   };
   const breakdown = emptyBreakdown();
-  add(all, 0, grant);
+  // Day one, then each year: the money that went out or came in during it.
+  const yearly = Array.from({ length: periodYears + 1 }, emptyBreakdown);
+  /** Money out (+) or in (−) at the end of a month, on one line of the breakdown. */
+  const record = (month: number, line: CostLine, pounds: number) => {
+    add(all, month, pounds);
+    breakdown[line] += pounds;
+    yearly[Math.ceil(month / MONTHS_PER_YEAR)]![line] += pounds;
+  };
+  record(0, "grant", grant);
   add(firstOnly, 0, grant);
-  breakdown.grant = grant;
 
   for (const purchase of purchases) {
     let total = 0;
@@ -363,16 +375,13 @@ export function lifetimeCosts(
       total += pounds;
       // Payments beyond the period are still owed: they land on its last month.
       const month = Math.min(periodMonths, purchase.month + afterMonths);
-      add(all, month, pounds);
+      record(month, purchase.line, pounds);
       if (purchase.first) add(firstOnly, month, pounds);
     }
-    breakdown[purchase.line] += total;
     // Life left at the end of the period is worth its share of what was paid.
     const leftMonths = purchase.month + purchase.lifetimeMonths - periodMonths;
     if (leftMonths > 0) {
-      const credit = (total * leftMonths) / purchase.lifetimeMonths;
-      add(all, periodMonths, -credit);
-      breakdown.leftOver -= credit;
+      record(periodMonths, "leftOver", -(total * leftMonths) / purchase.lifetimeMonths);
     }
   }
 
@@ -381,9 +390,8 @@ export function lifetimeCosts(
   for (let month = 1; month <= periodMonths; month++) {
     const year = Math.floor((month - 1) / MONTHS_PER_YEAR);
     const saved = (yearlySavingPounds * (1 + params.energyPriceRise) ** year) / MONTHS_PER_YEAR;
-    add(all, month, -saved);
+    record(month, "energy", -saved);
     add(firstOnly, month, -saved);
-    breakdown.energy -= saved;
   }
 
   const position = (flows: readonly number[]) => {
@@ -412,6 +420,7 @@ export function lifetimeCosts(
     paybackYears: paybackYears(firstPosition),
     netSavingPounds: allPosition[periodMonths]!,
     breakdown,
+    yearlyBreakdown: yearly,
     yearlyPositionPounds: allPosition.filter((_, month) => month % MONTHS_PER_YEAR === 0),
   };
 }
