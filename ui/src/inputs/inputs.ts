@@ -26,6 +26,7 @@ import {
   DEFAULT_FOSSIL,
   DEFAULT_GRID_CONNECTION,
   DEFAULT_HEATING,
+  DEFAULT_LIFETIME_COSTS,
   DEFAULT_SOLAR,
   type ApplianceLoadParams,
   type BatteryCoupling,
@@ -38,6 +39,7 @@ import {
   type HeatPumpParams,
   type HotWaterParams,
   type HouseholdConfig,
+  type LifetimeCostParams,
   type SolarParams,
 } from "@rtn/domain";
 import type { Scenario, StrategyName } from "@rtn/worker";
@@ -79,6 +81,12 @@ export interface Inputs {
   readonly fossil: FossilParams;
   /** Same seed, same year of weather and carbon. */
   readonly seed: number;
+  /**
+   * What each device costs to buy and keep, and the period setups are
+   * compared over. Worked out from each run's yearly saving, so changing
+   * these needs no new runs.
+   */
+  readonly costs: LifetimeCostParams;
 }
 
 /** The default household, offered every device, on the default synthetic year. */
@@ -105,6 +113,7 @@ export function defaultInputs(): Inputs {
     strategy: "self-consumption",
     fossil: DEFAULT_FOSSIL,
     seed: DEFAULT_SEED,
+    costs: DEFAULT_LIFETIME_COSTS,
   };
 }
 

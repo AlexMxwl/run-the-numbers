@@ -31,6 +31,7 @@ function row(variant: Variant, cost: number, carbon: number, intensity: number |
     consumptionKWh: 1,
     consumptionParts: { home: 1, transport: 0 },
     selfSufficiency: 0,
+    lifetime: null,
   } satisfies RankedRow;
 }
 

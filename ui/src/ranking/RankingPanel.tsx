@@ -1,6 +1,12 @@
 import { Fragment, type ReactNode, createContext, use, useState } from "react";
 import { type ChartSet, Charts } from "#src/charts/Charts.tsx";
-import { formatPence, formatPercent, formatWhole } from "#src/format.ts";
+import {
+  formatDecimal,
+  formatPence,
+  formatPercent,
+  formatWhole,
+  formatWholePounds,
+} from "#src/format.ts";
 import type { Inputs } from "#src/inputs/inputs.ts";
 import { STRATEGY_NAMES, TARIFF_NAMES } from "#src/inputs/names.ts";
 import { rankingKey } from "./permutations.ts";
@@ -17,6 +23,7 @@ import {
   rebaseComparison,
   sortRows,
   isBaseline,
+  withLifetimeCosts,
 } from "./ranking.ts";
 import type { Ranking } from "./use-ranking.ts";
 import { Subscripted } from "#src/Subscripted.tsx";
@@ -145,27 +152,58 @@ const SETUP_COLUMN: Column = {
   render: (row) => <Setup row={row} />,
 };
 
-const COST_COLUMNS: readonly Column[] = [
-  {
-    key: "totalCostPence",
-    label: "Running cost per year",
-    number: true,
-    cell: (row) => formatPence(row.totalCostPence),
-    render: (row) => (
-      <SplitFigure parts={row.costParts} total={row.totalCostPence} format={formatPence} />
-    ),
-  },
-  {
-    key: "savingPence",
-    label: "Saving per year",
-    number: true,
-    cell: (row) => formatPence(row.savingPence),
-    render: (row) => (
-      <SplitFigure parts={row.savingParts} total={row.savingPence} format={formatPence} />
-    ),
-    tone: (row) => row.savingPence,
-  },
-];
+/** "7.4 years", "Immediate", or why there is none. */
+function paybackText(row: RankedRow, periodYears: number): string {
+  if (isBaseline(row) || row.lifetime === null) return "—";
+  const years = row.lifetime.paybackYears;
+  if (years === null) return row.savingPence > 0 ? `Over ${periodYears} years` : "Never";
+  if (years === 0) return "Immediate";
+  return `${formatDecimal(years)} years`;
+}
+
+function costColumns(periodYears: number): Column[] {
+  return [
+    {
+      key: "upfrontPounds",
+      label: "Upfront cost",
+      number: true,
+      cell: (row) => (row.lifetime === null ? "—" : formatWholePounds(row.lifetime.upfrontPounds)),
+    },
+    {
+      key: "totalCostPence",
+      label: "Running cost per year",
+      number: true,
+      cell: (row) => formatPence(row.totalCostPence),
+      render: (row) => (
+        <SplitFigure parts={row.costParts} total={row.totalCostPence} format={formatPence} />
+      ),
+    },
+    {
+      key: "savingPence",
+      label: "Saving per year",
+      number: true,
+      cell: (row) => formatPence(row.savingPence),
+      render: (row) => (
+        <SplitFigure parts={row.savingParts} total={row.savingPence} format={formatPence} />
+      ),
+      tone: (row) => row.savingPence,
+    },
+    {
+      key: "paybackYears",
+      label: "Payback",
+      number: true,
+      cell: (row) => paybackText(row, periodYears),
+    },
+    {
+      key: "netSavingPounds",
+      label: `Net saving over ${periodYears} years`,
+      number: true,
+      cell: (row) =>
+        row.lifetime === null ? "—" : formatWholePounds(row.lifetime.netSavingPounds),
+      tone: (row) => row.lifetime?.netSavingPounds ?? 0,
+    },
+  ];
+}
 
 const EMISSIONS_COLUMNS: readonly Column[] = [
   {
@@ -275,16 +313,16 @@ interface View {
   readonly note: string;
 }
 
-function viewFor(priority: Priority, transportShown: boolean): View {
+function viewFor(priority: Priority, periodYears: number, transportShown: boolean): View {
   switch (priority) {
     case "costs":
       return {
-        columns: COST_COLUMNS,
-        keyFigures: ["totalCostPence", "savingPence"],
-        sort: { key: "totalCostPence", direction: "ascending" },
+        columns: costColumns(periodYears),
+        keyFigures: ["upfrontPounds", "savingPence", "paybackYears", "netSavingPounds"],
+        sort: { key: "netSavingPounds", direction: "descending" },
         note: transportShown
-          ? "A year's bills for electricity, gas and petrol, for the home and for driving. The saving is against today's home: a gas boiler and a petrol car on the flat tariff."
-          : "A year's bills for electricity and gas. The saving is against today's home: a gas boiler on the flat tariff. Driving is left out, as no EV is being considered.",
+          ? `Upfront cost is paid on day one: prices with VAT, less any grant, or an EV's deposit on finance. Payback is when the energy savings have covered that, after the boiler and petrol car the setup no longer needs. The net saving over ${periodYears} years also counts replacements, and credits the life left in each device at the end.`
+          : `Upfront cost is paid on day one: prices with VAT, less any grant. Payback is when the energy savings have covered that, after any boiler the setup no longer needs. The net saving over ${periodYears} years also counts replacements, and credits the life left in each device at the end.`,
       };
     case "emissions":
       return {
@@ -357,11 +395,13 @@ interface RankingPanelProps {
  */
 export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   const { results, rankedKey, running, done, total, error, setSteps } = ranking;
-  const { rows } = ranking;
+  // Costs are worked out here, from the costs as they are now, so changing a price needs no new run.
+  const rows = withLifetimeCosts(ranking.rows, inputs.costs);
+  const periodYears = Math.max(1, Math.round(inputs.costs.periodYears));
   const [priority, setPriority] = useState<Priority>("costs");
   // Device sets with an EV are only run when it is on offer; without one, driving is left out.
   const transportShown = rows.some((row) => row.variant.deviceSet.devices.ev);
-  const view = viewFor(priority, transportShown);
+  const view = viewFor(priority, periodYears, transportShown);
   const columns = [SETUP_COLUMN, ...view.columns];
   const columnFor = (key: SortKey) => columnIn(view.columns, key);
   const moreFigures = view.columns
@@ -370,7 +410,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   const choices = sortChoices(view.columns);
   /** The rows open to show their charts, with when each was opened. */
   const [open, setOpen] = useState<ReadonlyMap<string, number>>(new Map());
-  const [sort, setSort] = useState<Sort>(viewFor("costs", true).sort);
+  const [sort, setSort] = useState<Sort>(viewFor("costs", periodYears, true).sort);
   const [show, setShow] = useState<Show>("all");
   const narrow = useNarrow();
   // A new ranking closes every row.
@@ -433,6 +473,11 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
         show={priority}
         accounts={result.accounts}
         home={result.comparison?.system}
+        lifetime={
+          isBaseline(row) || row.lifetime === null
+            ? undefined
+            : { costs: row.lifetime, periodYears }
+        }
         comparison={
           // The baseline against itself would only show two equal bars.
           isBaseline(row)
@@ -451,7 +496,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
 
   function pick(next: Priority) {
     setPriority(next);
-    const nextView = viewFor(next, transportShown);
+    const nextView = viewFor(next, periodYears, transportShown);
     // Keep the sort if the new tab has that column; otherwise sort by what matters there.
     if (!nextView.columns.some((column) => column.key === sort.key)) setSort(nextView.sort);
   }

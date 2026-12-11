@@ -92,6 +92,143 @@ h2 {
   justify-self: start;
 }
 
+/* A row of radio buttons: the label on its own line, the options under it. */
+.field-choice {
+  display: grid;
+  grid-template-columns: 1fr;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field-choice legend {
+  color: var(--text-secondary);
+  padding: 0;
+  margin-bottom: 4px;
+}
+
+.field-choice .segmented {
+  justify-self: start;
+}
+
+/* Costs sit under the device's own settings, below a small heading. */
+.fields-heading {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.unit {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+input[type="number"],
+select {
+  font: inherit;
+  width: 100%;
+  min-width: 0;
+}
+
+.choices select,
+.choices input {
+  width: 12em;
+}
+
+input:invalid {
+  outline: 2px solid var(--problem);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+button {
+  font: inherit;
+  padding: 6px 16px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+button[type="submit"],
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.problem {
+  color: var(--problem);
+}
+
+.empty,
+.timings {
+  color: var(--text-secondary);
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+thead th {
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.number {
+  text-align: right;
+}
+
+.results tbody tr {
+  cursor: pointer;
+}
+
+.results tbody tr:hover {
+  background: var(--chart-hover);
+}
+
+.results tr.selected {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.charts {
+  display: grid;
+  gap: 24px;
+}
+
+.chart {
+  margin: 0;
+}
+
+.chart h3 {
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+
 /* Show as a table: set apart from the legend above, and plain to see as a control. */
 .chart details {
   margin-top: 12px;
@@ -198,6 +335,38 @@ h2 {
 
 .ranking h2 {
   margin-top: 0;
+}
+
+/* The payback chart's tooltip: the year's outgoings and savings, line by line. */
+.payback-tooltip {
+  background: var(--surface);
+  border: 1px solid var(--chart-border);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 13px;
+  min-width: 220px;
+}
+
+.payback-tooltip-title {
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+
+.payback-tooltip dl {
+  margin: 0;
+}
+
+.payback-tooltip-heading {
+  color: var(--text-secondary);
+  margin-top: 6px;
+}
+
+.payback-tooltip dd {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 /* The baseline below a folded top ten: a dashed line says rows are hidden between. */
