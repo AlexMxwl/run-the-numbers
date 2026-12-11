@@ -2,7 +2,7 @@
  * Shape a run's monthly totals into the rows each chart draws: one row per
  * month, money in pounds, energy in kWh, carbon in kgCO2e.
  */
-import { type Accounts, type WholeHomeTotals, selfSuppliedKWh } from "@rtn/domain";
+import { type Accounts, type WholeHomeTotals, consumptionKWh, selfSuppliedKWh } from "@rtn/domain";
 import { MONTH_NAMES, penceToPounds } from "#src/format.ts";
 
 export interface CostRow {
@@ -27,6 +27,8 @@ export interface EnergyRow {
   /** Solar used in the home or stored in the battery. */
   readonly solarSelfUsed: number;
   readonly solarExported: number;
+  /** The share of the month's use not met by grid imports, 0 to 1; null if nothing was used. */
+  readonly selfSufficiency: number | null;
 }
 
 /** A month's carbon by fuel, kgCO2e: grid electricity, and gas and petrol where the home still burns them. */
@@ -60,16 +62,21 @@ export function costByMonth(accounts: Accounts, home?: WholeHomeTotals): CostRow
 }
 
 export function energyByMonth(accounts: Accounts): EnergyRow[] {
-  return accounts.monthly.map((totals, monthIndex) => ({
-    month: MONTH_NAMES[monthIndex]!,
-    applianceLoad: totals.applianceLoadKWh,
-    heating: totals.heatingKWh,
-    hotWater: totals.hotWaterKWh + totals.legionellaKWh,
-    ev: totals.evKWh,
-    // From imports, so solar stored in a DC battery counts too.
-    solarSelfUsed: selfSuppliedKWh(totals),
-    solarExported: totals.gridExportKWh,
-  }));
+  return accounts.monthly.map((totals, monthIndex) => {
+    const used = consumptionKWh(totals);
+    return {
+      month: MONTH_NAMES[monthIndex]!,
+      applianceLoad: totals.applianceLoadKWh,
+      heating: totals.heatingKWh,
+      hotWater: totals.hotWaterKWh + totals.legionellaKWh,
+      ev: totals.evKWh,
+      // From imports, so solar stored in a DC battery counts too.
+      solarSelfUsed: selfSuppliedKWh(totals),
+      solarExported: totals.gridExportKWh,
+      // Measured as in the ranking, so the months sit beside the year's score.
+      selfSufficiency: used > 0 ? selfSuppliedKWh(totals) / used : null,
+    };
+  });
 }
 
 /**

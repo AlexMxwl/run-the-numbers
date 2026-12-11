@@ -71,6 +71,11 @@ describe("monthly chart rows", () => {
           TOLERANCE_DIGITS,
         );
         expect(row.solarExported).toBeCloseTo(month.gridExportKWh, TOLERANCE_DIGITS);
+        // Self-sufficiency is the share of use that came from solar rather than the grid.
+        expect(row.selfSufficiency).not.toBeNull();
+        expect(row.selfSufficiency!).toBeCloseTo(row.solarSelfUsed / use, TOLERANCE_DIGITS);
+        expect(row.selfSufficiency!).toBeGreaterThanOrEqual(0);
+        expect(row.selfSufficiency!).toBeLessThanOrEqual(1);
         // Without solar, nothing is supplied from it.
         if (month.solarKWh === 0) expect(row.solarSelfUsed).toBeCloseTo(0, 4);
       });
