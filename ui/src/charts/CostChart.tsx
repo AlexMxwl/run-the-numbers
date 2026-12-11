@@ -38,7 +38,7 @@ const gas: Series<CostRow> = { key: "gas", label: "Gas", colour: "var(--series-2
 const petrol: Series<CostRow> = { key: "petrol", label: "Petrol", colour: "var(--series-3)" };
 const exportCredit: Series<CostRow> = {
   key: "exportCredit",
-  label: "Export credit",
+  label: "Electricity export",
   colour: "var(--series-6)",
 };
 const netCost: Series<CostRow> = {
@@ -57,8 +57,9 @@ interface CostChartProps {
 export function CostChart({ accounts, home }: CostChartProps) {
   const rows = costByMonth(accounts, home);
   const present = (series: Series<CostRow>) => rows.some((row) => row[series.key] !== 0);
+  // Bottom up: standing charges, then electricity import on top of them.
   // Gas and petrol only where the home still uses them; the electricity bill always.
-  const paid = [importCost, standingCharge, gas, petrol].filter(
+  const paid = [standingCharge, importCost, gas, petrol].filter(
     (series) => series === importCost || series === standingCharge || present(series),
   );
   const credited = present(exportCredit);

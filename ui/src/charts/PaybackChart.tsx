@@ -11,7 +11,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { formatDecimal, formatWholePounds } from "#src/format.ts";
+import { formatWholePounds } from "#src/format.ts";
 import { ChartFrame, type Series } from "./ChartFrame.tsx";
 import {
   AXIS_PROPS,
@@ -150,23 +150,7 @@ interface PaybackChartProps {
  */
 export function PaybackChart({ lifetime, periodYears }: PaybackChartProps) {
   const rows = paybackRows(lifetime);
-  const years = lifetime.paybackYears;
-  const payback =
-    years === null
-      ? `not paid back within ${periodYears} years`
-      : years === 0
-        ? "paid back at once"
-        : `paid back in ${formatDecimal(years)} years`;
-  const net = lifetime.netSavingPounds;
-  const title = (
-    <>
-      Payback over {periodYears} years
-      <span className="chart-subtitle">
-        {payback.charAt(0).toUpperCase() + payback.slice(1)}, net {net >= 0 ? "saving" : "loss"} of{" "}
-        {formatWholePounds(Math.abs(net))}
-      </span>
-    </>
-  );
+  const title = `Payback over ${periodYears} years`;
   return (
     <ChartFrame
       title={title}
