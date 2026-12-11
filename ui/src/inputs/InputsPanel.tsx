@@ -269,7 +269,7 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
 
       <Section
         title="Payback and Lifetime Savings"
-        note="Each setup's yearly saving is repeated over these years, against what its devices cost to buy and replace. Prices are in each device's Costs."
+        note="Each setup's yearly saving is repeated over these years, against what its devices cost to buy and replace. Prices are in each device's Costs. Everything is in today's money: later years are discounted at the discount rate, so a pound saved in year 20 counts for less than one spent today. Set it to 0% to count every pound the same."
       >
         <div className="fields">
           <ParamFields
