@@ -119,20 +119,6 @@ Each array is called a channel. Table 5 lists them all. Energy channels are tota
 | States | `hotWaterStoredKWh` | Heat stored in the hot water tank, above mains water temperature | kWh | State |
 | States | `indoorTemperatureC` | Indoor air temperature | °C | State |
 
-### Payback and Lifetime Savings
-
-The simulation covers one year. To show what a setup is worth over the life of its devices, that year's saving against the baseline (a gas boiler and petrol car on the flat tariff) is repeated over a comparison period, 20 years by default, and set against what the devices cost. This is worked out from the results, so changing a price needs no new run.
-
-- **Upfront cost** is what is paid on day one: each device's installed price with the chosen VAT rate (0%, 5% or 20%), less the heat pump grant when it applies. An EV bought on finance counts its deposit; its monthly payments follow over the term.
-- **Costs avoided.** A home with a heat pump no longer buys gas boilers, and one with an EV no longer buys petrol cars. Both are credited when they would have been bought: on day one, and again each time one would have worn out. The petrol car can be bought outright or on finance, like the EV, so the two can be compared on the same terms.
-- **Replacements.** A device that wears out within the period is bought again at today's price, without the grant. A heat pump has its own, lower replacement price, since only the unit changes: the pipework, radiators, cylinder and design are already done. The solar inverter is replaced between panel replacements. Whatever life is left in any device at the end of the period is credited back, in proportion to its price.
-- **Payback** is when the running total of savings less spending on the first purchases climbs back to zero for the last time, to the month. Later replacements are left out, as they are paid for from savings already made. "Never" means the setup does not save; "Over N years" means the period ends first.
-- **Net saving** over the period counts everything: savings, purchases, replacements, finance payments and the life left at the end.
-
-For simplicity in this first version, money is not discounted (a pound in year 20 counts the same as one today), the yearly saving rises only by an optional energy price rise, and panels and batteries do not degrade.
-
-**Self-sufficiency** is the share of the electricity used by the home and its EV that did not come from the grid: one minus imports over use. **Self-consumption** is that electricity in kWh, use minus imports. Both are measured from imports so that they read the same however a battery is wired: solar stored in a DC-coupled battery never reaches the home's wiring as solar, only later as battery discharge. A battery's losses, and any energy it takes from the grid, raise imports, so the score errs low rather than high. It counts electricity only: a home that still burns gas is not credited or penalised for it.
-
 ## 3.5 Validation
 
 A model that purports to counter misinformation must itself be demonstrably trustworthy. Validation proceeds on three fronts:
