@@ -2,7 +2,7 @@
  * Shape a run's monthly totals into the rows each chart draws: one row per
  * month, money in pounds, energy in kWh, carbon in kgCO2e.
  */
-import type { Accounts, WholeHomeTotals } from "@rtn/domain";
+import { type Accounts, type WholeHomeTotals, selfSuppliedKWh } from "@rtn/domain";
 import { MONTH_NAMES, penceToPounds } from "#src/format.ts";
 
 export interface CostRow {
@@ -64,7 +64,8 @@ export function energyByMonth(accounts: Accounts): EnergyRow[] {
     heating: totals.heatingKWh,
     hotWater: totals.hotWaterKWh + totals.legionellaKWh,
     ev: totals.evKWh,
-    solarSelfUsed: totals.selfConsumedSolarKWh,
+    // From imports, so solar stored in a DC battery counts too.
+    solarSelfUsed: selfSuppliedKWh(totals),
     solarExported: totals.gridExportKWh,
   }));
 }

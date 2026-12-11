@@ -55,13 +55,23 @@ describe("monthly chart rows", () => {
     }
   });
 
-  it("splits solar into used and exported parts that add up to all of it", () => {
+  it("counts solar used at home as the use not met by imports, and exports as exported", () => {
     for (const accounts of ACCOUNTS) {
       energyByMonth(accounts).forEach((row, monthIndex) => {
-        expect(row.solarSelfUsed + row.solarExported).toBeCloseTo(
-          accounts.monthly[monthIndex]!.solarKWh,
+        const month = accounts.monthly[monthIndex]!;
+        const use =
+          month.applianceLoadKWh +
+          month.heatingKWh +
+          month.hotWaterKWh +
+          month.legionellaKWh +
+          month.evKWh;
+        expect(row.solarSelfUsed).toBeCloseTo(
+          Math.max(0, use - month.gridImportKWh),
           TOLERANCE_DIGITS,
         );
+        expect(row.solarExported).toBeCloseTo(month.gridExportKWh, TOLERANCE_DIGITS);
+        // Without solar, nothing is supplied from it.
+        if (month.solarKWh === 0) expect(row.solarSelfUsed).toBeCloseTo(0, 4);
       });
     }
   });

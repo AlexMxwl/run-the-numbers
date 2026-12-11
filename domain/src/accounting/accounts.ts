@@ -5,7 +5,11 @@ import type { SimulationRecord } from "#src/simulation/engine.ts";
 /** Totals for a month or a year. Energies in kWh, money in pence, carbon in kgCO2e. */
 export interface PeriodTotals {
   solarKWh: number;
-  /** Solar used in the home or stored, rather than exported. */
+  /**
+   * Solar reaching the home's AC wiring and not exported. Leaves out solar
+   * stored in a DC-coupled battery, which reaches the wiring only later, as
+   * battery discharge: see selfSuppliedKWh for what the home's own solar supplied.
+   */
   selfConsumedSolarKWh: number;
   gridImportKWh: number;
   gridExportKWh: number;
@@ -32,6 +36,27 @@ export interface Accounts {
   /** One entry per month, January first. */
   readonly monthly: readonly PeriodTotals[];
   readonly annual: PeriodTotals;
+}
+
+/** Electricity the home and its EV used in a period, whatever its source. */
+export function consumptionKWh(totals: PeriodTotals): number {
+  return (
+    totals.applianceLoadKWh +
+    totals.heatingKWh +
+    totals.hotWaterKWh +
+    totals.legionellaKWh +
+    totals.evKWh
+  );
+}
+
+/**
+ * Electricity used that did not come from the grid: what the home's own
+ * solar supplied, directly or through a battery however it is wired. Zero
+ * when imports cover all of the use, as with a battery's losses or one
+ * filled from the grid.
+ */
+export function selfSuppliedKWh(totals: PeriodTotals): number {
+  return Math.max(0, consumptionKWh(totals) - totals.gridImportKWh);
 }
 
 function emptyTotals(): PeriodTotals {
