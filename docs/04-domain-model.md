@@ -84,7 +84,8 @@ Once every step has run, the Accounting context rolls the **Simulation Record** 
 | **Run** | One simulation of a **Household** over a year of **Conditions** with one **Control Strategy**, together with its **Accounts**. | `runScenario`, `RunResult` |
 | **Saving** | **Baseline** cost minus **System** cost over a year. Positive means the system is cheaper. | `savingPence` |
 | **Scenario** | A request for one **Run**: a **Household**, a **Control Strategy**, and how to obtain its **Conditions** (a request and a seed). | `Scenario` |
-| **Self-consumed Solar** | Solar energy used in the home or stored, rather than exported. | `selfConsumedSolarKWh` |
+| **Self-consumed Solar** | Solar energy that reached the home's AC wiring and was used there or stored, rather than exported. Solar stored in a DC-coupled **Battery** never reaches the AC wiring as solar, so it is not counted here; see **Self-supplied Electricity**. | `selfConsumedSolarKWh` |
+| **Self-supplied Electricity** | Electricity used by the home and its **Electric Vehicle** that did not come from the grid: use minus **Grid Import**. Unlike **Self-consumed Solar**, it includes solar stored in a DC-coupled **Battery**. | `selfSuppliedKWh` |
 | **Simulation Record** | The complete half-hourly record of a **Run**: one series per **Channel**, from which any component's behaviour can be reconstructed and aggregated. | `SimulationRecord` |
 | **Slot** | A half-hour of the day, numbered from 0 (00:00) to 47 (23:30). Daily schedules, such as EV departure and thermostat setpoints, are given in slots. | `slot`, `departureSlot`, `dayStartSlot` |
 | **Solar Array** | The solar panels. They produce DC energy, which falls as the cells heat up. | `SolarArray`, `SolarParams` |
