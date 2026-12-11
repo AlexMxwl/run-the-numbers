@@ -310,10 +310,15 @@ export const CAR_LIFETIME_FIELDS: FieldSpecs<Pick<CarCosts, "lifetimeYears">> = 
 };
 
 export const BOILER_COST_FIELDS: FieldSpecs<
-  Pick<AvoidedCosts, "boilerPounds" | "boilerLifetimeYears">
+  Pick<AvoidedCosts, "boilerPounds" | "boilerLifetimeYears" | "boilerAgeYears">
 > = {
   boilerPounds: pounds("Replacement boiler, fitted", 50_000),
   boilerLifetimeYears: years("Boiler lifetime"),
+  boilerAgeYears: years("Age of today's boiler", 0),
+};
+
+export const GAS_SUPPLY_FIELDS: FieldSpecs<{ readonly disconnectGas: boolean }> = {
+  disconnectGas: toggle("Disconnect the gas supply"),
 };
 
 export const PERIOD_FIELDS: FieldSpecs<

@@ -32,13 +32,19 @@ export interface BaselineConfig {
    * True if left out.
    */
   readonly drives?: boolean;
+  /**
+   * True if a household with a heat pump has its gas supply cut off, so no
+   * longer pays the gas standing charge. False if left out: the supply stays,
+   * for cooking say, and its standing charge is still paid.
+   */
+  readonly disconnectGas?: boolean;
   readonly fossil: FossilParams;
 }
 
 /** A year's cost (pence) and carbon (kgCO2e) for each fuel the home uses. */
 export interface WholeHomeTotals {
   readonly electricity: FuelUse;
-  /** Null when the home has no gas supply. */
+  /** Null when the home has no gas supply. A heat pump home that keeps one pays its standing charge alone. */
   readonly gas: GasHeating | null;
   /** Null when the home drives electric. */
   readonly petrol: FuelUse | null;
@@ -64,6 +70,20 @@ function electricity({ annual, monthly }: Accounts): FuelUse {
     carbonKg: annual.carbonKg,
     monthlyCarbonKg: monthly.map((month) => month.carbonKg),
     monthlyCostPence: monthly.map((month) => month.netCostPence),
+  };
+}
+
+/** A gas supply kept connected but burning nothing: the standing charge alone. */
+function standingChargeOnly(gas: GasHeating): GasHeating {
+  const none = gas.monthlyCarbonKg.map(() => 0);
+  return {
+    amount: 0,
+    heatDeliveredKWh: 0,
+    costPence: gas.monthlyStandingChargePence.reduce((total, pence) => total + pence, 0),
+    carbonKg: 0,
+    monthlyCarbonKg: none,
+    monthlyCostPence: gas.monthlyStandingChargePence,
+    monthlyStandingChargePence: gas.monthlyStandingChargePence,
   };
 }
 
@@ -119,7 +139,7 @@ export function compareWithBaseline(
   const baseline = wholeHome(baselineElectricity, gas, petrol);
   const system = wholeHome(
     electricity(systemAccounts),
-    household.heating === null ? gas : null,
+    household.heating === null ? gas : config.disconnectGas ? null : standingChargeOnly(gas),
     household.ev === null ? petrol : null,
   );
   return {
