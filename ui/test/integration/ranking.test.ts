@@ -65,3 +65,25 @@ describe("ranking every setup for the default household", () => {
     expect(bestPerDeviceSet(rows, "carbon")).toHaveLength(20);
   });
 });
+
+describe("ranking without an EV on offer", () => {
+  const runner = new ScenarioRunner(() => performance.now());
+  const inputs = defaultInputs();
+  const batch = rankingBatch({ ...inputs, devices: { ...inputs.devices, ev: false } });
+  const results = batch.map(({ scenario }) => runner.run(scenario).result);
+
+  it("counts no petrol, in any setup or the baseline", () => {
+    for (const result of results) {
+      expect(result.comparison!.baseline.petrol).toBeNull();
+      expect(result.comparison!.system.petrol).toBeNull();
+    }
+  });
+
+  it("has no driving in any setup's transport share", () => {
+    for (const [index, { variant }] of batch.entries()) {
+      const row = toRow(variant, results[index]!);
+      expect(row.costParts.transport).toBe(0);
+      expect(row.carbonParts.transport).toBe(0);
+    }
+  });
+});

@@ -175,12 +175,13 @@ export function inputsFor(inputs: Inputs, variant: Variant): Inputs {
 
 /**
  * One scenario per variant, each compared with the gas and petrol baseline.
- * The page's device selection says which devices are on offer.
+ * The page's device selection says which devices are on offer. With no EV on
+ * offer, driving is left out of every setup and the baseline, so no petrol is counted.
  */
 export function rankingBatch(inputs: Inputs): { variant: Variant; scenario: Scenario }[] {
   return variants(inputs.devices).map((variant) => ({
     variant,
-    scenario: toScenario(inputsFor(inputs, variant), variant.id),
+    scenario: toScenario(inputsFor(inputs, variant), variant.id, inputs.devices.ev),
   }));
 }
 

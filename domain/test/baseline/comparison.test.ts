@@ -92,6 +92,23 @@ describe.each(YEARS)("baseline comparison: %s year", (_, conditions) => {
     }
   });
 
+  it("leaves petrol out of both when driving is not counted", () => {
+    const household = defaultHousehold({ solar: true, battery: false, heatPump: true, ev: false });
+    const accounts = account(
+      simulate(household, conditions, new SelfConsumptionStrategy()),
+      conditions,
+    );
+    const comparison = compareWithBaseline(
+      household,
+      accounts,
+      { ...CONFIG, drives: false },
+      conditions,
+    );
+    expect(comparison.baseline.petrol).toBeNull();
+    expect(comparison.system.petrol).toBeNull();
+    expectTotalsAddUp(comparison.baseline);
+  });
+
   it("counts the system's electricity from its own run, and adds every fuel into the totals", () => {
     for (const devices of allCombinations) {
       const { annual, monthly, comparison } = compare(devices, conditions);

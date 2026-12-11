@@ -153,8 +153,12 @@ export function toHousehold(inputs: Inputs): HouseholdConfig {
   };
 }
 
-/** The scenario the worker pool runs for these inputs. */
-export function toScenario(inputs: Inputs, id: string): Scenario {
+/**
+ * The scenario the worker pool runs for these inputs. `drives` says whether
+ * the household's driving is counted at all: by default only when the EV is
+ * ticked, as a household not considering an EV is not comparing cars.
+ */
+export function toScenario(inputs: Inputs, id: string, drives = inputs.devices.ev): Scenario {
   const { year, latitudeDeg, longitudeDeg, tiltDeg, azimuthDeg, albedo } = inputs.site;
   return {
     id,
@@ -181,6 +185,7 @@ export function toScenario(inputs: Inputs, id: string): Scenario {
       building: inputs.building,
       hotWater: inputs.hotWater,
       weekdayKm: inputs.ev.weekdayKm,
+      drives,
       fossil: inputs.fossil,
     },
   };
