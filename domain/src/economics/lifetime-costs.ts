@@ -85,7 +85,16 @@ export interface CarCosts {
   readonly lifetimeYears: number;
 }
 
-export type ElectricVehicleCosts = CarCosts;
+/**
+ * An EV, with the government grant. The Electric Car Grant is a discount the
+ * dealer takes off the price at the point of sale; on finance it lowers the
+ * amount owed. Either way it is credited on day one, for the first EV only.
+ */
+export interface ElectricVehicleCosts extends CarCosts {
+  /** Take a government grant off the first EV. */
+  readonly grantApplied: boolean;
+  readonly grantPounds: number;
+}
 
 /**
  * What today's home would otherwise spend: its gas boiler wears out and its
@@ -135,7 +144,10 @@ export interface LifetimeCostParams {
  *   discounts, which averaged 11.7% on EVs in April 2026, the average new EV
  *   costs about the same as the average new petrol car: £455 cheaper in April
  *   2026, £40 dearer in July (Autotrader). List prices are used: lower the
- *   EV's to enter a grant or discount. Both are bought on finance by default,
+ *   EV's to enter a dealer discount.
+ * - Electric Car Grant: up to £3,750 for the most sustainably made EVs (band
+ *   1) or £1,500 (band 2), for cars from £37,000 or less, funded to 2030. Most
+ *   eligible models are in band 2, so the default is £1,500, applied. Both are bought on finance by default,
  *   as most new cars are: 10% deposit, the rest over four years at about 8% APR.
  * - Boiler: a gas combi boiler fitted, about £3,000, lasting about 15 years.
  *
@@ -174,6 +186,8 @@ export const DEFAULT_LIFETIME_COSTS: LifetimeCostParams = {
     monthlyPaymentPounds: 847,
     termMonths: 48,
     lifetimeYears: 12,
+    grantApplied: true,
+    grantPounds: 1_500,
   },
   avoided: {
     boilerPounds: 3_000,
@@ -201,6 +215,7 @@ export type CostLine =
   | "grant"
   | "charger"
   | "ev"
+  | "evGrant"
   | "boiler"
   | "petrolCar"
   | "leftOver"
@@ -210,7 +225,7 @@ export type CostLine =
 export type CostBreakdown = Readonly<Record<CostLine, number>>;
 
 export interface LifetimeCosts {
-  /** Paid on day one for the devices: prices with VAT, less the grant; an EV on finance counts its deposit. */
+  /** Paid on day one for the devices: prices with VAT, less the grants; an EV on finance counts its deposit. */
   readonly upfrontPounds: number;
   /** The same, less the boiler and petrol car the home no longer buys on day one. */
   readonly netUpfrontPounds: number;
@@ -364,6 +379,7 @@ function emptyBreakdown(): Record<CostLine, number> {
     grant: 0,
     charger: 0,
     ev: 0,
+    evGrant: 0,
     boiler: 0,
     petrolCar: 0,
     leftOver: 0,
@@ -404,6 +420,9 @@ export function lifetimeCosts(
   };
   record(0, "grant", grant);
   add(firstOnly, 0, grant);
+  const evGrant = devices.ev && params.ev.grantApplied ? -params.ev.grantPounds : 0;
+  record(0, "evGrant", evGrant);
+  add(firstOnly, 0, evGrant);
 
   for (const purchase of purchases) {
     let total = 0;
@@ -448,7 +467,9 @@ export function lifetimeCosts(
             .filter((payment) => payment.afterMonths === 0)
             .reduce((paid, payment) => paid + payment.pounds, 0),
         0,
-      ) + grant;
+      ) +
+    grant +
+    evGrant;
 
   return {
     upfrontPounds,

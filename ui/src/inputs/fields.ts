@@ -18,6 +18,7 @@ import type {
   BatteryCosts,
   ChargerCosts,
   CarCosts,
+  ElectricVehicleCosts,
   HeatPumpCosts,
   LifetimeCostParams,
   SolarCosts,
@@ -295,6 +296,13 @@ export const CAR_FINANCE_FIELDS: FieldSpecs<
   depositPounds: pounds("Deposit", 500_000),
   monthlyPaymentPounds: pounds("Monthly payment", 20_000),
   termMonths: numeric("Term", "months", 1, 120),
+};
+
+export const EV_GRANT_FIELDS: FieldSpecs<
+  Pick<ElectricVehicleCosts, "grantApplied" | "grantPounds">
+> = {
+  grantApplied: toggle("Apply a government grant"),
+  grantPounds: pounds("Grant (Electric Car Grant)", 50_000),
 };
 
 export const CAR_LIFETIME_FIELDS: FieldSpecs<Pick<CarCosts, "lifetimeYears">> = {

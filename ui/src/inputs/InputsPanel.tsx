@@ -19,6 +19,7 @@ import {
   CAR_FINANCE_FIELDS,
   CAR_LIFETIME_FIELDS,
   HEAT_PUMP_COST_FIELDS,
+  EV_GRANT_FIELDS,
   PERIOD_FIELDS,
   SOLAR_COST_FIELDS,
   BUILDING_FIELDS,
@@ -238,6 +239,7 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
           <ParamFields values={inputs.ev} specs={EV_FIELDS} onChange={set("ev")} />
           <Costs>
             <CarCostFields car={costs.ev} onChange={setCost("ev")} />
+            <ParamFields values={costs.ev} specs={EV_GRANT_FIELDS} onChange={setCost("ev")} />
             <ParamFields
               values={costs.charger}
               specs={CHARGER_COST_FIELDS}

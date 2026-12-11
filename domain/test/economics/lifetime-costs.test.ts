@@ -35,6 +35,8 @@ const CASH_CAR: CarCosts = {
   lifetimeYears: 20,
 };
 
+const NO_GRANT = { grantApplied: false, grantPounds: 0 };
+
 const sum = (breakdown: Record<string, number>) =>
   Object.values(breakdown).reduce((total, value) => total + value, 0);
 
@@ -141,6 +143,7 @@ describe("lifetime costs", () => {
         monthlyPaymentPounds: 500,
         termMonths: 60,
         lifetimeYears: 20,
+        ...NO_GRANT,
       },
       charger: { pricePounds: 0, lifetimeYears: 20 },
       avoided: { ...SIMPLE.avoided, petrolCar: { ...CASH_CAR, pricePounds: 0 } },
@@ -162,6 +165,7 @@ describe("lifetime costs", () => {
         monthlyPaymentPounds: 600,
         termMonths: 60,
         lifetimeYears: 20,
+        ...NO_GRANT,
       },
       charger: { pricePounds: 0, lifetimeYears: 20 },
       avoided: { ...SIMPLE.avoided, petrolCar: { ...CASH_CAR, pricePounds: 20_000 } },
@@ -184,7 +188,7 @@ describe("lifetime costs", () => {
     };
     const params: LifetimeCostParams = {
       ...SIMPLE,
-      ev: financed,
+      ev: { ...financed, ...NO_GRANT },
       charger: { pricePounds: 0, lifetimeYears: 20 },
       avoided: { ...SIMPLE.avoided, petrolCar: financed },
     };
@@ -200,7 +204,7 @@ describe("lifetime costs", () => {
   it("credits a financed petrol car's payments as they would have been paid", () => {
     const params: LifetimeCostParams = {
       ...SIMPLE,
-      ev: { ...CASH_CAR, pricePounds: 0 },
+      ev: { ...CASH_CAR, pricePounds: 0, ...NO_GRANT },
       charger: { pricePounds: 0, lifetimeYears: 20 },
       avoided: {
         ...SIMPLE.avoided,
@@ -233,6 +237,38 @@ describe("lifetime costs", () => {
     expect(rising.breakdown.energy).toBeLessThan(flat.breakdown.energy);
     // 500 × (1.05²⁰ − 1) / 0.05
     expect(-rising.breakdown.energy).toBeCloseTo((500 * (1.05 ** 20 - 1)) / 0.05, 6);
+  });
+
+  it("takes the Electric Car Grant off the first EV only, on day one", () => {
+    const params: LifetimeCostParams = {
+      ...SIMPLE,
+      ev: {
+        purchase: "finance",
+        pricePounds: 30_000,
+        depositPounds: 3_000,
+        monthlyPaymentPounds: 500,
+        termMonths: 60,
+        lifetimeYears: 10,
+        grantApplied: true,
+        grantPounds: 1_500,
+      },
+      charger: { pricePounds: 0, lifetimeYears: 20 },
+      avoided: { ...SIMPLE.avoided, petrolCar: { ...CASH_CAR, pricePounds: 0 } },
+    };
+    const costs = lifetimeCosts(params, { ...NONE, ev: true }, 0);
+    // Bought at 0 and 10 years; the grant only once.
+    expect(costs.breakdown.evGrant).toBe(-1_500);
+    expect(costs.yearlyBreakdown[0]!.evGrant).toBe(-1_500);
+    expect(costs.upfrontPounds).toBe(3_000 - 1_500);
+    const without = lifetimeCosts(
+      { ...params, ev: { ...params.ev, grantApplied: false } },
+      { ...NONE, ev: true },
+      0,
+    );
+    expect(without.breakdown.evGrant).toBe(0);
+    expect(costs.netSavingPounds - without.netSavingPounds).toBeCloseTo(1_500, 6);
+    // Nothing without an EV.
+    expect(lifetimeCosts(params, SOLAR, 0).breakdown.evGrant).toBe(0);
   });
 
   describe("discounting", () => {
