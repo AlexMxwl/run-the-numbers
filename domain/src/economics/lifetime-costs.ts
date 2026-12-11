@@ -130,9 +130,11 @@ export interface LifetimeCostParams {
  *   gets no grant. No published figure was found: £5,000 is an estimate for
  *   an 8 kW outdoor unit and a day or two of fitting.
  * - Charger: £700 to £1,200 fitted for 7 kW, most £800 to £1,000 (Selectra, 2026).
- * - EV and petrol car: new EVs have cost about the same as new petrol cars
- *   on average since spring 2026 (Autotrader, May 2026), so both default to
- *   one mid-size price. Both are bought on finance by default, as most new
+ * - EV and petrol car: no premium. After the Electric Car Grant and dealer
+ *   discounts, the average new EV has cost about the same as the average new
+ *   petrol car since spring 2026: £455 cheaper in April, £40 dearer in July,
+ *   from £1,935 dearer a year before (Autotrader). So both default to one
+ *   mid-size price. Both are bought on finance by default, as most new
  *   cars are: 10% deposit, the rest over four years at about 8% APR.
  * - Boiler: a gas combi boiler fitted, about £3,000, lasting about 15 years.
  *
