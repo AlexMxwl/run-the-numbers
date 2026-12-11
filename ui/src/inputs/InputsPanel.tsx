@@ -20,6 +20,7 @@ import {
   CAR_LIFETIME_FIELDS,
   HEAT_PUMP_COST_FIELDS,
   EV_GRANT_FIELDS,
+  GAS_SUPPLY_FIELDS,
   PERIOD_FIELDS,
   SOLAR_COST_FIELDS,
   BUILDING_FIELDS,
@@ -205,6 +206,11 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
             values={inputs.heatPump}
             specs={HEAT_PUMP_FIELDS}
             onChange={set("heatPump")}
+          />
+          <ParamFields
+            values={inputs}
+            specs={GAS_SUPPLY_FIELDS}
+            onChange={({ disconnectGas }) => set("disconnectGas")(disconnectGas)}
           />
           <Costs>
             <ParamFields

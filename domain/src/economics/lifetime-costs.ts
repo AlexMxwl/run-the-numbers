@@ -105,6 +105,11 @@ export interface AvoidedCosts {
   /** A new gas boiler, fitted, VAT included. */
   readonly boilerPounds: number;
   readonly boilerLifetimeYears: number;
+  /**
+   * How old today's boiler is, in years. The first new boiler would have
+   * been bought when it wore out, so that is when it is credited.
+   */
+  readonly boilerAgeYears: number;
   /** A comparable petrol car, VAT included, bought outright or on finance. */
   readonly petrolCar: CarCosts;
 }
@@ -150,6 +155,8 @@ export interface LifetimeCostParams {
  *   eligible models are in band 2, so the default is £1,500, applied. Both are bought on finance by default,
  *   as most new cars are: 10% deposit, the rest over four years at about 8% APR.
  * - Boiler: a gas combi boiler fitted, about £3,000, lasting about 15 years.
+ *   Today's boiler is taken as 8 years old, about halfway through its life,
+ *   so the first one avoided would have been bought in 7 years' time.
  *
  * - Discount rate: 3%, HM Treasury's Green Book rate for the first 30 years
  *   of a proposal, in real terms (cut from 3.5% by the 2026 discount rate review).
@@ -192,6 +199,7 @@ export const DEFAULT_LIFETIME_COSTS: LifetimeCostParams = {
   avoided: {
     boilerPounds: 3_000,
     boilerLifetimeYears: 15,
+    boilerAgeYears: 8,
     petrolCar: {
       purchase: "finance",
       pricePounds: 35_000,
@@ -261,29 +269,34 @@ interface Purchase {
   /** Positive is spent, negative is a credit (an avoided purchase). Months from the purchase. */
   readonly payments: readonly { readonly afterMonths: number; readonly pounds: number }[];
   readonly lifetimeMonths: number;
-  /** Whether this is the first of its kind, bought on day one, for the payback. */
+  /** Whether this is the first of its kind, for the payback. */
   readonly first: boolean;
 }
 
 const withVat = (pounds: number, vatRate: VatRate) => pounds * (1 + vatRate);
 
-/** The same thing bought on day one and again each time it wears out within the period. */
+/**
+ * The same thing bought on day one, or at a later start, and again each
+ * time it wears out within the period.
+ */
 function repeated(
   line: CostLine,
   lifetimeYears: number,
   periodMonths: number,
   payments: Purchase["payments"],
   firstPayments: Purchase["payments"] = payments,
+  startMonth = 0,
 ): Purchase[] {
   const lifetimeMonths = Math.max(1, Math.round(lifetimeYears * MONTHS_PER_YEAR));
   const purchases: Purchase[] = [];
-  for (let month = 0; month < periodMonths; month += lifetimeMonths) {
+  for (let month = startMonth; month < periodMonths; month += lifetimeMonths) {
+    const first = purchases.length === 0;
     purchases.push({
       line,
       month,
-      payments: month === 0 ? firstPayments : payments,
+      payments: first ? firstPayments : payments,
       lifetimeMonths,
-      first: month === 0,
+      first,
     });
   }
   return purchases;
@@ -352,7 +365,18 @@ function purchasesFor(
         once(withVat(heatPump.replacementPounds, heatPump.vatRate)),
         once(withVat(heatPump.pricePounds, heatPump.vatRate)),
       ),
-      ...repeated("boiler", avoided.boilerLifetimeYears, periodMonths, once(-avoided.boilerPounds)),
+      // Credited when today's boiler would have worn out, then each time its successor would.
+      ...repeated(
+        "boiler",
+        avoided.boilerLifetimeYears,
+        periodMonths,
+        once(-avoided.boilerPounds),
+        once(-avoided.boilerPounds),
+        Math.max(
+          0,
+          Math.round((avoided.boilerLifetimeYears - avoided.boilerAgeYears) * MONTHS_PER_YEAR),
+        ),
+      ),
     );
   }
   if (devices.ev) {

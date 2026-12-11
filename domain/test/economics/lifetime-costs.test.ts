@@ -113,16 +113,48 @@ describe("lifetime costs", () => {
     expect(without.upfrontPounds).toBe(12_000);
   });
 
-  it("credits the boilers a heat pump home no longer buys", () => {
-    const costs = lifetimeCosts(
-      { ...DEFAULT_LIFETIME_COSTS, discountRate: 0 },
-      { ...NONE, heatPump: true },
+  it("credits the boilers a heat pump home no longer buys, when they would have been bought", () => {
+    const params = { ...DEFAULT_LIFETIME_COSTS, discountRate: 0 };
+    const { boilerPounds } = params.avoided;
+    const heatPump = { ...NONE, heatPump: true };
+    // A new boiler due today, and again at 15 years within 20.
+    const due = lifetimeCosts(
+      { ...params, avoided: { ...params.avoided, boilerAgeYears: 15 } },
+      heatPump,
       0,
     );
-    const { boilerPounds } = DEFAULT_LIFETIME_COSTS.avoided;
-    // Bought on day one and again at 15 years within 20.
-    expect(costs.breakdown.boiler).toBe(-2 * boilerPounds);
-    expect(costs.netUpfrontPounds).toBe(costs.upfrontPounds - boilerPounds);
+    expect(due.breakdown.boiler).toBe(-2 * boilerPounds);
+    expect(due.netUpfrontPounds).toBe(due.upfrontPounds - boilerPounds);
+    // An 8-year-old boiler of 15 years would have been replaced at 7 years, and not again.
+    const midLife = lifetimeCosts(params, heatPump, 0);
+    expect(midLife.breakdown.boiler).toBe(-boilerPounds);
+    expect(midLife.yearlyBreakdown[7]!.boiler).toBe(-boilerPounds);
+    expect(midLife.netUpfrontPounds).toBe(midLife.upfrontPounds);
+    // 2 of its 15 years are left at 20 years: that share of the credit is given back. The
+    // replacement heat pump, bought at 18 years, has 16 of its 18 left.
+    expect(midLife.breakdown.leftOver).toBeCloseTo(
+      (2 / 15) * boilerPounds - (16 / 18) * params.heatPump.replacementPounds,
+      6,
+    );
+  });
+
+  it("counts the first boiler avoided towards payback, even when it comes later", () => {
+    // £5,500 net for the heat pump, £500 a year saved, a £3,000 boiler avoided at 7 years.
+    const params: LifetimeCostParams = {
+      ...SIMPLE,
+      heatPump: { ...SIMPLE.heatPump, pricePounds: 13_000, grantApplied: true, grantPounds: 7_500 },
+      avoided: {
+        ...SIMPLE.avoided,
+        boilerPounds: 3_000,
+        boilerLifetimeYears: 15,
+        boilerAgeYears: 8,
+      },
+    };
+    const costs = lifetimeCosts(params, { ...NONE, heatPump: true }, 50_000);
+    // £3,500 saved by 7 years, then the boiler: £6,500 against £5,500, so paid back in the
+    // month the boiler is credited, not at 11 years on savings alone.
+    expect(costs.paybackYears).toBeGreaterThan(83 / 12);
+    expect(costs.paybackYears).toBeLessThanOrEqual(7);
   });
 
   it("replaces the inverter between panel replacements", () => {
