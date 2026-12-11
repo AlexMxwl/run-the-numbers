@@ -11,7 +11,13 @@ import type { BuildingParams } from "#src/simulation/devices/building.ts";
 import type { HotWaterParams } from "#src/simulation/devices/hot-water.ts";
 import { simulate } from "#src/simulation/engine.ts";
 import type { HouseholdConfig } from "#src/simulation/household.ts";
-import { type FossilParams, type FuelUse, gasHeating, petrolDriving } from "./fossil.ts";
+import {
+  type FossilParams,
+  type FuelUse,
+  type GasHeating,
+  gasHeating,
+  petrolDriving,
+} from "./fossil.ts";
 
 /** What the baseline needs beyond the household: the home and driving it serves, and the fuels. */
 export interface BaselineConfig {
@@ -33,7 +39,7 @@ export interface BaselineConfig {
 export interface WholeHomeTotals {
   readonly electricity: FuelUse;
   /** Null when the home has no gas supply. */
-  readonly gas: FuelUse | null;
+  readonly gas: GasHeating | null;
   /** Null when the home drives electric. */
   readonly petrol: FuelUse | null;
   readonly totalCostPence: number;
@@ -63,7 +69,7 @@ function electricity({ annual, monthly }: Accounts): FuelUse {
 
 function wholeHome(
   electric: FuelUse,
-  gas: FuelUse | null,
+  gas: GasHeating | null,
   petrol: FuelUse | null,
 ): WholeHomeTotals {
   const fuels = [electric, gas, petrol].filter((fuel): fuel is FuelUse => fuel !== null);

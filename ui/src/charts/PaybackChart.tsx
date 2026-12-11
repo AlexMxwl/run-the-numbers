@@ -158,7 +158,15 @@ export function PaybackChart({ lifetime, periodYears }: PaybackChartProps) {
         ? "paid back at once"
         : `paid back in ${formatDecimal(years)} years`;
   const net = lifetime.netSavingPounds;
-  const title = `Payback: ${payback}, net ${net >= 0 ? "saving" : "loss"} of ${formatWholePounds(Math.abs(net))} over ${periodYears} years`;
+  const title = (
+    <>
+      Payback over {periodYears} years
+      <span className="chart-subtitle">
+        {payback.charAt(0).toUpperCase() + payback.slice(1)}, net {net >= 0 ? "saving" : "loss"} of{" "}
+        {formatWholePounds(Math.abs(net))}
+      </span>
+    </>
+  );
   return (
     <ChartFrame
       title={title}

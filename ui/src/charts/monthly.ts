@@ -44,13 +44,15 @@ export interface CarbonRow {
 export function costByMonth(accounts: Accounts, home?: WholeHomeTotals): CostRow[] {
   return accounts.monthly.map((totals, monthIndex) => {
     const gasPence = home?.gas?.monthlyCostPence[monthIndex] ?? 0;
+    // Gas's standing charge goes with the electricity's, leaving Gas as the gas burned.
+    const gasStandingPence = home?.gas?.monthlyStandingChargePence[monthIndex] ?? 0;
     const petrolPence = home?.petrol?.monthlyCostPence[monthIndex] ?? 0;
     return {
       month: MONTH_NAMES[monthIndex]!,
       importCost: penceToPounds(totals.importCostPence),
-      standingCharge: penceToPounds(totals.standingChargePence),
+      standingCharge: penceToPounds(totals.standingChargePence + gasStandingPence),
       exportCredit: -penceToPounds(totals.exportCreditPence),
-      gas: penceToPounds(gasPence),
+      gas: penceToPounds(gasPence - gasStandingPence),
       petrol: penceToPounds(petrolPence),
       netCost: penceToPounds(totals.netCostPence + gasPence + petrolPence),
     };

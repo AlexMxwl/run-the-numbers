@@ -85,6 +85,8 @@ export interface FuelUse {
 /** Heat delivered by a gas boiler, and the gas it burned to do it. */
 export interface GasHeating extends FuelUse {
   readonly heatDeliveredKWh: number;
+  /** The part of monthlyCostPence that is the standing charge, month by month. */
+  readonly monthlyStandingChargePence: readonly number[];
 }
 
 /**
@@ -145,6 +147,9 @@ export function gasHeating(
       (heatKWh, month) =>
         (heatKWh / boiler.efficiency) * prices.gasPencePerKWh +
         monthlyDays[month]! * prices.gasStandingChargePencePerDay,
+    ),
+    monthlyStandingChargePence: monthlyDays.map(
+      (days) => days * prices.gasStandingChargePencePerDay,
     ),
   };
 }

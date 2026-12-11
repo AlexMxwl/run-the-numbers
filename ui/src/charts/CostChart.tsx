@@ -29,10 +29,10 @@ const importCost: Series<CostRow> = {
 };
 const standingCharge: Series<CostRow> = {
   key: "standingCharge",
-  label: "Electricity standing charge",
+  label: "Standing charges",
   colour: "var(--series-4)",
 };
-/** Gas burned and its own standing charge, for a home that still heats with a boiler. */
+/** Gas burned, for a home that still heats with a boiler. Its standing charge is with the electricity's. */
 // Gas and petrol in the same colours as in the carbon and baseline charts.
 const gas: Series<CostRow> = { key: "gas", label: "Gas", colour: "var(--series-2)" };
 const petrol: Series<CostRow> = { key: "petrol", label: "Petrol", colour: "var(--series-3)" };
