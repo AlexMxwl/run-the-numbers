@@ -22,6 +22,7 @@ const SIMPLE: LifetimeCostParams = {
   },
   periodYears: 20,
   energyPriceRise: 0,
+  discountRate: 0,
 };
 
 /** A car bought outright and kept for the whole period. */
@@ -113,7 +114,11 @@ describe("lifetime costs", () => {
   });
 
   it("credits the boilers a heat pump home no longer buys", () => {
-    const costs = lifetimeCosts(DEFAULT_LIFETIME_COSTS, { ...NONE, heatPump: true }, 0);
+    const costs = lifetimeCosts(
+      { ...DEFAULT_LIFETIME_COSTS, discountRate: 0 },
+      { ...NONE, heatPump: true },
+      0,
+    );
     const { boilerPounds } = DEFAULT_LIFETIME_COSTS.avoided;
     // Bought on day one and again at 15 years within 20.
     expect(costs.breakdown.boiler).toBe(-2 * boilerPounds);
@@ -264,5 +269,45 @@ describe("lifetime costs", () => {
     expect(costs.netSavingPounds - without.netSavingPounds).toBeCloseTo(1_500, 6);
     // Nothing without an EV.
     expect(lifetimeCosts(params, SOLAR, 0).breakdown.evGrant).toBe(0);
+  });
+
+  describe("discounting", () => {
+    it("counts money later for less, and leaves day one alone", () => {
+      const flat = lifetimeCosts(SIMPLE, SOLAR, 50_000);
+      const discounted = lifetimeCosts({ ...SIMPLE, discountRate: 0.03 }, SOLAR, 50_000);
+      expect(discounted.upfrontPounds).toBe(flat.upfrontPounds);
+      expect(discounted.breakdown.solar).toBe(flat.breakdown.solar);
+      // £500 a year for 20 years is £10,000 undiscounted; at 3% it is worth about £7,500 today.
+      expect(flat.breakdown.energy).toBeCloseTo(-10_000, 6);
+      expect(discounted.breakdown.energy).toBeLessThan(-7_300);
+      expect(discounted.breakdown.energy).toBeGreaterThan(-7_600);
+      expect(discounted.netSavingPounds).toBeLessThan(flat.netSavingPounds);
+      expect(discounted.paybackYears!).toBeGreaterThan(flat.paybackYears!);
+    });
+
+    it("discounts each month by the rate for its time", () => {
+      // A single year: £1,200 saved, £100 at the end of each month.
+      const oneYear = { ...SIMPLE, periodYears: 1, discountRate: 0.1 };
+      const costs = lifetimeCosts(oneYear, NONE, 120_000);
+      let expected = 0;
+      for (let month = 1; month <= 12; month++) expected -= 100 * 1.1 ** (-month / 12);
+      expect(costs.breakdown.energy).toBeCloseTo(expected, 6);
+      expect(costs.netSavingPounds).toBeCloseTo(-expected, 6);
+    });
+
+    it("keeps the yearly figures adding up to the discounted totals", () => {
+      const discounted = lifetimeCosts({ ...SIMPLE, discountRate: 0.03 }, SOLAR, 50_000);
+      const yearlySum = discounted.yearlyBreakdown.reduce((total, year) => total + sum(year), 0);
+      expect(yearlySum).toBeCloseTo(sum(discounted.breakdown), 6);
+      expect(discounted.yearlyPositionPounds.at(-1)!).toBeCloseTo(discounted.netSavingPounds, 6);
+    });
+
+    it("never pays back if the discounted saving never covers the cost", () => {
+      // £5,000 of panels and £300 a year: 16.7 years undiscounted, beyond 20 years at 5%.
+      expect(lifetimeCosts(SIMPLE, SOLAR, 30_000).paybackYears).not.toBeNull();
+      expect(
+        lifetimeCosts({ ...SIMPLE, discountRate: 0.05 }, SOLAR, 30_000).paybackYears,
+      ).toBeNull();
+    });
   });
 });
