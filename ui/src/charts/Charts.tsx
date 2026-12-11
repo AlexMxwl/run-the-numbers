@@ -70,19 +70,19 @@ export function Charts({
       <div className="charts">
         {show === "costs" && (
           <>
+            <CostChart accounts={accounts} home={home} />
+            {comparison !== undefined && <ComparisonChart comparison={comparison} measure="cost" />}
             {lifetime !== undefined && (
               <LifetimeChart lifetime={lifetime.costs} periodYears={lifetime.periodYears} />
             )}
-            {comparison !== undefined && <ComparisonChart comparison={comparison} measure="cost" />}
-            <CostChart accounts={accounts} home={home} />
           </>
         )}
         {show === "emissions" && (
           <>
+            <CarbonChart accounts={accounts} home={home} />
             {comparison !== undefined && (
               <ComparisonChart comparison={comparison} measure="carbon" />
             )}
-            <CarbonChart accounts={accounts} home={home} />
           </>
         )}
         {show === "self-sufficiency" && <EnergyChart accounts={accounts} />}
