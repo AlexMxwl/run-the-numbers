@@ -114,8 +114,9 @@ export function defaultInputs(): Inputs {
     dynamicTariff: DEFAULT_DYNAMIC_TARIFF,
     strategy: "self-consumption",
     fossil: DEFAULT_FOSSIL,
-    // Many homes keep gas for cooking, so the standing charge is still paid unless this is ticked.
-    disconnectGas: false,
+    // A heat pump home usually has its gas supply cut off, saving the standing charge. Untick
+    // this for one that keeps gas, for cooking say.
+    disconnectGas: true,
     seed: DEFAULT_SEED,
     costs: DEFAULT_LIFETIME_COSTS,
   };
