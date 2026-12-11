@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode, useState } from "react";
+import { Fragment, type ReactNode, createContext, use, useState } from "react";
 import { type ChartSet, Charts } from "#src/charts/Charts.tsx";
 import {
   formatDecimal,
@@ -72,6 +72,12 @@ function Setup({ row }: { readonly row: RankedRow }) {
 }
 
 /** A year's figure for the home and for driving, then their total, so it is plain both count. */
+/**
+ * Whether figures are split into home and transport. Not when no EV was on
+ * offer: driving is then left out altogether, so every figure is the home's.
+ */
+const SplitShown = createContext(true);
+
 function SplitFigure({
   parts,
   total,
@@ -84,6 +90,20 @@ function SplitFigure({
   /** Shown once, on the total, so the column stays narrow enough to fit. */
   readonly unit?: string;
 }) {
+  const split = use(SplitShown);
+  if (!split) {
+    return (
+      <span>
+        {format(total)}
+        {unit !== undefined && (
+          <>
+            {" "}
+            <Subscripted text={unit} />
+          </>
+        )}
+      </span>
+    );
+  }
   return (
     <span className="split">
       <span className="split-part">
@@ -290,28 +310,34 @@ interface View {
   readonly note: string;
 }
 
-function viewFor(priority: Priority, periodYears: number): View {
+function viewFor(priority: Priority, periodYears: number, transportShown: boolean): View {
   switch (priority) {
     case "costs":
       return {
         columns: costColumns(periodYears),
         keyFigures: ["upfrontPounds", "savingPence", "paybackYears", "netSavingPounds"],
         sort: { key: "netSavingPounds", direction: "descending" },
-        note: `Upfront cost is paid on day one: prices with VAT, less any grant, or an EV's deposit on finance. Payback is when the energy savings have covered that, after the boiler and petrol car the setup no longer needs. The net saving over ${periodYears} years also counts replacements, and credits the life left in each device at the end.`,
+        note: transportShown
+          ? `Upfront cost is paid on day one: prices with VAT, less any grant, or an EV's deposit on finance. Payback is when the energy savings have covered that, after the boiler and petrol car the setup no longer needs. The net saving over ${periodYears} years also counts replacements, and credits the life left in each device at the end.`
+          : `Upfront cost is paid on day one: prices with VAT, less any grant. Payback is when the energy savings have covered that, after any boiler the setup no longer needs. The net saving over ${periodYears} years also counts replacements, and credits the life left in each device at the end.`,
       };
     case "emissions":
       return {
         columns: EMISSIONS_COLUMNS,
         keyFigures: ["totalCarbonKg", "carbonSavedKg"],
         sort: { key: "totalCarbonKg", direction: "ascending" },
-        note: "Carbon from electricity, gas and petrol, for the home and for driving.",
+        note: transportShown
+          ? "Carbon from electricity, gas and petrol, for the home and for driving."
+          : "Carbon from electricity and gas. Driving is left out, as no EV is being considered.",
       };
     case "self-sufficiency":
       return {
         columns: SELF_SUFFICIENCY_COLUMNS,
         keyFigures: ["selfSufficiency", "gridImportKWh", "gridExportKWh", "selfConsumedKWh"],
         sort: { key: "selfSufficiency", direction: "descending" },
-        note: "Electricity only. Self-consumption is solar used in the home or stored rather than exported; self-sufficiency is its share of all the electricity the home and EV use. Transport is the EV's share of imports and self-consumption, as for costs. The EV only charges, so none of the export is transport's.",
+        note: transportShown
+          ? "Electricity only. Self-consumption is solar used in the home or stored rather than exported; self-sufficiency is its share of all the electricity the home and EV use. Transport is the EV's share of imports and self-consumption, as for costs. The EV only charges, so none of the export is transport's."
+          : "Electricity only. Self-consumption is solar used in the home or stored rather than exported; self-sufficiency is its share of all the electricity the home uses.",
       };
   }
 }
@@ -370,7 +396,9 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   const rows = withLifetimeCosts(ranking.rows, inputs.costs);
   const periodYears = Math.max(1, Math.round(inputs.costs.periodYears));
   const [priority, setPriority] = useState<Priority>("costs");
-  const view = viewFor(priority, periodYears);
+  // Device sets with an EV are only run when it is on offer; without one, driving is left out.
+  const transportShown = rows.some((row) => row.variant.deviceSet.devices.ev);
+  const view = viewFor(priority, periodYears, transportShown);
   const columns = [SETUP_COLUMN, ...view.columns];
   const columnFor = (key: SortKey) => columnIn(view.columns, key);
   const moreFigures = view.columns
@@ -379,7 +407,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   const choices = sortChoices(view.columns);
   /** The rows open to show their charts, with when each was opened. */
   const [open, setOpen] = useState<ReadonlyMap<string, number>>(new Map());
-  const [sort, setSort] = useState<Sort>(viewFor("costs", periodYears).sort);
+  const [sort, setSort] = useState<Sort>(viewFor("costs", periodYears, true).sort);
   const [show, setShow] = useState<Show>("all");
   const narrow = useNarrow();
   // A new ranking closes every row.
@@ -455,7 +483,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
 
   function pick(next: Priority) {
     setPriority(next);
-    const nextView = viewFor(next, periodYears);
+    const nextView = viewFor(next, periodYears, transportShown);
     // Keep the sort if the new tab has that column; otherwise sort by what matters there.
     if (!nextView.columns.some((column) => column.key === sort.key)) setSort(nextView.sort);
   }
@@ -469,235 +497,237 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   }
 
   return (
-    <section className="output ranking" aria-label="Results">
-      <h2>Results</h2>
+    <SplitShown value={transportShown}>
+      <section className="output ranking" aria-label="Results">
+        <h2>Results</h2>
 
-      {running && (
-        <p className="progress">
-          <progress value={done} max={total} /> Running {done} of {total}…
-        </p>
-      )}
-      {error !== undefined && (
-        <p className="problem" role="alert">
-          The runs failed: {error}
-        </p>
-      )}
-      {stale && !running && (
-        <p className="note" role="status">
-          The settings have changed since these runs. Press Run to update them.
-        </p>
-      )}
-      {rows.length === 0 && !running && <p className="empty">Press Run to view results.</p>}
-      {rows.length > 0 && (
-        <>
-          <div className="result-tabs" role="tablist" aria-label="Priority">
-            {PRIORITIES.map((tab) => (
-              <button
-                key={tab.value}
-                type="button"
-                role="tab"
-                aria-selected={priority === tab.value}
-                className={priority === tab.value ? "on" : undefined}
-                onClick={() => pick(tab.value)}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-          <p className="note full-width">{view.note}</p>
-          <div className="ranking-controls">
-            <label>
-              Show{" "}
-              <select value={show} onChange={(event) => setShow(event.target.value as Show)}>
-                <option value="all">every setup</option>
-                <option value="cost">
-                  the cheapest tariff and strategy for each set of devices
-                </option>
-                <option value="carbon">
-                  the lowest-carbon tariff and strategy for each set of devices
-                </option>
-              </select>
-            </label>
-            {narrow && (
-              <label>
-                Sort by{" "}
-                <select
-                  value={sortValue(sort)}
-                  onChange={(event) =>
-                    setSort(choices.find((choice) => sortValue(choice) === event.target.value)!)
-                  }
+        {running && (
+          <p className="progress">
+            <progress value={done} max={total} /> Running {done} of {total}…
+          </p>
+        )}
+        {error !== undefined && (
+          <p className="problem" role="alert">
+            The runs failed: {error}
+          </p>
+        )}
+        {stale && !running && (
+          <p className="note" role="status">
+            The settings have changed since these runs. Press Run to update them.
+          </p>
+        )}
+        {rows.length === 0 && !running && <p className="empty">Press Run to view results.</p>}
+        {rows.length > 0 && (
+          <>
+            <div className="result-tabs" role="tablist" aria-label="Priority">
+              {PRIORITIES.map((tab) => (
+                <button
+                  key={tab.value}
+                  type="button"
+                  role="tab"
+                  aria-selected={priority === tab.value}
+                  className={priority === tab.value ? "on" : undefined}
+                  onClick={() => pick(tab.value)}
                 >
-                  {choices.map((choice) => {
-                    const column = columnFor(choice.key);
-                    return (
-                      <option key={sortValue(choice)} value={sortValue(choice)}>
-                        {sortLabel(column)}, {directionLabel(column, choice.direction)}
-                      </option>
-                    );
-                  })}
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+            <p className="note full-width">{view.note}</p>
+            <div className="ranking-controls">
+              <label>
+                Show{" "}
+                <select value={show} onChange={(event) => setShow(event.target.value as Show)}>
+                  <option value="all">every setup</option>
+                  <option value="cost">
+                    the cheapest tariff and strategy for each set of devices
+                  </option>
+                  <option value="carbon">
+                    the lowest-carbon tariff and strategy for each set of devices
+                  </option>
                 </select>
               </label>
-            )}
-            <button type="button" onClick={() => setOpen(new Map())} disabled={open.size === 0}>
-              Hide all charts
-            </button>
-          </div>
-          {narrow ? (
-            <>
-              <p className="note full-width">
-                Tap a setup to see its charts. Several can be open at once.
-              </p>
-              <ol className="result-cards">
-                {shown.map((row, index) => {
-                  const requestedAt = open.get(row.variant.id);
-                  const isOpen = requestedAt !== undefined;
-                  const detailId = `charts-${row.variant.id}`;
-                  return (
-                    <li
-                      key={row.variant.id}
-                      className={[
-                        "result-card",
-                        isBaseline(row) ? "baseline" : "",
-                        isOpen ? "open" : "",
-                      ]
-                        .join(" ")
-                        .trim()}
-                    >
-                      <div
-                        className="card-summary"
-                        onClick={(event) => toggle(row, index + 1, event.timeStamp)}
-                      >
-                        <button
-                          type="button"
-                          className="card-head"
-                          aria-expanded={isOpen}
-                          aria-controls={isOpen ? detailId : undefined}
-                          // No handler of its own: the click reaches the card, which toggles.
-                        >
-                          <span className="card-rank">{index + 1}</span>
-                          <span className="card-name">
-                            <Setup row={row} />
-                          </span>
-                          <span aria-hidden="true" className="expand-icon">
-                            ▶
-                          </span>
-                        </button>
-                        <Figures row={row} keys={view.keyFigures} columnFor={columnFor} />
-                      </div>
-                      {isOpen && (
-                        <div className="card-detail" id={detailId}>
-                          <Figures row={row} keys={moreFigures} columnFor={columnFor} />
-                          {chartsFor(row, requestedAt)}
-                        </div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ol>
-            </>
-          ) : (
-            <>
-              <p className="note full-width">
-                Click a column heading to sort by it, and again to reverse. Click a row, or its
-                triangle, to see that setup&apos;s charts. Several can be open at once.
-              </p>
-              <div className="table-scroll">
-                <table className="results ranking-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">
-                        <span className="visually-hidden">Charts</span>
-                      </th>
-                      <th scope="col" className="number">
-                        Rank
-                      </th>
-                      {columns.map((column) => {
-                        const active = sort.key === column.key;
-                        if (column.sortable === false) {
-                          return (
-                            <th key={column.key} scope="col">
-                              {column.label}
-                            </th>
-                          );
-                        }
-                        return (
-                          <th
-                            key={column.key}
-                            scope="col"
-                            className={column.number ? "number" : undefined}
-                            aria-sort={active ? sort.direction : "none"}
-                          >
-                            <button
-                              type="button"
-                              className="sort"
-                              onClick={() => sortBy(column.key)}
-                            >
-                              <Subscripted text={column.label} />
-                              <span aria-hidden="true" className="sort-mark">
-                                {active
-                                  ? sort.direction === "ascending"
-                                    ? "\u00a0▲"
-                                    : "\u00a0▼"
-                                  : "\u00a0⇅"}
-                              </span>
-                            </button>
-                          </th>
-                        );
-                      })}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {shown.map((row, index) => {
-                      const requestedAt = open.get(row.variant.id);
-                      const isOpen = requestedAt !== undefined;
-                      const detailId = `charts-${row.variant.id}`;
+              {narrow && (
+                <label>
+                  Sort by{" "}
+                  <select
+                    value={sortValue(sort)}
+                    onChange={(event) =>
+                      setSort(choices.find((choice) => sortValue(choice) === event.target.value)!)
+                    }
+                  >
+                    {choices.map((choice) => {
+                      const column = columnFor(choice.key);
                       return (
-                        <Fragment key={row.variant.id}>
-                          <tr
-                            className={[
-                              // The baseline: every other setup is compared with it.
-                              isBaseline(row) ? "baseline" : "",
-                              isOpen ? "open" : "",
-                            ].join(" ")}
-                            onClick={(event) => toggle(row, index + 1, event.timeStamp)}
-                          >
-                            <td>
-                              <button
-                                type="button"
-                                className="expand"
-                                aria-expanded={isOpen}
-                                aria-controls={isOpen ? detailId : undefined}
-                                aria-label="Charts"
-                                // No handler of its own: the click reaches the row, which toggles.
-                              >
-                                <span aria-hidden="true" className="expand-icon">
-                                  ▶
-                                </span>
-                              </button>
-                            </td>
-                            <td className="number">{index + 1}</td>
-                            {columns.map((column) => (
-                              <td key={column.key} className={cellClass(column, row)}>
-                                {column.render?.(row) ?? column.cell(row)}
-                              </td>
-                            ))}
-                          </tr>
-                          {isOpen && results.has(row.variant.id) && (
-                            <tr className="row-detail" id={detailId}>
-                              <td colSpan={columns.length + 2}>{chartsFor(row, requestedAt)}</td>
-                            </tr>
-                          )}
-                        </Fragment>
+                        <option key={sortValue(choice)} value={sortValue(choice)}>
+                          {sortLabel(column)}, {directionLabel(column, choice.direction)}
+                        </option>
                       );
                     })}
-                  </tbody>
-                </table>
-              </div>
-            </>
-          )}
-        </>
-      )}
-    </section>
+                  </select>
+                </label>
+              )}
+              <button type="button" onClick={() => setOpen(new Map())} disabled={open.size === 0}>
+                Hide all charts
+              </button>
+            </div>
+            {narrow ? (
+              <>
+                <p className="note full-width">
+                  Tap a setup to see its charts. Several can be open at once.
+                </p>
+                <ol className="result-cards">
+                  {shown.map((row, index) => {
+                    const requestedAt = open.get(row.variant.id);
+                    const isOpen = requestedAt !== undefined;
+                    const detailId = `charts-${row.variant.id}`;
+                    return (
+                      <li
+                        key={row.variant.id}
+                        className={[
+                          "result-card",
+                          isBaseline(row) ? "baseline" : "",
+                          isOpen ? "open" : "",
+                        ]
+                          .join(" ")
+                          .trim()}
+                      >
+                        <div
+                          className="card-summary"
+                          onClick={(event) => toggle(row, index + 1, event.timeStamp)}
+                        >
+                          <button
+                            type="button"
+                            className="card-head"
+                            aria-expanded={isOpen}
+                            aria-controls={isOpen ? detailId : undefined}
+                            // No handler of its own: the click reaches the card, which toggles.
+                          >
+                            <span className="card-rank">{index + 1}</span>
+                            <span className="card-name">
+                              <Setup row={row} />
+                            </span>
+                            <span aria-hidden="true" className="expand-icon">
+                              ▶
+                            </span>
+                          </button>
+                          <Figures row={row} keys={view.keyFigures} columnFor={columnFor} />
+                        </div>
+                        {isOpen && (
+                          <div className="card-detail" id={detailId}>
+                            <Figures row={row} keys={moreFigures} columnFor={columnFor} />
+                            {chartsFor(row, requestedAt)}
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
+              </>
+            ) : (
+              <>
+                <p className="note full-width">
+                  Click a column heading to sort by it, and again to reverse. Click a row, or its
+                  triangle, to see that setup&apos;s charts. Several can be open at once.
+                </p>
+                <div className="table-scroll">
+                  <table className="results ranking-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">
+                          <span className="visually-hidden">Charts</span>
+                        </th>
+                        <th scope="col" className="number">
+                          Rank
+                        </th>
+                        {columns.map((column) => {
+                          const active = sort.key === column.key;
+                          if (column.sortable === false) {
+                            return (
+                              <th key={column.key} scope="col">
+                                {column.label}
+                              </th>
+                            );
+                          }
+                          return (
+                            <th
+                              key={column.key}
+                              scope="col"
+                              className={column.number ? "number" : undefined}
+                              aria-sort={active ? sort.direction : "none"}
+                            >
+                              <button
+                                type="button"
+                                className="sort"
+                                onClick={() => sortBy(column.key)}
+                              >
+                                <Subscripted text={column.label} />
+                                <span aria-hidden="true" className="sort-mark">
+                                  {active
+                                    ? sort.direction === "ascending"
+                                      ? "\u00a0▲"
+                                      : "\u00a0▼"
+                                    : "\u00a0⇅"}
+                                </span>
+                              </button>
+                            </th>
+                          );
+                        })}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {shown.map((row, index) => {
+                        const requestedAt = open.get(row.variant.id);
+                        const isOpen = requestedAt !== undefined;
+                        const detailId = `charts-${row.variant.id}`;
+                        return (
+                          <Fragment key={row.variant.id}>
+                            <tr
+                              className={[
+                                // The baseline: every other setup is compared with it.
+                                isBaseline(row) ? "baseline" : "",
+                                isOpen ? "open" : "",
+                              ].join(" ")}
+                              onClick={(event) => toggle(row, index + 1, event.timeStamp)}
+                            >
+                              <td>
+                                <button
+                                  type="button"
+                                  className="expand"
+                                  aria-expanded={isOpen}
+                                  aria-controls={isOpen ? detailId : undefined}
+                                  aria-label="Charts"
+                                  // No handler of its own: the click reaches the row, which toggles.
+                                >
+                                  <span aria-hidden="true" className="expand-icon">
+                                    ▶
+                                  </span>
+                                </button>
+                              </td>
+                              <td className="number">{index + 1}</td>
+                              {columns.map((column) => (
+                                <td key={column.key} className={cellClass(column, row)}>
+                                  {column.render?.(row) ?? column.cell(row)}
+                                </td>
+                              ))}
+                            </tr>
+                            {isOpen && results.has(row.variant.id) && (
+                              <tr className="row-detail" id={detailId}>
+                                <td colSpan={columns.length + 2}>{chartsFor(row, requestedAt)}</td>
+                              </tr>
+                            )}
+                          </Fragment>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
+          </>
+        )}
+      </section>
+    </SplitShown>
   );
 }
 
