@@ -131,7 +131,7 @@ The simulation covers one year. To show what a setup is worth over the life of i
 
 For simplicity in this first version, money is not discounted (a pound in year 20 counts the same as one today), the yearly saving rises only by an optional energy price rise, and panels and batteries do not degrade.
 
-**Self-sufficiency** is the share of the electricity used by the home and its EV that came from its own solar, used straight away or stored. It counts electricity only: a home that still burns gas is not credited or penalised for it.
+**Self-sufficiency** is the share of the electricity used by the home and its EV that did not come from the grid: one minus imports over use. **Self-consumption** is that electricity in kWh, use minus imports. Both are measured from imports so that they read the same however a battery is wired: solar stored in a DC-coupled battery never reaches the home's wiring as solar, only later as battery discharge. A battery's losses, and any energy it takes from the grid, raise imports, so the score errs low rather than high. It counts electricity only: a home that still burns gas is not credited or penalised for it.
 
 ## 3.5 Validation
 

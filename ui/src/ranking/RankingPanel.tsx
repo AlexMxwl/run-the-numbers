@@ -339,8 +339,8 @@ function viewFor(priority: Priority, periodYears: number, transportShown: boolea
         keyFigures: ["selfSufficiency", "gridImportKWh", "gridExportKWh", "selfConsumedKWh"],
         sort: { key: "selfSufficiency", direction: "descending" },
         note: transportShown
-          ? "Electricity only. Self-consumption is solar used in the home or stored rather than exported; self-sufficiency is its share of all the electricity the home and EV use. Transport is the EV's share of imports and self-consumption, as for costs. The EV only charges, so none of the export is transport's."
-          : "Electricity only. Self-consumption is solar used in the home or stored rather than exported; self-sufficiency is its share of all the electricity the home uses.",
+          ? "Electricity only. Self-consumption is the electricity used that the home's own solar supplied, directly or through the battery, rather than the grid; self-sufficiency is its share of all the electricity the home and EV use. Transport is the EV's share of imports and self-consumption, as for costs. The EV only charges, so none of the export is transport's."
+          : "Electricity only. Self-consumption is the electricity used that the home's own solar supplied, directly or through the battery, rather than the grid; self-sufficiency is its share of all the electricity the home uses.",
       };
   }
 }

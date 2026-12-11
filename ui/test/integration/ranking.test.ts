@@ -80,6 +80,30 @@ describe("ranking every setup for the default household", () => {
     }
   });
 
+  it("scores self-sufficiency from imports, so a DC battery's stored solar counts", () => {
+    const row = (id: string) => rows.find((candidate) => candidate.variant.id === id)!;
+    const ac = row("solar+ac-battery|flat|self-consumption");
+    const dc = row("solar+dc-battery|flat|self-consumption");
+    const solarOnly = row("solar|flat|none");
+    for (const each of [ac, dc, solarOnly]) {
+      expect(each.selfSufficiency).toBeCloseTo(1 - each.gridImportKWh / each.consumptionKWh, 9);
+      expect(each.selfConsumedKWh).toBeCloseTo(each.consumptionKWh - each.gridImportKWh, 9);
+    }
+    // Either battery lifts the score well above solar alone; the one that imports less scores higher.
+    expect(dc.selfSufficiency!).toBeGreaterThan(solarOnly.selfSufficiency! + 0.2);
+    expect(ac.selfSufficiency!).toBeGreaterThan(solarOnly.selfSufficiency! + 0.2);
+    expect(Math.sign(dc.selfSufficiency! - ac.selfSufficiency!)).toBe(
+      Math.sign(ac.gridImportKWh - dc.gridImportKWh),
+    );
+  });
+
+  it("never scores self-sufficiency outside 0 to 100%", () => {
+    for (const each of rows) {
+      expect(each.selfSufficiency!).toBeGreaterThanOrEqual(0);
+      expect(each.selfSufficiency!).toBeLessThanOrEqual(1);
+    }
+  });
+
   it("picks one best variant for each of the 20 device sets", () => {
     expect(bestPerDeviceSet(rows, "cost")).toHaveLength(20);
     expect(bestPerDeviceSet(rows, "carbon")).toHaveLength(20);
