@@ -3,13 +3,13 @@ import { describe, expect, it } from "vite-plus/test";
 import { defaultInputs, problems, toHousehold, withBatteryCoupling } from "#src/inputs/inputs.ts";
 import {
   RANKED_STRATEGIES,
-  RANKED_TARIFFS,
   batteryFor,
   deviceSets,
   hasFlexibleDevice,
   inputsFor,
   rankingBatch,
   rankingKey,
+  strategiesFor,
   variants,
 } from "#src/ranking/permutations.ts";
 
@@ -73,25 +73,47 @@ describe("limiting the devices on offer", () => {
     const inputs = { ...defaultInputs(), devices: { ...none, heatPump: true } };
     expect(rankingBatch(inputs).map(({ variant }) => variant.deviceSet.key)).toEqual([
       "none",
-      ...Array(6).fill("none/heat-pump"),
+      // One strategy (time of use) on each tariff: with no solar, self-consumption is not run.
+      ...Array(3).fill("none/heat-pump"),
     ]);
   });
 });
 
 describe("variants", () => {
-  it("runs every tariff but the baseline's, and both strategies only when there is something to schedule", () => {
+  it("runs 82 setups with every device on offer, none of them twice", () => {
     const all = variants();
-    const flexible = deviceSets().filter((set) => hasFlexibleDevice(set.devices)).length;
-    const fixed = deviceSets().length - flexible;
-    expect(flexible).toBe(18);
-    // Today's home runs once, on the flat tariff; every other set runs on every tariff.
-    expect(all).toHaveLength(
-      RANKED_TARIFFS.length * (flexible * RANKED_STRATEGIES.length + fixed - 1) + 1,
-    );
+    // 112 before pruning: 3 tariffs × (18 flexible sets × 2 strategies + 1 solar-only set) + the baseline.
+    expect(all).toHaveLength(82);
     expect(new Set(all.map((variant) => variant.id)).size).toBe(all.length);
     for (const variant of all) {
       expect(variant.strategy === null).toBe(!hasFlexibleDevice(variant.deviceSet.devices));
     }
+  });
+
+  it("never runs self-consumption without solar", () => {
+    for (const variant of variants()) {
+      if (!variant.deviceSet.devices.solar) expect(variant.strategy).not.toBe("self-consumption");
+    }
+  });
+
+  it("never runs a battery without solar on the flat tariff", () => {
+    for (const variant of variants()) {
+      const { solar, battery } = variant.deviceSet.devices;
+      if (battery && !solar) expect(variant.tariff).not.toBe("flat");
+    }
+  });
+
+  it("runs both strategies on the flat tariff only when there is solar and an EV", () => {
+    for (const variant of variants().filter((variant) => variant.tariff === "flat")) {
+      const both = strategiesFor(variant.deviceSet.devices, "flat").length === 2;
+      expect(both).toBe(variant.deviceSet.devices.solar && variant.deviceSet.devices.ev);
+    }
+  });
+
+  it("still runs both strategies with solar on a tariff with cheap hours", () => {
+    const devices = { solar: true, battery: true, heatPump: false, ev: false };
+    expect(strategiesFor(devices, "time-of-use")).toEqual(RANKED_STRATEGIES);
+    expect(strategiesFor(devices, "dynamic")).toEqual(RANKED_STRATEGIES);
   });
 
   it("turns every variant into inputs the page would accept", () => {

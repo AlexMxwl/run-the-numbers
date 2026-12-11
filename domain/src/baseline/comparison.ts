@@ -20,6 +20,12 @@ export interface BaselineConfig {
   readonly hotWater: HotWaterParams;
   /** Driven on every weekday, in a petrol car unless the household has an electric vehicle. */
   readonly weekdayKm: number;
+  /**
+   * False to leave driving out altogether, for a household not considering
+   * an EV: neither the baseline nor the system then counts any petrol.
+   * True if left out.
+   */
+  readonly drives?: boolean;
   readonly fossil: FossilParams;
 }
 
@@ -101,7 +107,8 @@ export function compareWithBaseline(
     config.fossil,
     conditions,
   );
-  const petrol = petrolDriving(config.weekdayKm, config.fossil, conditions);
+  const petrol =
+    config.drives === false ? null : petrolDriving(config.weekdayKm, config.fossil, conditions);
 
   const baseline = wholeHome(baselineElectricity, gas, petrol);
   const system = wholeHome(
