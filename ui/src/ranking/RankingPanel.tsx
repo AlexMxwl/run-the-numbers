@@ -129,6 +129,9 @@ function SplitFigure({
 const formatCarbon = (kg: number) => `${formatWhole(kg)} kgCO2e`;
 const formatEnergy = (kWh: number) => `${formatWhole(kWh)} kWh`;
 
+/** Rows shown before the list is opened up: the best ten, and the baseline wherever it ranks. */
+const TOP_COUNT = 10;
+
 /** The results are shown one priority at a time, each with its own columns. */
 export type Priority = ChartSet;
 
@@ -419,6 +422,16 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
 
   const stale = rankedKey !== undefined && rankedKey !== rankingKey(inputs);
   const shown = sortRows(show === "all" ? rows : bestPerDeviceSet(rows, show), sort);
+  const [showAll, setShowAll] = useState(false);
+  // Each row with its rank in the full list. Folded, the top ten, then the baseline at its own rank.
+  const ranked = shown.map((row, index) => ({ row, rank: index + 1 }));
+  const folded = shown.length > TOP_COUNT + 1 && !showAll;
+  const visible = folded
+    ? [
+        ...ranked.slice(0, TOP_COUNT),
+        ...ranked.slice(TOP_COUNT).filter(({ row }) => isBaseline(row)),
+      ]
+    : ranked;
   const baselineRow = rows.find(isBaseline);
   const baseline =
     baselineRow === undefined ? undefined : results.get(baselineRow.variant.id)?.comparison?.system;
@@ -577,7 +590,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                   Tap a setup to see its charts. Several can be open at once.
                 </p>
                 <ol className="result-cards">
-                  {shown.map((row, index) => {
+                  {visible.map(({ row, rank }) => {
                     const requestedAt = open.get(row.variant.id);
                     const isOpen = requestedAt !== undefined;
                     const detailId = `charts-${row.variant.id}`;
@@ -587,6 +600,8 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                         className={[
                           "result-card",
                           isBaseline(row) ? "baseline" : "",
+                          // Set apart from the top ten when the rows between are hidden.
+                          folded && rank > TOP_COUNT ? "after-gap" : "",
                           isOpen ? "open" : "",
                         ]
                           .join(" ")
@@ -594,7 +609,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                       >
                         <div
                           className="card-summary"
-                          onClick={(event) => toggle(row, index + 1, event.timeStamp)}
+                          onClick={(event) => toggle(row, rank, event.timeStamp)}
                         >
                           <button
                             type="button"
@@ -603,7 +618,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                             aria-controls={isOpen ? detailId : undefined}
                             // No handler of its own: the click reaches the card, which toggles.
                           >
-                            <span className="card-rank">{index + 1}</span>
+                            <span className="card-rank">{rank}</span>
                             <span className="card-name">
                               <Setup row={row} />
                             </span>
@@ -676,7 +691,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                       </tr>
                     </thead>
                     <tbody>
-                      {shown.map((row, index) => {
+                      {visible.map(({ row, rank }) => {
                         const requestedAt = open.get(row.variant.id);
                         const isOpen = requestedAt !== undefined;
                         const detailId = `charts-${row.variant.id}`;
@@ -686,9 +701,11 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                               className={[
                                 // The baseline: every other setup is compared with it.
                                 isBaseline(row) ? "baseline" : "",
+                                // Set apart from the top ten when the rows between are hidden.
+                                folded && rank > TOP_COUNT ? "after-gap" : "",
                                 isOpen ? "open" : "",
                               ].join(" ")}
-                              onClick={(event) => toggle(row, index + 1, event.timeStamp)}
+                              onClick={(event) => toggle(row, rank, event.timeStamp)}
                             >
                               <td>
                                 <button
@@ -704,7 +721,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                                   </span>
                                 </button>
                               </td>
-                              <td className="number">{index + 1}</td>
+                              <td className="number">{rank}</td>
                               {columns.map((column) => (
                                 <td key={column.key} className={cellClass(column, row)}>
                                   {column.render?.(row) ?? column.cell(row)}
@@ -723,6 +740,16 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                   </table>
                 </div>
               </>
+            )}
+            {shown.length > TOP_COUNT + 1 && (
+              <button
+                type="button"
+                className="show-all"
+                aria-expanded={showAll}
+                onClick={() => setShowAll(!showAll)}
+              >
+                {showAll ? `Show the top ${TOP_COUNT} only` : `Show all ${shown.length} setups`}
+              </button>
             )}
           </>
         )}
