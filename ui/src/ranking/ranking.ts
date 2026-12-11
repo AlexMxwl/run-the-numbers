@@ -2,7 +2,12 @@
  * Turn the finished runs of every setup into rows that can be sorted, and
  * pick each device set's best variant for a measure.
  */
-import type { BaselineComparison, WholeHomeTotals } from "@rtn/domain";
+import {
+  type BaselineComparison,
+  type WholeHomeTotals,
+  consumptionKWh,
+  selfSuppliedKWh,
+} from "@rtn/domain";
 import type { ScenarioResult } from "@rtn/worker";
 import type { Variant } from "./permutations.ts";
 
@@ -46,6 +51,27 @@ export interface RankedRow {
    * Lower when a strategy shifts imports to cleaner hours. Null with no imports.
    */
   readonly gridIntensityGPerKWh: number | null;
+  readonly gridExportKWh: number;
+  /** All the home's: the EV only charges, so none of the export is driving's. */
+  readonly gridExportParts: Parts;
+  /**
+   * Electricity the home and the EV use that did not come from the grid: what
+   * the home's own solar, directly or through the battery, supplied.
+   */
+  readonly selfConsumedKWh: number;
+  /** The EV's share of it, as for the imports. */
+  readonly selfConsumedParts: Parts;
+  /** Electricity the home and the EV use, whatever its source. */
+  readonly consumptionKWh: number;
+  /** Exact: the EV's own charging, and everything else. */
+  readonly consumptionParts: Parts;
+  /**
+   * Share of the electricity used that did not come from the grid, 0 to 1.
+   * Null if none is used. Measured from imports, so it reads the same
+   * however the battery is wired: a DC battery's solar never reaches the
+   * home's wiring as solar, only as battery discharge.
+   */
+  readonly selfSufficiency: number | null;
 }
 
 /**
@@ -55,14 +81,8 @@ export interface RankedRow {
  * and export credit included) and of the import carbon.
  */
 function evShare(result: ScenarioResult): number {
-  const { annual } = result.accounts;
-  const used =
-    annual.applianceLoadKWh +
-    annual.heatingKWh +
-    annual.hotWaterKWh +
-    annual.legionellaKWh +
-    annual.evKWh;
-  return used > 0 ? annual.evKWh / used : 0;
+  const used = consumption(result);
+  return used > 0 ? result.accounts.annual.evKWh / used : 0;
 }
 
 /** Split a whole-home total into the home and driving, given the EV's share of the electricity. */
@@ -77,6 +97,9 @@ export function toRow(variant: Variant, result: ScenarioResult): RankedRow {
   if (comparison === undefined) throw new Error(`Run ${variant.id} has no baseline comparison.`);
   const { annual } = result.accounts;
   const share = evShare(result);
+  const used = consumption(result);
+  // Imports can exceed use, with a battery's losses or one filled from the grid: none of it is then the home's own.
+  const selfSupplied = selfSuppliedKWh(annual);
   const costParts = split(comparison.system, share, "costPence");
   const carbonParts = split(comparison.system, share, "carbonKg");
   // The run's own baseline drives on petrol, so none of its electricity is for driving.
@@ -100,8 +123,18 @@ export function toRow(variant: Variant, result: ScenarioResult): RankedRow {
     },
     gridIntensityGPerKWh:
       annual.gridImportKWh > 0 ? (annual.carbonKg * 1000) / annual.gridImportKWh : null,
+    gridExportKWh: annual.gridExportKWh,
+    gridExportParts: { home: annual.gridExportKWh, transport: 0 },
+    selfConsumedKWh: selfSupplied,
+    selfConsumedParts: { home: selfSupplied * (1 - share), transport: selfSupplied * share },
+    consumptionKWh: used,
+    consumptionParts: { home: used - annual.evKWh, transport: annual.evKWh },
+    selfSufficiency: used > 0 ? selfSupplied / used : null,
   };
 }
+
+/** Electricity the home and the EV use in a year, kWh. */
+const consumption = (result: ScenarioResult): number => consumptionKWh(result.accounts.annual);
 
 /** The baseline: today's home, with no devices, on the flat tariff. */
 export function isBaseline(row: RankedRow): boolean {
@@ -139,7 +172,11 @@ export type SortKey =
   | "carbonSavedKg"
   | "electricityCostPence"
   | "gridImportKWh"
-  | "gridIntensityGPerKWh";
+  | "gridIntensityGPerKWh"
+  | "gridExportKWh"
+  | "selfConsumedKWh"
+  | "consumptionKWh"
+  | "selfSufficiency";
 
 export type SortDirection = "ascending" | "descending";
 
@@ -148,9 +185,17 @@ export interface Sort {
   readonly direction: SortDirection;
 }
 
+/** Columns where more is better, so they first sort high to low. */
+const MORE_IS_BETTER: readonly SortKey[] = [
+  "savingPence",
+  "carbonSavedKg",
+  "selfConsumedKWh",
+  "selfSufficiency",
+];
+
 /** The way a column first sorts when picked: best first, so savings go high to low. */
 export function firstDirection(key: SortKey): SortDirection {
-  return key === "savingPence" || key === "carbonSavedKg" ? "descending" : "ascending";
+  return MORE_IS_BETTER.includes(key) ? "descending" : "ascending";
 }
 
 function value(row: RankedRow, key: SortKey): number | string | null {

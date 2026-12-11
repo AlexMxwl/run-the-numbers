@@ -9,7 +9,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { formatWhole } from "#src/format.ts";
+import { formatPercent, formatWhole } from "#src/format.ts";
 import { ChartFrame, type Series } from "./ChartFrame.tsx";
 import {
   AXIS_PROPS,
@@ -34,6 +34,14 @@ const SOLAR: Series<EnergyRow>[] = [
   { key: "solarSelfUsed", label: "Solar used at home", colour: "var(--series-5)" },
   { key: "solarExported", label: "Solar exported", colour: "var(--series-6)" },
 ];
+
+/** The month, with its self-sufficiency score when the home used anything. */
+function selfSufficiencyLabel(month: unknown, row: EnergyRow | undefined): string {
+  const share = row?.selfSufficiency;
+  return share === null || share === undefined
+    ? String(month)
+    : `${String(month)}: ${formatPercent(share)} self-sufficient`;
+}
 
 /**
  * Each series keeps its colour whichever devices are installed; series that
@@ -89,7 +97,11 @@ export function EnergyChart({ accounts }: { readonly accounts: Accounts }) {
           <CartesianGrid {...GRID_PROPS} />
           <XAxis dataKey="month" {...AXIS_PROPS} />
           <YAxis {...AXIS_PROPS} tickFormatter={formatWhole} width={56} />
-          <Tooltip {...TOOLTIP_PROPS} formatter={(value) => `${formatWhole(Number(value))} kWh`} />
+          <Tooltip
+            {...TOOLTIP_PROPS}
+            formatter={(value) => `${formatWhole(Number(value))} kWh`}
+            labelFormatter={(label, payload) => selfSufficiencyLabel(label, payload[0]?.payload)}
+          />
           <Legend {...LEGEND_PROPS} />
           {drawn(use, "use")}
           {drawn(solar, "solar")}
