@@ -75,25 +75,34 @@ function SetupChart({ title, unit, rows, format, tableFormat = format, tick }: S
   );
 }
 
-/** A year's whole-home cost and carbon, against the baseline: heating with gas and driving on petrol. */
-export function ComparisonChart({ comparison }: { readonly comparison: BaselineComparison }) {
+/** A year's whole-home cost or carbon, against the baseline: heating with gas and driving on petrol. */
+export function ComparisonChart({
+  comparison,
+  measure,
+}: {
+  readonly comparison: BaselineComparison;
+  readonly measure: "cost" | "carbon";
+}) {
   return (
     <div className="comparison">
       <div className="comparison-charts">
-        <SetupChart
-          title="Net energy expenditure per year"
-          rows={costBySetup(comparison)}
-          format={formatPounds}
-          tick={(value) => `£${formatWhole(value)}`}
-        />
-        <SetupChart
-          title="Carbon emissions per year"
-          unit="kgCO2e"
-          rows={carbonBySetup(comparison)}
-          format={(value) => `${formatWhole(value)} kgCO₂e`}
-          tableFormat={formatWhole}
-          tick={formatWhole}
-        />
+        {measure === "cost" ? (
+          <SetupChart
+            title="Net energy expenditure per year"
+            rows={costBySetup(comparison)}
+            format={formatPounds}
+            tick={(value) => `£${formatWhole(value)}`}
+          />
+        ) : (
+          <SetupChart
+            title="Carbon emissions per year"
+            unit="kgCO2e"
+            rows={carbonBySetup(comparison)}
+            format={(value) => `${formatWhole(value)} kgCO₂e`}
+            tableFormat={formatWhole}
+            tick={formatWhole}
+          />
+        )}
       </div>
     </div>
   );

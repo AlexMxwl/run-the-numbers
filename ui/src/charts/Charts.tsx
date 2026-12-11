@@ -7,7 +7,11 @@ import { CostChart } from "./CostChart.tsx";
 import { EnergyChart } from "./EnergyChart.tsx";
 import { LifetimeChart } from "./LifetimeChart.tsx";
 
+/** Which charts to show: the ones that go with the results tab that is open. */
+export type ChartSet = "costs" | "emissions" | "self-sufficiency";
+
 interface ChartsProps {
+  readonly show: ChartSet;
   readonly accounts: Accounts;
   /** Whole-home comparison with the baseline (a gas boiler and petrol car), when the run asked for one. */
   readonly comparison: BaselineComparison | undefined;
@@ -24,12 +28,13 @@ interface ChartsProps {
 }
 
 /**
- * The whole-home comparison and the three monthly charts, and how long they took to reach the screen. That
+ * The charts for one results tab: costs, emissions or electricity use, and how long they took to reach the screen. That
  * is timed apart from the simulation, so slow drawing cannot be mistaken for
  * a slow engine. It runs until two animation frames after the charts are
  * committed, by which time the browser has laid them out and painted.
  */
 export function Charts({
+  show,
   accounts,
   comparison,
   home,
@@ -63,13 +68,24 @@ export function Charts({
         </p>
       )}
       <div className="charts">
-        {lifetime !== undefined && (
-          <LifetimeChart lifetime={lifetime.costs} periodYears={lifetime.periodYears} />
+        {show === "costs" && (
+          <>
+            {lifetime !== undefined && (
+              <LifetimeChart lifetime={lifetime.costs} periodYears={lifetime.periodYears} />
+            )}
+            {comparison !== undefined && <ComparisonChart comparison={comparison} measure="cost" />}
+            <CostChart accounts={accounts} home={home} />
+          </>
         )}
-        {comparison !== undefined && <ComparisonChart comparison={comparison} />}
-        <CostChart accounts={accounts} home={home} />
-        <EnergyChart accounts={accounts} />
-        <CarbonChart accounts={accounts} home={home} />
+        {show === "emissions" && (
+          <>
+            {comparison !== undefined && (
+              <ComparisonChart comparison={comparison} measure="carbon" />
+            )}
+            <CarbonChart accounts={accounts} home={home} />
+          </>
+        )}
+        {show === "self-sufficiency" && <EnergyChart accounts={accounts} />}
       </div>
     </>
   );

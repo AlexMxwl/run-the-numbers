@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode, useState } from "react";
-import { Charts } from "#src/charts/Charts.tsx";
+import { type ChartSet, Charts } from "#src/charts/Charts.tsx";
 import {
   formatDecimal,
   formatPence,
@@ -110,7 +110,7 @@ const formatCarbon = (kg: number) => `${formatWhole(kg)} kgCO2e`;
 const formatEnergy = (kWh: number) => `${formatWhole(kWh)} kWh`;
 
 /** The results are shown one priority at a time, each with its own columns. */
-export type Priority = "costs" | "emissions" | "self-sufficiency";
+export type Priority = ChartSet;
 
 const PRIORITIES: readonly { readonly value: Priority; readonly label: string }[] = [
   { value: "costs", label: "Costs" },
@@ -405,6 +405,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
     if (result === undefined) return null;
     return (
       <Charts
+        show={priority}
         accounts={result.accounts}
         home={result.comparison?.system}
         lifetime={
