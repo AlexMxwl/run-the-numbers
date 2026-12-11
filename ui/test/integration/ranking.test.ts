@@ -60,6 +60,26 @@ describe("ranking every setup for the default household", () => {
     }
   });
 
+  it("is right to leave out time of use with solar on the flat tariff and no EV: it repeats self-consumption", () => {
+    const pruned = batch.filter(
+      ({ variant }) =>
+        variant.tariff === "flat" &&
+        variant.deviceSet.devices.solar &&
+        !variant.deviceSet.devices.ev &&
+        variant.strategy !== null,
+    );
+    expect(pruned.length).toBeGreaterThan(0);
+    for (const { variant } of pruned) {
+      const [first, second] = RANKED_STRATEGIES.map(
+        (strategy) =>
+          runner.run(
+            toScenario({ ...inputsFor(defaultInputs(), variant), strategy }, `${variant.id}-check`),
+          ).result.accounts.annual,
+      );
+      expect(second).toEqual(first);
+    }
+  });
+
   it("picks one best variant for each of the 20 device sets", () => {
     expect(bestPerDeviceSet(rows, "cost")).toHaveLength(20);
     expect(bestPerDeviceSet(rows, "carbon")).toHaveLength(20);
