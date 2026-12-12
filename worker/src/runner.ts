@@ -2,11 +2,13 @@ import { generateSyntheticConditions } from "@rtn/api";
 import {
   type Conditions,
   type ControlStrategy,
+  type SimulationRecord,
   SelfConsumptionStrategy,
   TimeOfUseStrategy,
   account,
   compareWithBaseline,
   calculationCount,
+  createRecord,
   simulate,
 } from "@rtn/domain";
 import type { Scenario, ScenarioResult, StrategyName } from "./protocol.ts";
@@ -45,6 +47,8 @@ export const CONDITIONS_CACHE_SIZE = 9;
  */
 export class ScenarioRunner {
   private readonly cache = new Map<string, Conditions>();
+  /** One reusable record per number of steps: a common year and a leap year differ. */
+  private readonly records = new Map<number, SimulationRecord>();
   private readonly now: Clock;
   private runs = 0;
 
@@ -70,7 +74,14 @@ export class ScenarioRunner {
     this.cache.set(key, conditions);
     const afterInput = this.now();
 
-    const record = simulate(scenario.household, conditions, createStrategy(scenario.strategy));
+    const record = simulate(
+      scenario.household,
+      conditions,
+      createStrategy(scenario.strategy),
+      scenario.includeRecord
+        ? createRecord(conditions.steps)
+        : this.reusableRecord(conditions.steps),
+    );
     const afterSimulate = this.now();
 
     const accounts = account(record, conditions);
@@ -101,6 +112,15 @@ export class ScenarioRunner {
       ? Object.values(record).map((series: Float32Array) => series.buffer as ArrayBuffer)
       : [];
     return { result, transfer };
+  }
+
+  private reusableRecord(steps: number): SimulationRecord {
+    let record = this.records.get(steps);
+    if (!record) {
+      record = createRecord(steps);
+      this.records.set(steps, record);
+    }
+    return record;
   }
 
   /** Number of distinct years of conditions held in the cache. */
