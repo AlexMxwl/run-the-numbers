@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Inputs } from "#src/inputs/inputs.ts";
 import { runOnSharedPool, sharedPoolSize } from "#src/simulation/pool.ts";
 import { rankingBatch, rankingKey } from "./permutations.ts";
+import { throttledProgress } from "./progress.ts";
 import { type RankedRow, againstBaseline, toRow } from "./ranking.ts";
 import type { RenderStep } from "./render-cost.ts";
 import { type RunLogEntry, logEntry } from "./run-log.ts";
@@ -51,9 +52,10 @@ export function useRanking(): Ranking {
       const batch = rankingBatch(inputs);
       setTotal(batch.length);
       const workers = sharedPoolSize();
+      const progress = throttledProgress(setDone, (callback, ms) => setTimeout(callback, ms));
       const finished = await runOnSharedPool(
         batch.map(({ scenario }) => scenario),
-        { onResult: (_, count) => setDone(count) },
+        { onResult: (_, count, total) => progress(count, total) },
       );
       const averaged = byVariant(
         batch,
