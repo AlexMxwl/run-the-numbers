@@ -81,15 +81,43 @@ describe.each(YEARS)("baseline comparison: %s year", (_, conditions) => {
     expect(comparison.carbonSavedKg).toBe(0);
   });
 
-  it("keeps gas unless there is a heat pump, and petrol unless there is an EV", () => {
+  it("burns gas unless there is a heat pump, and petrol unless there is an EV", () => {
     for (const devices of allCombinations) {
       const { comparison } = compare(devices, conditions);
       const { baseline, system } = comparison;
-      expect(system.gas === null).toBe(devices.heatPump);
       expect(system.petrol === null).toBe(devices.ev);
-      if (system.gas !== null) expect(system.gas).toEqual(baseline.gas);
       if (system.petrol !== null) expect(system.petrol).toEqual(baseline.petrol);
+      if (devices.heatPump) {
+        // The supply is kept by default: its standing charge alone, and no gas burned.
+        expect(system.gas!.amount).toBe(0);
+        expect(system.gas!.carbonKg).toBe(0);
+        expect(system.gas!.monthlyCostPence).toEqual(baseline.gas!.monthlyStandingChargePence);
+        expect(system.gas!.costPence).toBeCloseTo(
+          baseline.gas!.monthlyStandingChargePence.reduce((total, pence) => total + pence, 0),
+          6,
+        );
+      } else {
+        expect(system.gas).toEqual(baseline.gas);
+      }
     }
+  });
+
+  it("drops the gas standing charge when a heat pump home disconnects", () => {
+    const household = defaultHousehold({ solar: false, battery: false, heatPump: true, ev: false });
+    const accounts = account(
+      simulate(household, conditions, new SelfConsumptionStrategy()),
+      conditions,
+    );
+    const kept = compareWithBaseline(household, accounts, CONFIG, conditions);
+    const cut = compareWithBaseline(
+      household,
+      accounts,
+      { ...CONFIG, disconnectGas: true },
+      conditions,
+    );
+    expect(cut.system.gas).toBeNull();
+    expect(cut.savingPence - kept.savingPence).toBeCloseTo(kept.system.gas!.costPence, 6);
+    expectTotalsAddUp(cut.system);
   });
 
   it("leaves petrol out of both when driving is not counted", () => {

@@ -79,6 +79,8 @@ export interface Inputs {
   readonly strategy: StrategyName;
   /** The gas boiler and petrol car each run is compared against. */
   readonly fossil: FossilParams;
+  /** A home with a heat pump has its gas supply cut off, saving the standing charge. */
+  readonly disconnectGas: boolean;
   /** Same seed, same year of weather and carbon. */
   readonly seed: number;
   /**
@@ -112,6 +114,9 @@ export function defaultInputs(): Inputs {
     dynamicTariff: DEFAULT_DYNAMIC_TARIFF,
     strategy: "self-consumption",
     fossil: DEFAULT_FOSSIL,
+    // A heat pump home usually has its gas supply cut off, saving the standing charge. Untick
+    // this for one that keeps gas, for cooking say.
+    disconnectGas: true,
     seed: DEFAULT_SEED,
     costs: DEFAULT_LIFETIME_COSTS,
   };
@@ -186,6 +191,7 @@ export function toScenario(inputs: Inputs, id: string, drives = inputs.devices.e
       hotWater: inputs.hotWater,
       weekdayKm: inputs.ev.weekdayKm,
       drives,
+      disconnectGas: inputs.disconnectGas,
       fossil: inputs.fossil,
     },
   };

@@ -134,20 +134,21 @@ describe("synthetic conditions", () => {
       expect(flat.standingChargePencePerDay).toBe(DEFAULT_FLAT_TARIFF.standingChargePencePerDay);
     });
 
-    it("is cheap from 23:30 to 05:30 on the time-of-use tariff", () => {
+    it("follows the shape of a heat pump tariff on time of use", () => {
       const tou = generateSyntheticConditions(request("time-of-use"), { seed: 1 });
       const day = 100 * STEPS_PER_DAY;
-      expect(tou.importPencePerKWh[day + 47]).toBe(7); // 23:30
-      expect(tou.importPencePerKWh[day]).toBe(7); // 00:00
-      expect(tou.importPencePerKWh[day + 10]).toBe(7); // 05:00
-      expect(tou.importPencePerKWh[day + 11]).toBe(30); // 05:30
-      expect(tou.importPencePerKWh[day + 24]).toBe(30); // 12:00
-      expect(tou.importPencePerKWh[day + 46]).toBe(30); // 23:00
+      const at = (slot: number) => tou.importPencePerKWh[day + slot]!;
+      // Cheap 04:00 to 07:00, 13:00 to 16:00 and 22:00 to midnight.
+      for (const slot of [8, 13, 26, 31, 44, 47]) expect(at(slot)).toBeCloseTo(18.6, 4);
+      // Dear 16:00 to 19:00.
+      for (const slot of [32, 37]) expect(at(slot)).toBeCloseTo(66.5, 4);
+      // The day rate the rest of the time.
+      for (const slot of [0, 7, 14, 25, 38, 43]) expect(at(slot)).toBeCloseTo(42.8, 4);
     });
 
-    it("averages 22p on the dynamic tariff, with a 16:00 to 19:00 peak", () => {
+    it("averages the price cap on the dynamic tariff, with a 16:00 to 19:00 peak", () => {
       const imports = conditions.importPencePerKWh;
-      expect(mean(imports)).toBeCloseTo(22, 1);
+      expect(mean(imports)).toBeCloseTo(32.69, 1);
       expect(slotMean(imports, 32, 38)).toBeGreaterThan(mean(imports) + 5);
     });
 
