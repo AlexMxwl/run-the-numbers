@@ -41,7 +41,7 @@ import {
   TIME_OF_USE_TARIFF_FIELDS,
   WEATHER_FIELDS,
 } from "./fields.ts";
-import type { Inputs } from "./inputs.ts";
+import { type Inputs, MAX_WEATHER_YEARS } from "./inputs.ts";
 
 function Group({ title, children }: { readonly title: string; readonly children: ReactNode }) {
   return (
@@ -288,10 +288,31 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
         </div>
       </Section>
 
-      <Section title="Weather and Grid">
+      <Section
+        title="Weather and Grid"
+        note="Every setup runs once for each year of weather, each year from its own seed, counting on from the first. The table and charts show the average year."
+      >
         <div className="fields">
           <div className="field">
-            <label htmlFor="weather-seed">Weather seed</label>
+            <label htmlFor="weather-years">Weather years</label>
+            <input
+              id="weather-years"
+              type="number"
+              required
+              min={1}
+              max={MAX_WEATHER_YEARS}
+              step={1}
+              value={inputs.weatherYears}
+              onChange={(event) => {
+                const years = event.target.valueAsNumber;
+                if (Number.isInteger(years) && years >= 1 && years <= MAX_WEATHER_YEARS)
+                  set("weatherYears")(years);
+              }}
+            />
+            <span className="unit" />
+          </div>
+          <div className="field">
+            <label htmlFor="weather-seed">First weather seed</label>
             <input
               id="weather-seed"
               type="number"

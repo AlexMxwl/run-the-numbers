@@ -11,6 +11,9 @@ export interface RunLogEntry {
   readonly startedAt: Date;
   /** The devices on offer, in words: "Solar, battery, heat pump, EV" or "None". */
   readonly devices: string;
+  /** Years of weather every setup ran over. */
+  readonly weatherYears: number;
+  /** Every setup in every year of weather. */
   readonly runs: number;
   /** Values the engine worked out across every run: one per channel per half-hour step. */
   readonly calculations: number;
@@ -49,12 +52,14 @@ export function logEntry(
   devices: DeviceSelection,
   workers: number,
   batch: BatchResult,
+  weatherYears = 1,
 ): RunLogEntry {
   const timings = batch.results.map((result) => result.result.timings);
   return {
     number,
     startedAt,
     devices: describeOffered(devices),
+    weatherYears,
     runs: batch.results.length,
     calculations: batch.results.reduce((total, run) => total + run.result.calculations, 0),
     workers,

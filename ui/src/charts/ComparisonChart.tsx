@@ -9,7 +9,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { formatPounds, formatWhole } from "#src/format.ts";
+import { formatWholePounds, formatWhole } from "#src/format.ts";
 import { ChartFrame, type Series } from "./ChartFrame.tsx";
 import { AXIS_PROPS, GRID_PROPS, LEGEND_PROPS, TOOLTIP_PROPS } from "./chart-style.ts";
 import { type FuelRow, carbonBySetup, costBySetup } from "./comparison.ts";
@@ -90,7 +90,7 @@ export function ComparisonChart({
           <SetupChart
             title="Net energy expenditure per year"
             rows={costBySetup(comparison)}
-            format={formatPounds}
+            format={formatWholePounds}
             tick={(value) => `£${formatWhole(value)}`}
           />
         ) : (

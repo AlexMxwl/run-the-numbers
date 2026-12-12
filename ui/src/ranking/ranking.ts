@@ -11,8 +11,8 @@ import {
   lifetimeCosts,
   selfSuppliedKWh,
 } from "@rtn/domain";
-import type { ScenarioResult } from "@rtn/worker";
 import type { Variant } from "./permutations.ts";
+import type { YearFigures } from "./years.ts";
 
 /** A figure for the year split between the home and driving; the two add up to its total. */
 export interface Parts {
@@ -88,7 +88,7 @@ export interface RankedRow {
  * takes a third of the kWh carries a third of the net cost (standing charge
  * and export credit included) and of the import carbon.
  */
-function evShare(result: ScenarioResult): number {
+function evShare(result: YearFigures): number {
   const used = consumption(result);
   return used > 0 ? result.accounts.annual.evKWh / used : 0;
 }
@@ -100,7 +100,7 @@ function split(totals: WholeHomeTotals, share: number, measure: "costPence" | "c
   return { home: total - transport, transport };
 }
 
-export function toRow(variant: Variant, result: ScenarioResult): RankedRow {
+export function toRow(variant: Variant, result: YearFigures): RankedRow {
   const { comparison } = result;
   if (comparison === undefined) throw new Error(`Run ${variant.id} has no baseline comparison.`);
   const { annual } = result.accounts;
@@ -143,7 +143,7 @@ export function toRow(variant: Variant, result: ScenarioResult): RankedRow {
 }
 
 /** Electricity the home and the EV use in a year, kWh. */
-const consumption = (result: ScenarioResult): number => consumptionKWh(result.accounts.annual);
+const consumption = (result: YearFigures): number => consumptionKWh(result.accounts.annual);
 
 /**
  * Each row with its upfront cost, payback and savings over the years

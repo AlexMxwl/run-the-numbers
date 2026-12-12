@@ -81,8 +81,13 @@ export interface Inputs {
   readonly fossil: FossilParams;
   /** A home with a heat pump has its gas supply cut off, saving the standing charge. */
   readonly disconnectGas: boolean;
-  /** Same seed, same year of weather and carbon. */
+  /** Same seed, same year of weather and carbon. The first of the years run. */
   readonly seed: number;
+  /**
+   * How many years of weather to run every setup over, at least 1. Each year
+   * takes the next seed on from `seed`, and the results are the average year.
+   */
+  readonly weatherYears: number;
   /**
    * What each device costs to buy and keep, and the period setups are
    * compared over. Worked out from each run's yearly saving, so changing
@@ -90,6 +95,9 @@ export interface Inputs {
    */
   readonly costs: LifetimeCostParams;
 }
+
+/** The most years of weather a ranking can run over. */
+export const MAX_WEATHER_YEARS = 100;
 
 /** The default household, offered every device, on the default synthetic year. */
 export function defaultInputs(): Inputs {
@@ -118,6 +126,7 @@ export function defaultInputs(): Inputs {
     // this for one that keeps gas, for cooking say.
     disconnectGas: true,
     seed: DEFAULT_SEED,
+    weatherYears: 1,
     costs: DEFAULT_LIFETIME_COSTS,
   };
 }

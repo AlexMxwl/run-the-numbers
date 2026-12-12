@@ -10,7 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { formatPounds } from "#src/format.ts";
+import { formatWholePounds } from "#src/format.ts";
 import { ChartFrame, type Series } from "./ChartFrame.tsx";
 import {
   AXIS_PROPS,
@@ -72,7 +72,7 @@ export function CostChart({ accounts, home }: CostChartProps) {
       labelKey="month"
       labelHeading="Month"
       series={series}
-      format={formatPounds}
+      format={formatWholePounds}
     >
       <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
         <ComposedChart
@@ -84,7 +84,7 @@ export function CostChart({ accounts, home }: CostChartProps) {
           <CartesianGrid {...GRID_PROPS} />
           <XAxis dataKey="month" {...AXIS_PROPS} />
           <YAxis {...AXIS_PROPS} tickFormatter={(value: number) => `£${value}`} width={56} />
-          <Tooltip {...TOOLTIP_PROPS} formatter={(value) => formatPounds(Number(value))} />
+          <Tooltip {...TOOLTIP_PROPS} formatter={(value) => formatWholePounds(Number(value))} />
           <Legend {...LEGEND_PROPS} />
           {paid.map((bar) => (
             <Bar

@@ -2,21 +2,23 @@
 
 const PENCE_PER_POUND = 100;
 
-// signDisplay "negative": a value that rounds to zero reads £0.00, not -£0.00.
-const pounds = new Intl.NumberFormat("en-GB", {
-  style: "currency",
-  currency: "GBP",
-  signDisplay: "negative",
-});
 const whole = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0, signDisplay: "negative" });
 const oneDecimal = new Intl.NumberFormat("en-GB", {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
 });
 
+const wholePounds = new Intl.NumberFormat("en-GB", {
+  style: "currency",
+  currency: "GBP",
+  maximumFractionDigits: 0,
+  signDisplay: "negative",
+});
+// signDisplay "negative": a value that rounds to zero reads £0, not -£0.
+
 export const penceToPounds = (pence: number): number => pence / PENCE_PER_POUND;
-export const formatPounds = (amount: number): string => pounds.format(amount);
-export const formatPence = (pence: number): string => pounds.format(penceToPounds(pence));
+/** Pence as whole pounds: averages over years of weather are shown to the pound. */
+export const formatPence = (pence: number): string => wholePounds.format(penceToPounds(pence));
 export const formatWhole = (value: number): string => whole.format(value);
 export const formatDecimal = (value: number): string => oneDecimal.format(value);
 /** Large counts in millions, to one decimal place: "36.3 million". */
@@ -38,12 +40,6 @@ export const MONTH_NAMES = [
   "Dec",
 ];
 
-const wholePounds = new Intl.NumberFormat("en-GB", {
-  style: "currency",
-  currency: "GBP",
-  maximumFractionDigits: 0,
-  signDisplay: "negative",
-});
 /** Prices and savings over years, to the pound: "£12,500". */
 export const formatWholePounds = (amount: number): string => wholePounds.format(amount);
 const percentFormat = new Intl.NumberFormat("en-GB", {
