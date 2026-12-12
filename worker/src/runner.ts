@@ -3,12 +3,14 @@ import {
   type Conditions,
   type ControlStrategy,
   type FossilBaseline,
+  type SimulationRecord,
   SelfConsumptionStrategy,
   TimeOfUseStrategy,
   account,
   baselineInputs,
   compareWithBaseline,
   calculationCount,
+  createRecord,
   fossilBaseline,
   simulate,
 } from "@rtn/domain";
@@ -53,11 +55,17 @@ interface CachedYear {
  * keeps the fossil-fuel baseline, which is the same for every setup of the
  * same home, so that too is worked out once per year in each worker rather
  * than once per setup. The least recently used years are let go beyond
- * CONDITIONS_CACHE_SIZE. One runner lives in each worker; it has no worker
+ * CONDITIONS_CACHE_SIZE. It also keeps one record for each length of year
+ * and simulates into it, so a run that sends back only totals allocates no
+ * new half-hourly arrays: about 1.6 MB a run that would otherwise be left for
+ * the garbage collector. A run that sends its record back gets a new one,
+ * because transferring it hands it over. One runner lives in each worker; it has no worker
  * APIs of its own, so it can be tested in Node.
  */
 export class ScenarioRunner {
   private readonly cache = new Map<string, CachedYear>();
+  /** One reusable record per number of steps: a common year and a leap year differ. */
+  private readonly records = new Map<number, SimulationRecord>();
   private readonly now: Clock;
   private runs = 0;
 
@@ -87,7 +95,14 @@ export class ScenarioRunner {
     const { conditions } = cached;
     const afterInput = this.now();
 
-    const record = simulate(scenario.household, conditions, createStrategy(scenario.strategy));
+    const record = simulate(
+      scenario.household,
+      conditions,
+      createStrategy(scenario.strategy),
+      scenario.includeRecord
+        ? createRecord(conditions.steps)
+        : this.reusableRecord(conditions.steps),
+    );
     const afterSimulate = this.now();
 
     const accounts = account(record, conditions);
@@ -134,6 +149,15 @@ export class ScenarioRunner {
       ? Object.values(record).map((series: Float32Array) => series.buffer as ArrayBuffer)
       : [];
     return { result, transfer };
+  }
+
+  private reusableRecord(steps: number): SimulationRecord {
+    let record = this.records.get(steps);
+    if (!record) {
+      record = createRecord(steps);
+      this.records.set(steps, record);
+    }
+    return record;
   }
 
   /** Number of distinct years of conditions held in the cache. */

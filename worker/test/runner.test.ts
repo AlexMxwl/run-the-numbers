@@ -143,4 +143,21 @@ describe("scenario runner", () => {
     expect(Object.keys(withRecord.result.record!)).toEqual([...CHANNELS]);
     expect(withRecord.transfer.length).toBe(CHANNELS.length);
   });
+
+  it("gives the same totals when it reuses its record after a different household", () => {
+    const none = { solar: false, battery: false, heatPump: false, ev: false };
+    const small = scenario({ household: defaultHousehold(none), strategy: "self-consumption" });
+    const fresh = new ScenarioRunner(() => performance.now()).run(small).result.accounts;
+
+    const reused = new ScenarioRunner(() => performance.now());
+    reused.run(scenario());
+    expect(reused.run(small).result.accounts).toEqual(fresh);
+  });
+
+  it("does not hand over its reusable record when a run sends its record back", () => {
+    const runner = new ScenarioRunner(() => performance.now());
+    const first = runner.run(scenario({ includeRecord: true })).result.record!;
+    const second = runner.run(scenario({ includeRecord: true })).result.record!;
+    expect(second.gridImportKWh).not.toBe(first.gridImportKWh);
+  });
 });
