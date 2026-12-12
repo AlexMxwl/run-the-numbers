@@ -43,8 +43,10 @@ export interface RunTimings {
   readonly simulateMs: number;
   /** Monthly and annual totals. */
   readonly accountingMs: number;
-  /** The fossil-fuel baseline comparison; 0 when none was asked for. */
+  /** The fossil-fuel baseline comparison; 0 when none was asked for, and small when the baseline was cached. */
   readonly baselineMs: number;
+  /** True when this year's baseline for the same home was already worked out in this worker. */
+  readonly baselineCached: boolean;
   /** The whole run inside the worker, start to finish. */
   readonly totalMs: number;
   /** How many runs this worker had done before this one; 0 is the cold, first run. */
