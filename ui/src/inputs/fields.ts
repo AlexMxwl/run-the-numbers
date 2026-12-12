@@ -137,6 +137,7 @@ export const BUILDING_FIELDS: FieldSpecs<BuildingParams> = {
   dayStartSlot: slot("Day starts"),
   dayEndSlot: slot("Day ends"),
   otherGainsKW: numeric("Gains from people and sun", "kW", 0, 5),
+  maxPreHeatC: numeric("Most pre-heating above the thermostat", "°C", 0, 5),
 };
 
 export const HOT_WATER_FIELDS: FieldSpecs<HotWaterParams> = {

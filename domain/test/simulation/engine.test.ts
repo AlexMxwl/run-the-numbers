@@ -200,6 +200,11 @@ function ruleBreaks(
       const immersionStep = household.heating.hotWater.immersionKW * STEP_HOURS;
       if (record.legionellaKWh[step]! > immersionStep + TOLERANCE_KWH)
         fail("immersion heater over its power");
+      // Space heating never takes the home above the top of its comfort band.
+      const { daySetpointC, nightSetpointC, maxPreHeatC } = household.heating.building;
+      const ceilingC = Math.max(daySetpointC, nightSetpointC) + maxPreHeatC;
+      if (record.heatingKWh[step]! > 0 && record.indoorTemperatureC[step]! > ceilingC + 1e-3)
+        fail("heated above the comfort band");
     } else if (record.hotWaterKWh[step]! > 0 || record.legionellaKWh[step]! > 0) {
       fail("hot water heating without a heat pump");
     }
@@ -409,6 +414,60 @@ describe("hot water", () => {
       if (record.hotWaterKWh[step]! > 0 && record.gridImportKWh[step]! === 0) solarTopUps++;
     }
     expect(solarTopUps).toBeGreaterThan(0);
+  });
+});
+
+describe("pre-heating", () => {
+  const sum = (values: Float32Array) => values.reduce((total, value) => total + value, 0);
+  const heatPumpOnly = defaultHousehold({
+    solar: false,
+    battery: false,
+    heatPump: true,
+    ev: false,
+  });
+  const withMaxPreHeat = (maxPreHeatC: number): HouseholdConfig => ({
+    ...heatPumpOnly,
+    heating: {
+      ...heatPumpOnly.heating!,
+      building: { ...heatPumpOnly.heating!.building, maxPreHeatC },
+    },
+  });
+
+  for (const [yearName, conditions] of Object.entries(TEST_YEARS)) {
+    it(`stores heat in cheap hours and costs less under time of use: ${yearName} year`, () => {
+      const run = (maxPreHeatC: number) => {
+        const record = simulate(withMaxPreHeat(maxPreHeatC), conditions, new TimeOfUseStrategy());
+        return { record, cost: account(record, conditions).annual.netCostPence };
+      };
+      const off = run(0);
+      const on = run(1);
+      expect(on.cost).toBeLessThan(off.cost);
+      // Running warmer loses more heat, so the home uses more heat, not less.
+      expect(sum(on.record.heatDeliveredKWh)).toBeGreaterThan(sum(off.record.heatDeliveredKWh));
+      // Heated above the day setpoint at times, but never more than a degree above it.
+      expect(Math.max(...on.record.indoorTemperatureC)).toBeGreaterThan(20.5);
+      expect(Math.max(...off.record.indoorTemperatureC)).toBeLessThan(20.5);
+    });
+  }
+
+  it("never heats above the setpoint without pre-heating", () => {
+    const record = simulate(withMaxPreHeat(0), TEST_YEARS.smooth, new TimeOfUseStrategy());
+    for (let step = 0; step < record.heatingKWh.length; step++) {
+      if (record.heatingKWh[step]! > 0)
+        expect(record.indoorTemperatureC[step]).toBeLessThan(20.001);
+    }
+  });
+
+  it("pre-heats with spare solar under self-consumption", () => {
+    const solar = { ...withMaxPreHeat(1), solar: DEFAULT_SOLAR };
+    const record = simulate(solar, TEST_YEARS.smooth, new SelfConsumptionStrategy());
+    let solarPreHeats = 0;
+    for (let step = 0; step < record.heatingKWh.length; step++) {
+      const aboveSetpoint = record.indoorTemperatureC[step]! > 20.001;
+      if (aboveSetpoint && record.heatingKWh[step]! > 0 && record.gridImportKWh[step]! === 0)
+        solarPreHeats++;
+    }
+    expect(solarPreHeats).toBeGreaterThan(0);
   });
 });
 

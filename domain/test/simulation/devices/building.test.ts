@@ -22,4 +22,31 @@ describe("building", () => {
     expect(building.indoorTemperatureC).toBeLessThan(20);
     expect(building.indoorTemperatureC).toBeGreaterThan(0);
   });
+
+  it("offers no room to pre-heat when it is warm outside or pre-heating is off", () => {
+    expect(new Building(DEFAULT_HEATING.building).preHeatRoomKWh(20, 25, 0)).toBe(0);
+    const off = new Building({ ...DEFAULT_HEATING.building, maxPreHeatC: 0 });
+    expect(off.preHeatRoomKWh(20, 0, 0)).toBe(0);
+  });
+
+  it("reaches the top of its comfort band when given the setpoint's heat and the room to pre-heat", () => {
+    const building = new Building(DEFAULT_HEATING.building);
+    const heat = building.heatWantedKWh(20, 0, 0.2) + building.preHeatRoomKWh(20, 0, 0.2);
+    building.apply(heat, 0, 0.2);
+    expect(building.indoorTemperatureC).toBeCloseTo(21, 6);
+  });
+
+  it("looks three hours ahead for the day setpoint", () => {
+    const building = new Building(DEFAULT_HEATING.building);
+    // The day setpoint of 20 °C starts at 07:00 (slot 14); the night one is 17 °C.
+    expect(building.preHeatCeilingC(7)).toBe(18); // 03:30
+    expect(building.preHeatCeilingC(8)).toBe(21); // 04:00
+    expect(building.preHeatCeilingC(44)).toBe(18); // 22:00
+  });
+
+  it("coasts above the setpoint, asking for no heat until it cools back to it", () => {
+    const building = new Building(DEFAULT_HEATING.building);
+    building.indoorTemperatureC = 21;
+    expect(building.heatWantedKWh(32, 0, 0)).toBe(0);
+  });
 });
