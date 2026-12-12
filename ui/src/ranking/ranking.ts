@@ -237,12 +237,24 @@ function value(row: RankedRow, key: SortKey): number | string | null {
     case "upfrontPounds":
       return row.lifetime?.upfrontPounds ?? null;
     case "paybackYears":
-      return row.lifetime?.paybackYears ?? null;
+      return paybackSortValue(row);
     case "netSavingPounds":
       return row.lifetime?.netSavingPounds ?? null;
     default:
       return row[key];
   }
+}
+
+/**
+ * Payback as a number to sort on. A row that does not pay back within the
+ * period has no payback in years, but it is not missing: it sorts as longer
+ * than any payback in years, and "Never" (no saving at all) as longer still,
+ * so the slowest come first when sorted descending.
+ */
+function paybackSortValue(row: RankedRow): number | null {
+  if (row.lifetime === null) return null;
+  if (row.lifetime.paybackYears !== null) return row.lifetime.paybackYears;
+  return row.savingPence > 0 ? Number.MAX_VALUE : Number.POSITIVE_INFINITY;
 }
 
 /**
@@ -263,7 +275,7 @@ export function sortRows(rows: readonly RankedRow[], sort: Sort): RankedRow[] {
       const order =
         typeof left === "string" && typeof right === "string"
           ? left.localeCompare(right)
-          : (left as number) - (right as number);
+          : compareNumbers(left as number, right as number);
       return order !== 0 ? sign * order : a.index - b.index;
     })
     .map(({ row }) => row);
@@ -305,4 +317,9 @@ export function rebaseComparison(
     savingPence: baseline.totalCostPence - comparison.system.totalCostPence,
     carbonSavedKg: baseline.totalCarbonKg - comparison.system.totalCarbonKg,
   };
+}
+
+/** Compare two numbers, infinities included (Infinity − Infinity is NaN, not 0). */
+function compareNumbers(left: number, right: number): number {
+  return left < right ? -1 : left > right ? 1 : 0;
 }
