@@ -10,10 +10,12 @@ const CHEAP_QUANTILE = 0.25;
  * Shift grid use into the cheapest half-hours. At the start of each day it
  * ranks the next 24 hours of import prices; the cheapest quarter counts as
  * cheap. In cheap half-hours the battery fills from the grid, the EV charges
- * at full power, the hot water tank is topped up, and a due legionella cycle
- * runs. Otherwise it behaves like self-consumption, except that the EV only
- * takes spare solar unless it must charge now to reach its target by
- * departure. A flat price has no cheap half-hours.
+ * at full power, the hot water tank is topped up, the home is pre-heated up
+ * to the top of its comfort band, and a due legionella cycle runs. The home
+ * then coasts through the dearer hours that follow, needing no heat until it
+ * cools back to its setpoint. Otherwise it behaves like self-consumption,
+ * except that the EV only takes spare solar unless it must charge now to
+ * reach its target by departure. A flat price has no cheap half-hours.
  */
 export class TimeOfUseStrategy implements ControlStrategy {
   readonly name = "Time of use";
@@ -54,8 +56,12 @@ export class TimeOfUseStrategy implements ControlStrategy {
     out.hotWaterChargeKWh = cheap
       ? input.hotWaterMaxChargeKWh
       : Math.min(spare, input.hotWaterMaxChargeKWh);
+    const spareAfterHotWater = spare - out.hotWaterChargeKWh;
+    out.preHeatKWh = cheap
+      ? input.preHeatMaxKWh
+      : Math.min(Math.max(0, spareAfterHotWater), input.preHeatMaxKWh);
     out.runLegionella =
-      (cheap && input.legionellaDue) || runOnSpareSolar(input, spare - out.hotWaterChargeKWh);
+      (cheap && input.legionellaDue) || runOnSpareSolar(input, spareAfterHotWater - out.preHeatKWh);
   }
 
   /** Set the cheap threshold from the prices of the 24 hours starting at `step`. */

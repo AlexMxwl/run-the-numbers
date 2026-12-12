@@ -32,7 +32,7 @@ export const CHANNELS = [
   /** Energy lost charging the EV: drawn from the wall but not stored in the car's battery. */
   "evChargingLossKWh",
   "applianceLoadKWh",
-  /** Heat pump electricity for space heating. */
+  /** Heat pump electricity for space heating, including any pre-heating. */
   "heatingKWh",
   /** Heat pump electricity for hot water: required reheating plus any early top-up. */
   "hotWaterKWh",
@@ -168,6 +168,7 @@ export function simulate(
     evNeededKWh: 0,
     evStepsUntilDeparture: 1 << 30,
     hotWaterMaxChargeKWh: 0,
+    preHeatMaxKWh: 0,
     legionellaDue: false,
     legionellaStepKWh: 0,
     legionellaStepsUntilDue: 1 << 30,
@@ -180,6 +181,7 @@ export function simulate(
     batteryChargeFromGridKWh: 0,
     batteryDischargeKWh: 0,
     hotWaterChargeKWh: 0,
+    preHeatKWh: 0,
     runLegionella: false,
   };
   strategy.prepare(conditions);
@@ -206,22 +208,28 @@ export function simulate(
     // and the COP for hot water: together they bound an early top-up of the tank.
     let heatPumpSpareKWh = 0;
     let hotWaterCop = 1;
+    // Space heating is applied to the building after the strategy decides, so any pre-heat
+    // goes in with it. Heat that could be stored on top of it bounds pre-heating.
+    let spaceHeat = 0;
+    let spaceCop = 1;
+    let preHeatRoomKWh = 0;
     if (heatPump && building && tank) {
       tank.draw(slot);
       // The heat pump serves one circuit at a time, hot water first: within the step, the
       // time spent reheating the tank and heating the building adds up to no more than the step.
       const hotWaterHeat = tank.heatWantedKWh(heatPump.maxStepKWh, step);
-      const spaceHeat = Math.min(
+      spaceHeat = Math.min(
         building.heatWantedKWh(slot, outdoorC, appliance),
         heatPump.maxStepKWh - hotWaterHeat,
       );
       hotWaterCop = heatPump.hotWaterCop(outdoorC);
+      spaceCop = heatPump.spaceCop(outdoorC);
       hotWaterElectric = hotWaterHeat / hotWaterCop;
-      heatingElectric = spaceHeat / heatPump.spaceCop(outdoorC);
+      heatingElectric = spaceHeat / spaceCop;
       heatDelivered = hotWaterHeat + spaceHeat;
       heatPumpSpareKWh = Math.max(0, heatPump.maxStepKWh - heatDelivered);
+      preHeatRoomKWh = building.preHeatRoomKWh(slot, outdoorC, appliance);
       tank.apply(hotWaterHeat);
-      building.apply(spaceHeat, outdoorC, appliance);
     }
     // A legionella cycle that is running, or must start now to finish in time, is not the
     // strategy's choice, so it counts as fixed load.
@@ -265,6 +273,7 @@ export function simulate(
     input.hotWaterMaxChargeKWh = tank
       ? Math.min(heatPumpSpareKWh, tank.roomKWh()) / hotWaterCop
       : 0;
+    input.preHeatMaxKWh = Math.min(heatPumpSpareKWh, preHeatRoomKWh) / spaceCop;
     // A strategy may only start the cycle once the heat pump has filled the tank to its setpoint.
     input.legionellaDue =
       tank !== null && !legionellaForced && tank.legionellaDue(step) && tank.isFull();
@@ -330,6 +339,11 @@ export function simulate(
           ),
         )
       : 0;
+    // Pre-heating takes whatever heat pump capacity the top-up left.
+    let preHeat = clamp(
+      out.preHeatKWh,
+      Math.min(input.preHeatMaxKWh, (heatPumpSpareKWh - hotWaterTopUp * hotWaterCop) / spaceCop),
+    );
     let legionella = 0;
     const balance = () =>
       solarAc +
@@ -338,6 +352,7 @@ export function simulate(
       evCharge -
       (dcBattery ? fromGrid : fromSolar + fromGrid) -
       hotWaterTopUp -
+      preHeat -
       (runLegionella ? legionellaStepKWh : 0);
     let net = balance();
     let curtailedAc = 0;
@@ -353,7 +368,7 @@ export function simulate(
       net = balance();
     } else if (-net > importLimitStepKWh) {
       // Too much import: flexible loads give way, grid charging of the battery first, then an
-      // early hot water top-up, then an optional legionella step, then the EV. Fixed loads
+      // early hot water top-up, then pre-heating, then an optional legionella step, then the EV. Fixed loads
       // are always met, so if they alone exceed the limit, the excess is recorded.
       let excess = -net - importLimitStepKWh;
       const lessFromGrid = Math.min(excess, fromGrid);
@@ -362,6 +377,9 @@ export function simulate(
       const lessTopUp = Math.min(excess, hotWaterTopUp);
       hotWaterTopUp -= lessTopUp;
       excess -= lessTopUp;
+      const lessPreHeat = Math.min(excess, preHeat);
+      preHeat -= lessPreHeat;
+      excess -= lessPreHeat;
       if (excess > 0 && runLegionella) {
         runLegionella = false;
         excess = Math.max(0, excess - legionellaStepKWh);
@@ -399,6 +417,7 @@ export function simulate(
       if (legionellaForced || runLegionella) legionella = tank.runLegionella(step);
       tank.apply(hotWaterTopUp * hotWaterCop);
     }
+    if (building) building.apply(spaceHeat + preHeat * spaceCop, outdoorC, appliance);
 
     // 6. Record.
     solarKWh[step] = solarAc;
@@ -410,9 +429,9 @@ export function simulate(
     batteryLossKWh[step] = batteryLoss;
     evChargingLossKWh[step] = evChargingLoss;
     applianceLoadKWh[step] = appliance;
-    heatingKWh[step] = heatingElectric;
+    heatingKWh[step] = heatingElectric + preHeat;
     hotWaterKWh[step] = hotWaterElectric + hotWaterTopUp;
-    heatDeliveredKWh[step] = heatDelivered + hotWaterTopUp * hotWaterCop;
+    heatDeliveredKWh[step] = heatDelivered + hotWaterTopUp * hotWaterCop + preHeat * spaceCop;
     legionellaKWh[step] = legionella;
     evChargeKWh[step] = evCharge;
     batteryChargeKWh[step] = batteryChargeAc;

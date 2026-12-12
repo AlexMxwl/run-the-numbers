@@ -11,34 +11,38 @@ import { ALL_DEVICES, smoothYear } from "../test-conditions.ts";
  * test year. A model change that moves these should be deliberate: update
  * the numbers in the same change and say why.
  *
- * Last changed when the default heat pump's Carnot fraction fell from 0.45
- * to 0.35, bringing its seasonal COP down to the UK field median of about
- * 2.8: heating and hot water electricity rose by about 30%, and imports,
- * cost and carbon with them. (Before that: hot water became flexible and the
- * weekly legionella cycle was added.)
+ * Last changed when the heat pump learned to pre-heat the home up to 1 °C
+ * above its setpoint: in cheap hours under time of use, and with spare solar
+ * under both strategies. Time of use now heats more (running warmer loses
+ * more heat) but far more cheaply: its cost fell by about 17%, and its
+ * imports, exports and carbon rose by 6 to 16%. Self-consumption moved by under
+ * 1%. (Before that: the default heat pump's Carnot fraction fell from 0.45 to
+ * 0.35, bringing its seasonal COP down to the UK field median of about 2.8;
+ * and before that, hot water became flexible and the weekly legionella cycle
+ * was added.)
  */
 const GOLDEN: Record<string, Partial<PeriodTotals>> = {
   "Self-consumption": {
     solarKWh: 4475,
-    gridImportKWh: 5619,
-    gridExportKWh: 587,
-    heatingKWh: 3558,
+    gridImportKWh: 5578,
+    gridExportKWh: 545,
+    heatingKWh: 3560,
     hotWaterKWh: 732,
     legionellaKWh: 140,
     evKWh: 2204,
-    netCostPence: 171729,
-    carbonKg: 955,
+    netCostPence: 171229,
+    carbonKg: 950,
   },
   "Time of use": {
     solarKWh: 4475,
-    gridImportKWh: 6870,
-    gridExportKWh: 1708,
-    heatingKWh: 3573,
-    hotWaterKWh: 738,
+    gridImportKWh: 7410,
+    gridExportKWh: 1976,
+    heatingKWh: 3908,
+    hotWaterKWh: 743,
     legionellaKWh: 139,
     evKWh: 2199,
-    netCostPence: 79726,
-    carbonKg: 1116,
+    netCostPence: 66014,
+    carbonKg: 1189,
   },
 };
 

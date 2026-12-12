@@ -113,6 +113,7 @@ export const DEFAULT_HEATING: HeatingParams = {
     dayStartSlot: 14, // 07:00
     dayEndSlot: 44, // 22:00
     otherGainsKW: 0.25,
+    maxPreHeatC: 1,
   },
   hotWater: {
     volumeLitres: 200,

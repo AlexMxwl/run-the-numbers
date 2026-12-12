@@ -37,6 +37,14 @@ export interface DispatchInput {
    * full or the heat pump is busy). Required reheating is already in fixedLoadKWh.
    */
   hotWaterMaxChargeKWh: number;
+  /**
+   * Most electricity the heat pump can use this step to pre-heat the home: to warm it above
+   * what the thermostat needs, up to the top of its comfort band, so it can coast through
+   * dearer hours. 0 without a heat pump, outside the heating season, when the home is
+   * already at the top of the band, or when the heat pump has no capacity left. It shares
+   * that spare capacity with an early hot water top-up, which the engine serves first.
+   */
+  preHeatMaxKWh: number;
   /** True when a legionella cycle may be run: in the last day before it is due. */
   legionellaDue: boolean;
   /** Electricity the immersion heater would use this step if the legionella cycle ran. */
@@ -64,6 +72,8 @@ export interface Dispatch {
   batteryDischargeKWh: number;
   /** Electricity the heat pump uses to top up the hot water tank early. */
   hotWaterChargeKWh: number;
+  /** Electricity the heat pump uses to pre-heat the home above its setpoint. */
+  preHeatKWh: number;
   /**
    * Run the legionella cycle this step. Only acted on while one is due; once started, it runs
    * to the end. If a strategy leaves it too late, the engine starts it in time to finish.
