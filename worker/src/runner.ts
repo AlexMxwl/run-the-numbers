@@ -2,11 +2,14 @@ import { type SyntheticYear, generateSyntheticYear, withTariff } from "@rtn/api"
 import {
   type Conditions,
   type ControlStrategy,
+  type FossilBaseline,
   SelfConsumptionStrategy,
   TimeOfUseStrategy,
   account,
+  baselineInputs,
   compareWithBaseline,
   calculationCount,
+  fossilBaseline,
   simulate,
 } from "@rtn/domain";
 import type { Scenario, ScenarioResult, StrategyName } from "./protocol.ts";
@@ -36,6 +39,13 @@ function createStrategy(name: StrategyName): ControlStrategy {
  */
 export const CONDITIONS_CACHE_SIZE = 9;
 
+/** A year of conditions, and the fossil-fuel baselines worked out on it so far. */
+interface CachedYear {
+  readonly conditions: Conditions;
+  /** By baselineInputs: setups of the same home share one. */
+  readonly baselines: Map<string, FossilBaseline>;
+}
+
 /**
  * Years of weather and carbon a runner keeps, each shared by its three
  * tariffs' conditions, so the weather is generated once a year, not once
@@ -61,12 +71,15 @@ function cached<T>(cache: Map<string, T>, key: string, size: number, make: () =>
  * Runs scenarios one at a time, timing each phase. It caches generated
  * conditions by request and generator settings, so a batch that shares one
  * year of weather, carbon and prices generates it once. Weather and carbon
- * are cached on their own too, so the tariffs in a year share them. The
- * least recently used are let go beyond each cache's size. One runner lives in
- * each worker; it has no worker APIs of its own, so it can be tested in Node.
+ * are cached on their own too, so the tariffs in a year share them. With
+ * each year of conditions it keeps the fossil-fuel baseline, which is the
+ * same for every setup of the same home, so that too is worked out once per
+ * year in each worker rather than once per setup. The least recently used
+ * are let go beyond each cache's size. One runner lives in each worker; it
+ * has no worker APIs of its own, so it can be tested in Node.
  */
 export class ScenarioRunner {
-  private readonly cache = new Map<string, Conditions>();
+  private readonly cache = new Map<string, CachedYear>();
   private readonly years = new Map<string, SyntheticYear>();
   private readonly now: Clock;
   private runs = 0;
@@ -79,11 +92,11 @@ export class ScenarioRunner {
     const start = this.now();
 
     const { conditions: request, synthetic } = scenario;
-    const [conditions, inputCached] = cached(
+    const [entry, inputCached] = cached(
       this.cache,
       JSON.stringify([request, synthetic]),
       CONDITIONS_CACHE_SIZE,
-      () => {
+      (): CachedYear => {
         const { tariff, ...place } = request;
         const { seed, weather, carbon } = synthetic;
         const [year] = cached(
@@ -92,9 +105,10 @@ export class ScenarioRunner {
           WEATHER_CACHE_SIZE,
           () => generateSyntheticYear(place, synthetic),
         );
-        return withTariff(year, tariff, synthetic);
+        return { conditions: withTariff(year, tariff, synthetic), baselines: new Map() };
       },
     );
+    const { conditions } = entry;
     const afterInput = this.now();
 
     const record = simulate(scenario.household, conditions, createStrategy(scenario.strategy));
@@ -103,9 +117,24 @@ export class ScenarioRunner {
     const accounts = account(record, conditions);
     const afterAccounting = this.now();
 
-    const comparison = scenario.baseline
-      ? compareWithBaseline(scenario.household, accounts, scenario.baseline, conditions)
-      : undefined;
+    let baselineCached = false;
+    let comparison;
+    if (scenario.baseline) {
+      const baselineKey = JSON.stringify(baselineInputs(scenario.household, scenario.baseline));
+      let baseline = entry.baselines.get(baselineKey);
+      baselineCached = baseline !== undefined;
+      if (!baseline) {
+        baseline = fossilBaseline(scenario.household, scenario.baseline, conditions);
+        entry.baselines.set(baselineKey, baseline);
+      }
+      comparison = compareWithBaseline(
+        scenario.household,
+        accounts,
+        scenario.baseline,
+        conditions,
+        baseline,
+      );
+    }
     const end = this.now();
 
     const result: ScenarioResult = {
@@ -118,6 +147,7 @@ export class ScenarioRunner {
         simulateMs: afterSimulate - afterInput,
         accountingMs: afterAccounting - afterSimulate,
         baselineMs: end - afterAccounting,
+        baselineCached,
         totalMs: end - start,
         runIndex: this.runs++,
       },

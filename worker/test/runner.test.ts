@@ -113,6 +113,36 @@ describe("scenario runner", () => {
     expect(result.comparison?.baseline.gas).not.toBeNull();
   });
 
+  it("works out the baseline once per year of conditions, and the shared one gives the same comparison", () => {
+    const baseline = {
+      building: DEFAULT_HEATING.building,
+      hotWater: DEFAULT_HEATING.hotWater,
+      weekdayKm: DEFAULT_EV.weekdayKm,
+      fossil: DEFAULT_FOSSIL,
+    };
+    const none = defaultHousehold({ solar: false, battery: false, heatPump: false, ev: false });
+    const runner = new ScenarioRunner(() => performance.now());
+    const run = (overrides: Partial<Scenario>) =>
+      runner.run(scenario({ baseline, ...overrides })).result;
+
+    expect(run({}).timings.baselineCached).toBe(false);
+    const shared = run({ household: none });
+    expect(shared.timings.baselineCached).toBe(true);
+    // Another year of weather, or other driving, needs its own.
+    expect(run({ synthetic: { seed: 2 } }).timings.baselineCached).toBe(false);
+    expect(run({ baseline: { ...baseline, drives: false } }).timings.baselineCached).toBe(false);
+    // The gas supply's fate changes only the system's side, not the baseline.
+    expect(run({ baseline: { ...baseline, disconnectGas: true } }).timings.baselineCached).toBe(
+      true,
+    );
+
+    const fresh = new ScenarioRunner(() => performance.now()).run(
+      scenario({ baseline, household: none }),
+    ).result;
+    expect(fresh.timings.baselineCached).toBe(false);
+    expect(shared.comparison).toEqual(fresh.comparison);
+  });
+
   it("counts runs, so the first, cold run can be told apart", () => {
     const runner = new ScenarioRunner(() => performance.now());
     const indexes = [0, 1, 2].map(() => runner.run(scenario()).result.timings.runIndex);
