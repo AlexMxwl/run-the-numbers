@@ -101,6 +101,7 @@ export function createSyntheticProvider(
 
 export * from "./carbon.ts";
 export * from "./defaults.ts";
+export * from "./extremes.ts";
 export * from "./random.ts";
 export * from "./solar.ts";
 export * from "./tariffs.ts";

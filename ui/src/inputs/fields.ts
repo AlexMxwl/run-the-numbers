@@ -180,6 +180,10 @@ export const WEATHER_FIELDS: FieldSpecs<WeatherInputs> = {
   spellDays: numeric("Warm or cold spell length", "days", 0.5, 30),
   cloudSpellDays: numeric("Sunny or cloudy spell length", "days", 0.5, 30),
   clearSkyBias: numeric("Clearer (+) or cloudier (−) skies", undefined, -1, 1),
+  monthlyAnomalyC: numeric("Month-to-month variation", "°C", 0, 5),
+  monthlyAnomalyDays: numeric("Mild or cold month length", "days", 1, 120),
+  sunshineAnomaly: numeric("Sunny or dull week variation", undefined, 0, 2),
+  sunshineAnomalyDays: numeric("Sunny or dull run length", "days", 1, 120),
 };
 
 export const CARBON_FIELDS: FieldSpecs<CarbonParams> = {
