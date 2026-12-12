@@ -245,6 +245,68 @@ thead th {
   font-weight: 600;
 }
 
+/* The box being hovered draws over the next, so its tooltip is not hidden under it. */
+.spread-plot {
+  position: relative;
+}
+
+.spread-plot:hover {
+  z-index: 1;
+}
+
+.spread-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.spread-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+/* What the parts of a box plot mean, under it. */
+.spread-key {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.spread-tooltip {
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+.spread-tooltip-label {
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+
+.spread-tooltip dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 2px 12px;
+  margin: 0;
+}
+
+.spread-tooltip dl div {
+  display: contents;
+}
+
+.spread-tooltip dt {
+  color: var(--text-secondary);
+}
+
+.spread-tooltip dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 .recharts-legend-item-text {
   color: var(--text-secondary) !important;
 }

@@ -433,8 +433,9 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
       ]
     : ranked;
   const baselineRow = rows.find(isBaseline);
-  const baseline =
-    baselineRow === undefined ? undefined : results.get(baselineRow.variant.id)?.comparison?.system;
+  const baselineResult =
+    baselineRow === undefined ? undefined : results.get(baselineRow.variant.id);
+  const baseline = baselineResult?.comparison?.system;
 
   /**
    * Open rows, timed as one step from `requestedAt`: the click's own time
@@ -486,6 +487,9 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
               ? result.comparison
               : rebaseComparison(result.comparison, baseline)
         }
+        years={result.years}
+        // The baseline's own spread is its only one; beside itself it would be drawn twice.
+        baselineYears={isBaseline(row) ? undefined : baselineResult?.years}
         requestedAt={requestedAt}
         // Logged in the performance panel at the foot of the page instead.
         showTimings={false}

@@ -1,0 +1,72 @@
+import type { ScenarioResult } from "@rtn/worker";
+import { formatWhole, formatWholePounds } from "#src/format.ts";
+import { BASELINE_NAME, SYSTEM_NAME } from "./comparison.ts";
+import { SpreadChart } from "./SpreadChart.tsx";
+import {
+  GENERATION_NAME,
+  USE_NAME,
+  carbonSpread,
+  costSpread,
+  electricitySpread,
+} from "./spread.ts";
+
+/** The baseline in grey, so the setup's own spread stands out beside it. */
+const SETUP_COLOURS = {
+  [BASELINE_NAME]: "var(--text-secondary)",
+  [SYSTEM_NAME]: "var(--series-1)",
+};
+/** As in the electricity chart: use in blue, solar in pink. */
+const ELECTRICITY_COLOURS = { [USE_NAME]: "var(--series-1)", [GENERATION_NAME]: "var(--series-5)" };
+
+interface YearToYearChartProps {
+  readonly measure: "cost" | "carbon" | "electricity";
+  /** The setup's run in each year of weather. */
+  readonly years: readonly ScenarioResult[];
+  /** The baseline's run in the same years; left out for the baseline itself. */
+  readonly baselineYears?: readonly ScenarioResult[];
+}
+
+/** How much a setup's yearly cost, carbon or electricity varies with the weather. */
+export function YearToYearChart({ measure, years, baselineYears }: YearToYearChartProps) {
+  const count = years.length;
+  if (measure === "cost") {
+    return (
+      <SpreadChart
+        title={`Net energy expenditure per year, over ${count} years of weather`}
+        rows={costSpread(years, baselineYears)}
+        colours={SETUP_COLOURS}
+        format={formatWholePounds}
+        tick={(value) => `£${formatWhole(value)}`}
+      />
+    );
+  }
+  if (measure === "carbon") {
+    return (
+      <SpreadChart
+        title={`Carbon emissions per year, over ${count} years of weather`}
+        unit="kgCO2e"
+        rows={carbonSpread(years, baselineYears)}
+        colours={SETUP_COLOURS}
+        format={(value) => `${formatWhole(value)} kgCO₂e`}
+        tableFormat={formatWhole}
+        tick={formatWhole}
+      />
+    );
+  }
+  const rows = electricitySpread(years);
+  return (
+    <SpreadChart
+      title={
+        rows.length > 1
+          ? `Electricity use and generation per year, over ${count} years of weather (kWh)`
+          : `Electricity use per year, over ${count} years of weather (kWh)`
+      }
+      unit="kWh"
+      rows={rows}
+      colours={ELECTRICITY_COLOURS}
+      format={(value) => `${formatWhole(value)} kWh`}
+      tableFormat={formatWhole}
+      tick={formatWhole}
+    />
+  );
+}
