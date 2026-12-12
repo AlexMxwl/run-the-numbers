@@ -1,4 +1,5 @@
 import type { Accounts, BaselineComparison, LifetimeCosts, WholeHomeTotals } from "@rtn/domain";
+import type { ScenarioResult } from "@rtn/worker";
 import { useEffect, useRef, useState } from "react";
 import { formatMs } from "#src/format.ts";
 import { CarbonChart } from "./CarbonChart.tsx";
@@ -6,6 +7,7 @@ import { ComparisonChart } from "./ComparisonChart.tsx";
 import { CostChart } from "./CostChart.tsx";
 import { EnergyChart } from "./EnergyChart.tsx";
 import { PaybackChart } from "./PaybackChart.tsx";
+import { YearToYearChart } from "./YearToYearChart.tsx";
 
 /** Which charts to show: the ones that go with the results tab that is open. */
 export type ChartSet = "costs" | "emissions" | "self-sufficiency";
@@ -21,6 +23,13 @@ interface ChartsProps {
   readonly requestedAt: number;
   /** What the setup costs and saves over the years compared, when there is anything to show. */
   readonly lifetime?: { readonly costs: LifetimeCosts; readonly periodYears: number };
+  /**
+   * Each year of weather's own run, for how much the figures vary. With one
+   * year there is no spread, so no box plots are drawn.
+   */
+  readonly years?: readonly ScenarioResult[];
+  /** The baseline's run in the same years, to compare spreads with; left out for the baseline itself. */
+  readonly baselineYears?: readonly ScenarioResult[];
   /** Show how long the charts took to reach the screen. */
   readonly showTimings: boolean;
   /** Told how long the charts took to reach the screen, once they have. */
@@ -39,6 +48,8 @@ export function Charts({
   comparison,
   home,
   lifetime,
+  years = [],
+  baselineYears,
   requestedAt,
   showTimings,
   onDrawn,
@@ -59,6 +70,10 @@ export function Charts({
     });
     return () => cancelAnimationFrame(frame);
   }, [requestedAt]);
+  const yearToYear = (measure: "cost" | "carbon" | "electricity") =>
+    years.length > 1 && (
+      <YearToYearChart measure={measure} years={years} baselineYears={baselineYears} />
+    );
 
   return (
     <>
@@ -72,6 +87,7 @@ export function Charts({
           <>
             <CostChart accounts={accounts} home={home} />
             {comparison !== undefined && <ComparisonChart comparison={comparison} measure="cost" />}
+            {yearToYear("cost")}
             {lifetime !== undefined && (
               <PaybackChart lifetime={lifetime.costs} periodYears={lifetime.periodYears} />
             )}
@@ -83,9 +99,15 @@ export function Charts({
             {comparison !== undefined && (
               <ComparisonChart comparison={comparison} measure="carbon" />
             )}
+            {yearToYear("carbon")}
           </>
         )}
-        {show === "self-sufficiency" && <EnergyChart accounts={accounts} />}
+        {show === "self-sufficiency" && (
+          <>
+            <EnergyChart accounts={accounts} />
+            {yearToYear("electricity")}
+          </>
+        )}
       </div>
     </>
   );
