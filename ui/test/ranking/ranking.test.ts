@@ -54,6 +54,38 @@ describe("sorting", () => {
     }
   });
 
+  it("sorts setups that do not pay back as the slowest, not as missing", () => {
+    const withPayback = (r: RankedRow, paybackYears: number | null, savingPence: number) =>
+      ({
+        ...r,
+        savingPence,
+        lifetime: {
+          upfrontPounds: 0,
+          netUpfrontPounds: 0,
+          paybackYears,
+          netSavingPounds: 0,
+          breakdown: {},
+          yearlyBreakdown: [],
+          yearlyPositionPounds: [],
+        } as unknown as RankedRow["lifetime"],
+      }) satisfies RankedRow;
+    const label = (r: RankedRow) =>
+      r.lifetime === null
+        ? "missing"
+        : (r.lifetime.paybackYears ?? (r.savingPence > 0 ? "over" : "never"));
+    const paybackRows = [
+      withPayback(rows[0]!, null, 50),
+      withPayback(rows[1]!, 7, 500),
+      { ...rows[2]!, lifetime: null },
+      withPayback(rows[0]!, null, -50),
+      withPayback(rows[2]!, 12, 200),
+    ];
+    const slowest = sortRows(paybackRows, { key: "paybackYears", direction: "descending" });
+    expect(slowest.map(label)).toEqual(["never", "over", 12, 7, "missing"]);
+    const fastest = sortRows(paybackRows, { key: "paybackYears", direction: "ascending" });
+    expect(fastest.map(label)).toEqual([7, 12, "over", "never", "missing"]);
+  });
+
   it("leaves the input alone", () => {
     sortRows(rows, { key: "totalCarbonKg", direction: "ascending" });
     expect(rows.map((r) => r.totalCostPence)).toEqual([300, 100, 200]);
