@@ -30,9 +30,17 @@ function createStrategy(name: StrategyName): ControlStrategy {
 }
 
 /**
+ * Years of conditions a runner keeps: three tariffs in each of three years of
+ * weather. A batch over many years runs a year at a time, so older years are
+ * not needed again; letting them go keeps memory flat however many are run.
+ */
+export const CONDITIONS_CACHE_SIZE = 9;
+
+/**
  * Runs scenarios one at a time, timing each phase. It caches generated
  * conditions by request and generator settings, so a batch that shares one
- * year of weather, carbon and prices generates it once. One runner lives in
+ * year of weather, carbon and prices generates it once. The least recently
+ * used are let go beyond CONDITIONS_CACHE_SIZE. One runner lives in
  * each worker; it has no worker APIs of its own, so it can be tested in Node.
  */
 export class ScenarioRunner {
@@ -50,10 +58,16 @@ export class ScenarioRunner {
     const key = JSON.stringify([scenario.conditions, scenario.synthetic]);
     let conditions = this.cache.get(key);
     const inputCached = conditions !== undefined;
-    if (!conditions) {
+    if (conditions) {
+      // Move it to the back, as the most recently used.
+      this.cache.delete(key);
+    } else {
       conditions = generateSyntheticConditions(scenario.conditions, scenario.synthetic);
-      this.cache.set(key, conditions);
+      if (this.cache.size >= CONDITIONS_CACHE_SIZE) {
+        this.cache.delete(this.cache.keys().next().value!);
+      }
     }
+    this.cache.set(key, conditions);
     const afterInput = this.now();
 
     const record = simulate(scenario.household, conditions, createStrategy(scenario.strategy));

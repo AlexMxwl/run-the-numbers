@@ -10,7 +10,7 @@ import {
 } from "@rtn/domain";
 import { describe, expect, it } from "vite-plus/test";
 import type { Scenario } from "#src/protocol.ts";
-import { ScenarioRunner } from "#src/runner.ts";
+import { CONDITIONS_CACHE_SIZE, ScenarioRunner } from "#src/runner.ts";
 
 const ALL_DEVICES = { solar: true, battery: true, heatPump: true, ev: true };
 
@@ -49,6 +49,24 @@ describe("scenario runner", () => {
     const flat = { ...DEFAULT_REQUEST, tariff: "flat" as const };
     expect(runner.run(scenario({ conditions: flat })).result.timings.inputCached).toBe(false);
     expect(runner.cachedConditions).toBe(3);
+  });
+
+  it("lets the least recently used year of conditions go once the cache is full", () => {
+    const runner = new ScenarioRunner(() => performance.now());
+    const household = defaultHousehold({
+      solar: false,
+      battery: false,
+      heatPump: false,
+      ev: false,
+    });
+    const run = (seed: number) =>
+      runner.run(scenario({ household, synthetic: { seed } })).result.timings.inputCached;
+    for (let seed = 0; seed < CONDITIONS_CACHE_SIZE; seed++) run(seed);
+    expect(run(0)).toBe(true); // Seed 0 is now the most recently used, so seed 1 is the oldest.
+    expect(run(CONDITIONS_CACHE_SIZE)).toBe(false);
+    expect(runner.cachedConditions).toBe(CONDITIONS_CACHE_SIZE);
+    expect(run(0)).toBe(true);
+    expect(run(1)).toBe(false);
   });
 
   it("times each phase, and the phases add up to the total", () => {

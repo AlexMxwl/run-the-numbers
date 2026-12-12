@@ -203,16 +203,43 @@ export function inputsFor(inputs: Inputs, variant: Variant): Inputs {
   };
 }
 
+/** One run of a ranking: a variant in one year of weather. */
+export interface RankingRun {
+  readonly variant: Variant;
+  /** Which year of weather, from 0: its seed is the page's seed plus this. */
+  readonly year: number;
+  readonly scenario: Scenario;
+}
+
+/** The seed of each year of weather a ranking runs, from the page's seed on. */
+export function weatherSeeds(inputs: Inputs): number[] {
+  const years = Math.max(1, Math.floor(inputs.weatherYears));
+  return Array.from({ length: years }, (_, year) => inputs.seed + year);
+}
+
 /**
- * One scenario per variant, each compared with the gas and petrol baseline.
- * The page's device selection says which devices are on offer. With no EV on
- * offer, driving is left out of every setup and the baseline, so no petrol is counted.
+ * One scenario per variant per year of weather, each compared with the gas
+ * and petrol baseline. The page's device selection says which devices are on
+ * offer. With no EV on offer, driving is left out of every setup and the
+ * baseline, so no petrol is counted.
+ *
+ * Runs are listed a year at a time, every variant in the first year and then
+ * every variant in the next, so the workers share one year's conditions while
+ * they need them and can let go of each year once it is done.
  */
-export function rankingBatch(inputs: Inputs): { variant: Variant; scenario: Scenario }[] {
-  return variants(inputs.devices).map((variant) => ({
-    variant,
-    scenario: toScenario(inputsFor(inputs, variant), variant.id, inputs.devices.ev),
-  }));
+export function rankingBatch(inputs: Inputs): RankingRun[] {
+  const all = variants(inputs.devices);
+  return weatherSeeds(inputs).flatMap((seed, year) =>
+    all.map((variant) => ({
+      variant,
+      year,
+      scenario: toScenario(
+        { ...inputsFor(inputs, variant), seed },
+        `${variant.id}|year-${year}`,
+        inputs.devices.ev,
+      ),
+    })),
+  );
 }
 
 /**

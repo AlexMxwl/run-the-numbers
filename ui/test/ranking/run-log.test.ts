@@ -32,10 +32,11 @@ describe("the run log", () => {
     };
     const startedAt = new Date(2026, 11, 9, 22, 30);
     const devices = { solar: true, battery: true, heatPump: false, ev: false };
-    expect(logEntry(2, startedAt, devices, 3, batch)).toEqual({
+    expect(logEntry(2, startedAt, devices, 3, batch, 3)).toEqual({
       number: 2,
       startedAt,
       devices: "Solar, battery",
+      weatherYears: 3,
       runs: 3,
       calculations: 3 * 402_960,
       workers: 3,

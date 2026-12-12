@@ -1,4 +1,3 @@
-import type { ScenarioResult } from "@rtn/worker";
 import { useState } from "react";
 import type { Inputs } from "#src/inputs/inputs.ts";
 import { runOnSharedPool, sharedPoolSize } from "#src/simulation/pool.ts";
@@ -6,11 +5,15 @@ import { rankingBatch, rankingKey } from "./permutations.ts";
 import { type RankedRow, againstBaseline, toRow } from "./ranking.ts";
 import type { RenderStep } from "./render-cost.ts";
 import { type RunLogEntry, logEntry } from "./run-log.ts";
+import { type YearsResult, byVariant } from "./years.ts";
 
 export interface Ranking {
   readonly rows: readonly RankedRow[];
-  /** Each run's monthly accounts and comparison, by variant id, for an opened row's charts. */
-  readonly results: ReadonlyMap<string, ScenarioResult>;
+  /**
+   * Each setup's average year, monthly accounts and comparison, by variant id,
+   * for an opened row's charts; with each year's own run.
+   */
+  readonly results: ReadonlyMap<string, YearsResult>;
   /** rankingKey of the inputs the rows were run with. */
   readonly rankedKey: string | undefined;
   readonly running: boolean;
@@ -30,7 +33,7 @@ export interface Ranking {
 /** Runs every setup and keeps the results; the settings start it and the ranking panel shows it. */
 export function useRanking(): Ranking {
   const [rows, setRows] = useState<RankedRow[]>([]);
-  const [results, setResults] = useState<ReadonlyMap<string, ScenarioResult>>(new Map());
+  const [results, setResults] = useState<ReadonlyMap<string, YearsResult>>(new Map());
   const [rankedKey, setRankedKey] = useState<string>();
   const [running, setRunning] = useState(false);
   const [done, setDone] = useState(0);
@@ -52,17 +55,28 @@ export function useRanking(): Ranking {
         batch.map(({ scenario }) => scenario),
         { onResult: (_, count) => setDone(count) },
       );
+      const averaged = byVariant(
+        batch,
+        finished.results.map(({ result }) => result),
+      );
       setRows(
         againstBaseline(
-          batch.map(({ variant }, index) => toRow(variant, finished.results[index]!.result)),
+          batch
+            .filter(({ year }) => year === 0)
+            .map(({ variant }) => toRow(variant, averaged.get(variant.id)!)),
         ),
       );
-      setResults(
-        new Map(batch.map(({ variant }, index) => [variant.id, finished.results[index]!.result])),
-      );
+      setResults(averaged);
       setRankedKey(rankingKey(inputs));
       setLog((earlier) => [
-        logEntry(earlier.length + 1, startedAt, inputs.devices, workers, finished),
+        logEntry(
+          earlier.length + 1,
+          startedAt,
+          inputs.devices,
+          workers,
+          finished,
+          inputs.weatherYears,
+        ),
         ...earlier,
       ]);
       setSteps([]);

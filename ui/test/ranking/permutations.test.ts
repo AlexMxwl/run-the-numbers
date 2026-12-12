@@ -126,9 +126,25 @@ describe("variants", () => {
     }
   });
 
-  it("gives every scenario a baseline and the variant's id", () => {
-    for (const { variant, scenario } of rankingBatch(defaultInputs())) {
-      expect(scenario.id).toBe(variant.id);
+  it("runs every variant once in each year of weather, a year at a time, each on its own seed", () => {
+    const inputs = { ...defaultInputs(), seed: 7, weatherYears: 3 };
+    const batch = rankingBatch(inputs);
+    const count = variants(inputs.devices).length;
+    expect(batch).toHaveLength(3 * count);
+    expect(batch.map(({ year }) => year)).toEqual([
+      ...Array<number>(count).fill(0),
+      ...Array<number>(count).fill(1),
+      ...Array<number>(count).fill(2),
+    ]);
+    expect(batch.map(({ scenario }) => scenario.synthetic.seed)).toEqual(
+      batch.map(({ year }) => 7 + year),
+    );
+    expect(new Set(batch.map(({ scenario }) => scenario.id)).size).toBe(batch.length);
+  });
+
+  it("gives every scenario a baseline and an id from its variant and year", () => {
+    for (const { variant, year, scenario } of rankingBatch(defaultInputs())) {
+      expect(scenario.id).toBe(`${variant.id}|year-${year}`);
       expect(scenario.baseline).toBeDefined();
       expect(scenario.conditions.tariff).toBe(variant.tariff);
     }
