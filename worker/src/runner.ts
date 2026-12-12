@@ -1,4 +1,4 @@
-import { generateSyntheticConditions } from "@rtn/api";
+import { type SyntheticYear, generateSyntheticYear, withTariff } from "@rtn/api";
 import {
   type Conditions,
   type ControlStrategy,
@@ -49,21 +49,45 @@ interface CachedYear {
 }
 
 /**
+ * Years of weather and carbon a runner keeps, each shared by its three
+ * tariffs' conditions, so the weather is generated once a year, not once
+ * for each tariff.
+ */
+export const WEATHER_CACHE_SIZE = 3;
+
+/** Look up a key, moving it to the back as the most recently used; make it if missing, dropping the oldest beyond `size`. */
+function cached<T>(cache: Map<string, T>, key: string, size: number, make: () => T): [T, boolean] {
+  const found = cache.get(key);
+  if (found !== undefined) {
+    cache.delete(key);
+    cache.set(key, found);
+    return [found, true];
+  }
+  const made = make();
+  if (cache.size >= size) cache.delete(cache.keys().next().value!);
+  cache.set(key, made);
+  return [made, false];
+}
+
+/**
  * Runs scenarios one at a time, timing each phase. It caches generated
  * conditions by request and generator settings, so a batch that shares one
- * year of weather, carbon and prices generates it once. With each year it
- * keeps the fossil-fuel baseline, which is the same for every setup of the
- * same home, so that too is worked out once per year in each worker rather
- * than once per setup. The least recently used years are let go beyond
- * CONDITIONS_CACHE_SIZE. It also keeps one record for each length of year
- * and simulates into it, so a run that sends back only totals allocates no
- * new half-hourly arrays: about 1.6 MB a run that would otherwise be left for
- * the garbage collector. A run that sends its record back gets a new one,
- * because transferring it hands it over. One runner lives in each worker; it has no worker
- * APIs of its own, so it can be tested in Node.
+ * year of weather, carbon and prices generates it once. Weather and carbon
+ * are cached on their own too, so the tariffs in a year share them. With
+ * each year of conditions it keeps the fossil-fuel baseline, which is the
+ * same for every setup of the same home, so that too is worked out once per
+ * year in each worker rather than once per setup. The least recently used
+ * are let go beyond each cache's size. It also keeps one record for each
+ * length of year and simulates into it, so a run that sends back only totals
+ * allocates no new half-hourly arrays: about 1.6 MB a run that would
+ * otherwise be left for the garbage collector. A run that sends its record
+ * back gets a new one, because transferring it hands it over. One runner
+ * lives in each worker; it has no worker APIs of its own, so it can be
+ * tested in Node.
  */
 export class ScenarioRunner {
   private readonly cache = new Map<string, CachedYear>();
+  private readonly years = new Map<string, SyntheticYear>();
   /** One reusable record per number of steps: a common year and a leap year differ. */
   private readonly records = new Map<number, SimulationRecord>();
   private readonly now: Clock;
@@ -76,23 +100,24 @@ export class ScenarioRunner {
   run(scenario: Scenario): RunOutput {
     const start = this.now();
 
-    const key = JSON.stringify([scenario.conditions, scenario.synthetic]);
-    let cached = this.cache.get(key);
-    const inputCached = cached !== undefined;
-    if (cached) {
-      // Move it to the back, as the most recently used.
-      this.cache.delete(key);
-    } else {
-      cached = {
-        conditions: generateSyntheticConditions(scenario.conditions, scenario.synthetic),
-        baselines: new Map(),
-      };
-      if (this.cache.size >= CONDITIONS_CACHE_SIZE) {
-        this.cache.delete(this.cache.keys().next().value!);
-      }
-    }
-    this.cache.set(key, cached);
-    const { conditions } = cached;
+    const { conditions: request, synthetic } = scenario;
+    const [entry, inputCached] = cached(
+      this.cache,
+      JSON.stringify([request, synthetic]),
+      CONDITIONS_CACHE_SIZE,
+      (): CachedYear => {
+        const { tariff, ...place } = request;
+        const { seed, weather, carbon } = synthetic;
+        const [year] = cached(
+          this.years,
+          JSON.stringify([place, seed, weather, carbon]),
+          WEATHER_CACHE_SIZE,
+          () => generateSyntheticYear(place, synthetic),
+        );
+        return { conditions: withTariff(year, tariff, synthetic), baselines: new Map() };
+      },
+    );
+    const { conditions } = entry;
     const afterInput = this.now();
 
     const record = simulate(
@@ -112,11 +137,11 @@ export class ScenarioRunner {
     let comparison;
     if (scenario.baseline) {
       const baselineKey = JSON.stringify(baselineInputs(scenario.household, scenario.baseline));
-      let baseline = cached.baselines.get(baselineKey);
+      let baseline = entry.baselines.get(baselineKey);
       baselineCached = baseline !== undefined;
       if (!baseline) {
         baseline = fossilBaseline(scenario.household, scenario.baseline, conditions);
-        cached.baselines.set(baselineKey, baseline);
+        entry.baselines.set(baselineKey, baseline);
       }
       comparison = compareWithBaseline(
         scenario.household,
@@ -158,6 +183,11 @@ export class ScenarioRunner {
       this.records.set(steps, record);
     }
     return record;
+  }
+
+  /** Number of distinct years of weather and carbon held, each shared by its tariffs. */
+  get cachedYears(): number {
+    return this.years.size;
   }
 
   /** Number of distinct years of conditions held in the cache. */

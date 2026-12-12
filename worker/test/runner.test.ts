@@ -51,6 +51,22 @@ describe("scenario runner", () => {
     expect(runner.cachedConditions).toBe(3);
   });
 
+  it("generates each year's weather once for all its tariffs, with the same results", () => {
+    const runner = new ScenarioRunner(() => performance.now());
+    for (const tariff of ["flat", "time-of-use", "dynamic"] as const) {
+      const conditions = { ...DEFAULT_REQUEST, tariff };
+      const { result } = runner.run(scenario({ conditions }));
+      const direct = runScenario(
+        defaultHousehold(ALL_DEVICES),
+        generateSyntheticConditions(conditions, { seed: 1 }),
+        new TimeOfUseStrategy(),
+      );
+      expect(result.accounts).toEqual(direct.accounts);
+    }
+    expect(runner.cachedConditions).toBe(3);
+    expect(runner.cachedYears).toBe(1);
+  });
+
   it("lets the least recently used year of conditions go once the cache is full", () => {
     const runner = new ScenarioRunner(() => performance.now());
     const household = defaultHousehold({
