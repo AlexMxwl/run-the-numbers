@@ -1,11 +1,16 @@
 import type { Accounts, BaselineComparison, LifetimeCosts, WholeHomeTotals } from "@rtn/domain";
-import { useEffect, useRef, useState } from "react";
+import type { ScenarioResult } from "@rtn/worker";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { formatMs } from "#src/format.ts";
 import { CarbonChart } from "./CarbonChart.tsx";
 import { ComparisonChart } from "./ComparisonChart.tsx";
+import { BASELINE_NAME, SYSTEM_NAME } from "./comparison.ts";
 import { CostChart } from "./CostChart.tsx";
 import { EnergyChart } from "./EnergyChart.tsx";
 import { PaybackChart } from "./PaybackChart.tsx";
+import { ElectricityRangeNote, SetupRangeNote } from "./RangeNote.tsx";
+import { carbonSpread, costSpread, generationSpread, useSpread } from "./spread.ts";
+import { YearToYearChart } from "./YearToYearChart.tsx";
 
 /** Which charts to show: the ones that go with the results tab that is open. */
 export type ChartSet = "costs" | "emissions" | "self-sufficiency";
@@ -21,6 +26,13 @@ interface ChartsProps {
   readonly requestedAt: number;
   /** What the setup costs and saves over the years compared, when there is anything to show. */
   readonly lifetime?: { readonly costs: LifetimeCosts; readonly periodYears: number };
+  /**
+   * Each year of weather's own run, for how much the figures vary. With one
+   * year there is no spread, so no box plots are drawn.
+   */
+  readonly years?: readonly ScenarioResult[];
+  /** The baseline's run in the same years, to compare spreads with; left out for the baseline itself. */
+  readonly baselineYears?: readonly ScenarioResult[];
   /** Show how long the charts took to reach the screen. */
   readonly showTimings: boolean;
   /** Told how long the charts took to reach the screen, once they have. */
@@ -39,6 +51,8 @@ export function Charts({
   comparison,
   home,
   lifetime,
+  years = [],
+  baselineYears,
   requestedAt,
   showTimings,
   onDrawn,
@@ -59,6 +73,25 @@ export function Charts({
     });
     return () => cancelAnimationFrame(frame);
   }, [requestedAt]);
+  // With one year of weather there is no range to show.
+  const ranged = years.length > 1;
+  // Opened on the baseline itself there is no comparison, and its own bar and box are named as the baseline.
+  const name = comparison === undefined ? BASELINE_NAME : SYSTEM_NAME;
+  const costRanges = ranged ? costSpread(years, baselineYears, name) : undefined;
+  const carbonRanges = ranged ? carbonSpread(years, baselineYears, name) : undefined;
+  /** Box plots of how a figure varies with the weather. */
+  const yearToYear = (measure: "cost" | "carbon" | "electricity") =>
+    ranged && (
+      <YearToYearChart measure={measure} years={years} baselineYears={baselineYears} name={name} />
+    );
+  /** The box plots on their own, with the summary in words beneath. */
+  const alone = (measure: "cost" | "carbon" | "electricity", summary: ReactNode) =>
+    ranged && (
+      <div className="comparison">
+        {yearToYear(measure)}
+        {summary}
+      </div>
+    );
 
   return (
     <>
@@ -71,7 +104,18 @@ export function Charts({
         {show === "costs" && (
           <>
             <CostChart accounts={accounts} home={home} />
-            {comparison !== undefined && <ComparisonChart comparison={comparison} measure="cost" />}
+            {(comparison !== undefined || home !== undefined) && (
+              <ComparisonChart
+                comparison={comparison}
+                alone={home}
+                measure="cost"
+                ranges={costRanges}
+                beside={yearToYear("cost")}
+                below={
+                  costRanges !== undefined && <SetupRangeNote rows={costRanges} measure="cost" />
+                }
+              />
+            )}
             {lifetime !== undefined && (
               <PaybackChart lifetime={lifetime.costs} periodYears={lifetime.periodYears} />
             )}
@@ -80,12 +124,31 @@ export function Charts({
         {show === "emissions" && (
           <>
             <CarbonChart accounts={accounts} home={home} />
-            {comparison !== undefined && (
-              <ComparisonChart comparison={comparison} measure="carbon" />
+            {(comparison !== undefined || home !== undefined) && (
+              <ComparisonChart
+                comparison={comparison}
+                alone={home}
+                measure="carbon"
+                ranges={carbonRanges}
+                beside={yearToYear("carbon")}
+                below={
+                  carbonRanges !== undefined && (
+                    <SetupRangeNote rows={carbonRanges} measure="carbon" />
+                  )
+                }
+              />
             )}
           </>
         )}
-        {show === "self-sufficiency" && <EnergyChart accounts={accounts} />}
+        {show === "self-sufficiency" && (
+          <>
+            <EnergyChart accounts={accounts} />
+            {alone(
+              "electricity",
+              <ElectricityRangeNote use={useSpread(years)} generation={generationSpread(years)} />,
+            )}
+          </>
+        )}
       </div>
     </>
   );

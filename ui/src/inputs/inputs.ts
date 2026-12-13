@@ -126,7 +126,8 @@ export function defaultInputs(): Inputs {
     // this for one that keeps gas, for cooking say.
     disconnectGas: true,
     seed: DEFAULT_SEED,
-    weatherYears: 1,
+    // Enough years for the yearly range and box plots to mean something.
+    weatherYears: 20,
     costs: DEFAULT_LIFETIME_COSTS,
   };
 }

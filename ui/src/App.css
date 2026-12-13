@@ -245,6 +245,75 @@ thead th {
   font-weight: 600;
 }
 
+/* The box being hovered draws over the next, so its tooltip is not hidden under it. */
+.spread-plot {
+  position: relative;
+}
+
+.spread-plot:hover {
+  z-index: 1;
+}
+
+/* The boxes side by side, each on its own axis. */
+.spread-plots {
+  display: flex;
+}
+
+.spread-plots .spread-plot {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.spread-tooltip {
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+.spread-tooltip-label {
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+
+.spread-tooltip dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 2px 12px;
+  margin: 0;
+}
+
+.spread-tooltip dl div {
+  display: contents;
+}
+
+.spread-tooltip dt {
+  color: var(--text-secondary);
+}
+
+/* The total, set apart from the fuels it adds up. */
+.spread-tooltip .tooltip-total dt,
+.spread-tooltip .tooltip-total dd {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.spread-tooltip dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The typical year and its range, in words, under a chart. */
+.range-note {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.range-note strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
 .recharts-legend-item-text {
   color: var(--text-secondary) !important;
 }

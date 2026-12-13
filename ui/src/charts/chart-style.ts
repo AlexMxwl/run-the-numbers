@@ -24,3 +24,6 @@ export const LEGEND_PROPS = { itemSorter: null } as const;
 export const MAX_BAR_WIDTH = 40;
 
 export const CHART_HEIGHT = 280;
+
+/** The yearly chart and the box plots beside it, so all three stand the same height. */
+export const PAIRED_CHART_HEIGHT = 272;

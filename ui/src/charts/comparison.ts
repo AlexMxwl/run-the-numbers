@@ -39,3 +39,12 @@ export function carbonBySetup(comparison: BaselineComparison): FuelRow[] {
     row(SYSTEM_NAME, comparison.system, "carbonKg"),
   ];
 }
+
+/** One bar for a setup on its own, such as the baseline, which has nothing to be compared with. */
+export function aloneBySetup(
+  setup: string,
+  totals: WholeHomeTotals,
+  measure: "costPence" | "carbonKg",
+): FuelRow[] {
+  return [row(setup, totals, measure)];
+}
