@@ -171,7 +171,8 @@ function SpreadTooltip({ active, payload, format }: SpreadTooltipProps) {
       </p>
       <dl>
         {tooltipOrder(row).map((entry) => (
-          <div key={entry.key}>
+          // The average is the figure the table and the yearly chart show, so it stands out.
+          <div key={entry.key} className={entry.key === "mean" ? "tooltip-total" : undefined}>
             <dt>{entry.label}</dt>
             <dd>{format(row[entry.key] as number)}</dd>
           </div>
