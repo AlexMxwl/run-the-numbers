@@ -211,9 +211,14 @@ export interface RankingRun {
   readonly scenario: Scenario;
 }
 
+/** How many years of weather a ranking runs: at least one, in whole years. */
+export function weatherYearCount(weatherYears: number): number {
+  return Math.max(1, Math.floor(weatherYears));
+}
+
 /** The seed of each year of weather a ranking runs, from the page's seed on. */
 export function weatherSeeds(inputs: Inputs): number[] {
-  const years = Math.max(1, Math.floor(inputs.weatherYears));
+  const years = weatherYearCount(inputs.weatherYears);
   return Array.from({ length: years }, (_, year) => inputs.seed + year);
 }
 

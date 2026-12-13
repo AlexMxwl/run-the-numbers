@@ -807,8 +807,9 @@ button.device-toggle .tick {
   margin-left: auto;
 }
 
+/* The run count is performance data for now, so it shares that muted red. */
 .device-picker-count {
-  color: var(--text-secondary);
+  color: var(--perf);
 }
 
 button.run-button {

@@ -1,5 +1,5 @@
 import type { DeviceSelection } from "@rtn/domain";
-import { deviceSets, variants } from "#src/ranking/permutations.ts";
+import { deviceSets, variants, weatherYearCount } from "#src/ranking/permutations.ts";
 
 const DEVICES: readonly { readonly key: keyof DeviceSelection; readonly label: string }[] = [
   { key: "solar", label: "Solar panels" },
@@ -14,16 +14,33 @@ interface DevicePickerProps {
   /** The id of the settings form, which the Run button submits so the browser checks it first. */
   readonly form: string;
   readonly running: boolean;
+  /** How many years of weather each setup runs in. */
+  readonly weatherYears: number;
+}
+
+/** "1 run", "2 runs". */
+function count(n: number, noun: string): string {
+  return `${n} ${noun}${n === 1 ? "" : "s"}`;
 }
 
 /**
  * The devices to consider, and the button that runs them. Every combination
  * of the picked ones is run, along with the baseline: today's home with none
- * of them, on the flat tariff.
+ * of them, on the flat tariff. Each setup runs once per year of weather, so
+ * the count of runs is setups times years: the same count the performance
+ * panel shows. It is performance data, so it is shown in that red for now.
  */
-export function DevicePicker({ devices, onChange, form, running }: DevicePickerProps) {
+export function DevicePicker({
+  devices,
+  onChange,
+  form,
+  running,
+  weatherYears,
+}: DevicePickerProps) {
   const sets = deviceSets(devices).length;
-  const runs = variants(devices).length;
+  const setups = variants(devices).length;
+  const years = weatherYearCount(weatherYears);
+  const runs = setups * years;
   return (
     <section className="device-picker" aria-label="Devices to consider">
       <span className="device-picker-label">Devices to Consider</span>
@@ -45,7 +62,8 @@ export function DevicePicker({ devices, onChange, form, running }: DevicePickerP
       </div>
       <div className="run">
         <span className="device-picker-count">
-          {sets} system combination{sets === 1 ? "" : "s"}: {runs} run{runs === 1 ? "" : "s"}
+          {`${count(sets, "system combination")}: ${count(setups, "setup")} × ` +
+            `${count(years, "weather year")} = ${count(runs, "run")}`}
         </span>
         <button type="submit" form={form} className="run-button" disabled={running}>
           {/* Both labels take the same space, so the button keeps its size while it runs. */}
