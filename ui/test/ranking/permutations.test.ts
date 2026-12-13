@@ -70,7 +70,7 @@ describe("limiting the devices on offer", () => {
   });
 
   it("runs only the offered devices from the page's selection", () => {
-    const inputs = { ...defaultInputs(), devices: { ...none, heatPump: true } };
+    const inputs = { ...defaultInputs(), weatherYears: 1, devices: { ...none, heatPump: true } };
     expect(rankingBatch(inputs).map(({ variant }) => variant.deviceSet.key)).toEqual([
       "none",
       // One strategy (time of use) on each tariff: with no solar, self-consumption is not run.

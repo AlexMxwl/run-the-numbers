@@ -7,7 +7,8 @@ import { toScenario } from "#src/inputs/inputs.ts";
 
 describe("ranking every setup for the default household", () => {
   const runner = new ScenarioRunner(() => performance.now());
-  const batch = rankingBatch(defaultInputs());
+  // One year of weather, so each setup is one run and one row.
+  const batch = rankingBatch({ ...defaultInputs(), weatherYears: 1 });
   const rows = batch.map(({ variant, scenario }) => toRow(variant, runner.run(scenario).result));
 
   it("runs every setup to a finite result", () => {
@@ -112,7 +113,7 @@ describe("ranking every setup for the default household", () => {
 
 describe("ranking without an EV on offer", () => {
   const runner = new ScenarioRunner(() => performance.now());
-  const inputs = defaultInputs();
+  const inputs = { ...defaultInputs(), weatherYears: 1 };
   const batch = rankingBatch({ ...inputs, devices: { ...inputs.devices, ev: false } });
   const results = batch.map(({ scenario }) => runner.run(scenario).result);
 
