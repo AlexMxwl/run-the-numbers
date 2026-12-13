@@ -1,15 +1,24 @@
 import { describe, expect, it } from "vite-plus/test";
 import { type Variant, variants } from "#src/ranking/permutations.ts";
+import { DEFAULT_LIFETIME_COSTS } from "@rtn/domain";
 import {
   type RankedRow,
   againstBaseline,
+  weatherRange,
+  withLifetimeCosts,
   isBaseline,
   bestPerDeviceSet,
   rebaseComparison,
   sortRows,
 } from "#src/ranking/ranking.ts";
 
-function row(variant: Variant, cost: number, carbon: number, intensity: number | null = 100) {
+function row(
+  variant: Variant,
+  cost: number,
+  carbon: number,
+  intensity: number | null = 100,
+  yearlyCostPence: readonly number[] = [cost],
+) {
   return {
     variant,
     totalCostPence: cost,
@@ -32,6 +41,9 @@ function row(variant: Variant, cost: number, carbon: number, intensity: number |
     consumptionParts: { home: 1, transport: 0 },
     selfSufficiency: 0,
     lifetime: null,
+    yearlyCostPence,
+    yearlySavingPence: yearlyCostPence.map((year) => 1000 - year),
+    lifetimeRange: null,
   } satisfies RankedRow;
 }
 
@@ -145,5 +157,43 @@ describe("measuring an opened row's charts like its row", () => {
       savingPence: 1500,
       carbonSavedKg: 500,
     });
+  });
+});
+
+describe("the best and worst years of weather", () => {
+  const baseline = variants().find(
+    (variant) => variant.deviceSet.key === "none" && variant.tariff === "flat",
+  )!;
+
+  it("measures each year's saving against the baseline in the same weather", () => {
+    const rows = [row(baseline, 400, 50, 100, [300, 500]), row(a!, 250, 20, 100, [200, 300])];
+    const [, setup] = againstBaseline(rows);
+    expect(setup!.yearlySavingPence).toEqual([100, 200]);
+    expect(setup!.savingPence).toBe(150);
+  });
+
+  it("gives no range with one year", () => {
+    expect(weatherRange([100])).toBeNull();
+    expect(weatherRange([300, 100, 200])).toEqual({ lowest: 100, highest: 300 });
+  });
+
+  it("pays back sooner in the best year than on average, and later in the worst", () => {
+    const params = { ...DEFAULT_LIFETIME_COSTS, periodYears: 40 };
+    const [, setup] = withLifetimeCosts(
+      againstBaseline([
+        row(baseline, 200000, 50, 100, [180000, 220000]),
+        row(a!, 100000, 20, 100, [90000, 110000]),
+      ]),
+      params,
+    );
+    const { best, worst } = setup!.lifetimeRange!;
+    const average = setup!.lifetime!.paybackYears!;
+    expect(best.paybackYears!).toBeLessThan(average);
+    expect(worst.paybackYears!).toBeGreaterThan(average);
+  });
+
+  it("has no lifetime range with one year", () => {
+    const [only] = withLifetimeCosts([row(a!, 300, 20)], DEFAULT_LIFETIME_COSTS);
+    expect(only!.lifetimeRange).toBeNull();
   });
 });

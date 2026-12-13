@@ -575,6 +575,22 @@ thead th {
   font-weight: 400;
 }
 
+/* A figure for the average year, with its range over the years of weather beneath it. */
+.with-range {
+  display: inline-grid;
+  justify-items: end;
+}
+
+.weather-range {
+  color: var(--text-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.card-figures .with-range {
+  justify-items: start;
+}
+
 /* Every heading shows it can be sorted; the faint mark becomes an arrow on the sorted column. */
 .ranking-table .sort-mark {
   color: var(--text-secondary);

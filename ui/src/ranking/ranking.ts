@@ -80,6 +80,19 @@ export interface RankedRow {
    * worked out from the costs, which can change without a new run: see withLifetimeCosts.
    */
   readonly lifetime: LifetimeCosts | null;
+  /**
+   * Each year of weather's own running cost and saving, pence, in seed order:
+   * one entry when there was one year. The table shows the average year; these
+   * give its best and worst. See weatherRange.
+   */
+  readonly yearlyCostPence: readonly number[];
+  readonly yearlySavingPence: readonly number[];
+  /**
+   * The lifetime costs if every year saved as much as the best year of
+   * weather, and as little as the worst. Null with one year, or until worked
+   * out with lifetime.
+   */
+  readonly lifetimeRange: { readonly best: LifetimeCosts; readonly worst: LifetimeCosts } | null;
 }
 
 /**
@@ -98,6 +111,17 @@ function split(totals: WholeHomeTotals, share: number, measure: "costPence" | "c
   const transport = (totals.petrol?.[measure] ?? 0) + share * totals.electricity[measure];
   const total = measure === "costPence" ? totals.totalCostPence : totals.totalCarbonKg;
   return { home: total - transport, transport };
+}
+
+/** Each year's own comparison, or the one there is when the run has no years of its own. */
+function yearlyComparisons(result: YearFigures): BaselineComparison[] {
+  const years = result.years ?? [];
+  if (years.length === 0) return [result.comparison!];
+  return years.map((year) => {
+    if (year.comparison === undefined)
+      throw new Error(`Run ${year.id} has no baseline comparison.`);
+    return year.comparison;
+  });
 }
 
 export function toRow(variant: Variant, result: YearFigures): RankedRow {
@@ -139,6 +163,9 @@ export function toRow(variant: Variant, result: YearFigures): RankedRow {
     consumptionParts: { home: used - annual.evKWh, transport: annual.evKWh },
     selfSufficiency: used > 0 ? selfSupplied / used : null,
     lifetime: null,
+    yearlyCostPence: yearlyComparisons(result).map((year) => year.system.totalCostPence),
+    yearlySavingPence: yearlyComparisons(result).map((year) => year.savingPence),
+    lifetimeRange: null,
   };
 }
 
@@ -154,10 +181,29 @@ export function withLifetimeCosts(
   rows: readonly RankedRow[],
   params: LifetimeCostParams,
 ): RankedRow[] {
-  return rows.map((row) => ({
-    ...row,
-    lifetime: lifetimeCosts(params, row.variant.deviceSet.devices, row.savingPence),
-  }));
+  return rows.map((row) => {
+    const { devices } = row.variant.deviceSet;
+    const saving = weatherRange(row.yearlySavingPence);
+    return {
+      ...row,
+      lifetime: lifetimeCosts(params, devices, row.savingPence),
+      lifetimeRange:
+        saving === null
+          ? null
+          : {
+              best: lifetimeCosts(params, devices, saving.highest),
+              worst: lifetimeCosts(params, devices, saving.lowest),
+            },
+    };
+  });
+}
+
+/** The lowest and highest of a figure over the years of weather; null with only one year. */
+export function weatherRange(
+  values: readonly number[],
+): { readonly lowest: number; readonly highest: number } | null {
+  if (values.length < 2) return null;
+  return { lowest: Math.min(...values), highest: Math.max(...values) };
 }
 
 /** The baseline: today's home, with no devices, on the flat tariff. */
@@ -179,6 +225,10 @@ export function againstBaseline(rows: readonly RankedRow[]): RankedRow[] {
   return rows.map((row) => ({
     ...row,
     savingPence: baseline.totalCostPence - row.totalCostPence,
+    // Year by year: each year's baseline ran in the same weather as the row's.
+    yearlySavingPence: row.yearlyCostPence.map(
+      (cost, year) => (baseline.yearlyCostPence[year] ?? baseline.totalCostPence) - cost,
+    ),
     savingParts: minus(baseline.costParts, row.costParts),
     carbonSavedKg: baseline.totalCarbonKg - row.totalCarbonKg,
     carbonSavedParts: minus(baseline.carbonParts, row.carbonParts),
