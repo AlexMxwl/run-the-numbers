@@ -254,24 +254,19 @@ thead th {
   z-index: 1;
 }
 
-.spread-label {
+/* The boxes side by side, each on its own axis. */
+.spread-plots {
   display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 8px 0 0;
-  color: var(--text-secondary);
-  font-size: 13px;
 }
 
-.spread-swatch {
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
+.spread-plots .spread-plot {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 /* What the parts of a box plot mean, under it. */
 .spread-key {
-  margin: 4px 0 0;
+  margin: 12px 0 0;
   color: var(--text-secondary);
   font-size: 13px;
 }

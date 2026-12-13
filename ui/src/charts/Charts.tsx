@@ -86,8 +86,12 @@ export function Charts({
         {show === "costs" && (
           <>
             <CostChart accounts={accounts} home={home} />
-            {comparison !== undefined && <ComparisonChart comparison={comparison} measure="cost" />}
-            {yearToYear("cost")}
+            {/* The year-to-year spread sits beside the year it averages, or alone for the baseline. */}
+            {comparison === undefined ? (
+              yearToYear("cost")
+            ) : (
+              <ComparisonChart comparison={comparison} measure="cost" beside={yearToYear("cost")} />
+            )}
             {lifetime !== undefined && (
               <PaybackChart lifetime={lifetime.costs} periodYears={lifetime.periodYears} />
             )}
@@ -96,10 +100,15 @@ export function Charts({
         {show === "emissions" && (
           <>
             <CarbonChart accounts={accounts} home={home} />
-            {comparison !== undefined && (
-              <ComparisonChart comparison={comparison} measure="carbon" />
+            {comparison === undefined ? (
+              yearToYear("carbon")
+            ) : (
+              <ComparisonChart
+                comparison={comparison}
+                measure="carbon"
+                beside={yearToYear("carbon")}
+              />
             )}
-            {yearToYear("carbon")}
           </>
         )}
         {show === "self-sufficiency" && (

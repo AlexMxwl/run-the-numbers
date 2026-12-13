@@ -1,4 +1,5 @@
 import type { BaselineComparison } from "@rtn/domain";
+import type { ReactNode } from "react";
 import {
   Bar,
   BarChart,
@@ -79,9 +80,12 @@ function SetupChart({ title, unit, rows, format, tableFormat = format, tick }: S
 export function ComparisonChart({
   comparison,
   measure,
+  beside,
 }: {
   readonly comparison: BaselineComparison;
   readonly measure: "cost" | "carbon";
+  /** A chart to its right on a wide screen, and below it on a phone. */
+  readonly beside?: ReactNode;
 }) {
   return (
     <div className="comparison">
@@ -103,6 +107,7 @@ export function ComparisonChart({
             tick={formatWhole}
           />
         )}
+        {beside}
       </div>
     </div>
   );

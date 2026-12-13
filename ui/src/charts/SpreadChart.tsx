@@ -13,11 +13,11 @@ const STATS: Series<SpreadRow>[] = [
   { key: "mean", label: "Average", colour: "var(--text-secondary)" },
 ];
 
-/** Room for each box; its axis is added below it. */
-const ROW_HEIGHT = 44;
-const AXIS_HEIGHT = 32;
-/** The box is this share of its row's height; the whisker caps half of it. */
+/** As tall as the yearly chart it sits beside, with room for that chart's legend. */
+const PLOT_HEIGHT = 272;
+/** The box is this share of its column's width, up to a limit; the whisker caps half of it. */
 const BOX_SHARE = 0.55;
+const MAX_BOX_WIDTH = 72;
 
 /** A step of 1, 2 or 5 times a power of ten, so the axis reads in round numbers. */
 function roundStep(rough: number): number {
@@ -32,7 +32,7 @@ function roundStep(rough: number): number {
  * box. The axes do not start at zero: what matters here is how far apart the
  * years are, and from zero a spread of a few percent would be too thin to
  * see. Each box is centred on its own values, but every axis covers the same
- * width in the same steps, so a box twice as wide as another varies twice as much.
+ * width in the same steps, so a box twice as tall as another varies twice as much.
  */
 export function axisTicks(rows: readonly SpreadRow[]): number[][] {
   const widest = Math.max(...rows.map((row) => row.max - row.min));
@@ -60,39 +60,44 @@ interface BoxShapeProps {
 }
 
 /**
- * One box and its whiskers. The bar it replaces runs from the lowest year to
- * the highest, so every other number is placed along it in proportion.
+ * One upright box and its whiskers. The bar it replaces runs from the lowest
+ * year at the bottom to the highest at the top, so every other number is
+ * placed along it in proportion.
  */
 function BoxShape({ x = 0, y = 0, width = 0, height = 0, payload, colour }: BoxShapeProps) {
   if (payload === undefined) return null;
+  // However the bar's height is signed, the lowest year is at the bottom.
+  const top = Math.min(y, y + height);
+  const bottom = Math.max(y, y + height);
   const range = payload.max - payload.min;
-  const at = (value: number) => (range > 0 ? x + ((value - payload.min) / range) * width : x);
-  const middle = y + height / 2;
-  const boxHeight = height * BOX_SHARE;
-  const capHeight = boxHeight / 2;
-  const left = at(payload.lowerQuartile);
-  const right = at(payload.upperQuartile);
+  const at = (value: number) =>
+    range > 0 ? bottom - ((value - payload.min) / range) * (bottom - top) : bottom;
+  const centre = x + width / 2;
+  const boxWidth = Math.min(width * BOX_SHARE, MAX_BOX_WIDTH);
+  const capWidth = boxWidth / 2;
+  const upper = at(payload.upperQuartile);
+  const lower = at(payload.lowerQuartile);
   return (
     <g>
       {/* Whiskers: from the lowest year to the highest, with a cap at each end. */}
-      <line x1={x} x2={x + width} y1={middle} y2={middle} stroke={colour} strokeWidth={2} />
-      {[x, x + width].map((end, index) => (
+      <line x1={centre} x2={centre} y1={top} y2={bottom} stroke={colour} strokeWidth={2} />
+      {[top, bottom].map((end, index) => (
         <line
           key={index}
-          x1={end}
-          x2={end}
-          y1={middle - capHeight / 2}
-          y2={middle + capHeight / 2}
+          x1={centre - capWidth / 2}
+          x2={centre + capWidth / 2}
+          y1={end}
+          y2={end}
           stroke={colour}
           strokeWidth={2}
         />
       ))}
       {/* The box: the middle half of the years. */}
       <rect
-        x={left}
-        y={middle - boxHeight / 2}
-        width={Math.max(right - left, 2)}
-        height={boxHeight}
+        x={centre - boxWidth / 2}
+        y={upper}
+        width={boxWidth}
+        height={Math.max(lower - upper, 2)}
         rx={4}
         fill={colour}
         fillOpacity={0.25}
@@ -101,17 +106,17 @@ function BoxShape({ x = 0, y = 0, width = 0, height = 0, payload, colour }: BoxS
       />
       {/* The median, across the box. */}
       <line
-        x1={at(payload.median)}
-        x2={at(payload.median)}
-        y1={middle - boxHeight / 2}
-        y2={middle + boxHeight / 2}
+        x1={centre - boxWidth / 2}
+        x2={centre + boxWidth / 2}
+        y1={at(payload.median)}
+        y2={at(payload.median)}
         stroke={colour}
         strokeWidth={3}
       />
       {/* The average: the figure the table and the other charts show. */}
       <circle
-        cx={at(payload.mean)}
-        cy={middle}
+        cx={centre}
+        cy={at(payload.mean)}
         r={4.5}
         fill="var(--surface)"
         stroke="var(--text-primary)"
@@ -158,35 +163,26 @@ interface SpreadPlotProps {
 }
 
 /**
- * One box on an axis of its own. A setup's spread can be a few percent of
- * its total, and on an axis shared with a baseline twice the size it would
- * shrink to a line; every axis has the same scale, so widths still compare.
+ * One upright box on an axis of its own. A setup's spread can be a few
+ * percent of its total, and on an axis shared with a baseline twice the size
+ * it would shrink to a line; every axis has the same scale, so heights still compare.
  */
 function SpreadPlot({ row, ticks, title, colour, format, tick }: SpreadPlotProps) {
   return (
     <div className="spread-plot">
-      {/* Named above its box rather than beside it, so the box keeps the width on a phone. */}
-      <p className="spread-label">
-        <span className="spread-swatch" style={{ background: colour }} aria-hidden="true" />
-        {row.label}
-      </p>
-      <ResponsiveContainer width="100%" height={ROW_HEIGHT + AXIS_HEIGHT}>
-        <BarChart
-          data={[row]}
-          layout="vertical"
-          barCategoryGap={0}
-          margin={{ top: 0, right: 24, left: 16, bottom: 0 }}
-        >
-          <CartesianGrid {...GRID_PROPS} vertical horizontal={false} />
-          <XAxis
+      <ResponsiveContainer width="100%" height={PLOT_HEIGHT}>
+        <BarChart data={[row]} barCategoryGap={0} margin={{ top: 8, right: 4, left: 4, bottom: 0 }}>
+          <CartesianGrid {...GRID_PROPS} />
+          <XAxis type="category" dataKey="label" {...AXIS_PROPS} interval={0} />
+          <YAxis
             type="number"
             {...AXIS_PROPS}
             domain={[ticks[0]!, ticks[ticks.length - 1]!]}
             ticks={ticks as number[]}
             tickFormatter={tick}
             allowDataOverflow
+            width={56}
           />
-          <YAxis type="category" dataKey="label" hide />
           <Tooltip
             {...TOOLTIP_PROPS}
             content={(props) => (
@@ -229,7 +225,7 @@ interface SpreadChartProps {
  * Box and whisker plots of a yearly figure over every year of weather run:
  * whiskers to the lowest and highest year, a box round the middle half, a
  * line at the median and a dot at the average. Each box has its own axis, on
- * one scale, so widths compare but levels are read off the axes or the table.
+ * one scale, so heights compare but levels are read off the axes or the table.
  */
 export function SpreadChart({
   title,
@@ -251,17 +247,19 @@ export function SpreadChart({
       series={STATS}
       format={tableFormat}
     >
-      {rows.map((row, index) => (
-        <SpreadPlot
-          key={row.label}
-          row={row}
-          ticks={ticks[index]!}
-          title={title}
-          colour={colours[row.label] ?? "var(--series-1)"}
-          format={format}
-          tick={tick}
-        />
-      ))}
+      <div className="spread-plots">
+        {rows.map((row, index) => (
+          <SpreadPlot
+            key={row.label}
+            row={row}
+            ticks={ticks[index]!}
+            title={title}
+            colour={colours[row.label] ?? "var(--series-1)"}
+            format={format}
+            tick={tick}
+          />
+        ))}
+      </div>
       <p className="spread-key">
         Whiskers reach the lowest and highest year, the box holds the middle half of the years, the
         line is the median and the dot is the average. Each has its own axis, on the same scale.
