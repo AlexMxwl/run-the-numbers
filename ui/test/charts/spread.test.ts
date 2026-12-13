@@ -168,3 +168,12 @@ describe("tooltipOrder", () => {
     expect(labels([1, 7, 8, 8, 9]).slice(2, 4)).toEqual(["Median", "Average"]);
   });
 });
+
+describe("naming the setup", () => {
+  it("names the baseline's own row as the baseline when it is opened alone", () => {
+    const years = [year(100_00, 500, 3000, 0), year(120_00, 600, 3200, 0)];
+    expect(costSpread(years, undefined, BASELINE_NAME).map((row) => row.label)).toEqual([
+      BASELINE_NAME,
+    ]);
+  });
+});

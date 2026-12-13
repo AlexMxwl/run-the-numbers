@@ -24,16 +24,23 @@ interface YearToYearChartProps {
   readonly years: readonly ScenarioResult[];
   /** The baseline's run in the same years; left out for the baseline itself. */
   readonly baselineYears?: readonly ScenarioResult[];
+  /** What to call the setup's own box. */
+  readonly name?: string;
 }
 
 /** How much a setup's yearly cost, carbon or electricity varies with the weather. */
-export function YearToYearChart({ measure, years, baselineYears }: YearToYearChartProps) {
+export function YearToYearChart({
+  measure,
+  years,
+  baselineYears,
+  name = SYSTEM_NAME,
+}: YearToYearChartProps) {
   const count = years.length;
   if (measure === "cost") {
     return (
       <SpreadChart
         title={`Range over ${count} years of weather`}
-        rows={costSpread(years, baselineYears)}
+        rows={costSpread(years, baselineYears, name)}
         colours={SETUP_COLOURS}
         format={formatWholePounds}
         tick={(value) => `£${formatWhole(value)}`}
@@ -45,7 +52,7 @@ export function YearToYearChart({ measure, years, baselineYears }: YearToYearCha
       <SpreadChart
         title={`Range over ${count} years of weather`}
         unit="kgCO2e"
-        rows={carbonSpread(years, baselineYears)}
+        rows={carbonSpread(years, baselineYears, name)}
         colours={SETUP_COLOURS}
         format={(value) => `${formatWhole(value)} kgCO₂e`}
         tableFormat={formatWhole}

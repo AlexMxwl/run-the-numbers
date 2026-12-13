@@ -75,12 +75,13 @@ function againstBaseline(
   years: readonly ScenarioResult[],
   baselineYears: readonly ScenarioResult[] | undefined,
   measure: (totals: WholeHomeTotals) => number,
+  name: string,
 ): SpreadRow[] {
   const rows: SpreadRow[] = [];
   if (baselineYears !== undefined) {
     rows.push({ label: BASELINE_NAME, ...spreadOf(wholeHome(baselineYears).map(measure)) });
   }
-  rows.push({ label: SYSTEM_NAME, ...spreadOf(wholeHome(years).map(measure)) });
+  rows.push({ label: name, ...spreadOf(wholeHome(years).map(measure)) });
   return rows;
 }
 
@@ -88,16 +89,20 @@ function againstBaseline(
 export function costSpread(
   years: readonly ScenarioResult[],
   baselineYears?: readonly ScenarioResult[],
+  /** What to call the setup: the baseline's own row is named as the baseline. */
+  name: string = SYSTEM_NAME,
 ): SpreadRow[] {
-  return againstBaseline(years, baselineYears, costPounds);
+  return againstBaseline(years, baselineYears, costPounds, name);
 }
 
 /** Carbon emissions per year, electricity, gas and petrol, in kgCO2e. */
 export function carbonSpread(
   years: readonly ScenarioResult[],
   baselineYears?: readonly ScenarioResult[],
+  /** What to call the setup: the baseline's own row is named as the baseline. */
+  name: string = SYSTEM_NAME,
 ): SpreadRow[] {
-  return againstBaseline(years, baselineYears, carbonKg);
+  return againstBaseline(years, baselineYears, carbonKg, name);
 }
 
 /** Electricity the home and the EV use in a year, kWh. */

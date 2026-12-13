@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { formatMs } from "#src/format.ts";
 import { CarbonChart } from "./CarbonChart.tsx";
 import { ComparisonChart } from "./ComparisonChart.tsx";
+import { BASELINE_NAME, SYSTEM_NAME } from "./comparison.ts";
 import { CostChart } from "./CostChart.tsx";
 import { EnergyChart } from "./EnergyChart.tsx";
 import { PaybackChart } from "./PaybackChart.tsx";
@@ -74,11 +75,15 @@ export function Charts({
   }, [requestedAt]);
   // With one year of weather there is no range to show.
   const ranged = years.length > 1;
-  const costRanges = ranged ? costSpread(years, baselineYears) : undefined;
-  const carbonRanges = ranged ? carbonSpread(years, baselineYears) : undefined;
+  // Opened on the baseline itself there is no comparison, and its own bar and box are named as the baseline.
+  const name = comparison === undefined ? BASELINE_NAME : SYSTEM_NAME;
+  const costRanges = ranged ? costSpread(years, baselineYears, name) : undefined;
+  const carbonRanges = ranged ? carbonSpread(years, baselineYears, name) : undefined;
   /** Box plots of how a figure varies with the weather. */
   const yearToYear = (measure: "cost" | "carbon" | "electricity") =>
-    ranged && <YearToYearChart measure={measure} years={years} baselineYears={baselineYears} />;
+    ranged && (
+      <YearToYearChart measure={measure} years={years} baselineYears={baselineYears} name={name} />
+    );
   /** The box plots on their own, with the summary in words beneath. */
   const alone = (measure: "cost" | "carbon" | "electricity", summary: ReactNode) =>
     ranged && (
@@ -99,13 +104,10 @@ export function Charts({
         {show === "costs" && (
           <>
             <CostChart accounts={accounts} home={home} />
-            {comparison === undefined ? (
-              // The baseline has no yearly comparison, so its spread stands alone.
-              costRanges !== undefined &&
-              alone("cost", <SetupRangeNote rows={costRanges} measure="cost" />)
-            ) : (
+            {(comparison !== undefined || home !== undefined) && (
               <ComparisonChart
                 comparison={comparison}
+                alone={home}
                 measure="cost"
                 ranges={costRanges}
                 beside={yearToYear("cost")}
@@ -122,12 +124,10 @@ export function Charts({
         {show === "emissions" && (
           <>
             <CarbonChart accounts={accounts} home={home} />
-            {comparison === undefined ? (
-              carbonRanges !== undefined &&
-              alone("carbon", <SetupRangeNote rows={carbonRanges} measure="carbon" />)
-            ) : (
+            {(comparison !== undefined || home !== undefined) && (
               <ComparisonChart
                 comparison={comparison}
+                alone={home}
                 measure="carbon"
                 ranges={carbonRanges}
                 beside={yearToYear("carbon")}

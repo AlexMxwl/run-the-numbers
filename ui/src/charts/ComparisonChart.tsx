@@ -1,4 +1,4 @@
-import type { BaselineComparison } from "@rtn/domain";
+import type { BaselineComparison, WholeHomeTotals } from "@rtn/domain";
 import type { ReactNode } from "react";
 import {
   Bar,
@@ -19,7 +19,13 @@ import {
   PAIRED_CHART_HEIGHT,
   TOOLTIP_PROPS,
 } from "./chart-style.ts";
-import { type FuelRow, carbonBySetup, costBySetup } from "./comparison.ts";
+import {
+  BASELINE_NAME,
+  type FuelRow,
+  aloneBySetup,
+  carbonBySetup,
+  costBySetup,
+} from "./comparison.ts";
 import type { SpreadRow } from "./spread.ts";
 
 const FUELS: Series<FuelRow>[] = [
@@ -188,15 +194,21 @@ function SetupChart({
   );
 }
 
-/** A year's whole-home cost or carbon, against the baseline: heating with gas and driving on petrol. */
+/**
+ * A year's whole-home cost or carbon, against the baseline: heating with gas
+ * and driving on petrol. For the baseline itself, its own bar alone.
+ */
 export function ComparisonChart({
   comparison,
+  alone,
   measure,
   ranges,
   beside,
   below,
 }: {
-  readonly comparison: BaselineComparison;
+  readonly comparison?: BaselineComparison;
+  /** Without a comparison: the baseline's own totals, drawn as a single bar. */
+  readonly alone?: WholeHomeTotals;
   readonly measure: "cost" | "carbon";
   /** Each setup's best and worst year, when more than one year of weather was run. */
   readonly ranges?: readonly SpreadRow[];
@@ -205,13 +217,21 @@ export function ComparisonChart({
   /** Said under both charts. */
   readonly below?: ReactNode;
 }) {
+  const rows = (measure: "costPence" | "carbonKg"): FuelRow[] =>
+    comparison !== undefined
+      ? measure === "costPence"
+        ? costBySetup(comparison)
+        : carbonBySetup(comparison)
+      : alone !== undefined
+        ? aloneBySetup(BASELINE_NAME, alone, measure)
+        : [];
   return (
     <div className="comparison">
       <div className="comparison-charts">
         {measure === "cost" ? (
           <SetupChart
             title="Net energy expenditure per year"
-            rows={costBySetup(comparison)}
+            rows={rows("costPence")}
             format={formatWholePounds}
             tick={(value) => `£${formatWhole(value)}`}
             ranges={ranges}
@@ -220,7 +240,7 @@ export function ComparisonChart({
           <SetupChart
             title="Carbon emissions per year"
             unit="kgCO2e"
-            rows={carbonBySetup(comparison)}
+            rows={rows("carbonKg")}
             format={(value) => `${formatWhole(value)} kgCO₂e`}
             tableFormat={formatWhole}
             tick={formatWhole}
