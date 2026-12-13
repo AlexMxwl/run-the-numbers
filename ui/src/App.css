@@ -289,6 +289,13 @@ thead th {
   color: var(--text-secondary);
 }
 
+/* The total, set apart from the fuels it adds up. */
+.spread-tooltip .tooltip-total dt,
+.spread-tooltip .tooltip-total dd {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
 .spread-tooltip dd {
   margin: 0;
   text-align: right;

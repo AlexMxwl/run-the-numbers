@@ -1,7 +1,7 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ChartFrame, type Series } from "./ChartFrame.tsx";
 import { AXIS_PROPS, GRID_PROPS, PAIRED_CHART_HEIGHT, TOOLTIP_PROPS } from "./chart-style.ts";
-import type { SpreadRow } from "./spread.ts";
+import type { Spread, SpreadRow } from "./spread.ts";
 
 /** The table's columns: each year's figure, lowest to highest, then the average the other charts show. */
 const STATS: Series<SpreadRow>[] = [
@@ -153,6 +153,18 @@ interface SpreadTooltipProps {
   readonly format: (value: number) => string;
 }
 
+const stat = (key: keyof Spread) => STATS.find((entry) => entry.key === key)!;
+
+/**
+ * The tooltip's figures top to bottom as the box stands: highest first,
+ * lowest last, with the median and the average in the order of their values.
+ */
+export function tooltipOrder(row: Spread): Series<SpreadRow>[] {
+  const middle =
+    row.mean > row.median ? [stat("mean"), stat("median")] : [stat("median"), stat("mean")];
+  return [stat("max"), stat("upperQuartile"), ...middle, stat("lowerQuartile"), stat("min")];
+}
+
 function SpreadTooltip({ active, payload, format }: SpreadTooltipProps) {
   const row = payload?.[0]?.payload;
   if (!active || row === undefined) return null;
@@ -162,10 +174,10 @@ function SpreadTooltip({ active, payload, format }: SpreadTooltipProps) {
         {row.label}, {row.years} years
       </p>
       <dl>
-        {STATS.map((stat) => (
-          <div key={stat.key}>
-            <dt>{stat.label}</dt>
-            <dd>{format(row[stat.key] as number)}</dd>
+        {tooltipOrder(row).map((entry) => (
+          <div key={entry.key}>
+            <dt>{entry.label}</dt>
+            <dd>{format(row[entry.key] as number)}</dd>
           </div>
         ))}
       </dl>

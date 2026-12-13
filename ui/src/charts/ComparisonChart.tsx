@@ -69,9 +69,46 @@ function RangeShape({ x = 0, y = 0, width = 0, height = 0 }: RangeShapeProps) {
   );
 }
 
-/** The range's tooltip entry: "£1,714 to £1,834". */
-const rangeText = (value: unknown, format: (value: number) => string) =>
-  Array.isArray(value) ? `${format(Number(value[0]))} to ${format(Number(value[1]))}` : "";
+/** A bar's fuels, their total and, over several years of weather, its range. */
+function SetupTooltip({
+  active,
+  row,
+  fuels,
+  format,
+}: {
+  readonly active: boolean | undefined;
+  readonly row: RangedRow | undefined;
+  readonly fuels: readonly Series<FuelRow>[];
+  readonly format: (value: number) => string;
+}) {
+  if (!active || row === undefined) return null;
+  const total = fuels.reduce((sum, fuel) => sum + (row[fuel.key] as number), 0);
+  return (
+    <div className="spread-tooltip" style={TOOLTIP_PROPS.contentStyle}>
+      <p className="spread-tooltip-label">{row.setup}</p>
+      <dl>
+        {fuels.map((fuel) => (
+          <div key={fuel.key}>
+            <dt style={{ color: fuel.colour }}>{fuel.label}</dt>
+            <dd>{format(row[fuel.key] as number)}</dd>
+          </div>
+        ))}
+        <div className="tooltip-total">
+          <dt>Total</dt>
+          <dd>{format(total)}</dd>
+        </div>
+        {row.range !== undefined && (
+          <div>
+            <dt>Range over {row.range.years} years</dt>
+            <dd>
+              {format(row.range.min)} to {format(row.range.max)}
+            </dd>
+          </div>
+        )}
+      </dl>
+    </div>
+  );
+}
 
 /** One stacked bar per setup, split by fuel. Electricity can be below zero when export earns more than imports cost. */
 function SetupChart({
@@ -113,9 +150,14 @@ function SetupChart({
           {ranged && <XAxis xAxisId="range" dataKey="setup" hide />}
           <Tooltip
             {...TOOLTIP_PROPS}
-            formatter={(value) =>
-              Array.isArray(value) ? rangeText(value, format) : format(Number(value))
-            }
+            content={(props) => (
+              <SetupTooltip
+                active={props.active}
+                row={(props.payload?.[0]?.payload as RangedRow | undefined) ?? undefined}
+                fuels={fuels}
+                format={format}
+              />
+            )}
           />
           <Legend {...LEGEND_PROPS} />
           {fuels.map((fuel) => (

@@ -1,6 +1,6 @@
 import type { ScenarioResult } from "@rtn/worker";
 import { describe, expect, it } from "vite-plus/test";
-import { type SpreadAxis, spreadAxes } from "#src/charts/SpreadChart.tsx";
+import { type SpreadAxis, spreadAxes, tooltipOrder } from "#src/charts/SpreadChart.tsx";
 import { BASELINE_NAME, SYSTEM_NAME } from "#src/charts/comparison.ts";
 import {
   GENERATION_NAME,
@@ -145,5 +145,26 @@ describe("spreadAxes", () => {
     expect(axis!.ticks.length).toBeGreaterThan(1);
     expect(axis!.domain[0]).toBeLessThan(500);
     expect(axis!.domain[1]).toBeGreaterThan(500);
+  });
+});
+
+describe("tooltipOrder", () => {
+  const labels = (values: number[]) => tooltipOrder(spreadOf(values)).map((entry) => entry.label);
+
+  it("lists the figures from highest to lowest, the average above the median when higher", () => {
+    // Median 2, average 3.4.
+    expect(labels([1, 2, 2, 3, 9])).toEqual([
+      "Highest",
+      "Upper quartile",
+      "Average",
+      "Median",
+      "Lower quartile",
+      "Lowest",
+    ]);
+  });
+
+  it("puts the median above the average when it is higher", () => {
+    // Median 8, average 6.6.
+    expect(labels([1, 7, 8, 8, 9]).slice(2, 4)).toEqual(["Median", "Average"]);
   });
 });
