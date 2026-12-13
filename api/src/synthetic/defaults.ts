@@ -12,6 +12,34 @@ import type { WeatherParams } from "./weather.ts";
 export const DEFAULT_YEAR = 2025;
 export const DEFAULT_SEED = 1;
 
+/*
+ * Year-to-year variation and extremes are sized so that several hundred
+ * seeds look like the Midlands in the recent climate (1991 to 2020 and the
+ * years since), checked against Met Office records:
+ *
+ * - Annual mean temperature varies by about ±0.5 °C (standard deviation),
+ *   and heating degree days by about ±7%, so the coldest years need about a
+ *   fifth more heating than the mildest, as 2010 did against 2022.
+ * - Heat waves (three or more days at or above 27 °C, the Met Office
+ *   threshold for much of the Midlands) come in about two years in five.
+ *   The hottest are short and peak in the mid to high 30s °C, at most the UK record
+ *   of 40.3 °C (Coningsby, 19 July 2022); the longest, like 1976's 16 days
+ *   above 30 °C at Cardington, are less intense.
+ * - Cold snaps bring days that barely rise above freezing and nights of
+ *   −8 to −15 °C, as in February and March 2018. About one year in ten falls
+ *   below −10 °C. The longest run for about five weeks, like late November
+ *   to the end of December 2010 (the coldest UK December on record, −1 °C,
+ *   with −19.6 °C at Shawbury); the coldest synthetic months reach −1 to
+ *   −2 °C, against −2.1 °C for January 1963 in the Central England series.
+ * - Dull spells, such as anticyclonic gloom, take a fifth to a half of the
+ *   day's sunshine for one to three weeks. With slow sunnier and duller runs
+ *   of weeks, annual irradiance varies by about ±5%, between roughly the
+ *   UK's dullest recent years and 2025, its sunniest on record (1,648 hours,
+ *   118% of average).
+ *
+ * The rates, lengths and intensities are tuned by hand to those figures,
+ * not fitted to data. Real weather years will replace them.
+ */
 export const DEFAULT_WEATHER: WeatherParams = {
   latitudeDeg: 52.5,
   longitudeDeg: -1.5,
@@ -23,6 +51,42 @@ export const DEFAULT_WEATHER: WeatherParams = {
   spellDays: 3,
   cloudSpellDays: 2,
   clearSkyBias: 0,
+  monthlyAnomalyC: 1.1,
+  monthlyAnomalyDays: 25,
+  sunshineAnomaly: 0.2,
+  sunshineAnomalyDays: 20,
+  extremes: {
+    heatWaves: {
+      perYear: 1.2,
+      season: [160, 235],
+      minDays: 3,
+      extraDays: 3,
+      maxDays: 16,
+      minPeak: 5,
+      maxPeak: 12,
+      fullStrengthDays: 6,
+    },
+    coldSnaps: {
+      perYear: 0.8,
+      season: [335, 60],
+      minDays: 4,
+      extraDays: 6,
+      maxDays: 35,
+      minPeak: -4,
+      maxPeak: -11,
+      fullStrengthDays: 10,
+    },
+    dullSpells: {
+      perYear: 1,
+      season: [1, 365],
+      minDays: 5,
+      extraDays: 5,
+      maxDays: 21,
+      minPeak: 0.2,
+      maxPeak: 0.5,
+      fullStrengthDays: 21,
+    },
+  },
 };
 
 export const DEFAULT_CARBON: CarbonParams = {

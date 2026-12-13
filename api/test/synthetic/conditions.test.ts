@@ -71,8 +71,8 @@ describe("synthetic conditions", () => {
     it("averages about 10 °C and stays within a UK-like range", () => {
       expect(mean(conditions.temperatureC)).toBeGreaterThan(9);
       expect(mean(conditions.temperatureC)).toBeLessThan(11);
-      expect(Math.min(...conditions.temperatureC)).toBeGreaterThan(-15);
-      expect(Math.max(...conditions.temperatureC)).toBeLessThan(35);
+      expect(Math.min(...conditions.temperatureC)).toBeGreaterThan(-19.6);
+      expect(Math.max(...conditions.temperatureC)).toBeLessThan(40.3);
     });
 
     it("is colder in January than July, and colder at dawn than mid-afternoon", () => {
@@ -159,6 +159,59 @@ describe("synthetic conditions", () => {
           Math.max(0, conditions.importPencePerKWh[step]!),
         );
       }
+    });
+  });
+
+  describe("from one seed to the next", () => {
+    // Forty years of weather: enough to see the spread, quick enough to test.
+    const years = Array.from({ length: 40 }, (_, i) =>
+      generateSyntheticConditions(request("flat"), { seed: i + 1 }),
+    );
+    const heatingDegreeDays = (temperature: Float32Array) =>
+      temperature.reduce((total, value) => total + Math.max(0, 15.5 - value) / STEPS_PER_DAY, 0);
+    /** Longest run of days whose maximum is at or above `threshold`. */
+    const longestRunAtOrAbove = (temperature: Float32Array, threshold: number) => {
+      let longest = 0;
+      let run = 0;
+      for (let day = 0; day < temperature.length / STEPS_PER_DAY; day++) {
+        const today = temperature.subarray(day * STEPS_PER_DAY, (day + 1) * STEPS_PER_DAY);
+        run = Math.max(...today) >= threshold ? run + 1 : 0;
+        longest = Math.max(longest, run);
+      }
+      return longest;
+    };
+
+    it("never goes beyond UK temperature records", () => {
+      for (const year of years) {
+        expect(Math.max(...year.temperatureC)).toBeLessThanOrEqual(40.3 + 1e-4);
+        expect(Math.min(...year.temperatureC)).toBeGreaterThanOrEqual(-19.6 - 1e-4);
+      }
+    });
+
+    it("includes heat waves and cold snaps in some years but not all", () => {
+      const heatWaveYears = years.filter((year) => longestRunAtOrAbove(year.temperatureC, 27) >= 3);
+      expect(heatWaveYears.length).toBeGreaterThan(5);
+      expect(heatWaveYears.length).toBeLessThan(35);
+      const severeColdYears = years.filter((year) => Math.min(...year.temperatureC) < -8);
+      expect(severeColdYears.length).toBeGreaterThan(2);
+      expect(severeColdYears.length).toBeLessThan(35);
+    });
+
+    it("needs a fifth more heating in the coldest year than the mildest, give or take", () => {
+      const degreeDays = years.map((year) => heatingDegreeDays(year.temperatureC));
+      const ratio = Math.max(...degreeDays) / Math.min(...degreeDays);
+      expect(ratio).toBeGreaterThan(1.15);
+      expect(ratio).toBeLessThan(1.6);
+      const means = years.map((year) => mean(year.temperatureC));
+      expect(Math.max(...means) - Math.min(...means)).toBeGreaterThan(1.2);
+      expect(Math.max(...means) - Math.min(...means)).toBeLessThan(3.5);
+    });
+
+    it("has sunnier and duller years, within about a fifth of each other", () => {
+      const totals = years.map((year) => sum(year.irradianceWm2));
+      const ratio = Math.max(...totals) / Math.min(...totals);
+      expect(ratio).toBeGreaterThan(1.1);
+      expect(ratio).toBeLessThan(1.45);
     });
   });
 
