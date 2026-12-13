@@ -1,7 +1,7 @@
 /**
- * How a figure varies from one year of weather to the next: the five numbers
- * a box and whisker plot draws, and the average the table and other charts
- * show. Money in pounds, carbon in kgCO2e, energy in kWh.
+ * How a yearly figure varies with the weather: the average year the table
+ * and charts show, and the best and worst of the years run. Money in pounds,
+ * carbon in kgCO2e, energy in kWh.
  */
 import { type WholeHomeTotals, consumptionKWh } from "@rtn/domain";
 import type { ScenarioResult } from "@rtn/worker";
@@ -11,11 +11,6 @@ import { BASELINE_NAME, SYSTEM_NAME } from "./comparison.ts";
 export interface Spread {
   /** The lowest year. */
   readonly min: number;
-  /** A quarter of the years are at or below this. */
-  readonly lowerQuartile: number;
-  readonly median: number;
-  /** Three quarters of the years are at or below this. */
-  readonly upperQuartile: number;
   /** The highest year. */
   readonly max: number;
   /** The average year, as the table shows. */
@@ -24,32 +19,17 @@ export interface Spread {
   readonly years: number;
 }
 
-/** One box in a plot: what it is, and its spread. */
+/** One setup's spread, named as in the yearly charts so the two can be matched. */
 export interface SpreadRow extends Spread {
   readonly label: string;
-}
-
-/**
- * The value a share of the way through sorted values, interpolating between
- * the two nearest (the same rule as a spreadsheet's QUARTILE.INC).
- */
-function quantile(sorted: readonly number[], share: number): number {
-  const at = (sorted.length - 1) * share;
-  const below = Math.floor(at);
-  const above = Math.ceil(at);
-  return sorted[below]! + (sorted[above]! - sorted[below]!) * (at - below);
 }
 
 /** The spread of one figure over the years. */
 export function spreadOf(values: readonly number[]): Spread {
   if (values.length === 0) throw new Error("Cannot spread no values.");
-  const sorted = [...values].sort((a, b) => a - b);
   return {
-    min: sorted[0]!,
-    lowerQuartile: quantile(sorted, 0.25),
-    median: quantile(sorted, 0.5),
-    upperQuartile: quantile(sorted, 0.75),
-    max: sorted[sorted.length - 1]!,
+    min: Math.min(...values),
+    max: Math.max(...values),
     mean: values.reduce((sum, value) => sum + value, 0) / values.length,
     years: values.length,
   };
@@ -68,8 +48,8 @@ const costPounds = (totals: WholeHomeTotals) => penceToPounds(totals.totalCostPe
 const carbonKg = (totals: WholeHomeTotals) => totals.totalCarbonKg;
 
 /**
- * One box for the setup and, unless it is the baseline itself, one for the
- * baseline over the same years of weather, so the two spreads can be compared.
+ * The baseline over the same years of weather, when there is one to compare
+ * with, then the setup: the order of the bars in the yearly chart.
  */
 function againstBaseline(
   years: readonly ScenarioResult[],
@@ -100,20 +80,13 @@ export function carbonSpread(
   return againstBaseline(years, baselineYears, carbonKg);
 }
 
-export const USE_NAME = "Use";
-export const GENERATION_NAME = "Solar generation";
+/** Electricity the home and the EV use in a year, kWh. */
+export function useSpread(years: readonly ScenarioResult[]): Spread {
+  return spreadOf(years.map((year) => consumptionKWh(year.accounts.annual)));
+}
 
-/**
- * Electricity the home and the EV use in a year, and, with solar, what the
- * panels generate, in kWh. Generation is left out when there is none.
- */
-export function electricitySpread(years: readonly ScenarioResult[]): SpreadRow[] {
-  const use = {
-    label: USE_NAME,
-    ...spreadOf(years.map((year) => consumptionKWh(year.accounts.annual))),
-  };
+/** What the solar panels generate in a year, kWh; undefined without solar. */
+export function generationSpread(years: readonly ScenarioResult[]): Spread | undefined {
   const generated = years.map((year) => year.accounts.annual.solarKWh);
-  return generated.some((kWh) => kWh > 0)
-    ? [use, { label: GENERATION_NAME, ...spreadOf(generated) }]
-    : [use];
+  return generated.some((kWh) => kWh > 0) ? spreadOf(generated) : undefined;
 }

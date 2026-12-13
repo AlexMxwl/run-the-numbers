@@ -1,5 +1,4 @@
 import type { BaselineComparison } from "@rtn/domain";
-import type { ReactNode } from "react";
 import {
   Bar,
   BarChart,
@@ -14,6 +13,8 @@ import { formatWholePounds, formatWhole } from "#src/format.ts";
 import { ChartFrame, type Series } from "./ChartFrame.tsx";
 import { AXIS_PROPS, GRID_PROPS, LEGEND_PROPS, TOOLTIP_PROPS } from "./chart-style.ts";
 import { type FuelRow, carbonBySetup, costBySetup } from "./comparison.ts";
+import { SetupRangeNote } from "./RangeNote.tsx";
+import type { SpreadRow } from "./spread.ts";
 
 const FUELS: Series<FuelRow>[] = [
   { key: "electricity", label: "Electricity", colour: "var(--series-1)" },
@@ -33,11 +34,58 @@ interface SetupChartProps {
   /** For the table, whose headings carry the unit. */
   readonly tableFormat?: (value: number) => string;
   readonly tick: (value: number) => string;
+  /** Each setup's best and worst year, by setup name, drawn as a line through its bar. */
+  readonly ranges?: readonly SpreadRow[];
+  readonly measure: "cost" | "carbon";
 }
 
+/** A bar's row with its range, when it has one. */
+type RangedRow = FuelRow & { readonly range?: SpreadRow };
+
+interface RangeShapeProps {
+  readonly x?: number;
+  readonly y?: number;
+  readonly width?: number;
+  readonly height?: number;
+}
+
+/** A thin line with a cap at each end, from the best year to the worst. */
+function RangeShape({ x = 0, y = 0, width = 0, height = 0 }: RangeShapeProps) {
+  if (height === 0 && width === 0) return null;
+  const top = Math.min(y, y + height);
+  const bottom = Math.max(y, y + height);
+  const centre = x + width / 2;
+  const cap = Math.min(width * 0.25, 14);
+  return (
+    <g stroke="var(--text-primary)" strokeWidth={2} strokeLinecap="round">
+      <line x1={centre} x2={centre} y1={top} y2={bottom} />
+      <line x1={centre - cap} x2={centre + cap} y1={top} y2={top} />
+      <line x1={centre - cap} x2={centre + cap} y1={bottom} y2={bottom} />
+    </g>
+  );
+}
+
+/** The range's tooltip entry: "£1,714 to £1,834". */
+const rangeText = (value: unknown, format: (value: number) => string) =>
+  Array.isArray(value) ? `${format(Number(value[0]))} to ${format(Number(value[1]))}` : "";
+
 /** One stacked bar per setup, split by fuel. Electricity can be below zero when export earns more than imports cost. */
-function SetupChart({ title, unit, rows, format, tableFormat = format, tick }: SetupChartProps) {
+function SetupChart({
+  title,
+  unit,
+  rows,
+  format,
+  tableFormat = format,
+  tick,
+  ranges,
+  measure,
+}: SetupChartProps) {
   const fuels = FUELS.filter((fuel) => rows.some((row) => row[fuel.key] !== 0));
+  const data: RangedRow[] = rows.map((row) => {
+    const range = ranges?.find((entry) => entry.label === row.setup);
+    return range === undefined ? row : { ...row, range };
+  });
+  const ranged = data.some((row) => row.range !== undefined);
   return (
     <ChartFrame
       title={title}
@@ -50,7 +98,7 @@ function SetupChart({ title, unit, rows, format, tableFormat = format, tick }: S
     >
       <ResponsiveContainer width="100%" height={HEIGHT}>
         <BarChart
-          data={rows}
+          data={data}
           stackOffset="sign"
           maxBarSize={BAR_WIDTH}
           margin={{ top: 8, right: 8, left: 8, bottom: 0 }}
@@ -58,7 +106,14 @@ function SetupChart({ title, unit, rows, format, tableFormat = format, tick }: S
           <CartesianGrid {...GRID_PROPS} />
           <XAxis dataKey="setup" {...AXIS_PROPS} />
           <YAxis {...AXIS_PROPS} tickFormatter={tick} width={64} />
-          <Tooltip {...TOOLTIP_PROPS} formatter={(value) => format(Number(value))} />
+          {/* Laid over the bars on an axis of its own, so the range is not given a slot beside them. */}
+          {ranged && <XAxis xAxisId="range" dataKey="setup" hide />}
+          <Tooltip
+            {...TOOLTIP_PROPS}
+            formatter={(value) =>
+              Array.isArray(value) ? rangeText(value, format) : format(Number(value))
+            }
+          />
           <Legend {...LEGEND_PROPS} />
           {fuels.map((fuel) => (
             <Bar
@@ -70,8 +125,21 @@ function SetupChart({ title, unit, rows, format, tableFormat = format, tick }: S
               stroke="var(--surface)"
             />
           ))}
+          {ranged && (
+            <Bar
+              xAxisId="range"
+              dataKey={(row: RangedRow) =>
+                row.range === undefined ? undefined : [row.range.min, row.range.max]
+              }
+              name={`Range over ${ranges?.[0]?.years ?? 0} years`}
+              legendType="none"
+              isAnimationActive={false}
+              shape={(props: RangeShapeProps) => <RangeShape {...props} />}
+            />
+          )}
         </BarChart>
       </ResponsiveContainer>
+      {ranges !== undefined && <SetupRangeNote rows={ranges} measure={measure} />}
     </ChartFrame>
   );
 }
@@ -80,12 +148,12 @@ function SetupChart({ title, unit, rows, format, tableFormat = format, tick }: S
 export function ComparisonChart({
   comparison,
   measure,
-  beside,
+  ranges,
 }: {
   readonly comparison: BaselineComparison;
   readonly measure: "cost" | "carbon";
-  /** A chart to its right on a wide screen, and below it on a phone. */
-  readonly beside?: ReactNode;
+  /** Each setup's best and worst year, when more than one year of weather was run. */
+  readonly ranges?: readonly SpreadRow[];
 }) {
   return (
     <div className="comparison">
@@ -96,6 +164,8 @@ export function ComparisonChart({
             rows={costBySetup(comparison)}
             format={formatWholePounds}
             tick={(value) => `£${formatWhole(value)}`}
+            ranges={ranges}
+            measure="cost"
           />
         ) : (
           <SetupChart
@@ -105,9 +175,10 @@ export function ComparisonChart({
             format={(value) => `${formatWhole(value)} kgCO₂e`}
             tableFormat={formatWhole}
             tick={formatWhole}
+            ranges={ranges}
+            measure="carbon"
           />
         )}
-        {beside}
       </div>
     </div>
   );

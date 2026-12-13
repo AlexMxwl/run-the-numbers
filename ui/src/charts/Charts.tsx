@@ -7,7 +7,8 @@ import { ComparisonChart } from "./ComparisonChart.tsx";
 import { CostChart } from "./CostChart.tsx";
 import { EnergyChart } from "./EnergyChart.tsx";
 import { PaybackChart } from "./PaybackChart.tsx";
-import { YearToYearChart } from "./YearToYearChart.tsx";
+import { ElectricityRangeNote, SetupRangeNote } from "./RangeNote.tsx";
+import { carbonSpread, costSpread, generationSpread, useSpread } from "./spread.ts";
 
 /** Which charts to show: the ones that go with the results tab that is open. */
 export type ChartSet = "costs" | "emissions" | "self-sufficiency";
@@ -70,10 +71,10 @@ export function Charts({
     });
     return () => cancelAnimationFrame(frame);
   }, [requestedAt]);
-  const yearToYear = (measure: "cost" | "carbon" | "electricity") =>
-    years.length > 1 && (
-      <YearToYearChart measure={measure} years={years} baselineYears={baselineYears} />
-    );
+  // With one year of weather there is no range to show.
+  const ranged = years.length > 1;
+  const costRanges = ranged ? costSpread(years, baselineYears) : undefined;
+  const carbonRanges = ranged ? carbonSpread(years, baselineYears) : undefined;
 
   return (
     <>
@@ -86,11 +87,11 @@ export function Charts({
         {show === "costs" && (
           <>
             <CostChart accounts={accounts} home={home} />
-            {/* The year-to-year spread sits beside the year it averages, or alone for the baseline. */}
+            {/* The baseline has no comparison chart, so its range is told in words alone. */}
             {comparison === undefined ? (
-              yearToYear("cost")
+              costRanges !== undefined && <SetupRangeNote rows={costRanges} measure="cost" />
             ) : (
-              <ComparisonChart comparison={comparison} measure="cost" beside={yearToYear("cost")} />
+              <ComparisonChart comparison={comparison} measure="cost" ranges={costRanges} />
             )}
             {lifetime !== undefined && (
               <PaybackChart lifetime={lifetime.costs} periodYears={lifetime.periodYears} />
@@ -101,20 +102,25 @@ export function Charts({
           <>
             <CarbonChart accounts={accounts} home={home} />
             {comparison === undefined ? (
-              yearToYear("carbon")
+              carbonRanges !== undefined && <SetupRangeNote rows={carbonRanges} measure="carbon" />
             ) : (
-              <ComparisonChart
-                comparison={comparison}
-                measure="carbon"
-                beside={yearToYear("carbon")}
-              />
+              <ComparisonChart comparison={comparison} measure="carbon" ranges={carbonRanges} />
             )}
           </>
         )}
         {show === "self-sufficiency" && (
           <>
-            <EnergyChart accounts={accounts} />
-            {yearToYear("electricity")}
+            <EnergyChart
+              accounts={accounts}
+              note={
+                ranged && (
+                  <ElectricityRangeNote
+                    use={useSpread(years)}
+                    generation={generationSpread(years)}
+                  />
+                )
+              }
+            />
           </>
         )}
       </div>

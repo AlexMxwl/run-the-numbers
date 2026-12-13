@@ -245,61 +245,16 @@ thead th {
   font-weight: 600;
 }
 
-/* The box being hovered draws over the next, so its tooltip is not hidden under it. */
-.spread-plot {
-  position: relative;
-}
-
-.spread-plot:hover {
-  z-index: 1;
-}
-
-/* The boxes side by side, each on its own axis. */
-.spread-plots {
-  display: flex;
-}
-
-.spread-plots .spread-plot {
-  flex: 1 1 0;
-  min-width: 0;
-}
-
-/* What the parts of a box plot mean, under it. */
-.spread-key {
-  margin: 12px 0 0;
+/* The typical year and its range, in words, under a chart. */
+.range-note {
+  margin: 8px 0 0;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 14px;
 }
 
-.spread-tooltip {
-  padding: 8px 10px;
-  font-size: 13px;
-}
-
-.spread-tooltip-label {
-  margin: 0 0 4px;
+.range-note strong {
+  color: var(--text-primary);
   font-weight: 600;
-}
-
-.spread-tooltip dl {
-  display: grid;
-  grid-template-columns: auto auto;
-  gap: 2px 12px;
-  margin: 0;
-}
-
-.spread-tooltip dl div {
-  display: contents;
-}
-
-.spread-tooltip dt {
-  color: var(--text-secondary);
-}
-
-.spread-tooltip dd {
-  margin: 0;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
 }
 
 .recharts-legend-item-text {

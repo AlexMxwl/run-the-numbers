@@ -1,4 +1,5 @@
 import type { Accounts } from "@rtn/domain";
+import type { ReactNode } from "react";
 import {
   Bar,
   BarChart,
@@ -47,7 +48,14 @@ function selfSufficiencyLabel(month: unknown, row: EnergyRow | undefined): strin
  * Each series keeps its colour whichever devices are installed; series that
  * are zero all year (no heat pump, say) are left out rather than recoloured.
  */
-export function EnergyChart({ accounts }: { readonly accounts: Accounts }) {
+export function EnergyChart({
+  accounts,
+  note,
+}: {
+  readonly accounts: Accounts;
+  /** Said under the chart, above its table: how the year varies with the weather. */
+  readonly note?: ReactNode;
+}) {
   const rows = energyByMonth(accounts);
   const present = (series: Series<EnergyRow>) => rows.some((row) => row[series.key] !== 0);
   const use = USE.filter(present);
@@ -107,6 +115,7 @@ export function EnergyChart({ accounts }: { readonly accounts: Accounts }) {
           {drawn(solar, "solar")}
         </BarChart>
       </ResponsiveContainer>
+      {note}
     </ChartFrame>
   );
 }
