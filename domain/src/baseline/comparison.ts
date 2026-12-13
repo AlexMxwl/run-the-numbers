@@ -103,19 +103,48 @@ function wholeHome(
 }
 
 /**
- * Compare the system's electricity accounts, from a run of `household`
- * on `conditions`, with the fossil-fuel baseline for the same home.
+ * Everything the fossil-fuel baseline depends on besides the year of
+ * conditions: the home's grid connection and everyday use, the building and
+ * cylinder a boiler heats, the driving, and the fuels. Setups that agree on
+ * these, run on the same conditions, have the same baseline, so a caller can
+ * work it out once and share it (see fossilBaseline).
  */
-export function compareWithBaseline(
-  household: HouseholdConfig,
-  systemAccounts: Accounts,
-  config: BaselineConfig,
-  conditions: Conditions,
-): BaselineComparison {
-  // The baseline home's electricity: everyday use only, all from the grid.
-  const gridOnly: HouseholdConfig = {
+export function baselineInputs(household: HouseholdConfig, config: BaselineConfig) {
+  // A heat pump household's own building and cylinder, so both heat sources serve the same home.
+  const heated = household.heating ?? config;
+  return {
     grid: household.grid,
     applianceLoad: household.applianceLoad,
+    building: heated.building,
+    hotWater: heated.hotWater,
+    weekdayKm: config.weekdayKm,
+    drives: config.drives !== false,
+    fossil: config.fossil,
+  };
+}
+
+/** Today's typical setup for the same home: grid electricity for everyday use, a gas boiler and a petrol car. */
+export interface FossilBaseline extends WholeHomeTotals {
+  /** The baseline always heats with gas. */
+  readonly gas: GasHeating;
+}
+
+/**
+ * The fossil-fuel baseline for `household`'s home on `conditions`. It does
+ * not depend on the household's devices, only on baselineInputs and the
+ * conditions, so one result serves every setup of the same home in the same
+ * year on the same tariff.
+ */
+export function fossilBaseline(
+  household: HouseholdConfig,
+  config: BaselineConfig,
+  conditions: Conditions,
+): FossilBaseline {
+  const inputs = baselineInputs(household, config);
+  // The baseline home's electricity: everyday use only, all from the grid.
+  const gridOnly: HouseholdConfig = {
+    grid: inputs.grid,
+    applianceLoad: inputs.applianceLoad,
     solar: null,
     battery: null,
     heating: null,
@@ -124,19 +153,31 @@ export function compareWithBaseline(
   const baselineElectricity = electricity(
     account(simulate(gridOnly, conditions, new SelfConsumptionStrategy()), conditions),
   );
-  // A heat pump household's own building and cylinder, so both heat sources serve the same home.
-  const heated = household.heating ?? config;
   const gas = gasHeating(
-    household.applianceLoad,
-    heated.building,
-    heated.hotWater,
-    config.fossil,
+    inputs.applianceLoad,
+    inputs.building,
+    inputs.hotWater,
+    inputs.fossil,
     conditions,
   );
-  const petrol =
-    config.drives === false ? null : petrolDriving(config.weekdayKm, config.fossil, conditions);
+  const petrol = inputs.drives ? petrolDriving(inputs.weekdayKm, inputs.fossil, conditions) : null;
+  return { ...wholeHome(baselineElectricity, gas, petrol), gas };
+}
 
-  const baseline = wholeHome(baselineElectricity, gas, petrol);
+/**
+ * Compare the system's electricity accounts, from a run of `household`
+ * on `conditions`, with the fossil-fuel baseline for the same home. Pass
+ * `baseline` when it has already been worked out for these conditions, with
+ * fossilBaseline, to save working it out again.
+ */
+export function compareWithBaseline(
+  household: HouseholdConfig,
+  systemAccounts: Accounts,
+  config: BaselineConfig,
+  conditions: Conditions,
+  baseline: FossilBaseline = fossilBaseline(household, config, conditions),
+): BaselineComparison {
+  const { gas, petrol } = baseline;
   const system = wholeHome(
     electricity(systemAccounts),
     household.heating === null ? gas : config.disconnectGas ? null : standingChargeOnly(gas),
