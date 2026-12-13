@@ -11,6 +11,8 @@ import type { RankingRun } from "./permutations.ts";
 export interface YearFigures {
   readonly accounts: Accounts;
   readonly comparison?: BaselineComparison;
+  /** Each year of weather's own run, when there were several. */
+  readonly years?: readonly ScenarioResult[];
 }
 
 /** One setup over every year of weather it was run in. */
