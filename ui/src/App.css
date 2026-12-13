@@ -264,13 +264,6 @@ thead th {
   min-width: 0;
 }
 
-/* What the parts of a box plot mean, under it. */
-.spread-key {
-  margin: 4px 0 0;
-  color: var(--text-secondary);
-  font-size: 13px;
-}
-
 .spread-tooltip {
   padding: 8px 10px;
   font-size: 13px;

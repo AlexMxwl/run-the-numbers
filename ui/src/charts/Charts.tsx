@@ -8,7 +8,6 @@ import { CostChart } from "./CostChart.tsx";
 import { EnergyChart } from "./EnergyChart.tsx";
 import { PaybackChart } from "./PaybackChart.tsx";
 import { ElectricityRangeNote, SetupRangeNote } from "./RangeNote.tsx";
-import { SpreadKey } from "./SpreadChart.tsx";
 import { carbonSpread, costSpread, generationSpread, useSpread } from "./spread.ts";
 import { YearToYearChart } from "./YearToYearChart.tsx";
 
@@ -86,7 +85,6 @@ export function Charts({
       <div className="comparison">
         {yearToYear(measure)}
         {summary}
-        <SpreadKey />
       </div>
     );
 
@@ -112,12 +110,7 @@ export function Charts({
                 ranges={costRanges}
                 beside={yearToYear("cost")}
                 below={
-                  costRanges !== undefined && (
-                    <>
-                      <SetupRangeNote rows={costRanges} measure="cost" />
-                      <SpreadKey />
-                    </>
-                  )
+                  costRanges !== undefined && <SetupRangeNote rows={costRanges} measure="cost" />
                 }
               />
             )}
@@ -140,10 +133,7 @@ export function Charts({
                 beside={yearToYear("carbon")}
                 below={
                   carbonRanges !== undefined && (
-                    <>
-                      <SetupRangeNote rows={carbonRanges} measure="carbon" />
-                      <SpreadKey />
-                    </>
+                    <SetupRangeNote rows={carbonRanges} measure="carbon" />
                   )
                 }
               />

@@ -1,6 +1,6 @@
 import type { ScenarioResult } from "@rtn/worker";
 import { describe, expect, it } from "vite-plus/test";
-import { axisTicks } from "#src/charts/SpreadChart.tsx";
+import { type SpreadAxis, spreadAxes } from "#src/charts/SpreadChart.tsx";
 import { BASELINE_NAME, SYSTEM_NAME } from "#src/charts/comparison.ts";
 import {
   GENERATION_NAME,
@@ -106,34 +106,44 @@ describe("yearly spreads", () => {
     expect(electricitySpread(solar).map((row) => row.label)).toEqual([USE_NAME, GENERATION_NAME]);
   });
 });
-describe("axisTicks", () => {
-  const steps = (ticks: number[]) => ticks.slice(1).map((tick, index) => tick - ticks[index]!);
+describe("spreadAxes", () => {
+  const width = (axis: SpreadAxis) => axis.domain[1] - axis.domain[0];
+  /** Where a value sits up its axis, 0 at the bottom and 1 at the top. */
+  const height = (axis: SpreadAxis, value: number) => (value - axis.domain[0]) / width(axis);
 
-  it("brackets every year in round steps, without starting at zero", () => {
-    const [ticks] = axisTicks([{ label: "a", ...spreadOf([1234, 1310, 1402]) }]);
-    expect(ticks![0]).toBeLessThan(1234);
-    expect(ticks![0]).toBeGreaterThan(0);
-    expect(ticks!.at(-1)).toBeGreaterThan(1402);
-    expect(new Set(steps(ticks!)).size).toBe(1);
+  it("holds every year, with round ticks inside, without starting at zero", () => {
+    const [axis] = spreadAxes([{ label: "a", ...spreadOf([1234, 1310, 1402]) }]);
+    expect(axis!.domain[0]).toBeLessThan(1234);
+    expect(axis!.domain[0]).toBeGreaterThan(0);
+    expect(axis!.domain[1]).toBeGreaterThan(1402);
+    expect(axis!.ticks.length).toBeGreaterThan(1);
+    for (const tick of axis!.ticks) {
+      expect(tick).toBeGreaterThanOrEqual(axis!.domain[0]);
+      expect(tick).toBeLessThanOrEqual(axis!.domain[1]);
+    }
   });
 
-  it("gives each box its own axis on one scale, so widths compare", () => {
-    const [low, high] = axisTicks([
-      { label: "a", ...spreadOf([100, 140]) },
-      { label: "b", ...spreadOf([3000, 3010]) },
+  it("gives every box the same width of axis, so their heights compare", () => {
+    const axes = spreadAxes([
+      { label: "a", ...spreadOf([3800, 3970]) },
+      { label: "b", ...spreadOf([1714, 1834]) },
     ]);
-    expect(low![0]).toBeLessThanOrEqual(100);
-    expect(low!.at(-1)).toBeGreaterThanOrEqual(140);
-    expect(high![0]).toBeLessThanOrEqual(3000);
-    expect(high!.at(-1)).toBeGreaterThanOrEqual(3010);
-    expect(low!.length).toBe(high!.length);
-    expect(steps(low!)).toEqual(steps(high!));
+    expect(width(axes[0]!)).toBe(width(axes[1]!));
+  });
+
+  it("draws the costlier box higher up its axis than the cheaper one", () => {
+    const baseline = { label: "baseline", ...spreadOf([3838, 3914, 3970]) };
+    const setup = { label: "setup", ...spreadOf([1714, 1788, 1834]) };
+    const [high, low] = spreadAxes([baseline, setup]);
+    expect(height(high!, baseline.min)).toBeGreaterThan(height(low!, setup.max));
+    expect(height(high!, baseline.max)).toBeLessThanOrEqual(1);
+    expect(height(low!, setup.min)).toBeGreaterThanOrEqual(0);
   });
 
   it("still gives an axis when every year is the same", () => {
-    const [ticks] = axisTicks([{ label: "a", ...spreadOf([500, 500]) }]);
-    expect(ticks!.length).toBeGreaterThan(1);
-    expect(ticks![0]).toBeLessThan(500);
-    expect(ticks!.at(-1)).toBeGreaterThan(500);
+    const [axis] = spreadAxes([{ label: "a", ...spreadOf([500, 500]) }]);
+    expect(axis!.ticks.length).toBeGreaterThan(1);
+    expect(axis!.domain[0]).toBeLessThan(500);
+    expect(axis!.domain[1]).toBeGreaterThan(500);
   });
 });

@@ -30,27 +30,45 @@ function roundStep(rough: number): number {
   return (scaled <= 1 ? 1 : scaled <= 2 ? 2 : scaled <= 5 ? 5 : 10) * power;
 }
 
+/** One box's axis: the values at its bottom and top, and round ticks between. */
+export interface SpreadAxis {
+  readonly domain: readonly [number, number];
+  readonly ticks: readonly number[];
+}
+
 /**
- * Round ticks just past each box's lowest and highest year, one list per
- * box. The axes do not start at zero: what matters here is how far apart the
- * years are, and from zero a spread of a few percent would be too thin to
- * see. Each box is centred on its own values, but every axis covers the same
- * width in the same steps, so a box twice as tall as another varies twice as much.
+ * An axis for each box. The axes do not start at zero: what matters here is
+ * how far apart the years are, and from zero a spread of a few percent would
+ * be too thin to see. Every axis covers the same width, so a box twice as
+ * tall as another varies twice as much. Each axis is about twice as wide as
+ * the widest spread, and each box sits in it as high as its level ranks
+ * among the boxes: the costliest at the top, the cheapest at the bottom. So
+ * a baseline twice the cost of a setup is never drawn below it.
  */
-export function axisTicks(rows: readonly SpreadRow[]): number[][] {
+export function spreadAxes(rows: readonly SpreadRow[]): SpreadAxis[] {
   const widest = Math.max(...rows.map((row) => row.max - row.min));
   // A single year, or years all alike, still get an axis either side of the value.
   const largest = Math.max(...rows.map((row) => Math.abs(row.max)));
   const span = widest || Math.max(largest * 0.1, 1);
-  const step = roundStep(span / 4);
-  const pad = span * 0.05;
-  const firsts = rows.map((row) => Math.floor((row.min - pad) / step) * step);
-  const steps = Math.max(
-    ...rows.map((row, index) => Math.ceil((row.max + pad - firsts[index]!) / step)),
-  );
-  return firsts.map((first) =>
-    Array.from({ length: steps + 1 }, (_, index) => first + index * step),
-  );
+  const pad = span * 0.1;
+  const rough = span * 2 + pad * 2;
+  const step = roundStep(rough / 4);
+  const width = Math.ceil(rough / step) * step;
+  const middles = rows.map((row) => (row.min + row.max) / 2);
+  const lowest = Math.min(...middles);
+  const highest = Math.max(...middles);
+  return rows.map((row, index) => {
+    // 0 for the lowest box, 1 for the highest; a lone box sits in the middle.
+    const rank = highest > lowest ? (middles[index]! - lowest) / (highest - lowest) : 0.5;
+    const slack = Math.max(0, width - (row.max - row.min) - pad * 2);
+    const bottom = row.min - pad - rank * slack;
+    const top = bottom + width;
+    const ticks: number[] = [];
+    for (let tick = Math.ceil(bottom / step) * step; tick <= top + step * 1e-9; tick += step) {
+      ticks.push(tick);
+    }
+    return { domain: [bottom, top], ticks };
+  });
 }
 
 interface BoxShapeProps {
@@ -157,8 +175,8 @@ function SpreadTooltip({ active, payload, format }: SpreadTooltipProps) {
 
 interface SpreadPlotProps {
   readonly row: SpreadRow;
-  /** This box's axis: see axisTicks. */
-  readonly ticks: readonly number[];
+  /** This box's axis: see spreadAxes. */
+  readonly axis: SpreadAxis;
   readonly title: string;
   readonly colour: string;
   readonly format: (value: number) => string;
@@ -170,7 +188,7 @@ interface SpreadPlotProps {
  * percent of its total, and on an axis shared with a baseline twice the size
  * it would shrink to a line; every axis has the same scale, so heights still compare.
  */
-function SpreadPlot({ row, ticks, title, colour, format, tick }: SpreadPlotProps) {
+function SpreadPlot({ row, axis, title, colour, format, tick }: SpreadPlotProps) {
   return (
     <div className="spread-plot">
       <ResponsiveContainer width="100%" height={PAIRED_CHART_HEIGHT}>
@@ -184,8 +202,8 @@ function SpreadPlot({ row, ticks, title, colour, format, tick }: SpreadPlotProps
           <YAxis
             type="number"
             {...AXIS_PROPS}
-            domain={[ticks[0]!, ticks[ticks.length - 1]!]}
-            ticks={ticks as number[]}
+            domain={[axis.domain[0], axis.domain[1]]}
+            ticks={axis.ticks as number[]}
             tickFormatter={tick}
             allowDataOverflow
             width={56}
@@ -243,7 +261,7 @@ export function SpreadChart({
   tableFormat = format,
   tick,
 }: SpreadChartProps) {
-  const ticks = axisTicks(rows);
+  const axes = spreadAxes(rows);
   return (
     <ChartFrame
       title={title}
@@ -259,7 +277,7 @@ export function SpreadChart({
           <SpreadPlot
             key={row.label}
             row={row}
-            ticks={ticks[index]!}
+            axis={axes[index]!}
             title={title}
             colour={colours[row.label] ?? "var(--series-1)"}
             format={format}
@@ -268,16 +286,5 @@ export function SpreadChart({
         ))}
       </div>
     </ChartFrame>
-  );
-}
-
-/** What the parts of a box plot mean, in words, for anyone new to them. */
-export function SpreadKey() {
-  return (
-    <p className="spread-key">
-      In the box plots, the whiskers reach the best and worst year, the box holds the middle half of
-      the years, the line is the median and the dot is the typical year. Each box has its own axis,
-      on the same scale, so taller boxes vary more.
-    </p>
   );
 }
