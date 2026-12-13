@@ -1,4 +1,5 @@
 import type { BaselineComparison } from "@rtn/domain";
+import type { ReactNode } from "react";
 import {
   Bar,
   BarChart,
@@ -11,9 +12,14 @@ import {
 } from "recharts";
 import { formatWholePounds, formatWhole } from "#src/format.ts";
 import { ChartFrame, type Series } from "./ChartFrame.tsx";
-import { AXIS_PROPS, GRID_PROPS, LEGEND_PROPS, TOOLTIP_PROPS } from "./chart-style.ts";
+import {
+  AXIS_PROPS,
+  GRID_PROPS,
+  LEGEND_PROPS,
+  PAIRED_CHART_HEIGHT,
+  TOOLTIP_PROPS,
+} from "./chart-style.ts";
 import { type FuelRow, carbonBySetup, costBySetup } from "./comparison.ts";
-import { SetupRangeNote } from "./RangeNote.tsx";
 import type { SpreadRow } from "./spread.ts";
 
 const FUELS: Series<FuelRow>[] = [
@@ -22,7 +28,6 @@ const FUELS: Series<FuelRow>[] = [
   { key: "petrol", label: "Petrol", colour: "var(--series-3)" },
 ];
 
-const HEIGHT = 240;
 const BAR_WIDTH = 72;
 
 interface SetupChartProps {
@@ -36,7 +41,6 @@ interface SetupChartProps {
   readonly tick: (value: number) => string;
   /** Each setup's best and worst year, by setup name, drawn as a line through its bar. */
   readonly ranges?: readonly SpreadRow[];
-  readonly measure: "cost" | "carbon";
 }
 
 /** A bar's row with its range, when it has one. */
@@ -78,7 +82,6 @@ function SetupChart({
   tableFormat = format,
   tick,
   ranges,
-  measure,
 }: SetupChartProps) {
   const fuels = FUELS.filter((fuel) => rows.some((row) => row[fuel.key] !== 0));
   const data: RangedRow[] = rows.map((row) => {
@@ -96,7 +99,7 @@ function SetupChart({
       series={fuels}
       format={tableFormat}
     >
-      <ResponsiveContainer width="100%" height={HEIGHT}>
+      <ResponsiveContainer width="100%" height={PAIRED_CHART_HEIGHT}>
         <BarChart
           data={data}
           stackOffset="sign"
@@ -139,7 +142,6 @@ function SetupChart({
           )}
         </BarChart>
       </ResponsiveContainer>
-      {ranges !== undefined && <SetupRangeNote rows={ranges} measure={measure} />}
     </ChartFrame>
   );
 }
@@ -149,11 +151,17 @@ export function ComparisonChart({
   comparison,
   measure,
   ranges,
+  beside,
+  below,
 }: {
   readonly comparison: BaselineComparison;
   readonly measure: "cost" | "carbon";
   /** Each setup's best and worst year, when more than one year of weather was run. */
   readonly ranges?: readonly SpreadRow[];
+  /** A chart to its right on a wide screen, and under it on a phone. */
+  readonly beside?: ReactNode;
+  /** Said under both charts. */
+  readonly below?: ReactNode;
 }) {
   return (
     <div className="comparison">
@@ -165,7 +173,6 @@ export function ComparisonChart({
             format={formatWholePounds}
             tick={(value) => `£${formatWhole(value)}`}
             ranges={ranges}
-            measure="cost"
           />
         ) : (
           <SetupChart
@@ -176,10 +183,11 @@ export function ComparisonChart({
             tableFormat={formatWhole}
             tick={formatWhole}
             ranges={ranges}
-            measure="carbon"
           />
         )}
+        {beside}
       </div>
+      {below}
     </div>
   );
 }

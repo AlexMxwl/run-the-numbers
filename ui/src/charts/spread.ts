@@ -1,7 +1,7 @@
 /**
  * How a yearly figure varies with the weather: the average year the table
- * and charts show, and the best and worst of the years run. Money in pounds,
- * carbon in kgCO2e, energy in kWh.
+ * and charts show, the best and worst of the years run, and the quartiles a
+ * box and whisker plot draws. Money in pounds, carbon in kgCO2e, energy in kWh.
  */
 import { type WholeHomeTotals, consumptionKWh } from "@rtn/domain";
 import type { ScenarioResult } from "@rtn/worker";
@@ -11,6 +11,11 @@ import { BASELINE_NAME, SYSTEM_NAME } from "./comparison.ts";
 export interface Spread {
   /** The lowest year. */
   readonly min: number;
+  /** A quarter of the years are at or below this. */
+  readonly lowerQuartile: number;
+  readonly median: number;
+  /** Three quarters of the years are at or below this. */
+  readonly upperQuartile: number;
   /** The highest year. */
   readonly max: number;
   /** The average year, as the table shows. */
@@ -24,12 +29,27 @@ export interface SpreadRow extends Spread {
   readonly label: string;
 }
 
+/**
+ * The value a share of the way through sorted values, interpolating between
+ * the two nearest (the same rule as a spreadsheet's QUARTILE.INC).
+ */
+function quantile(sorted: readonly number[], share: number): number {
+  const at = (sorted.length - 1) * share;
+  const below = Math.floor(at);
+  const above = Math.ceil(at);
+  return sorted[below]! + (sorted[above]! - sorted[below]!) * (at - below);
+}
+
 /** The spread of one figure over the years. */
 export function spreadOf(values: readonly number[]): Spread {
   if (values.length === 0) throw new Error("Cannot spread no values.");
+  const sorted = [...values].sort((a, b) => a - b);
   return {
-    min: Math.min(...values),
-    max: Math.max(...values),
+    min: sorted[0]!,
+    lowerQuartile: quantile(sorted, 0.25),
+    median: quantile(sorted, 0.5),
+    upperQuartile: quantile(sorted, 0.75),
+    max: sorted[sorted.length - 1]!,
     mean: values.reduce((sum, value) => sum + value, 0) / values.length,
     years: values.length,
   };
@@ -89,4 +109,16 @@ export function useSpread(years: readonly ScenarioResult[]): Spread {
 export function generationSpread(years: readonly ScenarioResult[]): Spread | undefined {
   const generated = years.map((year) => year.accounts.annual.solarKWh);
   return generated.some((kWh) => kWh > 0) ? spreadOf(generated) : undefined;
+}
+
+export const USE_NAME = "Use";
+export const GENERATION_NAME = "Solar generation";
+
+/** Use and, with solar, generation, as boxes to plot side by side. */
+export function electricitySpread(years: readonly ScenarioResult[]): SpreadRow[] {
+  const generation = generationSpread(years);
+  return [
+    { label: USE_NAME, ...useSpread(years) },
+    ...(generation === undefined ? [] : [{ label: GENERATION_NAME, ...generation }]),
+  ];
 }

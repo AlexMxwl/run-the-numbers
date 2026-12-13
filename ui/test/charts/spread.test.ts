@@ -1,9 +1,13 @@
 import type { ScenarioResult } from "@rtn/worker";
 import { describe, expect, it } from "vite-plus/test";
+import { axisTicks } from "#src/charts/SpreadChart.tsx";
 import { BASELINE_NAME, SYSTEM_NAME } from "#src/charts/comparison.ts";
 import {
+  GENERATION_NAME,
+  USE_NAME,
   carbonSpread,
   costSpread,
+  electricitySpread,
   generationSpread,
   spreadOf,
   useSpread,
@@ -11,11 +15,28 @@ import {
 
 describe("spreadOf", () => {
   it("gives the best and worst year and the average, whatever order the years come in", () => {
-    expect(spreadOf([5, 1, 4, 2, 3])).toEqual({ min: 1, max: 5, mean: 3, years: 5 });
+    expect(spreadOf([5, 1, 4, 2, 3])).toEqual({
+      min: 1,
+      lowerQuartile: 2,
+      median: 3,
+      upperQuartile: 4,
+      max: 5,
+      mean: 3,
+      years: 5,
+    });
+  });
+
+  it("interpolates quartiles between years, as a spreadsheet's QUARTILE.INC does", () => {
+    expect(spreadOf([10, 20, 30, 40])).toMatchObject({
+      lowerQuartile: 17.5,
+      median: 25,
+      upperQuartile: 32.5,
+      mean: 25,
+    });
   });
 
   it("reads one year as a single point", () => {
-    expect(spreadOf([7])).toEqual({ min: 7, max: 7, mean: 7, years: 1 });
+    expect(spreadOf([7])).toMatchObject({ min: 7, median: 7, max: 7, mean: 7, years: 1 });
   });
 
   it("refuses no years", () => {
@@ -62,9 +83,9 @@ describe("yearly spreads", () => {
   });
 
   it("shows the setup alone without a baseline", () => {
-    expect(carbonSpread(setup)).toEqual([
-      { label: SYSTEM_NAME, min: 500, max: 600, mean: 550, years: 3 },
-    ]);
+    const rows = carbonSpread(setup);
+    expect(rows.map((row) => row.label)).toEqual([SYSTEM_NAME]);
+    expect(rows[0]).toMatchObject({ min: 500, max: 600, mean: 550, years: 3 });
   });
 
   it("measures use from every end use", () => {
@@ -77,5 +98,42 @@ describe("yearly spreads", () => {
       min: 3500,
       max: 3900,
     });
+  });
+
+  it("plots use alone without solar, and generation beside it with solar", () => {
+    expect(electricitySpread(setup).map((row) => row.label)).toEqual([USE_NAME]);
+    const solar = [year(0, 0, 3000, 3500), year(0, 0, 3100, 3900)];
+    expect(electricitySpread(solar).map((row) => row.label)).toEqual([USE_NAME, GENERATION_NAME]);
+  });
+});
+describe("axisTicks", () => {
+  const steps = (ticks: number[]) => ticks.slice(1).map((tick, index) => tick - ticks[index]!);
+
+  it("brackets every year in round steps, without starting at zero", () => {
+    const [ticks] = axisTicks([{ label: "a", ...spreadOf([1234, 1310, 1402]) }]);
+    expect(ticks![0]).toBeLessThan(1234);
+    expect(ticks![0]).toBeGreaterThan(0);
+    expect(ticks!.at(-1)).toBeGreaterThan(1402);
+    expect(new Set(steps(ticks!)).size).toBe(1);
+  });
+
+  it("gives each box its own axis on one scale, so widths compare", () => {
+    const [low, high] = axisTicks([
+      { label: "a", ...spreadOf([100, 140]) },
+      { label: "b", ...spreadOf([3000, 3010]) },
+    ]);
+    expect(low![0]).toBeLessThanOrEqual(100);
+    expect(low!.at(-1)).toBeGreaterThanOrEqual(140);
+    expect(high![0]).toBeLessThanOrEqual(3000);
+    expect(high!.at(-1)).toBeGreaterThanOrEqual(3010);
+    expect(low!.length).toBe(high!.length);
+    expect(steps(low!)).toEqual(steps(high!));
+  });
+
+  it("still gives an axis when every year is the same", () => {
+    const [ticks] = axisTicks([{ label: "a", ...spreadOf([500, 500]) }]);
+    expect(ticks!.length).toBeGreaterThan(1);
+    expect(ticks![0]).toBeLessThan(500);
+    expect(ticks!.at(-1)).toBeGreaterThan(500);
   });
 });

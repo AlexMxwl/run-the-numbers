@@ -1,6 +1,6 @@
 import type { Accounts, BaselineComparison, LifetimeCosts, WholeHomeTotals } from "@rtn/domain";
 import type { ScenarioResult } from "@rtn/worker";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { formatMs } from "#src/format.ts";
 import { CarbonChart } from "./CarbonChart.tsx";
 import { ComparisonChart } from "./ComparisonChart.tsx";
@@ -8,7 +8,9 @@ import { CostChart } from "./CostChart.tsx";
 import { EnergyChart } from "./EnergyChart.tsx";
 import { PaybackChart } from "./PaybackChart.tsx";
 import { ElectricityRangeNote, SetupRangeNote } from "./RangeNote.tsx";
+import { SpreadKey } from "./SpreadChart.tsx";
 import { carbonSpread, costSpread, generationSpread, useSpread } from "./spread.ts";
+import { YearToYearChart } from "./YearToYearChart.tsx";
 
 /** Which charts to show: the ones that go with the results tab that is open. */
 export type ChartSet = "costs" | "emissions" | "self-sufficiency";
@@ -75,6 +77,18 @@ export function Charts({
   const ranged = years.length > 1;
   const costRanges = ranged ? costSpread(years, baselineYears) : undefined;
   const carbonRanges = ranged ? carbonSpread(years, baselineYears) : undefined;
+  /** Box plots of how a figure varies with the weather. */
+  const yearToYear = (measure: "cost" | "carbon" | "electricity") =>
+    ranged && <YearToYearChart measure={measure} years={years} baselineYears={baselineYears} />;
+  /** The box plots on their own, with the summary in words beneath. */
+  const alone = (measure: "cost" | "carbon" | "electricity", summary: ReactNode) =>
+    ranged && (
+      <div className="comparison">
+        {yearToYear(measure)}
+        {summary}
+        <SpreadKey />
+      </div>
+    );
 
   return (
     <>
@@ -87,11 +101,25 @@ export function Charts({
         {show === "costs" && (
           <>
             <CostChart accounts={accounts} home={home} />
-            {/* The baseline has no comparison chart, so its range is told in words alone. */}
             {comparison === undefined ? (
-              costRanges !== undefined && <SetupRangeNote rows={costRanges} measure="cost" />
+              // The baseline has no yearly comparison, so its spread stands alone.
+              costRanges !== undefined &&
+              alone("cost", <SetupRangeNote rows={costRanges} measure="cost" />)
             ) : (
-              <ComparisonChart comparison={comparison} measure="cost" ranges={costRanges} />
+              <ComparisonChart
+                comparison={comparison}
+                measure="cost"
+                ranges={costRanges}
+                beside={yearToYear("cost")}
+                below={
+                  costRanges !== undefined && (
+                    <>
+                      <SetupRangeNote rows={costRanges} measure="cost" />
+                      <SpreadKey />
+                    </>
+                  )
+                }
+              />
             )}
             {lifetime !== undefined && (
               <PaybackChart lifetime={lifetime.costs} periodYears={lifetime.periodYears} />
@@ -102,25 +130,33 @@ export function Charts({
           <>
             <CarbonChart accounts={accounts} home={home} />
             {comparison === undefined ? (
-              carbonRanges !== undefined && <SetupRangeNote rows={carbonRanges} measure="carbon" />
+              carbonRanges !== undefined &&
+              alone("carbon", <SetupRangeNote rows={carbonRanges} measure="carbon" />)
             ) : (
-              <ComparisonChart comparison={comparison} measure="carbon" ranges={carbonRanges} />
+              <ComparisonChart
+                comparison={comparison}
+                measure="carbon"
+                ranges={carbonRanges}
+                beside={yearToYear("carbon")}
+                below={
+                  carbonRanges !== undefined && (
+                    <>
+                      <SetupRangeNote rows={carbonRanges} measure="carbon" />
+                      <SpreadKey />
+                    </>
+                  )
+                }
+              />
             )}
           </>
         )}
         {show === "self-sufficiency" && (
           <>
-            <EnergyChart
-              accounts={accounts}
-              note={
-                ranged && (
-                  <ElectricityRangeNote
-                    use={useSpread(years)}
-                    generation={generationSpread(years)}
-                  />
-                )
-              }
-            />
+            <EnergyChart accounts={accounts} />
+            {alone(
+              "electricity",
+              <ElectricityRangeNote use={useSpread(years)} generation={generationSpread(years)} />,
+            )}
           </>
         )}
       </div>
