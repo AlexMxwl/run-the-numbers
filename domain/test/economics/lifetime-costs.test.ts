@@ -20,6 +20,8 @@ const SIMPLE: LifetimeCostParams = {
     inverterReplacementPounds: 0,
     inverterLifetimeYears: 0,
   },
+  // Today's petrol car is due for replacement, so the first one avoided is credited on day one.
+  avoided: { ...DEFAULT_LIFETIME_COSTS.avoided, petrolCarAgeYears: 20 },
   periodYears: 20,
   energyPriceRise: 0,
   discountRate: 0,
@@ -252,6 +254,76 @@ describe("lifetime costs", () => {
     const costs = lifetimeCosts(params, { ...NONE, ev: true }, 0);
     expect(costs.breakdown.petrolCar).toBe(-(1_000 + 24 * 500));
     expect(costs.yearlyPositionPounds[1]).toBe(1_000 + 12 * 500);
+  });
+
+  it("credits the petrol cars an EV home no longer buys, when they would have been bought", () => {
+    const params: LifetimeCostParams = {
+      ...SIMPLE,
+      ev: { ...CASH_CAR, pricePounds: 0, ...NO_GRANT },
+      charger: { pricePounds: 0, lifetimeYears: 20 },
+      avoided: {
+        ...SIMPLE.avoided,
+        petrolCar: { ...CASH_CAR, lifetimeYears: 12 },
+        petrolCarAgeYears: 6,
+      },
+    };
+    const ev = { ...NONE, ev: true };
+    // 6 years into the 12 it is kept: replaced at 6 years and again at 18, not on day one.
+    const costs = lifetimeCosts(params, ev, 0);
+    expect(costs.breakdown.petrolCar).toBe(-2 * 30_000);
+    expect(costs.yearlyBreakdown[0]!.petrolCar).toBe(0);
+    expect(costs.yearlyBreakdown[6]!.petrolCar).toBe(-30_000);
+    expect(costs.yearlyBreakdown[18]!.petrolCar).toBe(-30_000);
+    expect(costs.netUpfrontPounds).toBeCloseTo(costs.upfrontPounds, 6);
+    // 10 of its 12 years are left at 20 years: that share of the credit is given back.
+    expect(costs.breakdown.leftOver).toBeCloseTo((10 / 12) * 30_000, 6);
+    // A car kept its full term already is due today.
+    const due = lifetimeCosts(
+      { ...params, avoided: { ...params.avoided, petrolCarAgeYears: 12 } },
+      ev,
+      0,
+    );
+    expect(due.yearlyBreakdown[0]!.petrolCar).toBe(-30_000);
+    expect(due.netUpfrontPounds).toBe(due.upfrontPounds - 30_000);
+  });
+
+  it("starts a financed petrol car's payments when it would have been bought", () => {
+    const params: LifetimeCostParams = {
+      ...SIMPLE,
+      ev: { ...CASH_CAR, pricePounds: 0, ...NO_GRANT },
+      charger: { pricePounds: 0, lifetimeYears: 20 },
+      avoided: {
+        ...SIMPLE.avoided,
+        petrolCar: {
+          ...CASH_CAR,
+          purchase: "finance",
+          depositPounds: 1_000,
+          monthlyPaymentPounds: 500,
+          termMonths: 24,
+        },
+        petrolCarAgeYears: 17,
+      },
+    };
+    const costs = lifetimeCosts(params, { ...NONE, ev: true }, 0);
+    // Bought at 3 years: nothing before, then the deposit and two years of payments.
+    expect(costs.yearlyPositionPounds[2]).toBe(0);
+    expect(costs.yearlyPositionPounds[3]).toBe(1_000);
+    expect(costs.yearlyPositionPounds[4]).toBe(1_000 + 12 * 500);
+    expect(costs.yearlyPositionPounds[5]).toBe(1_000 + 24 * 500);
+  });
+
+  it("counts the first petrol car avoided towards payback, even when it comes later", () => {
+    // £30,000 for the EV, £1,000 a year saved, a £30,000 petrol car avoided at 6 years.
+    const params: LifetimeCostParams = {
+      ...SIMPLE,
+      ev: { ...CASH_CAR, ...NO_GRANT },
+      charger: { pricePounds: 0, lifetimeYears: 20 },
+      avoided: { ...SIMPLE.avoided, petrolCar: CASH_CAR, petrolCarAgeYears: 14 },
+    };
+    const costs = lifetimeCosts(params, { ...NONE, ev: true }, 100_000);
+    // £6,000 saved by 6 years, then the petrol car: paid back in the month it is credited.
+    expect(costs.paybackYears).toBeGreaterThan(71 / 12);
+    expect(costs.paybackYears).toBeLessThanOrEqual(6);
   });
 
   it("is paid back at once when nothing is spent and the saving is positive", () => {

@@ -322,6 +322,10 @@ export const BOILER_COST_FIELDS: FieldSpecs<
   boilerAgeYears: years("Age of today's boiler", 0),
 };
 
+export const PETROL_CAR_AGE_FIELDS: FieldSpecs<Pick<AvoidedCosts, "petrolCarAgeYears">> = {
+  petrolCarAgeYears: years("Age of today's car", 0),
+};
+
 export const GAS_SUPPLY_FIELDS: FieldSpecs<{ readonly disconnectGas: boolean }> = {
   disconnectGas: toggle("Disconnect the gas supply"),
 };

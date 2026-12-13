@@ -112,6 +112,12 @@ export interface AvoidedCosts {
   readonly boilerAgeYears: number;
   /** A comparable petrol car, VAT included, bought outright or on finance. */
   readonly petrolCar: CarCosts;
+  /**
+   * How long the household has had today's petrol car, in years. The next
+   * one would have been bought once it had been kept its full term, so that
+   * is when it is credited.
+   */
+  readonly petrolCarAgeYears: number;
 }
 
 export interface LifetimeCostParams {
@@ -157,6 +163,8 @@ export interface LifetimeCostParams {
  * - Boiler: a gas combi boiler fitted, about £3,000, lasting about 15 years.
  *   Today's boiler is taken as 8 years old, about halfway through its life,
  *   so the first one avoided would have been bought in 7 years' time.
+ * - Petrol car: today's is taken as 6 years into the 12 it is kept, halfway
+ *   as for the boiler, so the next one would have been bought in 6 years' time.
  * - Discount rate: 3%, HM Treasury's Green Book rate for the first 30 years
  *   of a proposal, in real terms (cut from 3.5% by the 2026 discount rate review).
  * - Energy price rise: 2% a year above inflation. Household electricity rose
@@ -207,6 +215,7 @@ export const DEFAULT_LIFETIME_COSTS: LifetimeCostParams = {
       termMonths: 48,
       lifetimeYears: 12,
     },
+    petrolCarAgeYears: 6,
   },
   periodYears: 20,
   energyPriceRise: 0.02,
@@ -325,6 +334,11 @@ function carPayments(car: CarCosts, sign = 1): Purchase["payments"] {
   ];
 }
 
+/** Months until a device this old wears out, or is replaced: none if it is already due. */
+function monthsLeft(lifetimeYears: number, ageYears: number): number {
+  return Math.max(0, Math.round((lifetimeYears - ageYears) * MONTHS_PER_YEAR));
+}
+
 /** Everything the devices in a set cost, and the purchases they make unnecessary, over the period. */
 function purchasesFor(
   params: LifetimeCostParams,
@@ -371,10 +385,7 @@ function purchasesFor(
         periodMonths,
         once(-avoided.boilerPounds),
         once(-avoided.boilerPounds),
-        Math.max(
-          0,
-          Math.round((avoided.boilerLifetimeYears - avoided.boilerAgeYears) * MONTHS_PER_YEAR),
-        ),
+        monthsLeft(avoided.boilerLifetimeYears, avoided.boilerAgeYears),
       ),
     );
   }
@@ -382,11 +393,14 @@ function purchasesFor(
     purchases.push(
       ...repeated("ev", ev.lifetimeYears, periodMonths, carPayments(ev)),
       ...repeated("charger", charger.lifetimeYears, periodMonths, once(charger.pricePounds)),
+      // Credited when today's petrol car would have been replaced, then each time its successor would.
       ...repeated(
         "petrolCar",
         avoided.petrolCar.lifetimeYears,
         periodMonths,
         carPayments(avoided.petrolCar, -1),
+        carPayments(avoided.petrolCar, -1),
+        monthsLeft(avoided.petrolCar.lifetimeYears, avoided.petrolCarAgeYears),
       ),
     );
   }

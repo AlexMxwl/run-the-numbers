@@ -33,6 +33,7 @@ import {
   GAS_PRICE_FIELDS,
   HEAT_PUMP_FIELDS,
   HOT_WATER_FIELDS,
+  PETROL_CAR_AGE_FIELDS,
   PETROL_CAR_FIELDS,
   PETROL_CARBON_FIELDS,
   PETROL_PRICE_FIELDS,
@@ -396,6 +397,11 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
               onChange={(petrolCar) =>
                 setCost("avoided")({ petrolCar: { ...costs.avoided.petrolCar, ...petrolCar } })
               }
+            />
+            <ParamFields
+              values={costs.avoided}
+              specs={PETROL_CAR_AGE_FIELDS}
+              onChange={setCost("avoided")}
             />
           </Costs>
         </Group>
