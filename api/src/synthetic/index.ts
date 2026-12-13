@@ -1,5 +1,5 @@
 import { type Conditions, stepsInYear } from "@rtn/domain";
-import type { ConditionsProvider, ConditionsRequest } from "#src/provider.ts";
+import type { ConditionsProvider, ConditionsRequest, TariffKind } from "#src/provider.ts";
 import { generateCarbonIntensity, type CarbonParams } from "./carbon.ts";
 import {
   DEFAULT_CARBON,
@@ -41,12 +41,24 @@ export const DEFAULT_REQUEST: ConditionsRequest = {
   tariff: "flat",
 };
 
-/** Generate a full year of synthetic conditions. Deterministic for a given request and options. */
-export function generateSyntheticConditions(
-  request: ConditionsRequest = DEFAULT_REQUEST,
+/**
+ * A year of synthetic weather and grid carbon: everything in a year of
+ * conditions except the tariff. Every tariff in a year shares one, so it can
+ * be generated once and priced three ways.
+ */
+export interface SyntheticYear {
+  readonly year: number;
+  readonly steps: number;
+  readonly temperatureC: Float32Array;
+  readonly irradianceWm2: Float32Array;
+  readonly carbonGPerKWh: Float32Array;
+}
+
+/** Generate a year of weather and carbon. Deterministic for a given request and options; ignores the request's tariff. */
+export function generateSyntheticYear(
+  request: Omit<ConditionsRequest, "tariff"> = DEFAULT_REQUEST,
   options: SyntheticOptions = { seed: DEFAULT_SEED },
-): Conditions {
-  const steps = stepsInYear(request.year);
+): SyntheticYear {
   const weather = generateWeather(request.year, options.seed, {
     ...DEFAULT_WEATHER,
     ...options.weather,
@@ -58,36 +70,60 @@ export function generateSyntheticConditions(
     ...DEFAULT_CARBON,
     ...options.carbon,
   });
+  return {
+    year: request.year,
+    steps: stepsInYear(request.year),
+    temperatureC: weather.temperatureC,
+    irradianceWm2: weather.irradianceWm2,
+    carbonGPerKWh,
+  };
+}
 
+/**
+ * Price a year of weather and carbon on a tariff, making a full year of
+ * conditions. The conditions share the year's series rather than copying them.
+ */
+export function withTariff(
+  year: SyntheticYear,
+  kind: TariffKind,
+  options: Omit<SyntheticOptions, "seed" | "weather" | "carbon"> = {},
+): Conditions {
   let tariff: Tariff;
-  switch (request.tariff) {
+  switch (kind) {
     case "flat":
-      tariff = flatTariff(steps, { ...DEFAULT_FLAT_TARIFF, ...options.flatTariff });
+      tariff = flatTariff(year.steps, { ...DEFAULT_FLAT_TARIFF, ...options.flatTariff });
       break;
     case "time-of-use":
-      tariff = timeOfUseTariff(steps, {
+      tariff = timeOfUseTariff(year.steps, {
         ...DEFAULT_TIME_OF_USE_TARIFF,
         ...options.timeOfUseTariff,
       });
       break;
     case "dynamic":
-      tariff = dynamicTariff(carbonGPerKWh, {
+      tariff = dynamicTariff(year.carbonGPerKWh, {
         ...DEFAULT_DYNAMIC_TARIFF,
         ...options.dynamicTariff,
       });
       break;
   }
-
   return {
-    year: request.year,
-    steps,
-    temperatureC: weather.temperatureC,
-    irradianceWm2: weather.irradianceWm2,
-    carbonGPerKWh,
+    year: year.year,
+    steps: year.steps,
+    temperatureC: year.temperatureC,
+    irradianceWm2: year.irradianceWm2,
+    carbonGPerKWh: year.carbonGPerKWh,
     importPencePerKWh: tariff.importPencePerKWh,
     exportPencePerKWh: tariff.exportPencePerKWh,
     standingChargePencePerDay: tariff.standingChargePencePerDay,
   };
+}
+
+/** Generate a full year of synthetic conditions. Deterministic for a given request and options. */
+export function generateSyntheticConditions(
+  request: ConditionsRequest = DEFAULT_REQUEST,
+  options: SyntheticOptions = { seed: DEFAULT_SEED },
+): Conditions {
+  return withTariff(generateSyntheticYear(request, options), request.tariff, options);
 }
 
 /** A ConditionsProvider backed by the synthetic generators. */
