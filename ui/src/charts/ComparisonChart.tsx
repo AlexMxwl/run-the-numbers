@@ -12,6 +12,7 @@ import {
 } from "recharts";
 import { formatWholePounds, formatWhole } from "#src/format.ts";
 import { ChartFrame, type Series } from "./ChartFrame.tsx";
+import { snugTicks } from "./axis.ts";
 import {
   AXIS_PROPS,
   GRID_PROPS,
@@ -132,6 +133,27 @@ function SetupChart({
     return range === undefined ? row : { ...row, range };
   });
   const ranged = data.some((row) => row.range !== undefined);
+  // Fitted to the stacks and the range lines, rounded up in small steps so the bars fill the chart.
+  const ticks = snugTicks(
+    Math.min(
+      0,
+      ...data.map((row) =>
+        Math.min(
+          fuels.reduce((sum, fuel) => sum + Math.min(0, row[fuel.key] as number), 0),
+          row.range?.min ?? 0,
+        ),
+      ),
+    ),
+    Math.max(
+      0,
+      ...data.map((row) =>
+        Math.max(
+          fuels.reduce((sum, fuel) => sum + Math.max(0, row[fuel.key] as number), 0),
+          row.range?.max ?? 0,
+        ),
+      ),
+    ),
+  );
   return (
     <ChartFrame
       title={title}
@@ -151,7 +173,13 @@ function SetupChart({
         >
           <CartesianGrid {...GRID_PROPS} />
           <XAxis dataKey="setup" {...AXIS_PROPS} />
-          <YAxis {...AXIS_PROPS} tickFormatter={tick} width={64} />
+          <YAxis
+            {...AXIS_PROPS}
+            domain={[ticks[0]!, ticks[ticks.length - 1]!]}
+            ticks={ticks}
+            tickFormatter={tick}
+            width={64}
+          />
           {/* Laid over the bars on an axis of its own, so the range is not given a slot beside them. */}
           {ranged && <XAxis xAxisId="range" dataKey="setup" hide />}
           <Tooltip

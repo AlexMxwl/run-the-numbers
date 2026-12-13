@@ -131,13 +131,18 @@ describe("spreadAxes", () => {
     expect(width(axes[0]!)).toBe(width(axes[1]!));
   });
 
-  it("draws the costlier box higher up its axis than the cheaper one", () => {
+  it("lines the boxes up on their averages, each inside its own axis", () => {
     const baseline = { label: "baseline", ...spreadOf([3838, 3914, 3970]) };
-    const setup = { label: "setup", ...spreadOf([1714, 1788, 1834]) };
-    const [high, low] = spreadAxes([baseline, setup]);
-    expect(height(high!, baseline.min)).toBeGreaterThan(height(low!, setup.max));
-    expect(height(high!, baseline.max)).toBeLessThanOrEqual(1);
-    expect(height(low!, setup.min)).toBeGreaterThanOrEqual(0);
+    const setup = { label: "setup", ...spreadOf([1714, 1788, 1834, 1900]) };
+    const [first, second] = spreadAxes([baseline, setup]);
+    expect(height(first!, baseline.mean)).toBeCloseTo(height(second!, setup.mean), 9);
+    for (const [axis, row] of [
+      [first!, baseline],
+      [second!, setup],
+    ] as const) {
+      expect(height(axis, row.min)).toBeGreaterThan(0);
+      expect(height(axis, row.max)).toBeLessThan(1);
+    }
   });
 
   it("still gives an axis when every year is the same", () => {

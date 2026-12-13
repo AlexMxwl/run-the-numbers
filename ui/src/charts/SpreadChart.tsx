@@ -40,10 +40,8 @@ export interface SpreadAxis {
  * An axis for each box. The axes do not start at zero: what matters here is
  * how far apart the years are, and from zero a spread of a few percent would
  * be too thin to see. Every axis covers the same width, so a box twice as
- * tall as another varies twice as much. Each axis is about twice as wide as
- * the widest spread, and each box sits in it as high as its level ranks
- * among the boxes: the costliest at the top, the cheapest at the bottom. So
- * a baseline twice the cost of a setup is never drawn below it.
+ * tall as another varies twice as much, and each box's average sits at the
+ * same height, so the boxes line up and only their spreads differ.
  */
 export function spreadAxes(rows: readonly SpreadRow[]): SpreadAxis[] {
   const widest = Math.max(...rows.map((row) => row.max - row.min));
@@ -51,17 +49,15 @@ export function spreadAxes(rows: readonly SpreadRow[]): SpreadAxis[] {
   const largest = Math.max(...rows.map((row) => Math.abs(row.max)));
   const span = widest || Math.max(largest * 0.1, 1);
   const pad = span * 0.1;
-  const rough = span * 2 + pad * 2;
-  const step = roundStep(rough / 4);
-  const width = Math.ceil(rough / step) * step;
-  const middles = rows.map((row) => (row.min + row.max) / 2);
-  const lowest = Math.min(...middles);
-  const highest = Math.max(...middles);
-  return rows.map((row, index) => {
-    // 0 for the lowest box, 1 for the highest; a lone box sits in the middle.
-    const rank = highest > lowest ? (middles[index]! - lowest) / (highest - lowest) : 0.5;
-    const slack = Math.max(0, width - (row.max - row.min) - pad * 2);
-    const bottom = row.min - pad - rank * slack;
+  // Room below and above the average, enough for every box.
+  const below = Math.max(...rows.map((row) => row.mean - row.min)) + pad;
+  const above = Math.max(...rows.map((row) => row.max - row.mean)) + pad;
+  const step = roundStep((below + above) / 4);
+  const width = Math.ceil((below + above) / step) * step;
+  // Any rounding is shared between the two ends, so the boxes stay central.
+  const under = below + (width - below - above) / 2;
+  return rows.map((row) => {
+    const bottom = row.mean - under;
     const top = bottom + width;
     const ticks: number[] = [];
     for (let tick = Math.ceil(bottom / step) * step; tick <= top + step * 1e-9; tick += step) {
