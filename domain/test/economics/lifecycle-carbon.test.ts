@@ -4,7 +4,6 @@ import {
   type DeviceSizes,
   type EmbodiedCarbonParams,
   carShare,
-  evExtraKg,
   lifecycleCarbon,
 } from "#src/economics/lifecycle-carbon.ts";
 import { DEFAULT_LIFETIME_COSTS, type LifetimeCostParams } from "#src/economics/lifetime-costs.ts";
@@ -22,14 +21,14 @@ const CARBON: EmbodiedCarbonParams = {
   chargerKg: 50,
   evKg: 6_000,
   evBatteryKgPerKWh: 80,
-  petrolCarKg: 7_000,
-  // No longer than the EV is kept: the household carries the whole of its extra carbon.
-  carWorkingLifeYears: 20,
   boilerKg: 300,
+  petrolCarKg: 7_000,
+  // As long as either car is kept, both bought new: each household carries the whole car.
+  carWorkingLifeYears: 10,
+  evAgeWhenBoughtYears: 0,
+  petrolCarAgeWhenBoughtYears: 0,
+  todaysCarAgeYears: 5,
 };
-
-/** The EV's extra carbon over the petrol car with these figures: 6,000 + 80 × 50 − 7,000. */
-const EV_EXTRA = 3_000;
 
 const COSTS: LifetimeCostParams = {
   ...DEFAULT_LIFETIME_COSTS,
@@ -37,20 +36,29 @@ const COSTS: LifetimeCostParams = {
   battery: { ...DEFAULT_LIFETIME_COSTS.battery, lifetimeYears: 10 },
   heatPump: { ...DEFAULT_LIFETIME_COSTS.heatPump, lifetimeYears: 20 },
   charger: { ...DEFAULT_LIFETIME_COSTS.charger, lifetimeYears: 20 },
-  ev: { ...DEFAULT_LIFETIME_COSTS.ev, lifetimeYears: 20 },
+  ev: { ...DEFAULT_LIFETIME_COSTS.ev, lifetimeYears: 10 },
   avoided: { ...DEFAULT_LIFETIME_COSTS.avoided, boilerLifetimeYears: 15, boilerAgeYears: 10 },
   periodYears: 20,
 };
 
 describe("lifecycleCarbon", () => {
-  it("counts the baseline's own boiler replacements", () => {
+  it("counts the baseline's own boiler and petrol car replacements", () => {
     // Boiler due at year 5 (15 − 10), lasting 15: worn out just as the period ends.
-    const result = lifecycleCarbon(CARBON, COSTS, NONE, SIZES, 4_000, 4_000);
+    // Petrol car due at year 5, then 15, each kept 10: 5 of 10 left at year 20.
+    const result = lifecycleCarbon(CARBON, COSTS, NONE, SIZES, 4_000, 4_000, true);
+    const boiler = 300;
+    const cars = 2 * 7_000 - 7_000 / 2;
     expect(result.upfrontKg).toBe(0);
-    expect(result.baselineLifetimeKg).toBeCloseTo(300 + 80_000);
+    expect(result.baselineLifetimeKg).toBeCloseTo(boiler + cars + 80_000);
     expect(result.lifetimeKg).toBeCloseTo(result.baselineLifetimeKg);
     expect(result.reductionKg).toBeCloseTo(0);
     expect(result.paybackYears).toBe(0);
+  });
+
+  it("leaves petrol cars out when driving is not counted", () => {
+    const result = lifecycleCarbon(CARBON, COSTS, NONE, SIZES, 4_000, 4_000, false);
+    expect(result.breakdown.petrolCar).toBe(0);
+    expect(result.baselineLifetimeKg).toBeCloseTo(300 + 80_000);
   });
 
   it("scales solar by its peak power and a battery by its capacity", () => {
@@ -61,6 +69,7 @@ describe("lifecycleCarbon", () => {
       SIZES,
       3_000,
       4_000,
+      false,
     );
     expect(result.upfrontKg).toBe(4 * 1_000 + 10 * 100);
     // The battery is made again at year 10 and is worn out at year 20; the panels have 5 of 25 years left.
@@ -74,13 +83,13 @@ describe("lifecycleCarbon", () => {
       ...COSTS,
       solar: { ...COSTS.solar, lifetimeYears: 10, inverterLifetimeYears: 5 },
     };
-    const result = lifecycleCarbon(CARBON, costs, { ...NONE, solar: true }, SIZES, 0, 0);
+    const result = lifecycleCarbon(CARBON, costs, { ...NONE, solar: true }, SIZES, 0, 0, false);
     // Inverters at years 5 and 15; years 0 and 10 come with the panels.
     expect(result.breakdown.inverter).toBe(200);
     expect(result.breakdown.solar).toBe(8_000);
   });
 
-  it("counts only the EV's extra carbon over a petrol car, and credits the boilers not bought", () => {
+  it("credits the boiler and petrol car a setup no longer buys", () => {
     const result = lifecycleCarbon(
       CARBON,
       COSTS,
@@ -88,25 +97,46 @@ describe("lifecycleCarbon", () => {
       SIZES,
       2_000,
       4_000,
+      true,
     );
-    expect(result.upfrontKg).toBe(2_000 + EV_EXTRA + 50);
+    const ev = 6_000 + 80 * 50;
+    expect(result.upfrontKg).toBe(2_000 + ev + 50);
     expect(result.breakdown.boiler).toBe(0);
-    expect(result.lifetimeKg).toBeCloseTo(2_000 + EV_EXTRA + 50 + 40_000);
+    expect(result.breakdown.petrolCar).toBe(0);
+    // The EV is made again at year 10, and worn out just as the period ends.
+    expect(result.lifetimeKg).toBeCloseTo(2_000 + 2 * ev + 50 + 40_000);
     expect(result.reductionKg).toBeCloseTo(result.baselineLifetimeKg - result.lifetimeKg);
     expect(result.reductionShare).toBeCloseTo(result.reductionKg / result.baselineLifetimeKg);
   });
 
-  it("keeps buying the boiler a setup does not replace", () => {
-    const solar = lifecycleCarbon(CARBON, COSTS, { ...NONE, solar: true }, SIZES, 3_500, 4_000);
-    const none = lifecycleCarbon(CARBON, COSTS, NONE, SIZES, 4_000, 4_000);
+  it("keeps buying the boiler and petrol car a setup does not replace", () => {
+    const solar = lifecycleCarbon(
+      CARBON,
+      COSTS,
+      { ...NONE, solar: true },
+      SIZES,
+      3_500,
+      4_000,
+      true,
+    );
+    const none = lifecycleCarbon(CARBON, COSTS, NONE, SIZES, 4_000, 4_000, true);
     expect(solar.breakdown.boiler).toBe(none.breakdown.boiler);
+    expect(solar.breakdown.petrolCar).toBe(none.breakdown.petrolCar);
     // Only the panels and the carbon saved in use differ: 4,000 kg made, 800 credited, 10,000 saved.
     expect(solar.reductionKg).toBeCloseTo(10_000 - 3_200);
   });
 
   it("pays back the carbon of making the devices from the carbon saved in use", () => {
     // 4,000 kg of panels, saving 1,000 kg a year: paid back in 4 years.
-    const result = lifecycleCarbon(CARBON, COSTS, { ...NONE, solar: true }, SIZES, 3_000, 4_000);
+    const result = lifecycleCarbon(
+      CARBON,
+      COSTS,
+      { ...NONE, solar: true },
+      SIZES,
+      3_000,
+      4_000,
+      false,
+    );
     expect(result.paybackYears).toBeCloseTo(4);
     expect(result.yearlyReductionKg).toHaveLength(21);
     expect(result.yearlyReductionKg[0]).toBe(-4_000);
@@ -114,7 +144,15 @@ describe("lifecycleCarbon", () => {
   });
 
   it("does not pay back when the period ends first", () => {
-    const result = lifecycleCarbon(CARBON, COSTS, { ...NONE, solar: true }, SIZES, 3_990, 4_000);
+    const result = lifecycleCarbon(
+      CARBON,
+      COSTS,
+      { ...NONE, solar: true },
+      SIZES,
+      3_990,
+      4_000,
+      false,
+    );
     expect(result.paybackYears).toBeNull();
     expect(result.reductionKg).toBeLessThan(0);
   });
@@ -123,10 +161,11 @@ describe("lifecycleCarbon", () => {
     const result = lifecycleCarbon(
       CARBON,
       COSTS,
-      { ...NONE, solar: true, heatPump: true, ev: true },
+      { ...NONE, solar: true, ev: true },
       SIZES,
       2_500,
       4_000,
+      true,
     );
     const total = (breakdown: Record<string, number>) =>
       Object.values(breakdown).reduce((sum, kg) => sum + kg, 0);
@@ -136,29 +175,53 @@ describe("lifecycleCarbon", () => {
       expect(running).toBeCloseTo(result.yearlyReductionKg[index]!, 6);
     });
     expect(result.yearlyBreakdown).toHaveLength(21);
-    expect(result.yearlyBreakdown[0]!.ev).toBe(EV_EXTRA);
-    // The boiler not made, at year 5, is credited.
-    expect(result.yearlyBreakdown[5]!.boiler).toBe(-300);
+    expect(result.yearlyBreakdown[0]!.ev).toBe(6_000 + 80 * 50);
+    // The petrol cars not made, at years 5 and 15, are credited; the boiler, made by both, nets to zero.
+    expect(result.yearlyBreakdown[5]!.petrolCar).toBe(-7_000);
+    expect(result.yearlyBreakdown[5]!.boiler).toBe(0);
     expect(result.yearlyBreakdown[1]!.operational).toBeCloseTo(-1_500);
   });
 
-  it("nets a boiler both the setup and the baseline make to zero", () => {
-    const result = lifecycleCarbon(CARBON, COSTS, { ...NONE, solar: true }, SIZES, 0, 0);
-    expect(result.yearlyBreakdown[5]!.boiler).toBe(0);
+  it("shares a car's carbon by the part of its working life the household uses", () => {
+    expect(carShare(16, 0, 12)).toBe(12 / 16);
+    expect(carShare(16, 0, 20)).toBe(1);
+    // Bought at 6 years old and kept 6 more.
+    expect(carShare(16, 6, 6)).toBe(6 / 16);
+    // Bought at 12, scrapped at 16 though kept for 6.
+    expect(carShare(16, 12, 6)).toBe(4 / 16);
+    expect(carShare(16, 20, 6)).toBe(0);
   });
 
-  it("shares an EV's extra carbon by the part of its working life the household uses", () => {
-    expect(carShare(16, 12)).toBe(12 / 16);
-    expect(carShare(16, 20)).toBe(1);
-    const carbon = { ...CARBON, carWorkingLifeYears: 16 };
-    const costs = { ...COSTS, ev: { ...COSTS.ev, lifetimeYears: 12 } };
-    const result = lifecycleCarbon(carbon, costs, { ...NONE, ev: true }, SIZES, 0, 0);
-    expect(result.yearlyBreakdown[0]!.ev).toBeCloseTo((EV_EXTRA * 12) / 16);
+  it("counts a share of a second-hand EV and of the petrol cars not bought", () => {
+    const carbon: EmbodiedCarbonParams = {
+      ...CARBON,
+      carWorkingLifeYears: 16,
+      evAgeWhenBoughtYears: 4,
+      petrolCarAgeWhenBoughtYears: 0,
+    };
+    const result = lifecycleCarbon(carbon, COSTS, { ...NONE, ev: true }, SIZES, 0, 0, true);
+    // The EV is kept 10 years of the 12 it has left.
+    expect(result.yearlyBreakdown[0]!.ev).toBeCloseTo(((6_000 + 80 * 50) * 10) / 16);
+    // New petrol cars kept 10 of their 16 years.
+    expect(result.yearlyBreakdown[5]!.petrolCar).toBeCloseTo((-7_000 * 10) / 16);
   });
 
-  it("has sourced defaults, with an EV costing more carbon to make than a petrol car", () => {
-    for (const value of Object.values(DEFAULT_EMBODIED_CARBON)) expect(value).toBeGreaterThan(0);
-    // 6,500 + 73 × 60 − 7,200: mostly the battery.
-    expect(evExtraKg(DEFAULT_EMBODIED_CARBON, 60)).toBe(3_680);
+  it("buys the first petrol car when today's has been kept as long as a car is kept", () => {
+    const carbon = { ...CARBON, todaysCarAgeYears: 8 };
+    // Kept 10 years, 8 of them gone: due at year 2, then 12.
+    const ev = lifecycleCarbon(carbon, COSTS, { ...NONE, ev: true }, SIZES, 0, 0, true);
+    expect(ev.yearlyBreakdown[2]!.petrolCar).toBe(-7_000);
+    expect(ev.yearlyBreakdown[12]!.petrolCar).toBe(-7_000);
+    const solar = lifecycleCarbon(carbon, COSTS, { ...NONE, solar: true }, SIZES, 0, 0, true);
+    expect(solar.breakdown.petrolCar).toBe(14_000);
+  });
+
+  it("has sourced defaults for every device", () => {
+    const { evAgeWhenBoughtYears, petrolCarAgeWhenBoughtYears, ...figures } =
+      DEFAULT_EMBODIED_CARBON;
+    for (const value of Object.values(figures)) expect(value).toBeGreaterThan(0);
+    // Both cars are bought new by default.
+    expect(evAgeWhenBoughtYears).toBe(0);
+    expect(petrolCarAgeWhenBoughtYears).toBe(0);
   });
 });

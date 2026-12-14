@@ -181,12 +181,15 @@ export function withLifetimeCosts(
  * devices and replacing them, and its yearly carbon repeated, against the
  * baseline's. Run after againstBaseline, so the baseline's yearly carbon is
  * the row's own plus what it saves.
+ *
+ * @param drives Whether driving is counted: only when an EV is on offer.
  */
 export function withLifecycleCarbon(
   rows: readonly RankedRow[],
   embodied: EmbodiedCarbonParams,
   costs: LifetimeCostParams,
   sizes: DeviceSizes,
+  drives: boolean,
 ): RankedRow[] {
   return rows.map((row) => ({
     ...row,
@@ -197,6 +200,7 @@ export function withLifecycleCarbon(
       sizes,
       row.totalCarbonKg,
       row.totalCarbonKg + row.carbonSavedKg,
+      drives,
     ),
   }));
 }

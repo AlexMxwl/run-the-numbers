@@ -35,6 +35,7 @@ import {
   HOT_WATER_FIELDS,
   PETROL_CAR_FIELDS,
   PETROL_CARBON_FIELDS,
+  PETROL_CAR_EMBODIED_FIELDS,
   PETROL_PRICE_FIELDS,
   SITE_FIELDS,
   SOLAR_FIELDS,
@@ -266,9 +267,10 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
           </Costs>
           <Embodied>
             <p className="unit">
-              The car battery&apos;s size is its capacity, set above. A car&apos;s carbon is shared
-              between its owners: the household carries the share of its working life it uses, from
-              the age it was bought at for the years it is kept.
+              Unlike its costs, the carbon of making the whole EV is counted, against the whole
+              petrol cars it replaces. The car battery&apos;s size is its capacity, set above. A
+              car&apos;s carbon is shared between its owners: the household carries the share of its
+              working life it uses, from the age it was bought at for the years it is kept.
             </p>
             <ParamFields values={embodied} specs={EV_EMBODIED_FIELDS} onChange={setEmbodied} />
           </Embodied>
@@ -433,6 +435,17 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
               set("fossil")({ ...inputs.fossil, carbon: { ...inputs.fossil.carbon, ...petrol } })
             }
           />
+          <Embodied>
+            <p className="unit">
+              A comparable car, replaced as often as the household replaces its car. Not bought by a
+              home with an EV.
+            </p>
+            <ParamFields
+              values={embodied}
+              specs={PETROL_CAR_EMBODIED_FIELDS}
+              onChange={setEmbodied}
+            />
+          </Embodied>
         </Group>
       </Section>
     </div>

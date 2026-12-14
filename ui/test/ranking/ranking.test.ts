@@ -164,6 +164,7 @@ describe("lifecycle carbon", () => {
       DEFAULT_EMBODIED_CARBON,
       DEFAULT_LIFETIME_COSTS,
       sizes,
+      false,
     );
     expect(baseline!.lifecycle!.reductionKg).toBeCloseTo(0);
     expect(baseline!.lifecycle!.upfrontKg).toBe(0);
@@ -178,6 +179,7 @@ describe("lifecycle carbon", () => {
       DEFAULT_EMBODIED_CARBON,
       DEFAULT_LIFETIME_COSTS,
       sizes,
+      false,
     );
     const lowest = sortRows(rows, { key: "lifetimeCarbonKg", direction: "ascending" });
     expect(lowest.map((r) => r.totalCarbonKg)).toEqual([1000, 1500, 2000]);
