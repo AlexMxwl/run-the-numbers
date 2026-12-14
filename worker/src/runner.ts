@@ -35,11 +35,11 @@ function createStrategy(name: StrategyName): ControlStrategy {
 }
 
 /**
- * Years of conditions a runner keeps: four tariffs in each of three years of
+ * Years of conditions a runner keeps: six tariffs in each of three years of
  * weather. A batch over many years runs a year at a time, so older years are
  * not needed again; letting them go keeps memory flat however many are run.
  */
-export const CONDITIONS_CACHE_SIZE = 12;
+export const CONDITIONS_CACHE_SIZE = 18;
 
 /** A year of conditions, and the fossil-fuel baselines worked out on it so far. */
 interface CachedYear {
@@ -49,7 +49,7 @@ interface CachedYear {
 }
 
 /**
- * Years of weather and carbon a runner keeps, each shared by its three
+ * Years of weather and carbon a runner keeps, each shared by its
  * tariffs' conditions, so the weather is generated once a year, not once
  * for each tariff.
  */

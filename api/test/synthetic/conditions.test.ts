@@ -134,8 +134,36 @@ describe("synthetic conditions", () => {
       expect(flat.standingChargePencePerDay).toBe(DEFAULT_FLAT_TARIFF.standingChargePencePerDay);
     });
 
-    it("follows the shape of a heat pump tariff on time of use", () => {
-      const tou = generateSyntheticConditions(request("time-of-use"), { seed: 1 });
+    it("charges a night rate from midnight to 07:00 on Economy 7", () => {
+      const e7 = generateSyntheticConditions(request("economy-7"), { seed: 1 });
+      const day = 100 * STEPS_PER_DAY;
+      const at = (slot: number) => e7.importPencePerKWh[day + slot]!;
+      for (const slot of [0, 7, 13]) expect(at(slot)).toBeCloseTo(17.4, 4);
+      for (const slot of [14, 32, 47]) expect(at(slot)).toBeCloseTo(41.1, 4);
+    });
+
+    it("follows the shape of Octopus Flux on the solar tariff, export included", () => {
+      const solar = generateSyntheticConditions(request("solar"), { seed: 1 });
+      const day = 100 * STEPS_PER_DAY;
+      const imports = (slot: number) => solar.importPencePerKWh[day + slot]!;
+      const exports = (slot: number) => solar.exportPencePerKWh[day + slot]!;
+      // Cheap 02:00 to 05:00, dear 16:00 to 19:00, the day rate otherwise.
+      for (const slot of [4, 9]) {
+        expect(imports(slot)).toBeCloseTo(20.1, 4);
+        expect(exports(slot)).toBeCloseTo(5.9, 4);
+      }
+      for (const slot of [32, 37]) {
+        expect(imports(slot)).toBeCloseTo(46.4, 4);
+        expect(exports(slot)).toBeCloseTo(37.6, 4);
+      }
+      for (const slot of [0, 3, 10, 31, 38, 47]) {
+        expect(imports(slot)).toBeCloseTo(33.3, 4);
+        expect(exports(slot)).toBeCloseTo(13.8, 4);
+      }
+    });
+
+    it("follows the shape of a heat pump tariff on the heat pump tariff", () => {
+      const tou = generateSyntheticConditions(request("heat-pump"), { seed: 1 });
       const day = 100 * STEPS_PER_DAY;
       const at = (slot: number) => tou.importPencePerKWh[day + slot]!;
       // Cheap 04:00 to 07:00, 13:00 to 16:00 and 22:00 to midnight.

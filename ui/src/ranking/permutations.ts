@@ -12,17 +12,12 @@
  * Issue #56 (Interaction Effect) needs the same runs and the same "best
  * variant of each device set" choice, so both live here.
  */
-import type { TariffKind } from "@rtn/api";
+import { TARIFF_KINDS, canTakeTariff, type TariffKind } from "@rtn/api";
 import type { BatteryCoupling, BatteryParams, DeviceSelection } from "@rtn/domain";
 import type { Scenario, StrategyName } from "@rtn/worker";
 import { type Inputs, toScenario } from "#src/inputs/inputs.ts";
 
-export const RANKED_TARIFFS: readonly TariffKind[] = [
-  "flat",
-  "time-of-use",
-  "ev-time-of-use",
-  "dynamic",
-];
+export const RANKED_TARIFFS: readonly TariffKind[] = TARIFF_KINDS;
 export const RANKED_STRATEGIES: readonly StrategyName[] = ["self-consumption", "time-of-use"];
 /** Today's home, with no devices, runs on the flat tariff only: it is the fixed baseline. */
 export const BASELINE_TARIFFS: readonly TariffKind[] = ["flat"];
@@ -143,13 +138,15 @@ export function strategiesFor(
 }
 
 /**
- * Setups not worth running at all: a battery without solar on the flat
- * tariff, which has no solar to store and no cheap hours to fill up in, so
- * never charges and would only repeat the same set without it; and any set
- * without an EV on the EV tariff, which is only offered to homes with one.
+ * Setups not run at all. A set is only run on the tariffs it can take (see
+ * canTakeTariff): the flat and Economy 7 tariffs are open to any home, the
+ * dynamic tariff needs a battery, and the heat pump, EV and solar tariffs
+ * need the device they are named for. A battery without solar on the flat
+ * tariff is left out too: it has no solar to store and no cheap hours to
+ * fill up in, so never charges and would only repeat the same set without it.
  */
 export function isPointless(devices: DeviceSelection, tariff: TariffKind): boolean {
-  if (tariff === "ev-time-of-use") return !devices.ev;
+  if (!canTakeTariff(tariff, devices)) return true;
   return devices.battery && !devices.solar && tariff === "flat";
 }
 

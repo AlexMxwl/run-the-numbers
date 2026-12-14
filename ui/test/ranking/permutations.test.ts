@@ -73,18 +73,26 @@ describe("limiting the devices on offer", () => {
     const inputs = { ...defaultInputs(), weatherYears: 1, devices: { ...none, heatPump: true } };
     expect(rankingBatch(inputs).map(({ variant }) => variant.deviceSet.key)).toEqual([
       "none",
-      // One strategy (time of use) on each tariff: with no solar, self-consumption is not run.
+      // One strategy (time of use) on each tariff it can take (flat, Economy 7 and heat pump):
+      // with no solar, self-consumption is not run.
       ...Array(3).fill("none/heat-pump"),
     ]);
   });
 });
 
 describe("variants", () => {
-  it("runs 98 setups with every device on offer, none of them twice", () => {
+  it("runs 127 setups with every device on offer, none of them twice", () => {
     const all = variants();
-    // 112 before pruning: 3 tariffs × (18 flexible sets × 2 strategies + 1 solar-only set) + the
-    // baseline, which leaves 82; then 16 on the EV tariff, for the 10 sets with an EV.
-    expect(all).toHaveLength(98);
+    // 19 sets with devices: 1 with solar alone (one run, no strategy), 7 with something to
+    // schedule but no solar (time of use only) and 11 with both (two strategies). Then:
+    // - flat: 1 + 3 + 17 = 21, with no battery alone and self-consumption only for the 5
+    //   sets with solar but no EV, so 22 with the baseline;
+    // - Economy 7: 1 + 7 + 22 = 30, every set;
+    // - heat pump: 4 + 12 = 16, the 10 sets with one;
+    // - EV: 4 + 12 = 16, the 10 sets with one;
+    // - solar: 1 + 22 = 23, the 12 sets with it;
+    // - dynamic: 4 + 16 = 20, the 12 sets with a battery.
+    expect(all).toHaveLength(127);
     expect(new Set(all.map((variant) => variant.id)).size).toBe(all.length);
     for (const variant of all) {
       expect(variant.strategy === null).toBe(!hasFlexibleDevice(variant.deviceSet.devices));
@@ -97,10 +105,31 @@ describe("variants", () => {
     }
   });
 
-  it("runs the EV tariff only for sets with an EV", () => {
-    const onEvTariff = variants().filter((variant) => variant.tariff === "ev-time-of-use");
-    expect(onEvTariff.length).toBeGreaterThan(0);
-    for (const variant of onEvTariff) expect(variant.deviceSet.devices.ev).toBe(true);
+  it.each([
+    ["dynamic", "battery"],
+    ["ev", "ev"],
+    ["heat-pump", "heatPump"],
+    ["solar", "solar"],
+  ] as const)("runs the %s tariff only for sets with a %s", (tariff, device) => {
+    const onTariff = variants().filter((variant) => variant.tariff === tariff);
+    expect(onTariff.length).toBeGreaterThan(0);
+    for (const variant of onTariff) expect(variant.deviceSet.devices[device]).toBe(true);
+  });
+
+  it("runs the flat and Economy 7 tariffs for sets with any devices", () => {
+    for (const tariff of ["flat", "economy-7"] as const) {
+      const sets = new Set(
+        variants()
+          .filter((variant) => variant.tariff === tariff)
+          .map((variant) => variant.deviceSet.key),
+      );
+      // Every set but a battery alone on the flat tariff, which would never charge. Today's
+      // home is the baseline, on the flat tariff alone.
+      const expected = deviceSets().filter((set) =>
+        tariff === "flat" ? set.power !== "ac-battery" : set.key !== "none",
+      );
+      expect(sets.size).toBe(expected.length);
+    }
   });
 
   it("never runs a battery without solar on the flat tariff", () => {
@@ -119,7 +148,8 @@ describe("variants", () => {
 
   it("still runs both strategies with solar on a tariff with cheap hours", () => {
     const devices = { solar: true, battery: true, heatPump: false, ev: false };
-    expect(strategiesFor(devices, "time-of-use")).toEqual(RANKED_STRATEGIES);
+    expect(strategiesFor(devices, "economy-7")).toEqual(RANKED_STRATEGIES);
+    expect(strategiesFor(devices, "solar")).toEqual(RANKED_STRATEGIES);
     expect(strategiesFor(devices, "dynamic")).toEqual(RANKED_STRATEGIES);
   });
 

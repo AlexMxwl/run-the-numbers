@@ -6,12 +6,16 @@
 import {
   DEFAULT_CARBON,
   DEFAULT_DYNAMIC_TARIFF,
-  DEFAULT_EV_TIME_OF_USE_TARIFF,
+  DEFAULT_ECONOMY_7_TARIFF,
+  DEFAULT_EV_TARIFF,
   DEFAULT_FLAT_TARIFF,
   DEFAULT_REQUEST,
   DEFAULT_SEED,
-  DEFAULT_TIME_OF_USE_TARIFF,
+  DEFAULT_HEAT_PUMP_TARIFF,
+  DEFAULT_SOLAR_TARIFF,
   DEFAULT_WEATHER,
+  canTakeTariff,
+  type BandedExportTariffParams,
   type CarbonParams,
   type DynamicTariffParams,
   type FlatTariffParams,
@@ -49,6 +53,7 @@ import {
   type SolarParams,
 } from "@rtn/domain";
 import type { Scenario, StrategyName } from "@rtn/worker";
+import { TARIFF_NAMES, tariffNeeds } from "./names.ts";
 
 /** Where the home is and which way its panels face. */
 export interface SiteInputs {
@@ -80,9 +85,14 @@ export interface Inputs {
   readonly carbon: CarbonParams;
   readonly tariff: TariffKind;
   readonly flatTariff: FlatTariffParams;
-  readonly timeOfUseTariff: TimeOfUseTariffParams;
+  readonly economy7Tariff: TimeOfUseTariffParams;
+  /** Only run for setups with a heat pump. */
+  readonly heatPumpTariff: TimeOfUseTariffParams;
   /** Only run for setups with an EV. */
-  readonly evTimeOfUseTariff: TimeOfUseTariffParams;
+  readonly evTariff: TimeOfUseTariffParams;
+  /** Only run for setups with solar panels. */
+  readonly solarTariff: BandedExportTariffParams;
+  /** Only run for setups with a battery. */
   readonly dynamicTariff: DynamicTariffParams;
   readonly strategy: StrategyName;
   /** The gas boiler and petrol car each run is compared against. */
@@ -138,8 +148,10 @@ export function defaultInputs(): Inputs {
     carbon: DEFAULT_CARBON,
     tariff: "flat",
     flatTariff: DEFAULT_FLAT_TARIFF,
-    timeOfUseTariff: DEFAULT_TIME_OF_USE_TARIFF,
-    evTimeOfUseTariff: DEFAULT_EV_TIME_OF_USE_TARIFF,
+    economy7Tariff: DEFAULT_ECONOMY_7_TARIFF,
+    heatPumpTariff: DEFAULT_HEAT_PUMP_TARIFF,
+    evTariff: DEFAULT_EV_TARIFF,
+    solarTariff: DEFAULT_SOLAR_TARIFF,
     dynamicTariff: DEFAULT_DYNAMIC_TARIFF,
     strategy: "self-consumption",
     fossil: DEFAULT_FOSSIL,
@@ -175,6 +187,10 @@ export function problems(inputs: Inputs): string[] {
   const { devices } = inputs;
   if (devices.battery && inputs.batteryCoupling === "dc" && !devices.solar)
     found.push("A DC-coupled battery shares the solar inverter, so it needs solar panels.");
+  if (!canTakeTariff(inputs.tariff, devices)) {
+    const name = TARIFF_NAMES[inputs.tariff];
+    found.push(`The ${name} Tariff is only for homes with ${tariffNeeds(inputs.tariff)}.`);
+  }
   return found;
 }
 
@@ -224,8 +240,10 @@ export function toScenario(inputs: Inputs, id: string, drives = inputs.devices.e
       weather: inputs.weather,
       carbon: inputs.carbon,
       flatTariff: inputs.flatTariff,
-      timeOfUseTariff: inputs.timeOfUseTariff,
-      evTimeOfUseTariff: inputs.evTimeOfUseTariff,
+      economy7Tariff: inputs.economy7Tariff,
+      heatPumpTariff: inputs.heatPumpTariff,
+      evTariff: inputs.evTariff,
+      solarTariff: inputs.solarTariff,
       dynamicTariff: inputs.dynamicTariff,
     },
     // The same home, heated by gas and driven on petrol. The building, cylinder and trips are

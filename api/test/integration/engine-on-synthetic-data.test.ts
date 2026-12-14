@@ -28,7 +28,7 @@ import { describe, expect, it } from "vite-plus/test";
 import type { TariffKind } from "#src/provider.ts";
 import { DEFAULT_REQUEST, generateSyntheticConditions } from "#src/synthetic/index.ts";
 
-const TARIFFS: TariffKind[] = ["flat", "time-of-use", "dynamic"];
+const TARIFFS: TariffKind[] = ["flat", "heat-pump", "dynamic"];
 /** Two seeds give two different years of weather, carbon and prices. */
 const SEEDS = [1, 2];
 const STRATEGIES: (() => ControlStrategy)[] = [

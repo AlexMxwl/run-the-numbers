@@ -4,10 +4,12 @@ import { generateCarbonIntensity, type CarbonParams } from "./carbon.ts";
 import {
   DEFAULT_CARBON,
   DEFAULT_DYNAMIC_TARIFF,
-  DEFAULT_EV_TIME_OF_USE_TARIFF,
+  DEFAULT_ECONOMY_7_TARIFF,
+  DEFAULT_EV_TARIFF,
   DEFAULT_FLAT_TARIFF,
+  DEFAULT_HEAT_PUMP_TARIFF,
   DEFAULT_SEED,
-  DEFAULT_TIME_OF_USE_TARIFF,
+  DEFAULT_SOLAR_TARIFF,
   DEFAULT_WEATHER,
   DEFAULT_YEAR,
 } from "./defaults.ts";
@@ -15,6 +17,7 @@ import {
   dynamicTariff,
   flatTariff,
   timeOfUseTariff,
+  type BandedExportTariffParams,
   type DynamicTariffParams,
   type FlatTariffParams,
   type Tariff,
@@ -29,8 +32,10 @@ export interface SyntheticOptions {
   readonly weather?: Partial<Omit<WeatherParams, "latitudeDeg" | "longitudeDeg" | "plane">>;
   readonly carbon?: Partial<CarbonParams>;
   readonly flatTariff?: Partial<FlatTariffParams>;
-  readonly timeOfUseTariff?: Partial<TimeOfUseTariffParams>;
-  readonly evTimeOfUseTariff?: Partial<TimeOfUseTariffParams>;
+  readonly economy7Tariff?: Partial<TimeOfUseTariffParams>;
+  readonly heatPumpTariff?: Partial<TimeOfUseTariffParams>;
+  readonly evTariff?: Partial<TimeOfUseTariffParams>;
+  readonly solarTariff?: Partial<BandedExportTariffParams>;
   readonly dynamicTariff?: Partial<DynamicTariffParams>;
 }
 
@@ -46,7 +51,7 @@ export const DEFAULT_REQUEST: ConditionsRequest = {
 /**
  * A year of synthetic weather and grid carbon: everything in a year of
  * conditions except the tariff. Every tariff in a year shares one, so it can
- * be generated once and priced three ways.
+ * be generated once and priced every way.
  */
 export interface SyntheticYear {
   readonly year: number;
@@ -95,17 +100,28 @@ export function withTariff(
     case "flat":
       tariff = flatTariff(year.steps, { ...DEFAULT_FLAT_TARIFF, ...options.flatTariff });
       break;
-    case "time-of-use":
-      tariff = timeOfUseTariff(year.steps, {
-        ...DEFAULT_TIME_OF_USE_TARIFF,
-        ...options.timeOfUseTariff,
-      });
-      break;
-    case "ev-time-of-use":
+    case "economy-7":
       tariff = timeOfUseTariff(
         year.steps,
-        { ...DEFAULT_EV_TIME_OF_USE_TARIFF, ...options.evTimeOfUseTariff },
-        "EV time of use",
+        { ...DEFAULT_ECONOMY_7_TARIFF, ...options.economy7Tariff },
+        "Economy 7",
+      );
+      break;
+    case "heat-pump":
+      tariff = timeOfUseTariff(
+        year.steps,
+        { ...DEFAULT_HEAT_PUMP_TARIFF, ...options.heatPumpTariff },
+        "Heat pump",
+      );
+      break;
+    case "ev":
+      tariff = timeOfUseTariff(year.steps, { ...DEFAULT_EV_TARIFF, ...options.evTariff }, "EV");
+      break;
+    case "solar":
+      tariff = timeOfUseTariff(
+        year.steps,
+        { ...DEFAULT_SOLAR_TARIFF, ...options.solarTariff },
+        "Solar",
       );
       break;
     case "dynamic":
