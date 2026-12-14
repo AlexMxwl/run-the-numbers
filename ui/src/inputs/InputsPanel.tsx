@@ -36,7 +36,8 @@ import {
   BUILDING_FIELDS,
   CARBON_FIELDS,
   DYNAMIC_TARIFF_FIELDS,
-  EV_FIELDS,
+  EV_SPEC_FIELDS,
+  VEHICLE_USE_FIELDS,
   GRID_CONNECTION_FIELDS,
   FLAT_TARIFF_FIELDS,
   GAS_CARBON_FIELDS,
@@ -46,6 +47,7 @@ import {
   PETROL_CAR_FIELDS,
   PETROL_CARBON_FIELDS,
   PETROL_CAR_EMBODIED_FIELDS,
+  CAR_LIFE_EMBODIED_FIELDS,
   PETROL_PRICE_FIELDS,
   SITE_FIELDS,
   SOLAR_FIELDS,
@@ -252,6 +254,38 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
             />
           </Embodied>
         </Group>
+        <Group title="Gas Boiler (Baseline)">
+          <ParamFields
+            values={inputs.fossil.boiler}
+            specs={BOILER_FIELDS}
+            onChange={(boiler) => set("fossil")({ ...inputs.fossil, boiler })}
+          />
+          <ParamFields
+            values={inputs.fossil.prices}
+            specs={GAS_PRICE_FIELDS}
+            onChange={(gas) =>
+              set("fossil")({ ...inputs.fossil, prices: { ...inputs.fossil.prices, ...gas } })
+            }
+          />
+          <ParamFields
+            values={inputs.fossil.carbon}
+            specs={GAS_CARBON_FIELDS}
+            onChange={(gas) =>
+              set("fossil")({ ...inputs.fossil, carbon: { ...inputs.fossil.carbon, ...gas } })
+            }
+          />
+          <Costs>
+            <p className="unit">Not bought by a home with a heat pump.</p>
+            <ParamFields
+              values={costs.avoided}
+              specs={BOILER_COST_FIELDS}
+              onChange={setCost("avoided")}
+            />
+          </Costs>
+          <Embodied>
+            <ParamFields values={embodied} specs={BOILER_EMBODIED_FIELDS} onChange={setEmbodied} />
+          </Embodied>
+        </Group>
         <Group title="Building">
           <ParamFields
             values={inputs.building}
@@ -268,55 +302,106 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
         </Group>
       </Section>
 
-      <Section title="Electric Vehicle">
-        <Group title="Electric Vehicle">
-          <ParamFields values={inputs.ev} specs={EV_FIELDS} onChange={set("ev")} />
-          <Costs>
-            {costs.includeEvPremium ? (
-              <>
-                <p className="unit">
-                  What the EV adds over the equivalent petrol car, bought when the household next
-                  replaces its car.
-                </p>
-                <Choice
-                  label="Bought"
-                  options={BOUGHT_OPTIONS}
-                  value={costs.ev.bought}
-                  onChange={(bought) => setCost("ev")({ bought })}
-                />
-                <ParamFields values={costs.ev} specs={EV_PRICE_FIELDS} onChange={setCost("ev")} />
-                {costs.ev.bought === "used" && (
-                  <ParamFields values={costs.ev} specs={EV_USED_FIELDS} onChange={setCost("ev")} />
-                )}
-                <ParamFields values={costs.ev} specs={EV_KEPT_FIELDS} onChange={setCost("ev")} />
-                <p className="unit">{premiumNote(costs.ev)}</p>
-                {costs.ev.bought === "new" && (
-                  <ParamFields values={costs.ev} specs={EV_GRANT_FIELDS} onChange={setCost("ev")} />
-                )}
-              </>
-            ) : (
-              <p className="unit">{EV_PREMIUM_OFF}</p>
-            )}
-            <ParamFields
-              values={costs.ev}
-              specs={EV_MILEAGE_CHARGE_FIELDS}
-              onChange={setCost("ev")}
-            />
-            <ParamFields
-              values={costs.charger}
-              specs={CHARGER_COST_FIELDS}
-              onChange={setCost("charger")}
-            />
-          </Costs>
+      <Section title="Vehicles">
+        <Group title="Electric Vehicle Specifications">
+          <ParamFields
+            values={inputs.ev}
+            specs={EV_SPEC_FIELDS}
+            onChange={(ev) => set("ev")({ ...inputs.ev, ...ev })}
+          />
           <Embodied>
             <p className="unit">
               Unlike its costs, the carbon of making the whole EV is counted, against the whole
-              petrol cars it replaces. The car battery&apos;s size is its capacity, set above. A
-              car&apos;s carbon is shared between its owners: the household carries the share of its
-              working life it uses, from the age it was bought at for the years it is kept.
+              petrol cars it replaces. The battery&apos;s size is its usable capacity, set above.
             </p>
             <ParamFields values={embodied} specs={EV_EMBODIED_FIELDS} onChange={setEmbodied} />
           </Embodied>
+        </Group>
+        <Group title="Baseline Vehicle Specifications">
+          <ParamFields
+            values={inputs.fossil.car}
+            specs={PETROL_CAR_FIELDS}
+            onChange={(car) => set("fossil")({ ...inputs.fossil, car })}
+          />
+          <ParamFields
+            values={inputs.fossil.prices}
+            specs={PETROL_PRICE_FIELDS}
+            onChange={(petrol) =>
+              set("fossil")({ ...inputs.fossil, prices: { ...inputs.fossil.prices, ...petrol } })
+            }
+          />
+          <ParamFields
+            values={inputs.fossil.carbon}
+            specs={PETROL_CARBON_FIELDS}
+            onChange={(petrol) =>
+              set("fossil")({ ...inputs.fossil, carbon: { ...inputs.fossil.carbon, ...petrol } })
+            }
+          />
+          <Embodied>
+            <p className="unit">A comparable car. Not bought by a home with an EV.</p>
+            <ParamFields
+              values={embodied}
+              specs={PETROL_CAR_EMBODIED_FIELDS}
+              onChange={setEmbodied}
+            />
+          </Embodied>
+        </Group>
+        <Group title="Vehicle Use">
+          <ParamFields
+            values={inputs.ev}
+            specs={VEHICLE_USE_FIELDS}
+            onChange={(ev) => set("ev")({ ...inputs.ev, ...ev })}
+          />
+          <Embodied>
+            <p className="unit">
+              A car&apos;s carbon is shared between its owners: the household carries the share of
+              its working life it uses, from the age it is bought at for the years it is kept (both
+              under Relative Ownership Costs). Today&apos;s petrol car is replaced once it has been
+              kept that long.
+            </p>
+            <ParamFields
+              values={embodied}
+              specs={CAR_LIFE_EMBODIED_FIELDS}
+              onChange={setEmbodied}
+            />
+          </Embodied>
+        </Group>
+        <Group title="Relative Ownership Costs">
+          {costs.includeEvPremium ? (
+            <>
+              <p className="unit">
+                What the EV adds over the equivalent petrol car, bought when the household next
+                replaces its car.
+              </p>
+              <Choice
+                label="Bought"
+                options={BOUGHT_OPTIONS}
+                value={costs.ev.bought}
+                onChange={(bought) => setCost("ev")({ bought })}
+              />
+              <ParamFields values={costs.ev} specs={EV_PRICE_FIELDS} onChange={setCost("ev")} />
+              {costs.ev.bought === "used" && (
+                <ParamFields values={costs.ev} specs={EV_USED_FIELDS} onChange={setCost("ev")} />
+              )}
+              <ParamFields values={costs.ev} specs={EV_KEPT_FIELDS} onChange={setCost("ev")} />
+              <p className="unit">{premiumNote(costs.ev)}</p>
+              {costs.ev.bought === "new" && (
+                <ParamFields values={costs.ev} specs={EV_GRANT_FIELDS} onChange={setCost("ev")} />
+              )}
+            </>
+          ) : (
+            <p className="unit">{EV_PREMIUM_OFF}</p>
+          )}
+          <ParamFields
+            values={costs.ev}
+            specs={EV_MILEAGE_CHARGE_FIELDS}
+            onChange={setCost("ev")}
+          />
+          <ParamFields
+            values={costs.charger}
+            specs={CHARGER_COST_FIELDS}
+            onChange={setCost("charger")}
+          />
         </Group>
       </Section>
 
@@ -422,73 +507,6 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
         </Group>
         <Group title="Grid Connection">
           <ParamFields values={inputs.grid} specs={GRID_CONNECTION_FIELDS} onChange={set("grid")} />
-        </Group>
-      </Section>
-
-      <Section title="Baseline (Fossil Fuels)">
-        <Group title="Gas Boiler">
-          <ParamFields
-            values={inputs.fossil.boiler}
-            specs={BOILER_FIELDS}
-            onChange={(boiler) => set("fossil")({ ...inputs.fossil, boiler })}
-          />
-          <ParamFields
-            values={inputs.fossil.prices}
-            specs={GAS_PRICE_FIELDS}
-            onChange={(gas) =>
-              set("fossil")({ ...inputs.fossil, prices: { ...inputs.fossil.prices, ...gas } })
-            }
-          />
-          <ParamFields
-            values={inputs.fossil.carbon}
-            specs={GAS_CARBON_FIELDS}
-            onChange={(gas) =>
-              set("fossil")({ ...inputs.fossil, carbon: { ...inputs.fossil.carbon, ...gas } })
-            }
-          />
-          <Costs>
-            <p className="unit">Not bought by a home with a heat pump.</p>
-            <ParamFields
-              values={costs.avoided}
-              specs={BOILER_COST_FIELDS}
-              onChange={setCost("avoided")}
-            />
-          </Costs>
-          <Embodied>
-            <ParamFields values={embodied} specs={BOILER_EMBODIED_FIELDS} onChange={setEmbodied} />
-          </Embodied>
-        </Group>
-        <Group title="Internal Combustion Engine Vehicle">
-          <ParamFields
-            values={inputs.fossil.car}
-            specs={PETROL_CAR_FIELDS}
-            onChange={(car) => set("fossil")({ ...inputs.fossil, car })}
-          />
-          <ParamFields
-            values={inputs.fossil.prices}
-            specs={PETROL_PRICE_FIELDS}
-            onChange={(petrol) =>
-              set("fossil")({ ...inputs.fossil, prices: { ...inputs.fossil.prices, ...petrol } })
-            }
-          />
-          <ParamFields
-            values={inputs.fossil.carbon}
-            specs={PETROL_CARBON_FIELDS}
-            onChange={(petrol) =>
-              set("fossil")({ ...inputs.fossil, carbon: { ...inputs.fossil.carbon, ...petrol } })
-            }
-          />
-          <Embodied>
-            <p className="unit">
-              A comparable car, replaced as often as the household replaces its car. Not bought by a
-              home with an EV.
-            </p>
-            <ParamFields
-              values={embodied}
-              specs={PETROL_CAR_EMBODIED_FIELDS}
-              onChange={setEmbodied}
-            />
-          </Embodied>
         </Group>
       </Section>
     </div>
