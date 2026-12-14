@@ -290,12 +290,24 @@ export const CHARGER_COST_FIELDS: FieldSpecs<ChargerCosts> = {
   lifetimeYears: years("Charger lifetime"),
 };
 
-/* What choosing an EV adds over the equivalent petrol car. */
-export const EV_PREMIUM_FIELDS: FieldSpecs<
-  Pick<ElectricVehicleCosts, "premiumPounds" | "extraValueLostPounds" | "lifetimeYears">
+/* What choosing an EV adds over the equivalent petrol car: both list prices new, and how fast each loses value. */
+export const EV_PRICE_FIELDS: FieldSpecs<
+  Pick<
+    ElectricVehicleCosts,
+    "pricePounds" | "petrolPricePounds" | "depreciationRate" | "petrolDepreciationRate"
+  >
 > = {
-  premiumPounds: pounds("Price premium over a petrol car, VAT included", 100_000),
-  extraValueLostPounds: pounds("Extra value lost by the time it is sold", 100_000),
+  pricePounds: pounds("EV list price new, VAT included", 200_000),
+  petrolPricePounds: pounds("Equivalent petrol car list price new, VAT included", 200_000),
+  depreciationRate: percent("EV value lost each year"),
+  petrolDepreciationRate: percent("Petrol car value lost each year"),
+};
+
+export const EV_USED_FIELDS: FieldSpecs<Pick<ElectricVehicleCosts, "ageWhenBoughtYears">> = {
+  ageWhenBoughtYears: years("Age when bought", 0),
+};
+
+export const EV_KEPT_FIELDS: FieldSpecs<Pick<ElectricVehicleCosts, "lifetimeYears">> = {
   lifetimeYears: years("Years kept before replacing"),
 };
 

@@ -3,6 +3,7 @@ import {
   DEFAULT_LIFETIME_COSTS,
   type ElectricVehicleCosts,
   type LifetimeCostParams,
+  evPremium,
   lifetimeCosts,
 } from "#src/economics/lifetime-costs.ts";
 import type { DeviceSelection } from "#src/simulation/household.ts";
@@ -28,8 +29,12 @@ const SIMPLE: LifetimeCostParams = {
 
 /** An EV with no premium, value lost, grant or mileage charge, so a test sees only what it sets. */
 const EV: ElectricVehicleCosts = {
-  premiumPounds: 0,
-  extraValueLostPounds: 0,
+  pricePounds: 0,
+  petrolPricePounds: 0,
+  depreciationRate: 0,
+  petrolDepreciationRate: 0,
+  bought: "new",
+  ageWhenBoughtYears: 0,
   lifetimeYears: 20,
   grantApplied: false,
   grantPounds: 0,
@@ -168,7 +173,15 @@ describe("lifetime costs", () => {
   it("counts an EV by its premium, paid again with its extra value lost when replaced", () => {
     const params: LifetimeCostParams = {
       ...SIMPLE,
-      ev: { ...EV, premiumPounds: 3_000, extraValueLostPounds: 1_200, lifetimeYears: 12 },
+      // An EV worth nothing when sold and a petrol car that keeps its £1,200: premium £3,000,
+      // extra value lost £1,200.
+      ev: {
+        ...EV,
+        pricePounds: 4_200,
+        depreciationRate: 1,
+        petrolPricePounds: 1_200,
+        lifetimeYears: 12,
+      },
       charger: { pricePounds: 0, lifetimeYears: 20 },
     };
     const costs = lifetimeCosts(params, { ...NONE, ev: true }, 0);
@@ -257,7 +270,7 @@ describe("lifetime costs", () => {
       ...SIMPLE,
       ev: {
         ...EV,
-        premiumPounds: 3_000,
+        pricePounds: 3_000,
         lifetimeYears: 10,
         grantApplied: true,
         grantPounds: 1_500,
@@ -282,6 +295,36 @@ describe("lifetime costs", () => {
       lifetimeCosts({ ...params, includeEvPremium: false }, { ...NONE, ev: true }, 0).breakdown
         .evGrant,
     ).toBe(0);
+  });
+
+  it("gives no grant for a used EV", () => {
+    const params: LifetimeCostParams = {
+      ...SIMPLE,
+      ev: { ...EV, pricePounds: 3_000, grantApplied: true, grantPounds: 1_500, bought: "used" },
+      charger: { pricePounds: 0, lifetimeYears: 20 },
+    };
+    expect(lifetimeCosts(params, { ...NONE, ev: true }, 0).breakdown.evGrant).toBe(0);
+  });
+
+  describe("EV premium", () => {
+    const ev = DEFAULT_LIFETIME_COSTS.ev;
+
+    it("prices a new EV at the gap in list prices, and loses the gap in values when sold", () => {
+      const { premiumPounds, extraValueLostPounds } = evPremium({ ...ev, bought: "new" });
+      expect(premiumPounds).toBeCloseTo(ev.pricePounds - ev.petrolPricePounds, 6);
+      // Sold at 12 years: £35,000 × 0.85^12 less £38,500 × 0.8^12.
+      expect(extraValueLostPounds).toBeCloseTo(35_000 * 0.85 ** 12 - 38_500 * 0.8 ** 12, 6);
+    });
+
+    it("prices a used EV at the gap in values at its age, which faster depreciation can close", () => {
+      const used = { ...ev, bought: "used" as const, ageWhenBoughtYears: 3 };
+      const { premiumPounds, extraValueLostPounds } = evPremium(used);
+      expect(premiumPounds).toBeCloseTo(38_500 * 0.8 ** 3 - 35_000 * 0.85 ** 3, 6);
+      expect(premiumPounds).toBeLessThan(0);
+      expect(extraValueLostPounds).toBeCloseTo(35_000 * 0.85 ** 15 - 38_500 * 0.8 ** 15, 6);
+      // The age only counts for a used car.
+      expect(evPremium({ ...used, bought: "new" }).premiumPounds).toBeCloseTo(3_500, 6);
+    });
   });
 
   describe("discounting", () => {
