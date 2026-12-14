@@ -145,6 +145,12 @@ export interface LifetimeCostParams {
   readonly charger: ChargerCosts;
   readonly ev: ElectricVehicleCosts;
   readonly avoided: AvoidedCosts;
+  /**
+   * Count the cars themselves: the EV bought and the petrol cars it replaces,
+   * with their grant, resale and running costs other than fuel. Off, an EV
+   * setup counts only its charger and the energy it saves, petrol included.
+   */
+  readonly includeVehicleCosts: boolean;
   /** The years the setups are compared over. */
   readonly periodYears: number;
   /** Energy prices, and so the yearly saving, rise by this share each year above inflation: 0.02 for 2%. */
@@ -262,6 +268,8 @@ export const DEFAULT_LIFETIME_COSTS: LifetimeCostParams = {
     },
     petrolCarAgeYears: 6,
   },
+  // Off by default: what a car costs to buy and keep depends on choices beyond energy.
+  includeVehicleCosts: false,
   periodYears: 20,
   energyPriceRise: 0.02,
   discountRate: 0.03,
@@ -459,13 +467,17 @@ function purchasesFor(
   }
   if (devices.ev) {
     purchases.push(
+      ...repeated("charger", charger.lifetimeYears, periodMonths, once(charger.pricePounds)),
+    );
+  }
+  if (devices.ev && params.includeVehicleCosts) {
+    purchases.push(
       ...repeated("ev", ev.lifetimeYears, periodMonths, carPayments(ev), carPayments(ev), 0, {
         line: "evResale",
         runningLine: "evRunning",
         car: ev,
         sign: 1,
       }),
-      ...repeated("charger", charger.lifetimeYears, periodMonths, once(charger.pricePounds)),
       // Credited when today's petrol car would have been replaced, then each time its successor would.
       ...repeated(
         "petrolCar",
@@ -548,7 +560,8 @@ export function lifetimeCosts(
     yearly[Math.ceil(month / MONTHS_PER_YEAR)]![line] += pounds * discount(month);
   };
   record(0, "grant", grant);
-  const evGrant = devices.ev && params.ev.grantApplied ? -params.ev.grantPounds : 0;
+  const cars = devices.ev && params.includeVehicleCosts;
+  const evGrant = cars && params.ev.grantApplied ? -params.ev.grantPounds : 0;
   record(0, "evGrant", evGrant);
 
   for (const purchase of purchases) {
@@ -575,7 +588,7 @@ export function lifetimeCosts(
     }
   }
 
-  if (devices.ev) {
+  if (cars) {
     // Today's petrol car is sold on day one for what it is worth at its age. The home would
     // otherwise have sold it when it was replaced, or kept it to the end of the period.
     const { petrolCar, petrolCarAgeYears } = params.avoided;
@@ -588,7 +601,7 @@ export function lifetimeCosts(
     record(keptMonths, "petrolCarResale", carValue(petrolCar, ageMonths + keptMonths));
   }
 
-  if (devices.ev) {
+  if (cars) {
     // Running costs month by month: the EV's, with its mileage charge once that starts, and
     // the petrol car's, which the home no longer pays.
     const { ev, avoided } = params;
