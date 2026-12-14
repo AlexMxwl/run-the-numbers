@@ -115,6 +115,14 @@ export const DEFAULT_CARBON: CarbonParams = {
  * were 0.57, 1.31 and 2.03 times that quarter's cap of 24.50 p/kWh; the same
  * multiples of the January 2027 cap give the rates below.
  *
+ * The EV time-of-use tariff follows the shape of Intelligent Octopus Go, a
+ * tariff for homes with an EV: cheap for the whole home 23:30 to 05:30, and a
+ * day rate the rest of the time. Its rates from 5 November 2026 (London:
+ * 9.90 and 34.16 p/kWh) were 0.376 and 1.298 times the London cap of 26.32
+ * p/kWh; the same multiples of the January 2027 cap give the rates below.
+ * Octopus can add extra cheap slots when it schedules the car's charging;
+ * those are left out.
+ *
  * The dynamic tariff averages the flat tariff's price over the year. Agile
  * Octopus has averaged well below the cap at times (17.66 p/kWh in London,
  * 1 to 23 November 2025) and well above it at others (38.59 p/kWh against a
@@ -140,6 +148,16 @@ export const DEFAULT_TIME_OF_USE_TARIFF: TimeOfUseTariffParams = {
     { start: "16:00", pencePerKWh: 66.5 },
     { start: "19:00", pencePerKWh: 42.8 },
     { start: "22:00", pencePerKWh: 18.6 },
+  ],
+  exportPencePerKWh: 15,
+  standingChargePencePerDay: ELECTRICITY_STANDING_CHARGE_PENCE_PER_DAY,
+};
+
+export const DEFAULT_EV_TIME_OF_USE_TARIFF: TimeOfUseTariffParams = {
+  bands: [
+    { start: "00:00", pencePerKWh: 12.3 },
+    { start: "05:30", pencePerKWh: 42.4 },
+    { start: "23:30", pencePerKWh: 12.3 },
   ],
   exportPencePerKWh: 15,
   standingChargePencePerDay: ELECTRICITY_STANDING_CHARGE_PENCE_PER_DAY,

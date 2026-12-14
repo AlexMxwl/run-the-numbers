@@ -2,7 +2,7 @@ import type { Conditions } from "@rtn/domain";
 import type { PlaneOrientation } from "./synthetic/solar.ts";
 
 /** The kinds of tariff a simulation can run on. */
-export type TariffKind = "flat" | "time-of-use" | "dynamic";
+export type TariffKind = "flat" | "time-of-use" | "ev-time-of-use" | "dynamic";
 
 /** What a simulation needs to know to fetch or generate its conditions. */
 export interface ConditionsRequest {

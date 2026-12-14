@@ -80,10 +80,11 @@ describe("limiting the devices on offer", () => {
 });
 
 describe("variants", () => {
-  it("runs 82 setups with every device on offer, none of them twice", () => {
+  it("runs 98 setups with every device on offer, none of them twice", () => {
     const all = variants();
-    // 112 before pruning: 3 tariffs × (18 flexible sets × 2 strategies + 1 solar-only set) + the baseline.
-    expect(all).toHaveLength(82);
+    // 112 before pruning: 3 tariffs × (18 flexible sets × 2 strategies + 1 solar-only set) + the
+    // baseline, which leaves 82; then 16 on the EV tariff, for the 10 sets with an EV.
+    expect(all).toHaveLength(98);
     expect(new Set(all.map((variant) => variant.id)).size).toBe(all.length);
     for (const variant of all) {
       expect(variant.strategy === null).toBe(!hasFlexibleDevice(variant.deviceSet.devices));
@@ -94,6 +95,12 @@ describe("variants", () => {
     for (const variant of variants()) {
       if (!variant.deviceSet.devices.solar) expect(variant.strategy).not.toBe("self-consumption");
     }
+  });
+
+  it("runs the EV tariff only for sets with an EV", () => {
+    const onEvTariff = variants().filter((variant) => variant.tariff === "ev-time-of-use");
+    expect(onEvTariff.length).toBeGreaterThan(0);
+    for (const variant of onEvTariff) expect(variant.deviceSet.devices.ev).toBe(true);
   });
 
   it("never runs a battery without solar on the flat tariff", () => {

@@ -5,6 +5,7 @@ import type { StrategyName } from "@rtn/worker";
 export const TARIFF_NAMES: Record<TariffKind, string> = {
   flat: "Flat",
   "time-of-use": "Time of use",
+  "ev-time-of-use": "EV time of use",
   dynamic: "Dynamic",
 };
 

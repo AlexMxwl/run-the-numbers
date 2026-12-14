@@ -1,11 +1,14 @@
 import type { ReactNode } from "react";
+import type { TimeOfUseTariffParams } from "@rtn/api";
 import {
   VAT_RATES,
-  type CarCosts,
-  type CarPurchase,
+  evPremium,
+  type CarBought,
+  type ElectricVehicleCosts,
   type LifetimeCostParams,
   type VatRate,
 } from "@rtn/domain";
+import { formatWholePounds } from "../format.ts";
 import { Choice } from "./Choice.tsx";
 import { ParamFields } from "./ParamFields.tsx";
 import {
@@ -15,18 +18,21 @@ import {
   BOILER_COST_FIELDS,
   BOILER_FIELDS,
   CHARGER_COST_FIELDS,
-  CAR_CASH_FIELDS,
-  CAR_FINANCE_FIELDS,
-  CAR_LIFETIME_FIELDS,
+  EV_PRICE_FIELDS,
+  EV_USED_FIELDS,
+  EV_KEPT_FIELDS,
+  EV_MILEAGE_CHARGE_FIELDS,
   HEAT_PUMP_COST_FIELDS,
   EV_GRANT_FIELDS,
   GAS_SUPPLY_FIELDS,
   PERIOD_FIELDS,
+  EV_PREMIUM_TOGGLE_FIELDS,
   SOLAR_COST_FIELDS,
   BUILDING_FIELDS,
   CARBON_FIELDS,
   DYNAMIC_TARIFF_FIELDS,
-  EV_FIELDS,
+  EV_SPEC_FIELDS,
+  VEHICLE_USE_FIELDS,
   GRID_CONNECTION_FIELDS,
   FLAT_TARIFF_FIELDS,
   GAS_CARBON_FIELDS,
@@ -71,6 +77,9 @@ function Section({
   );
 }
 
+const EV_PREMIUM_OFF =
+  "The EV's extra cost over a petrol car is left out. Turn on Include the extra cost of an EV, under Payback and Lifetime Savings, to count it.";
+
 /** A small heading over a device's costs, below its own settings. */
 function Costs({ children }: { readonly children: ReactNode }) {
   return (
@@ -86,6 +95,25 @@ const VAT_OPTIONS: readonly { value: VatRate; label: string }[] = VAT_RATES.map(
   label: `${rate * 100}%`,
 }));
 
+const BOUGHT_OPTIONS: readonly { value: CarBought; label: string }[] = [
+  { value: "new", label: "New" },
+  { value: "used", label: "Used" },
+];
+
+/** What the EV's settings work out to, over the equivalent petrol car. */
+function premiumNote(ev: ElectricVehicleCosts): string {
+  const { premiumPounds, extraValueLostPounds } = evPremium(ev);
+  const grant = ev.bought === "used" ? " No grant applies to a used car." : "";
+  if (premiumPounds === 0)
+    return `Bought this way, the EV costs the same as the petrol car: its faster depreciation has closed the gap.${grant}`;
+  const left = -extraValueLostPounds;
+  const sold =
+    left > 0
+      ? `${formatWholePounds(left)} of it is left when the EV is sold`
+      : "its faster depreciation wears that down to nothing by the time it is sold";
+  return `Bought this way, the EV costs ${formatWholePounds(premiumPounds)} more than the petrol car, and ${sold}.${grant}`;
+}
+
 function VatChoice({
   value,
   onChange,
@@ -94,37 +122,6 @@ function VatChoice({
   readonly onChange: (value: VatRate) => void;
 }) {
   return <Choice label="VAT" options={VAT_OPTIONS} value={value} onChange={onChange} />;
-}
-
-const PURCHASE_OPTIONS: readonly { value: CarPurchase; label: string }[] = [
-  { value: "cash", label: "Outright" },
-  { value: "finance", label: "On finance" },
-];
-
-/** A car bought outright (its price) or on finance (deposit, payments, term), and how long it is kept. */
-function CarCostFields({
-  car,
-  onChange,
-}: {
-  readonly car: CarCosts;
-  readonly onChange: (car: Partial<CarCosts>) => void;
-}) {
-  return (
-    <>
-      <Choice
-        label="Bought"
-        options={PURCHASE_OPTIONS}
-        value={car.purchase}
-        onChange={(purchase) => onChange({ purchase })}
-      />
-      {car.purchase === "cash" ? (
-        <ParamFields values={car} specs={CAR_CASH_FIELDS} onChange={onChange} />
-      ) : (
-        <ParamFields values={car} specs={CAR_FINANCE_FIELDS} onChange={onChange} />
-      )}
-      <ParamFields values={car} specs={CAR_LIFETIME_FIELDS} onChange={onChange} />
-    </>
-  );
 }
 
 interface InputsPanelProps {
@@ -224,6 +221,35 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
             />
           </Costs>
         </Group>
+        <Group title="Gas Boiler (Baseline)">
+          <ParamFields
+            values={inputs.fossil.boiler}
+            specs={BOILER_FIELDS}
+            onChange={(boiler) => set("fossil")({ ...inputs.fossil, boiler })}
+          />
+          <ParamFields
+            values={inputs.fossil.prices}
+            specs={GAS_PRICE_FIELDS}
+            onChange={(gas) =>
+              set("fossil")({ ...inputs.fossil, prices: { ...inputs.fossil.prices, ...gas } })
+            }
+          />
+          <ParamFields
+            values={inputs.fossil.carbon}
+            specs={GAS_CARBON_FIELDS}
+            onChange={(gas) =>
+              set("fossil")({ ...inputs.fossil, carbon: { ...inputs.fossil.carbon, ...gas } })
+            }
+          />
+          <Costs>
+            <p className="unit">Not bought by a home with a heat pump.</p>
+            <ParamFields
+              values={costs.avoided}
+              specs={BOILER_COST_FIELDS}
+              onChange={setCost("avoided")}
+            />
+          </Costs>
+        </Group>
         <Group title="Building">
           <ParamFields
             values={inputs.building}
@@ -240,18 +266,78 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
         </Group>
       </Section>
 
-      <Section title="Electric Vehicle">
-        <Group title="Electric Vehicle">
-          <ParamFields values={inputs.ev} specs={EV_FIELDS} onChange={set("ev")} />
-          <Costs>
-            <CarCostFields car={costs.ev} onChange={setCost("ev")} />
-            <ParamFields values={costs.ev} specs={EV_GRANT_FIELDS} onChange={setCost("ev")} />
-            <ParamFields
-              values={costs.charger}
-              specs={CHARGER_COST_FIELDS}
-              onChange={setCost("charger")}
-            />
-          </Costs>
+      <Section title="Vehicles">
+        <Group title="Electric Vehicle Specifications">
+          <ParamFields
+            values={inputs.ev}
+            specs={EV_SPEC_FIELDS}
+            onChange={(ev) => set("ev")({ ...inputs.ev, ...ev })}
+          />
+        </Group>
+        <Group title="Baseline Vehicle Specifications">
+          <ParamFields
+            values={inputs.fossil.car}
+            specs={PETROL_CAR_FIELDS}
+            onChange={(car) => set("fossil")({ ...inputs.fossil, car })}
+          />
+          <ParamFields
+            values={inputs.fossil.prices}
+            specs={PETROL_PRICE_FIELDS}
+            onChange={(petrol) =>
+              set("fossil")({ ...inputs.fossil, prices: { ...inputs.fossil.prices, ...petrol } })
+            }
+          />
+          <ParamFields
+            values={inputs.fossil.carbon}
+            specs={PETROL_CARBON_FIELDS}
+            onChange={(petrol) =>
+              set("fossil")({ ...inputs.fossil, carbon: { ...inputs.fossil.carbon, ...petrol } })
+            }
+          />
+        </Group>
+        <Group title="Vehicle Use">
+          <ParamFields
+            values={inputs.ev}
+            specs={VEHICLE_USE_FIELDS}
+            onChange={(ev) => set("ev")({ ...inputs.ev, ...ev })}
+          />
+        </Group>
+        <Group title="Relative Ownership Costs">
+          {costs.includeEvPremium ? (
+            <>
+              <p className="unit">
+                What the EV adds over the equivalent petrol car, bought when the household next
+                replaces its car.
+              </p>
+              <Choice
+                label="Bought"
+                options={BOUGHT_OPTIONS}
+                value={costs.ev.bought}
+                onChange={(bought) => setCost("ev")({ bought })}
+              />
+              <ParamFields values={costs.ev} specs={EV_PRICE_FIELDS} onChange={setCost("ev")} />
+              {costs.ev.bought === "used" && (
+                <ParamFields values={costs.ev} specs={EV_USED_FIELDS} onChange={setCost("ev")} />
+              )}
+              <ParamFields values={costs.ev} specs={EV_KEPT_FIELDS} onChange={setCost("ev")} />
+              <p className="unit">{premiumNote(costs.ev)}</p>
+              {costs.ev.bought === "new" && (
+                <ParamFields values={costs.ev} specs={EV_GRANT_FIELDS} onChange={setCost("ev")} />
+              )}
+            </>
+          ) : (
+            <p className="unit">{EV_PREMIUM_OFF}</p>
+          )}
+          <ParamFields
+            values={costs.ev}
+            specs={EV_MILEAGE_CHARGE_FIELDS}
+            onChange={setCost("ev")}
+          />
+          <ParamFields
+            values={costs.charger}
+            specs={CHARGER_COST_FIELDS}
+            onChange={setCost("charger")}
+          />
         </Group>
       </Section>
 
@@ -264,7 +350,17 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
           />
         </Group>
         <Group title="Time of Use Tariff">
-          <TimeOfUseBands inputs={inputs} onChange={onChange} />
+          <TimeOfUseBands
+            tariff={inputs.timeOfUseTariff}
+            onChange={(timeOfUseTariff) => onChange({ ...inputs, timeOfUseTariff })}
+          />
+        </Group>
+        <Group title="EV Time of Use Tariff">
+          <p className="unit">For homes with an EV only.</p>
+          <TimeOfUseBands
+            tariff={inputs.evTimeOfUseTariff}
+            onChange={(evTimeOfUseTariff) => onChange({ ...inputs, evTimeOfUseTariff })}
+          />
         </Group>
         <Group title="Dynamic Tariff">
           <ParamFields
@@ -285,6 +381,17 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
             specs={PERIOD_FIELDS}
             onChange={(period) => set("costs")({ ...costs, ...period })}
           />
+          <ParamFields
+            values={costs}
+            specs={EV_PREMIUM_TOGGLE_FIELDS}
+            onChange={(toggle) => set("costs")({ ...costs, ...toggle })}
+          />
+          <p className="unit">
+            The EV's price premium over the equivalent petrol car, less any grant, and the extra
+            value it loses. The cars themselves, their finance, servicing and insurance are left to
+            car cost calculators. Off, an EV setup counts only its charger and the energy it saves,
+            petrol and any mileage charge included.
+          </p>
         </div>
       </Section>
 
@@ -338,75 +445,18 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
           <ParamFields values={inputs.grid} specs={GRID_CONNECTION_FIELDS} onChange={set("grid")} />
         </Group>
       </Section>
-
-      <Section title="Baseline (Fossil Fuels)">
-        <Group title="Gas Boiler">
-          <ParamFields
-            values={inputs.fossil.boiler}
-            specs={BOILER_FIELDS}
-            onChange={(boiler) => set("fossil")({ ...inputs.fossil, boiler })}
-          />
-          <ParamFields
-            values={inputs.fossil.prices}
-            specs={GAS_PRICE_FIELDS}
-            onChange={(gas) =>
-              set("fossil")({ ...inputs.fossil, prices: { ...inputs.fossil.prices, ...gas } })
-            }
-          />
-          <ParamFields
-            values={inputs.fossil.carbon}
-            specs={GAS_CARBON_FIELDS}
-            onChange={(gas) =>
-              set("fossil")({ ...inputs.fossil, carbon: { ...inputs.fossil.carbon, ...gas } })
-            }
-          />
-          <Costs>
-            <p className="unit">Not bought by a home with a heat pump.</p>
-            <ParamFields
-              values={costs.avoided}
-              specs={BOILER_COST_FIELDS}
-              onChange={setCost("avoided")}
-            />
-          </Costs>
-        </Group>
-        <Group title="Internal Combustion Engine Vehicle">
-          <ParamFields
-            values={inputs.fossil.car}
-            specs={PETROL_CAR_FIELDS}
-            onChange={(car) => set("fossil")({ ...inputs.fossil, car })}
-          />
-          <ParamFields
-            values={inputs.fossil.prices}
-            specs={PETROL_PRICE_FIELDS}
-            onChange={(petrol) =>
-              set("fossil")({ ...inputs.fossil, prices: { ...inputs.fossil.prices, ...petrol } })
-            }
-          />
-          <ParamFields
-            values={inputs.fossil.carbon}
-            specs={PETROL_CARBON_FIELDS}
-            onChange={(petrol) =>
-              set("fossil")({ ...inputs.fossil, carbon: { ...inputs.fossil.carbon, ...petrol } })
-            }
-          />
-          <Costs>
-            <p className="unit">A comparable car. Not bought by a home with an EV.</p>
-            <CarCostFields
-              car={costs.avoided.petrolCar}
-              onChange={(petrolCar) =>
-                setCost("avoided")({ petrolCar: { ...costs.avoided.petrolCar, ...petrolCar } })
-              }
-            />
-          </Costs>
-        </Group>
-      </Section>
     </div>
   );
 }
 
 /** One import price per rate band; the band start times stay as they are for now. */
-function TimeOfUseBands({ inputs, onChange }: InputsPanelProps) {
-  const tariff = inputs.timeOfUseTariff;
+function TimeOfUseBands({
+  tariff,
+  onChange,
+}: {
+  readonly tariff: TimeOfUseTariffParams;
+  readonly onChange: (tariff: TimeOfUseTariffParams) => void;
+}) {
   return (
     <>
       {tariff.bands.map((band, bandIndex) => (
@@ -424,13 +474,10 @@ function TimeOfUseBands({ inputs, onChange }: InputsPanelProps) {
           }}
           onChange={({ pencePerKWh }) =>
             onChange({
-              ...inputs,
-              timeOfUseTariff: {
-                ...tariff,
-                bands: tariff.bands.map((other, otherIndex) =>
-                  otherIndex === bandIndex ? { ...other, pencePerKWh } : other,
-                ),
-              },
+              ...tariff,
+              bands: tariff.bands.map((other, otherIndex) =>
+                otherIndex === bandIndex ? { ...other, pencePerKWh } : other,
+              ),
             })
           }
         />
@@ -438,7 +485,7 @@ function TimeOfUseBands({ inputs, onChange }: InputsPanelProps) {
       <ParamFields
         values={tariff}
         specs={TIME_OF_USE_TARIFF_FIELDS}
-        onChange={(timeOfUseTariff) => onChange({ ...inputs, timeOfUseTariff })}
+        onChange={(values) => onChange({ ...tariff, ...values })}
       />
     </>
   );

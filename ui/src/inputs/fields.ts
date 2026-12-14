@@ -17,7 +17,6 @@ import type {
   AvoidedCosts,
   BatteryCosts,
   ChargerCosts,
-  CarCosts,
   ElectricVehicleCosts,
   HeatPumpCosts,
   LifetimeCostParams,
@@ -152,15 +151,28 @@ export const HOT_WATER_FIELDS: FieldSpecs<HotWaterParams> = {
   immersionKW: numeric("Immersion heater power", "kW", 0, 6),
 };
 
-export const EV_FIELDS: FieldSpecs<ElectricVehicleParams> = {
+/* The EV's own make-up, and how the household drives it, so each can have a group of its own. */
+export const EV_SPEC_FIELDS: FieldSpecs<
+  Pick<ElectricVehicleParams, "batteryKWh" | "chargerKW" | "chargingEfficiency" | "kWhPerKm">
+> = {
   batteryKWh: numeric("Usable battery", "kWh", 10, 200),
   chargerKW: numeric("Charger power", "kW", 1.4, 22),
   chargingEfficiency: percent("Charging efficiency", 0.5),
   kWhPerKm: numeric("Energy per km", "kWh/km", 0.05, 0.5),
+};
+
+export const VEHICLE_USE_FIELDS: FieldSpecs<
+  Pick<ElectricVehicleParams, "weekdayKm" | "departureSlot" | "returnSlot" | "targetFraction">
+> = {
   weekdayKm: numeric("Distance each weekday", "km", 0, 500),
   departureSlot: slot("Leaves on weekdays"),
   returnSlot: slot("Returns on weekdays"),
-  targetFraction: percent("Charge to by departure", 0.2),
+  targetFraction: percent("EV charged to by departure", 0.2),
+};
+
+export const EV_FIELDS: FieldSpecs<ElectricVehicleParams> = {
+  ...EV_SPEC_FIELDS,
+  ...VEHICLE_USE_FIELDS,
 };
 
 export const SITE_FIELDS: FieldSpecs<SiteInputs> = {
@@ -290,17 +302,25 @@ export const CHARGER_COST_FIELDS: FieldSpecs<ChargerCosts> = {
   lifetimeYears: years("Charger lifetime"),
 };
 
-/* A car, electric or petrol, bought outright or on finance. */
-export const CAR_CASH_FIELDS: FieldSpecs<Pick<CarCosts, "pricePounds">> = {
-  pricePounds: pounds("Price, VAT included", 500_000),
+/* What choosing an EV adds over the equivalent petrol car: both list prices new, and how fast each loses value. */
+export const EV_PRICE_FIELDS: FieldSpecs<
+  Pick<
+    ElectricVehicleCosts,
+    "pricePounds" | "petrolPricePounds" | "depreciationRate" | "petrolDepreciationRate"
+  >
+> = {
+  pricePounds: pounds("EV list price new, VAT included", 200_000),
+  petrolPricePounds: pounds("Equivalent petrol car list price new, VAT included", 200_000),
+  depreciationRate: percent("EV value lost each year"),
+  petrolDepreciationRate: percent("Petrol car value lost each year"),
 };
 
-export const CAR_FINANCE_FIELDS: FieldSpecs<
-  Pick<CarCosts, "depositPounds" | "monthlyPaymentPounds" | "termMonths">
-> = {
-  depositPounds: pounds("Deposit", 500_000),
-  monthlyPaymentPounds: pounds("Monthly payment", 20_000),
-  termMonths: numeric("Term", "months", 1, 120),
+export const EV_USED_FIELDS: FieldSpecs<Pick<ElectricVehicleCosts, "ageWhenBoughtYears">> = {
+  ageWhenBoughtYears: years("Age when bought", 0),
+};
+
+export const EV_KEPT_FIELDS: FieldSpecs<Pick<ElectricVehicleCosts, "lifetimeYears">> = {
+  lifetimeYears: years("Years kept before replacing"),
 };
 
 export const EV_GRANT_FIELDS: FieldSpecs<
@@ -310,8 +330,11 @@ export const EV_GRANT_FIELDS: FieldSpecs<
   grantPounds: pounds("Grant (Electric Car Grant)", 50_000),
 };
 
-export const CAR_LIFETIME_FIELDS: FieldSpecs<Pick<CarCosts, "lifetimeYears">> = {
-  lifetimeYears: years("Years kept before buying the next"),
+export const EV_MILEAGE_CHARGE_FIELDS: FieldSpecs<
+  Pick<ElectricVehicleCosts, "mileageChargePencePerMile" | "mileageChargeFromYears">
+> = {
+  mileageChargePencePerMile: numeric("Mileage charge (eVED)", "p/mile", 0, 100),
+  mileageChargeFromYears: numeric("Mileage charge starts after", "years", 0, 50),
 };
 
 export const BOILER_COST_FIELDS: FieldSpecs<
@@ -324,6 +347,10 @@ export const BOILER_COST_FIELDS: FieldSpecs<
 
 export const GAS_SUPPLY_FIELDS: FieldSpecs<{ readonly disconnectGas: boolean }> = {
   disconnectGas: toggle("Disconnect the gas supply"),
+};
+
+export const EV_PREMIUM_TOGGLE_FIELDS: FieldSpecs<Pick<LifetimeCostParams, "includeEvPremium">> = {
+  includeEvPremium: toggle("Include the extra cost of an EV"),
 };
 
 export const PERIOD_FIELDS: FieldSpecs<

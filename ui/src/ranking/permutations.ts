@@ -17,7 +17,12 @@ import type { BatteryCoupling, BatteryParams, DeviceSelection } from "@rtn/domai
 import type { Scenario, StrategyName } from "@rtn/worker";
 import { type Inputs, toScenario } from "#src/inputs/inputs.ts";
 
-export const RANKED_TARIFFS: readonly TariffKind[] = ["flat", "time-of-use", "dynamic"];
+export const RANKED_TARIFFS: readonly TariffKind[] = [
+  "flat",
+  "time-of-use",
+  "ev-time-of-use",
+  "dynamic",
+];
 export const RANKED_STRATEGIES: readonly StrategyName[] = ["self-consumption", "time-of-use"];
 /** Today's home, with no devices, runs on the flat tariff only: it is the fixed baseline. */
 export const BASELINE_TARIFFS: readonly TariffKind[] = ["flat"];
@@ -139,10 +144,12 @@ export function strategiesFor(
 
 /**
  * Setups not worth running at all: a battery without solar on the flat
- * tariff. It has no solar to store and no cheap hours to fill up in, so it
- * never charges, and the run would only repeat the same set without it.
+ * tariff, which has no solar to store and no cheap hours to fill up in, so
+ * never charges and would only repeat the same set without it; and any set
+ * without an EV on the EV tariff, which is only offered to homes with one.
  */
 export function isPointless(devices: DeviceSelection, tariff: TariffKind): boolean {
+  if (tariff === "ev-time-of-use") return !devices.ev;
   return devices.battery && !devices.solar && tariff === "flat";
 }
 
