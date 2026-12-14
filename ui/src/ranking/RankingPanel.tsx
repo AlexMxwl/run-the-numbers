@@ -129,7 +129,6 @@ function SplitFigure({
 }
 
 /** Units go with the figures rather than the headings. */
-const formatCarbon = (kg: number) => `${formatWhole(kg)} kgCO2e`;
 const formatEnergy = (kWh: number) => `${formatWhole(kWh)} kWh`;
 
 /** Rows shown before the list is opened up: the best ten, and the baseline wherever it ranks. */
@@ -251,13 +250,13 @@ function emissionsColumns(periodYears: number): Column[] {
       key: "totalCarbonKg",
       label: "Carbon per year",
       number: true,
-      cell: (row) => formatCarbon(row.totalCarbonKg),
+      cell: (row) => tonnesText(row.totalCarbonKg),
       render: (row) => (
         <SplitFigure
           parts={row.carbonParts}
           total={row.totalCarbonKg}
-          format={formatWhole}
-          unit="kgCO2e"
+          format={formatTonnes}
+          unit="tCO2e"
         />
       ),
     },
@@ -265,13 +264,13 @@ function emissionsColumns(periodYears: number): Column[] {
       key: "carbonSavedKg",
       label: "Carbon saved per year",
       number: true,
-      cell: (row) => formatCarbon(row.carbonSavedKg),
+      cell: (row) => tonnesText(row.carbonSavedKg),
       render: (row) => (
         <SplitFigure
           parts={row.carbonSavedParts}
           total={row.carbonSavedKg}
-          format={formatWhole}
-          unit="kgCO2e"
+          format={formatTonnes}
+          unit="tCO2e"
         />
       ),
       tone: (row) => row.carbonSavedKg,
