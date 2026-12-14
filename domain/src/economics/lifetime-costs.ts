@@ -2,8 +2,8 @@
  * What a setup costs to buy and keep running over a period of years, and
  * how long its savings take to pay that back. The simulation runs one year;
  * this module repeats that year's saving over the period, against the cost
- * of buying the devices, replacing any that wear out, and the boiler and
- * petrol car the home no longer needs to buy.
+ * of buying the devices, replacing any that wear out, and the boiler the
+ * home no longer needs to buy.
  *
  * Money is in pounds here, as prices are quoted, apart from the yearly
  * saving that comes in from the accounts in pence.
@@ -16,12 +16,14 @@
  * Simplifications, on purpose for a first version:
  * - Every year saves the same as the simulated year, raised by the energy
  *   price rise. Panels and batteries do not degrade.
- * - Finance payments are taken as fixed in today's money, though a fixed
- *   payment shrinks a little in real terms as prices rise.
  * - A device that wears out within the period is bought again at today's
  *   price (without the grant). Whatever life is left in any device at the
- *   end of the period is credited back, in proportion to its price; a car is
- *   instead sold when replaced, and valued at the end, at its depreciated price.
+ *   end of the period is credited back, in proportion to its price.
+ * - An EV is counted by what it adds over the equivalent petrol car the
+ *   household would otherwise buy when it next replaces its car: its price
+ *   premium, and the extra value it loses by the time it is sold. The cars
+ *   themselves, their finance and their other running costs are outside the
+ *   comparison; specialised car cost calculators cover those.
  */
 import type { DeviceSelection } from "#src/simulation/household.ts";
 
@@ -70,54 +72,38 @@ export interface ChargerCosts {
   readonly lifetimeYears: number;
 }
 
-export type CarPurchase = "cash" | "finance";
-
-/** A car bought outright or on finance, and replaced the same way when it is due. */
-export interface CarCosts {
-  readonly purchase: CarPurchase;
-  /** The price paid in cash, VAT included. */
-  readonly pricePounds: number;
-  /** On finance: paid at the start. */
-  readonly depositPounds: number;
-  /** On finance: paid each month for the term. */
-  readonly monthlyPaymentPounds: number;
-  readonly termMonths: number;
-  /** Years the household keeps the car before buying another the same way. */
-  readonly lifetimeYears: number;
-  /**
-   * The share of its value the car loses each year, on what is left
-   * (declining balance): 0.15 for 15%. Sets what it sells for when it is
-   * replaced, and what it is worth at the end of the period.
-   */
-  readonly depreciationRate: number;
-  /** Servicing, maintenance and repairs, each year. */
-  readonly servicingPoundsPerYear: number;
-  readonly insurancePoundsPerYear: number;
-  /** Vehicle excise duty each year after the first. */
-  readonly taxPoundsPerYear: number;
-  /** Vehicle excise duty for a new car's first year, in place of the yearly rate. */
-  readonly firstYearTaxPounds: number;
-}
-
 /**
- * An EV, with the government grant. The Electric Car Grant is a discount the
- * dealer takes off the price at the point of sale; on finance it lowers the
- * amount owed. Either way it is credited on day one, for the first EV only.
+ * What choosing an EV adds over the equivalent petrol car, bought when the
+ * household next replaces its car and again each time it does. The Electric
+ * Car Grant is a discount the dealer takes off the price, so it comes off the
+ * first EV's premium on day one.
  */
-export interface ElectricVehicleCosts extends CarCosts {
+export interface ElectricVehicleCosts {
+  /** How much more the EV costs than the equivalent petrol car, VAT included, before any grant. */
+  readonly premiumPounds: number;
+  /**
+   * How much more value the EV has lost than the petrol car by the time it is
+   * sold: EVs depreciate faster. Paid when it is replaced, or in proportion at
+   * the end of the period.
+   */
+  readonly extraValueLostPounds: number;
+  /** Years the household keeps a car before replacing it. */
+  readonly lifetimeYears: number;
   /** Take a government grant off the first EV. */
   readonly grantApplied: boolean;
   readonly grantPounds: number;
-  /** Electric Vehicle Excise Duty, per mile driven, in today's money. */
+  /**
+   * Electric Vehicle Excise Duty, per mile driven, in today's money: the EV's
+   * counterpart to the fuel duty already in the petrol price. 0 to leave out.
+   */
   readonly mileageChargePencePerMile: number;
   /** Years from day one until the mileage charge starts. */
   readonly mileageChargeFromYears: number;
 }
 
 /**
- * What today's home would otherwise spend: its gas boiler wears out and its
- * petrol car is replaced. A setup with a heat pump no longer buys boilers,
- * and one with an EV no longer buys petrol cars, so those are credited.
+ * What today's home would otherwise spend: its gas boiler wears out. A setup
+ * with a heat pump no longer buys boilers, so those are credited.
  */
 export interface AvoidedCosts {
   /** A new gas boiler, fitted, VAT included. */
@@ -128,14 +114,6 @@ export interface AvoidedCosts {
    * been bought when it wore out, so that is when it is credited.
    */
   readonly boilerAgeYears: number;
-  /** A comparable petrol car, VAT included, bought outright or on finance. */
-  readonly petrolCar: CarCosts;
-  /**
-   * How long the household has had today's petrol car, in years. The next
-   * one would have been bought once it had been kept its full term, so that
-   * is when it is credited.
-   */
-  readonly petrolCarAgeYears: number;
 }
 
 export interface LifetimeCostParams {
@@ -146,11 +124,11 @@ export interface LifetimeCostParams {
   readonly ev: ElectricVehicleCosts;
   readonly avoided: AvoidedCosts;
   /**
-   * Count the cars themselves: the EV bought and the petrol cars it replaces,
-   * with their grant, resale and running costs other than fuel. Off, an EV
-   * setup counts only its charger and the energy it saves, petrol included.
+   * Count the EV's premium over the equivalent petrol car, its grant and its
+   * extra value lost. Off, an EV setup counts only its charger and the energy
+   * it saves, petrol and any mileage charge included.
    */
-  readonly includeVehicleCosts: boolean;
+  readonly includeEvPremium: boolean;
   /** The years the setups are compared over. */
   readonly periodYears: number;
   /** Energy prices, and so the yearly saving, rise by this share each year above inflation: 0.02 for 2%. */
@@ -174,36 +152,27 @@ export interface LifetimeCostParams {
  *   gets no grant. No published figure was found: £5,000 is an estimate for
  *   an 8 kW outdoor unit and a day or two of fitting.
  * - Charger: £700 to £1,200 fitted for 7 kW, most £800 to £1,000 (Selectra, 2026).
- * - EV and petrol car: a mid-size petrol car at £35,000, and the EV 10%
- *   dearer at list price, £38,500. After the Electric Car Grant and dealer
- *   discounts, which averaged 11.7% on EVs in April 2026, the average new EV
- *   costs about the same as the average new petrol car: £455 cheaper in April
- *   2026, £40 dearer in July (Autotrader). List prices are used: lower the
- *   EV's to enter a dealer discount. Both are bought on finance by default,
- *   as most new cars are: 10% deposit, the rest over four years at about 8% APR.
- * - Depreciation: a petrol car keeps about 60% of its value after three
- *   years, 15% a year on what is left; EVs lose value faster, about half in
- *   three years, so 20% a year (Cox Automotive and What Car? forecasts, 2026).
- *   Over the 12 years a car is kept, that leaves a petrol car worth about 14%
- *   of its price and an EV about 7%. Resale is on the list price, before any
- *   grant or dealer discount.
- * - Running costs: servicing, maintenance and repairs averaged £4,022 over
- *   five years for EVs and £5,709 for petrol and hybrid cars, across 600 UK
- *   models (Car Expert and Clear Vehicle Data). Insurance: the average motor
- *   premium was £566 in the second quarter of 2026 (ABI); EVs cost 10 to 15%
- *   more to insure (Zego), so £640. Vehicle excise duty, 2026-27: £200 a year
- *   for both, after a first year of £10 for an EV and £560 for a petrol car of
- *   131 to 150 g/km. Electric Vehicle Excise Duty adds 3p a mile for EVs from
- *   April 2028, raised with CPI, so flat in today's money; day one is taken as
- *   January 2027, so it starts 15 months in.
+ * - EV premium: a mid-size petrol car at £35,000, and the EV 10% dearer at
+ *   list price, £38,500, so £3,500 more. After the Electric Car Grant and
+ *   dealer discounts, which averaged 11.7% on EVs in April 2026, the average
+ *   new EV costs about the same as the average new petrol car: £455 cheaper in
+ *   April 2026, £40 dearer in July (Autotrader). List prices are used: lower
+ *   the premium to enter a dealer discount.
+ * - Extra value lost: a petrol car keeps about 60% of its value after three
+ *   years, about 15% a year on what is left; EVs lose value faster, about half
+ *   in three years, so about 20% a year (Cox Automotive and What Car?
+ *   forecasts, 2026). Over the 12 years a car is kept, that leaves the petrol
+ *   car worth about £4,900 and the EV about £2,700: £2,200 more lost.
+ * - Mileage charge: Electric Vehicle Excise Duty, 3p a mile for EVs from
+ *   April 2028, raised with CPI, so flat in today's money (HM Treasury
+ *   consultation response, July 2026); day one is taken as January 2027, so
+ *   it starts 15 months in.
  * - Electric Car Grant: up to £3,750 for the most sustainably made EVs (band
  *   1) or £1,500 (band 2), for cars from £37,000 or less, funded to 2030. Most
  *   eligible models are in band 2, so the default is £1,500, applied.
  * - Boiler: a gas combi boiler fitted, about £3,000, lasting about 15 years.
  *   Today's boiler is taken as 8 years old, about halfway through its life,
  *   so the first one avoided would have been bought in 7 years' time.
- * - Petrol car: today's is taken as 6 years into the 12 it is kept, halfway
- *   as for the boiler, so the next one would have been bought in 6 years' time.
  * - Discount rate: 3%, HM Treasury's Green Book rate for the first 30 years
  *   of a proposal, in real terms (cut from 3.5% by the 2026 discount rate review).
  * - Energy price rise: 2% a year above inflation. Household electricity rose
@@ -233,17 +202,9 @@ export const DEFAULT_LIFETIME_COSTS: LifetimeCostParams = {
   },
   charger: { pricePounds: 1_000, lifetimeYears: 10 },
   ev: {
-    purchase: "finance",
-    pricePounds: 38_500,
-    depositPounds: 3_850,
-    monthlyPaymentPounds: 847,
-    termMonths: 48,
+    premiumPounds: 3_500,
+    extraValueLostPounds: 2_200,
     lifetimeYears: 12,
-    depreciationRate: 0.2,
-    servicingPoundsPerYear: 800,
-    insurancePoundsPerYear: 640,
-    taxPoundsPerYear: 200,
-    firstYearTaxPounds: 10,
     grantApplied: true,
     grantPounds: 1_500,
     mileageChargePencePerMile: 3,
@@ -253,23 +214,8 @@ export const DEFAULT_LIFETIME_COSTS: LifetimeCostParams = {
     boilerPounds: 3_000,
     boilerLifetimeYears: 15,
     boilerAgeYears: 8,
-    petrolCar: {
-      purchase: "finance",
-      pricePounds: 35_000,
-      depositPounds: 3_500,
-      monthlyPaymentPounds: 770,
-      termMonths: 48,
-      lifetimeYears: 12,
-      depreciationRate: 0.15,
-      servicingPoundsPerYear: 1_140,
-      insurancePoundsPerYear: 566,
-      taxPoundsPerYear: 200,
-      firstYearTaxPounds: 560,
-    },
-    petrolCarAgeYears: 6,
   },
-  // Off by default: what a car costs to buy and keep depends on choices beyond energy.
-  includeVehicleCosts: false,
+  includeEvPremium: true,
   periodYears: 20,
   energyPriceRise: 0.02,
   discountRate: 0.03,
@@ -285,13 +231,9 @@ export type CostLine =
   | "charger"
   | "ev"
   | "evGrant"
+  | "evValueLost"
+  | "mileageCharge"
   | "boiler"
-  | "petrolCar"
-  | "evResale"
-  | "evRunning"
-  | "petrolCarRunning"
-  | "petrolCarSold"
-  | "petrolCarResale"
   | "leftOver"
   | "energy";
 
@@ -299,9 +241,9 @@ export type CostLine =
 export type CostBreakdown = Readonly<Record<CostLine, number>>;
 
 export interface LifetimeCosts {
-  /** Paid on day one for the devices: prices with VAT, less the grants; an EV on finance counts its deposit. */
+  /** Paid on day one for the devices: prices with VAT, less the grants; an EV counts its premium. */
   readonly upfrontPounds: number;
-  /** The same, less the boiler and petrol car the home no longer buys on day one. */
+  /** The same, less any boiler the home no longer buys on day one. */
   readonly netUpfrontPounds: number;
   /**
    * Years until the discounted savings and credits have paid back everything spent,
@@ -336,18 +278,8 @@ interface Purchase {
   readonly lifetimeMonths: number;
   /** Whether this is the first of its kind, for the upfront cost and the grants. */
   readonly first: boolean;
-  /**
-   * A car is sold when it is replaced, and valued at the end of the period, at
-   * its depreciated price instead of by the life left in it. Negative for a
-   * car the home no longer buys, as that sale no longer happens.
-   */
-  readonly resale?: {
-    readonly line: CostLine;
-    /** Where the car's running costs go: a new car's first-year tax lands here. */
-    readonly runningLine: CostLine;
-    readonly car: CarCosts;
-    readonly sign: number;
-  };
+  /** For an EV: the extra value it loses, paid when it is replaced or in proportion at the end. */
+  readonly valueLostPounds?: number;
 }
 
 const withVat = (pounds: number, vatRate: VatRate) => pounds * (1 + vatRate);
@@ -363,7 +295,7 @@ function repeated(
   payments: Purchase["payments"],
   firstPayments: Purchase["payments"] = payments,
   startMonth = 0,
-  resale?: Purchase["resale"],
+  valueLostPounds?: number,
 ): Purchase[] {
   const lifetimeMonths = Math.max(1, Math.round(lifetimeYears * MONTHS_PER_YEAR));
   const purchases: Purchase[] = [];
@@ -375,7 +307,7 @@ function repeated(
       payments: first ? firstPayments : payments,
       lifetimeMonths,
       first,
-      ...(resale && { resale }),
+      ...(valueLostPounds !== undefined && { valueLostPounds }),
     });
   }
   return purchases;
@@ -391,23 +323,6 @@ function inverterReplacements(solar: SolarCosts, periodMonths: number): Purchase
     // Day one's inverter is in the solar price, and new panels come with a new inverter.
     (purchase) => purchase.month > 0 && purchase.month % panelsMonths !== 0,
   );
-}
-
-/** What a car costs, when: all at once, or a deposit then monthly payments. Negated for one not bought. */
-function carPayments(car: CarCosts, sign = 1): Purchase["payments"] {
-  if (car.purchase === "cash") return [{ afterMonths: 0, pounds: sign * car.pricePounds }];
-  return [
-    { afterMonths: 0, pounds: sign * car.depositPounds },
-    ...Array.from({ length: Math.round(car.termMonths) }, (_, index) => ({
-      afterMonths: index + 1,
-      pounds: sign * car.monthlyPaymentPounds,
-    })),
-  ];
-}
-
-/** What a car is worth, in today's money, after this many months. */
-function carValue(car: CarCosts, months: number): number {
-  return car.pricePounds * (1 - car.depreciationRate) ** (months / MONTHS_PER_YEAR);
 }
 
 /** Months until a device this old wears out, or is replaced: none if it is already due. */
@@ -470,28 +385,16 @@ function purchasesFor(
       ...repeated("charger", charger.lifetimeYears, periodMonths, once(charger.pricePounds)),
     );
   }
-  if (devices.ev && params.includeVehicleCosts) {
+  if (devices.ev && params.includeEvPremium) {
     purchases.push(
-      ...repeated("ev", ev.lifetimeYears, periodMonths, carPayments(ev), carPayments(ev), 0, {
-        line: "evResale",
-        runningLine: "evRunning",
-        car: ev,
-        sign: 1,
-      }),
-      // Credited when today's petrol car would have been replaced, then each time its successor would.
       ...repeated(
-        "petrolCar",
-        avoided.petrolCar.lifetimeYears,
+        "ev",
+        ev.lifetimeYears,
         periodMonths,
-        carPayments(avoided.petrolCar, -1),
-        carPayments(avoided.petrolCar, -1),
-        monthsLeft(avoided.petrolCar.lifetimeYears, avoided.petrolCarAgeYears),
-        {
-          line: "petrolCarResale",
-          runningLine: "petrolCarRunning",
-          car: avoided.petrolCar,
-          sign: -1,
-        },
+        once(ev.premiumPounds),
+        once(ev.premiumPounds),
+        0,
+        ev.extraValueLostPounds,
       ),
     );
   }
@@ -508,24 +411,15 @@ function emptyBreakdown(): Record<CostLine, number> {
     charger: 0,
     ev: 0,
     evGrant: 0,
+    evValueLost: 0,
+    mileageCharge: 0,
     boiler: 0,
-    petrolCar: 0,
-    evResale: 0,
-    evRunning: 0,
-    petrolCarRunning: 0,
-    petrolCarSold: 0,
-    petrolCarResale: 0,
     leftOver: 0,
     energy: 0,
   };
 }
 
 const KM_PER_MILE = 1.609344;
-
-/** What a car costs to keep each year, apart from fuel or charging. */
-function runningPoundsPerYear(car: CarCosts): number {
-  return car.servicingPoundsPerYear + car.insurancePoundsPerYear + car.taxPoundsPerYear;
-}
 
 /**
  * A setup's costs and savings over the period, given the devices it has, the
@@ -560,8 +454,8 @@ export function lifetimeCosts(
     yearly[Math.ceil(month / MONTHS_PER_YEAR)]![line] += pounds * discount(month);
   };
   record(0, "grant", grant);
-  const cars = devices.ev && params.includeVehicleCosts;
-  const evGrant = cars && params.ev.grantApplied ? -params.ev.grantPounds : 0;
+  const evGrant =
+    devices.ev && params.includeEvPremium && params.ev.grantApplied ? -params.ev.grantPounds : 0;
   record(0, "evGrant", evGrant);
 
   for (const purchase of purchases) {
@@ -572,14 +466,15 @@ export function lifetimeCosts(
       const month = Math.min(periodMonths, purchase.month + afterMonths);
       record(month, purchase.line, pounds);
     }
-    if (purchase.resale) {
-      // Sold when it is replaced, or valued at the end of the period if that comes first.
-      const { line, runningLine, car, sign } = purchase.resale;
-      // A new car's first year of tax is at its own rate.
-      record(purchase.month, runningLine, sign * (car.firstYearTaxPounds - car.taxPoundsPerYear));
-      const soldMonth = Math.min(periodMonths, purchase.month + purchase.lifetimeMonths);
-      record(soldMonth, line, -sign * carValue(car, soldMonth - purchase.month));
-      continue;
+    if (purchase.valueLostPounds !== undefined) {
+      // The extra value an EV loses, paid when it is replaced, or the share lost so far at the
+      // end of the period.
+      const heldMonths = Math.min(periodMonths - purchase.month, purchase.lifetimeMonths);
+      record(
+        purchase.month + heldMonths,
+        "evValueLost",
+        (purchase.valueLostPounds * heldMonths) / purchase.lifetimeMonths,
+      );
     }
     // Life left at the end of the period is worth its share of what was paid.
     const leftMonths = purchase.month + purchase.lifetimeMonths - periodMonths;
@@ -588,30 +483,14 @@ export function lifetimeCosts(
     }
   }
 
-  if (cars) {
-    // Today's petrol car is sold on day one for what it is worth at its age. The home would
-    // otherwise have sold it when it was replaced, or kept it to the end of the period.
-    const { petrolCar, petrolCarAgeYears } = params.avoided;
-    const ageMonths = Math.max(0, Math.round(petrolCarAgeYears * MONTHS_PER_YEAR));
-    const keptMonths = Math.min(
-      periodMonths,
-      monthsLeft(petrolCar.lifetimeYears, petrolCarAgeYears),
-    );
-    record(0, "petrolCarSold", -carValue(petrolCar, ageMonths));
-    record(keptMonths, "petrolCarResale", carValue(petrolCar, ageMonths + keptMonths));
-  }
-
-  if (cars) {
-    // Running costs month by month: the EV's, with its mileage charge once that starts, and
-    // the petrol car's, which the home no longer pays.
-    const { ev, avoided } = params;
-    const mileageFromMonth = Math.round(ev.mileageChargeFromYears * MONTHS_PER_YEAR);
-    const mileagePounds =
+  if (devices.ev) {
+    // The mileage charge, month by month once it starts.
+    const { ev } = params;
+    const fromMonth = Math.round(ev.mileageChargeFromYears * MONTHS_PER_YEAR);
+    const pounds =
       ((drivingKmPerYear / KM_PER_MILE) * (ev.mileageChargePencePerMile / 100)) / MONTHS_PER_YEAR;
-    for (let month = 1; month <= periodMonths; month++) {
-      const charge = month > mileageFromMonth ? mileagePounds : 0;
-      record(month, "evRunning", runningPoundsPerYear(ev) / MONTHS_PER_YEAR + charge);
-      record(month, "petrolCarRunning", -runningPoundsPerYear(avoided.petrolCar) / MONTHS_PER_YEAR);
+    for (let month = Math.max(1, fromMonth + 1); month <= periodMonths; month++) {
+      record(month, "mileageCharge", pounds);
     }
   }
 
@@ -627,9 +506,7 @@ export function lifetimeCosts(
   const allPosition = all.map((flow) => (running -= flow));
   const upfrontPounds =
     purchases
-      .filter(
-        (purchase) => purchase.first && purchase.line !== "boiler" && purchase.line !== "petrolCar",
-      )
+      .filter((purchase) => purchase.first && purchase.line !== "boiler")
       .reduce(
         (sum, purchase) =>
           sum +
@@ -654,8 +531,8 @@ export function lifetimeCosts(
 
 /**
  * When the running total last climbs back to zero, in years, to the month.
- * Last rather than first, so an EV on finance, ahead on day one because no
- * petrol car was bought, is not paid back until the payments are behind it.
+ * Last rather than first, so a setup that falls behind again, when a device
+ * is replaced, is not paid back until it is ahead for good.
  */
 export function paybackYears(position: readonly number[]): number | null {
   const end = position.length - 1;

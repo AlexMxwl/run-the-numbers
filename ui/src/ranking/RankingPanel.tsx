@@ -395,7 +395,7 @@ function viewFor(
   priority: Priority,
   periodYears: number,
   transportShown: boolean,
-  vehicleCosts: boolean,
+  evPremium: boolean,
 ): View {
   switch (priority) {
     case "costs":
@@ -405,9 +405,7 @@ function viewFor(
         sort: { key: "netSavingPounds", direction: "descending" },
         note: !transportShown
           ? `Upfront cost is paid on day one: prices with VAT, less any grant. The net saving over ${periodYears} years adds the energy savings and any boiler the setup no longer needs, takes off replacements, and credits the life left in each device at the end. Payback is when that running total is ahead for good. Both are discounted to today's money.`
-          : !vehicleCosts
-            ? `Upfront cost is paid on day one: prices with VAT, less any grant. The net saving over ${periodYears} years adds the energy savings, petrol included, and any boiler the setup no longer needs, takes off replacements, and credits the life left in each device at the end. The cars themselves are left out: only the EV charger is counted. Payback is when that running total is ahead for good. Both are discounted to today's money.`
-            : `Upfront cost is paid on day one: prices with VAT, less any grant, or an EV's deposit on finance. The net saving over ${periodYears} years adds the energy savings and the boiler and petrol car the setup no longer needs, takes off replacements, and credits the life left in each device at the end. Cars are sold when replaced, today's petrol car on day one, and valued at the end, at their depreciated price. The EV's servicing, insurance, tax and mileage charge count against the petrol car's. Payback is when that running total is ahead for good. Both are discounted to today's money.`,
+          : `Upfront cost is paid on day one: prices with VAT, less any grant${evPremium ? ", with an EV counted by its premium over the equivalent petrol car" : ""}. The net saving over ${periodYears} years adds the energy savings, petrol included, and any boiler the setup no longer needs, takes off replacements and any EV mileage charge, and credits the life left in each device at the end. ${evPremium ? "Each EV's premium is paid again when the car is replaced, with the extra value it loses by then." : "The EV itself is left out: only its charger is counted."} Payback is when that running total is ahead for good. Both are discounted to today's money.`,
       };
     case "emissions":
       return {
@@ -420,7 +418,7 @@ function viewFor(
         ],
         sort: { key: "lifetimeCarbonKg", direction: "ascending" },
         note: transportShown
-          ? `Carbon per year is from electricity, gas and petrol, for the home and for driving. Upfront carbon is the carbon of making the setup's new devices, on day one. Lifetime carbon over ${periodYears} years adds the carbon per year to the carbon of making every device bought: the new devices, their replacements, and the boilers and petrol cars a setup still buys as today's wear out, less the life left in each at the end. The baseline counts its own replacement boilers and petrol cars the same way, and the lifetime reduction is against it. Carbon payback is when the carbon saved in use has made up for the extra carbon of making the devices, for good.`
+          ? `Carbon per year is from electricity, gas and petrol, for the home and for driving. Upfront carbon is the carbon of making the setup's new devices, on day one; an EV counts only its extra over the equivalent petrol car, mostly its battery, as for its costs. Lifetime carbon over ${periodYears} years adds the carbon per year to the carbon of making every device bought: the new devices, their replacements, and the boilers a setup still buys as today's wears out, less the life left in each at the end. The baseline counts its own replacement boilers the same way, and the lifetime reduction is against it. Carbon payback is when the carbon saved in use has made up for the extra carbon of making the devices, for good.`
           : `Carbon per year is from electricity and gas; driving is left out, as no EV is being considered. Upfront carbon is the carbon of making the setup's new devices, on day one. Lifetime carbon over ${periodYears} years adds the carbon per year to the carbon of making every device bought: the new devices, their replacements, and the boilers a setup still buys as today's wears out, less the life left in each at the end. The baseline counts its own replacement boilers the same way, and the lifetime reduction is against it. Carbon payback is when the carbon saved in use has made up for the extra carbon of making the devices, for good.`,
       };
     case "self-sufficiency":
@@ -494,12 +492,11 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
     inputs.embodied,
     inputs.costs,
     deviceSizes(inputs),
-    transportShown,
     gridCarbonFactors(inputs.gridPathway, inputs.startYear, inputs.costs.periodYears),
   );
   const periodYears = Math.max(1, Math.round(inputs.costs.periodYears));
   const [priority, setPriority] = useState<Priority>("costs");
-  const view = viewFor(priority, periodYears, transportShown, inputs.costs.includeVehicleCosts);
+  const view = viewFor(priority, periodYears, transportShown, inputs.costs.includeEvPremium);
   const columns = [SETUP_COLUMN, ...view.columns];
   const columnFor = (key: SortKey) => columnIn(view.columns, key);
   const moreFigures = view.columns
@@ -603,7 +600,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
 
   function pick(next: Priority) {
     setPriority(next);
-    const nextView = viewFor(next, periodYears, transportShown, inputs.costs.includeVehicleCosts);
+    const nextView = viewFor(next, periodYears, transportShown, inputs.costs.includeEvPremium);
     // Keep the sort if the new tab has that column; otherwise sort by what matters there.
     if (!nextView.columns.some((column) => column.key === sort.key)) setSort(nextView.sort);
   }

@@ -7,10 +7,14 @@
  * it wears out, with the share of life left at the end of the period
  * credited back.
  *
- * The baseline is counted the same way. Today's boiler wears out and today's
- * petrol car is replaced within the period, and making their successors
- * emits carbon too. A setup with a heat pump no longer buys boilers, and one
- * with an EV no longer buys petrol cars; a setup without them still does.
+ * The baseline is counted the same way. Today's boiler wears out within the
+ * period, and making its successors emits carbon too. A setup with a heat
+ * pump no longer buys boilers; one without still does.
+ *
+ * Cars are counted as the costs are, by the EV's premium over the equivalent
+ * petrol car: only the extra carbon of making an EV, mostly its battery. The
+ * cars themselves are otherwise outside the comparison, so neither the
+ * baseline nor any setup carries a whole car.
  *
  * Simplifications, on purpose for a first version:
  * - Gas and petrol emit the same every year as in the simulated year. Only
@@ -19,10 +23,11 @@
  * - Devices made later in the period are counted at today's embodied carbon,
  *   though a cleaner grid would make some of them cleaner to make.
  * - Carbon is not discounted: a tonne in year 20 counts the same as one today.
- * - A car's embodied carbon is shared between its owners by the share of
- *   its working life each uses (see carShare): there is no single consensus
- *   in life-cycle assessment on second-hand goods, and this treats new and
- *   used cars alike.
+ * - An EV's extra carbon is shared between its owners by the share of its
+ *   working life each uses (see carShare): there is no single consensus in
+ *   life-cycle assessment on second-hand goods, and this treats new and used
+ *   cars alike. The petrol car it is compared with would be bought at the same
+ *   age, so the age cancels out and is not asked for.
  * - Refrigerant leaking from a heat pump in use, and recycling at the end of
  *   a device's life, are left out.
  */
@@ -52,14 +57,10 @@ export interface EmbodiedCarbonParams {
   readonly evBatteryKgPerKWh: number;
   /** A gas combi boiler. */
   readonly boilerKg: number;
-  /** A comparable petrol car. */
+  /** The equivalent petrol car, which the EV's extra carbon is measured from. */
   readonly petrolCarKg: number;
   /** Years a car is driven, by all its owners, before it is scrapped. */
   readonly carWorkingLifeYears: number;
-  /** How old each EV is when the household buys it: 0 for new. */
-  readonly evAgeWhenBoughtYears: number;
-  /** How old each petrol car is when the household buys it: 0 for new. */
-  readonly petrolCarAgeWhenBoughtYears: number;
 }
 
 /*
@@ -91,7 +92,7 @@ export interface EmbodiedCarbonParams {
  *   is the one set for the EV: 4.4 tCO2e for the default 60 kWh.
  * - Car working life: 16 years. Cars scrapped in the UK in 2025 averaged
  *   16.6 years old (Car.co.uk scrap car report, 461,991 cars); ICCT assumes
- *   20 for the EU. Both cars are bought new by default.
+ *   20 for the EU.
  * - Boiler: about 9 kgCO2e per kg of product across UK heating products
  *   (CIBSE research behind TM65.1, 2021), so about 300 kgCO2e for a 30 to 35
  *   kg wall-hung combi. A heavier 79 kg floor-standing boiler's EPD gives 417
@@ -108,25 +109,25 @@ export const DEFAULT_EMBODIED_CARBON: EmbodiedCarbonParams = {
   boilerKg: 300,
   petrolCarKg: 7_200,
   carWorkingLifeYears: 16,
-  evAgeWhenBoughtYears: 0,
-  petrolCarAgeWhenBoughtYears: 0,
 };
 
 /**
- * The share of a car's embodied carbon a household carries: the share of
- * the car's working life it uses, from the age it was bought at for the
- * years it is kept, and none once the car is past its working life. Life
- * left at the end of the period is then credited from this share, as for
- * any device.
+ * The EV's extra carbon over the equivalent petrol car: the EV without its
+ * battery, plus its battery, less the petrol car. Mostly the battery.
  */
-export function carShare(
-  workingLifeYears: number,
-  ageWhenBoughtYears: number,
-  keptYears: number,
-): number {
+export function evExtraKg(carbon: EmbodiedCarbonParams, evBatteryKWh: number): number {
+  return carbon.evKg + carbon.evBatteryKgPerKWh * evBatteryKWh - carbon.petrolCarKg;
+}
+
+/**
+ * The share of a car's embodied carbon a household carries: the share of
+ * the car's working life it uses over the years it keeps it, all of it if
+ * kept to the end. Life left at the end of the period is then credited from
+ * this share, as for any device.
+ */
+export function carShare(workingLifeYears: number, keptYears: number): number {
   if (workingLifeYears <= 0) return 1;
-  const used = Math.min(keptYears, Math.max(0, workingLifeYears - ageWhenBoughtYears));
-  return Math.max(0, used) / workingLifeYears;
+  return Math.min(keptYears, workingLifeYears) / workingLifeYears;
 }
 
 /** The sizes embodied carbon scales with. A device that is not in the setup can have any size. */
@@ -145,7 +146,6 @@ export type CarbonLine =
   | "charger"
   | "ev"
   | "boiler"
-  | "petrolCar"
   | "leftOver"
   | "operational";
 
@@ -161,7 +161,7 @@ export interface LifecycleCarbon {
   readonly operationalKg: number;
   /** Embodied plus operational. */
   readonly lifetimeKg: number;
-  /** The same for the baseline: today's home, with its boiler and petrol car replaced as they wear out. */
+  /** The same for the baseline: today's home, with its boiler replaced as it wears out. */
   readonly baselineLifetimeKg: number;
   /** The baseline's lifetime carbon less this setup's: positive means this setup emits less. */
   readonly reductionKg: number;
@@ -179,8 +179,8 @@ export interface LifecycleCarbon {
    * Against the baseline, for day one and then each year of the period:
    * periodYears + 1 entries. Positive is carbon emitted beyond the
    * baseline's: making the setup's devices. Negative is carbon saved: in use,
-   * by the boilers and petrol cars not made (on their own lines), and by the
-   * life left at the end. A boiler or petrol car both make nets to zero.
+   * by the boilers not made (on their own line), and by the life left at the
+   * end. A boiler both make nets to zero.
    */
   readonly yearlyBreakdown: readonly CarbonBreakdown[];
   /** The reduction so far at the end of each year, year 0 first: periodYears + 1 entries. */
@@ -230,40 +230,20 @@ function repeated(
   return made;
 }
 
-/** Today's boiler and petrol car, replaced as they wear out: the baseline's, and a setup's that keeps them. */
-function fossilDevices(
+/** Today's boiler, replaced as it wears out: the baseline's, and a setup's that keeps it. */
+function boilers(
   carbon: EmbodiedCarbonParams,
   costs: LifetimeCostParams,
   periodMonths: number,
-  boiler: boolean,
-  petrolCar: boolean,
 ): Made[] {
   const { avoided } = costs;
-  return [
-    ...(boiler
-      ? repeated(
-          "boiler",
-          carbon.boilerKg,
-          avoided.boilerLifetimeYears,
-          periodMonths,
-          monthsLeft(avoided.boilerLifetimeYears, avoided.boilerAgeYears),
-        )
-      : []),
-    ...(petrolCar
-      ? repeated(
-          "petrolCar",
-          carbon.petrolCarKg *
-            carShare(
-              carbon.carWorkingLifeYears,
-              carbon.petrolCarAgeWhenBoughtYears,
-              avoided.petrolCar.lifetimeYears,
-            ),
-          avoided.petrolCar.lifetimeYears,
-          periodMonths,
-          monthsLeft(avoided.petrolCar.lifetimeYears, avoided.petrolCarAgeYears),
-        )
-      : []),
-  ];
+  return repeated(
+    "boiler",
+    carbon.boilerKg,
+    avoided.boilerLifetimeYears,
+    periodMonths,
+    monthsLeft(avoided.boilerLifetimeYears, avoided.boilerAgeYears),
+  );
 }
 
 /** The setup's own new devices, made over the period. */
@@ -317,8 +297,8 @@ function newDevices(
     made.push(
       ...repeated(
         "ev",
-        (carbon.evKg + carbon.evBatteryKgPerKWh * sizes.evBatteryKWh) *
-          carShare(carbon.carWorkingLifeYears, carbon.evAgeWhenBoughtYears, ev.lifetimeYears),
+        evExtraKg(carbon, sizes.evBatteryKWh) *
+          carShare(carbon.carWorkingLifeYears, ev.lifetimeYears),
         ev.lifetimeYears,
         periodMonths,
       ),
@@ -343,7 +323,6 @@ function emptyBreakdown(): Record<CarbonLine, number> {
     charger: 0,
     ev: 0,
     boiler: 0,
-    petrolCar: 0,
     leftOver: 0,
     operational: 0,
   };
@@ -353,12 +332,10 @@ function emptyBreakdown(): Record<CarbonLine, number> {
  * A setup's carbon over the period of the costs, embodied and operational,
  * and how it compares with the baseline's.
  *
- * @param costs Gives the period, how long each device lasts, and the ages of
- *   today's boiler and petrol car.
+ * @param costs Gives the period, how long each device lasts, how long a car
+ *   is kept, and the age of today's boiler.
  * @param yearlyCarbonKg The setup's simulated year: electricity, gas and petrol.
  * @param baselineYearlyCarbonKg The baseline's simulated year.
- * @param drives Whether driving is counted at all: if not, no petrol car is
- *   bought, by the baseline or by the setup.
  * @param grid The grid's part of each simulated year, and how it changes over
  *   the period. Without it, every year emits the same as the simulated year.
  */
@@ -369,17 +346,13 @@ export function lifecycleCarbon(
   sizes: DeviceSizes,
   yearlyCarbonKg: number,
   baselineYearlyCarbonKg: number,
-  drives: boolean,
   grid?: GridCarbon,
 ): LifecycleCarbon {
   const periodYears = Math.max(1, Math.round(costs.periodYears));
   const periodMonths = periodYears * MONTHS_PER_YEAR;
   const own = newDevices(carbon, costs, devices, sizes, periodMonths);
-  const system = [
-    ...own,
-    ...fossilDevices(carbon, costs, periodMonths, !devices.heatPump, drives && !devices.ev),
-  ];
-  const baseline = fossilDevices(carbon, costs, periodMonths, true, drives);
+  const baseline = boilers(carbon, costs, periodMonths);
+  const system = [...own, ...(devices.heatPump ? [] : baseline)];
 
   const breakdown = emptyBreakdown();
   // The reduction against the baseline made in each month, month 0 being day one.
@@ -398,7 +371,7 @@ export function lifecycleCarbon(
     record(made.month, made.line, made.kg);
     record(periodMonths, "leftOver", -left);
   }
-  // A boiler or petrol car the setup still buys is made by the baseline too, so the two cancel.
+  // A boiler the setup still buys is made by the baseline too, so the two cancel.
   let baselineEmbodiedKg = 0;
   for (const made of baseline) {
     const left = leftOverKg(made, periodMonths);

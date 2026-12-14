@@ -17,7 +17,6 @@ import type {
   AvoidedCosts,
   BatteryCosts,
   ChargerCosts,
-  CarCosts,
   ElectricVehicleCosts,
   EmbodiedCarbonParams,
   HeatPumpCosts,
@@ -291,17 +290,13 @@ export const CHARGER_COST_FIELDS: FieldSpecs<ChargerCosts> = {
   lifetimeYears: years("Charger lifetime"),
 };
 
-/* A car, electric or petrol, bought outright or on finance. */
-export const CAR_CASH_FIELDS: FieldSpecs<Pick<CarCosts, "pricePounds">> = {
-  pricePounds: pounds("Price, VAT included", 500_000),
-};
-
-export const CAR_FINANCE_FIELDS: FieldSpecs<
-  Pick<CarCosts, "depositPounds" | "monthlyPaymentPounds" | "termMonths">
+/* What choosing an EV adds over the equivalent petrol car. */
+export const EV_PREMIUM_FIELDS: FieldSpecs<
+  Pick<ElectricVehicleCosts, "premiumPounds" | "extraValueLostPounds" | "lifetimeYears">
 > = {
-  depositPounds: pounds("Deposit", 500_000),
-  monthlyPaymentPounds: pounds("Monthly payment", 20_000),
-  termMonths: numeric("Term", "months", 1, 120),
+  premiumPounds: pounds("Price premium over a petrol car, VAT included", 100_000),
+  extraValueLostPounds: pounds("Extra value lost by the time it is sold", 100_000),
+  lifetimeYears: years("Years kept before replacing"),
 };
 
 export const EV_GRANT_FIELDS: FieldSpecs<
@@ -309,24 +304,6 @@ export const EV_GRANT_FIELDS: FieldSpecs<
 > = {
   grantApplied: toggle("Apply a government grant"),
   grantPounds: pounds("Grant (Electric Car Grant)", 50_000),
-};
-
-export const CAR_LIFETIME_FIELDS: FieldSpecs<Pick<CarCosts, "lifetimeYears" | "depreciationRate">> =
-  {
-    lifetimeYears: years("Years kept before buying the next"),
-    depreciationRate: percent("Value lost each year", 0, 1),
-  };
-
-export const CAR_RUNNING_FIELDS: FieldSpecs<
-  Pick<
-    CarCosts,
-    "servicingPoundsPerYear" | "insurancePoundsPerYear" | "taxPoundsPerYear" | "firstYearTaxPounds"
-  >
-> = {
-  servicingPoundsPerYear: pounds("Servicing, maintenance and repairs a year", 20_000),
-  insurancePoundsPerYear: pounds("Insurance a year", 20_000),
-  firstYearTaxPounds: pounds("Vehicle tax, first year of a new car", 20_000),
-  taxPoundsPerYear: pounds("Vehicle tax a year after that", 20_000),
 };
 
 export const EV_MILEAGE_CHARGE_FIELDS: FieldSpecs<
@@ -344,16 +321,12 @@ export const BOILER_COST_FIELDS: FieldSpecs<
   boilerAgeYears: years("Age of today's boiler", 0),
 };
 
-export const PETROL_CAR_AGE_FIELDS: FieldSpecs<Pick<AvoidedCosts, "petrolCarAgeYears">> = {
-  petrolCarAgeYears: years("Age of today's car", 0),
-};
-
 export const GAS_SUPPLY_FIELDS: FieldSpecs<{ readonly disconnectGas: boolean }> = {
   disconnectGas: toggle("Disconnect the gas supply"),
 };
 
-export const VEHICLE_COSTS_FIELDS: FieldSpecs<Pick<LifetimeCostParams, "includeVehicleCosts">> = {
-  includeVehicleCosts: toggle("Include the cost of the cars"),
+export const EV_PREMIUM_TOGGLE_FIELDS: FieldSpecs<Pick<LifetimeCostParams, "includeEvPremium">> = {
+  includeEvPremium: toggle("Include the extra cost of an EV"),
 };
 
 export const PERIOD_FIELDS: FieldSpecs<
@@ -392,26 +365,18 @@ export const HEAT_PUMP_EMBODIED_FIELDS: FieldSpecs<Pick<EmbodiedCarbonParams, "h
 export const EV_EMBODIED_FIELDS: FieldSpecs<
   Pick<
     EmbodiedCarbonParams,
-    "evKg" | "evBatteryKgPerKWh" | "evAgeWhenBoughtYears" | "chargerKg" | "carWorkingLifeYears"
+    "evKg" | "evBatteryKgPerKWh" | "petrolCarKg" | "carWorkingLifeYears" | "chargerKg"
   >
 > = {
-  evKg: kgCO2e("Car, without its battery"),
-  evBatteryKgPerKWh: kgCO2e("Car battery, per kWh of capacity", "kgCO2e/kWh", 1_000),
-  evAgeWhenBoughtYears: years("Age when bought (0 for new)", 0),
+  evKg: kgCO2e("EV, without its battery"),
+  evBatteryKgPerKWh: kgCO2e("EV battery, per kWh of capacity", "kgCO2e/kWh", 1_000),
+  petrolCarKg: kgCO2e("Equivalent petrol car"),
   carWorkingLifeYears: years("Working life of a car, all owners"),
   chargerKg: kgCO2e("Charger", "kgCO2e", 5_000),
 };
 
 export const BOILER_EMBODIED_FIELDS: FieldSpecs<Pick<EmbodiedCarbonParams, "boilerKg">> = {
   boilerKg: kgCO2e("Replacement boiler", "kgCO2e", 5_000),
-};
-
-export const PETROL_CAR_EMBODIED_FIELDS: FieldSpecs<
-  Pick<EmbodiedCarbonParams, "petrolCarKg" | "petrolCarAgeWhenBoughtYears" | "carWorkingLifeYears">
-> = {
-  petrolCarKg: kgCO2e("Replacement car"),
-  petrolCarAgeWhenBoughtYears: years("Age when bought (0 for new)", 0),
-  carWorkingLifeYears: years("Working life of a car, all owners"),
 };
 
 /** "07:00" for slot 14. */

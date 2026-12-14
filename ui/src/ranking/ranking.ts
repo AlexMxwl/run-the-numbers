@@ -188,7 +188,6 @@ export function withLifetimeCosts(
  * baseline's. Run after againstBaseline, so the baseline's yearly carbon is
  * the row's own plus what it saves.
  *
- * @param drives Whether driving is counted: only when an EV is on offer.
  * @param gridFactors The factor on the grid's carbon for each year compared:
  *   see gridCarbonFactors. Gas and petrol stay as they are.
  */
@@ -197,7 +196,6 @@ export function withLifecycleCarbon(
   embodied: EmbodiedCarbonParams,
   costs: LifetimeCostParams,
   sizes: DeviceSizes,
-  drives: boolean,
   gridFactors: readonly number[],
 ): RankedRow[] {
   return rows.map((row) => ({
@@ -209,7 +207,6 @@ export function withLifecycleCarbon(
       sizes,
       row.totalCarbonKg,
       row.totalCarbonKg + row.carbonSavedKg,
-      drives,
       { gridKg: row.gridCarbonKg, baselineGridKg: row.baselineGridCarbonKg, factors: gridFactors },
     ),
   }));
