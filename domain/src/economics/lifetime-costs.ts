@@ -72,24 +72,31 @@ export interface ChargerCosts {
   readonly lifetimeYears: number;
 }
 
+/** Whether the household buys its cars new or used. */
+export type CarBought = "new" | "used";
+
 /**
  * What choosing an EV adds over the equivalent petrol car, bought when the
- * household next replaces its car and again each time it does. The Electric
- * Car Grant is a discount the dealer takes off the price, so it comes off the
- * first EV's premium on day one.
+ * household next replaces its car and again each time it does, new or used at
+ * the same age. Worked out from both cars' list prices and how fast each
+ * loses value: see evPremium. The Electric Car Grant is a discount the dealer
+ * takes off a new EV's price, so it comes off the first EV's premium on day one.
  */
 export interface ElectricVehicleCosts {
-  /** How much more the EV costs than the equivalent petrol car, VAT included, before any grant. */
-  readonly premiumPounds: number;
-  /**
-   * How much more value the EV has lost than the petrol car by the time it is
-   * sold: EVs depreciate faster. Paid when it is replaced, or in proportion at
-   * the end of the period.
-   */
-  readonly extraValueLostPounds: number;
+  /** The EV's list price new, VAT included. */
+  readonly pricePounds: number;
+  /** The equivalent petrol car's list price new, VAT included. */
+  readonly petrolPricePounds: number;
+  /** The share of its value the EV loses each year, on what is left (declining balance): 0.2 for 20%. */
+  readonly depreciationRate: number;
+  /** The same for the petrol car. */
+  readonly petrolDepreciationRate: number;
+  readonly bought: CarBought;
+  /** Used: how old each car is when bought. */
+  readonly ageWhenBoughtYears: number;
   /** Years the household keeps a car before replacing it. */
   readonly lifetimeYears: number;
-  /** Take a government grant off the first EV. */
+  /** Take a government grant off the first EV, bought new. */
   readonly grantApplied: boolean;
   readonly grantPounds: number;
   /**
@@ -99,6 +106,35 @@ export interface ElectricVehicleCosts {
   readonly mileageChargePencePerMile: number;
   /** Years from day one until the mileage charge starts. */
   readonly mileageChargeFromYears: number;
+}
+
+/** What choosing an EV adds over the equivalent petrol car, before any grant. */
+export interface EvPremium {
+  /** How much more the EV costs to buy, at the age it is bought: below 0 when it costs less. */
+  readonly premiumPounds: number;
+  /**
+   * How much less the EV is worth than the petrol car when it is sold, after
+   * the years it is kept, as EVs lose value faster.
+   */
+  readonly extraValueLostPounds: number;
+}
+
+/** A car's value after a number of years, losing a fixed share of what is left each year. */
+const valueAfter = (pricePounds: number, rate: number, years: number) =>
+  pricePounds * (1 - rate) ** years;
+
+/** The EV's premium over the petrol car, from their prices, depreciation and ages. */
+export function evPremium(ev: ElectricVehicleCosts): EvPremium {
+  const age = ev.bought === "used" ? ev.ageWhenBoughtYears : 0;
+  const sold = age + ev.lifetimeYears;
+  return {
+    premiumPounds:
+      valueAfter(ev.pricePounds, ev.depreciationRate, age) -
+      valueAfter(ev.petrolPricePounds, ev.petrolDepreciationRate, age),
+    extraValueLostPounds:
+      valueAfter(ev.petrolPricePounds, ev.petrolDepreciationRate, sold) -
+      valueAfter(ev.pricePounds, ev.depreciationRate, sold),
+  };
 }
 
 /**
@@ -152,17 +188,21 @@ export interface LifetimeCostParams {
  *   gets no grant. No published figure was found: £5,000 is an estimate for
  *   an 8 kW outdoor unit and a day or two of fitting.
  * - Charger: £700 to £1,200 fitted for 7 kW, most £800 to £1,000 (Selectra, 2026).
- * - EV premium: a mid-size petrol car at £35,000, and the EV 10% dearer at
- *   list price, £38,500, so £3,500 more. After the Electric Car Grant and
+ * - EV and petrol car: a mid-size petrol car at £35,000, and the EV 10%
+ *   dearer at list price, £38,500, so £3,500 more new. After the Electric Car Grant and
  *   dealer discounts, which averaged 11.7% on EVs in April 2026, the average
  *   new EV costs about the same as the average new petrol car: £455 cheaper in
  *   April 2026, £40 dearer in July (Autotrader). List prices are used: lower
- *   the premium to enter a dealer discount.
- * - Extra value lost: a petrol car keeps about 60% of its value after three
+ *   the EV's price to enter a dealer discount.
+ * - Depreciation: a petrol car keeps about 60% of its value after three
  *   years, about 15% a year on what is left; EVs lose value faster, about half
  *   in three years, so about 20% a year (Cox Automotive and What Car?
- *   forecasts, 2026). Over the 12 years a car is kept, that leaves the petrol
- *   car worth about £4,900 and the EV about £2,700: £2,200 more lost.
+ *   forecasts, 2026). Over the 12 years a new car is kept, that leaves the
+ *   petrol car worth about £4,900 and the EV about £2,600: £2,300 more lost.
+ * - Used: a 3-year-old EV then costs about £19,700 against £21,500 for the
+ *   petrol car, £1,800 less, but no grant. Used EV prices have been rising,
+ *   up 9.4% in a year for 3 to 5-year-old EVs in August 2026 while petrol
+ *   fell (Auto Trader), so that gap may narrow.
  * - Mileage charge: Electric Vehicle Excise Duty, 3p a mile for EVs from
  *   April 2028, raised with CPI, so flat in today's money (HM Treasury
  *   consultation response, July 2026); day one is taken as January 2027, so
@@ -202,8 +242,12 @@ export const DEFAULT_LIFETIME_COSTS: LifetimeCostParams = {
   },
   charger: { pricePounds: 1_000, lifetimeYears: 10 },
   ev: {
-    premiumPounds: 3_500,
-    extraValueLostPounds: 2_200,
+    pricePounds: 38_500,
+    petrolPricePounds: 35_000,
+    depreciationRate: 0.2,
+    petrolDepreciationRate: 0.15,
+    bought: "new",
+    ageWhenBoughtYears: 3,
     lifetimeYears: 12,
     grantApplied: true,
     grantPounds: 1_500,
@@ -386,15 +430,16 @@ function purchasesFor(
     );
   }
   if (devices.ev && params.includeEvPremium) {
+    const { premiumPounds, extraValueLostPounds } = evPremium(ev);
     purchases.push(
       ...repeated(
         "ev",
         ev.lifetimeYears,
         periodMonths,
-        once(ev.premiumPounds),
-        once(ev.premiumPounds),
+        once(premiumPounds),
+        once(premiumPounds),
         0,
-        ev.extraValueLostPounds,
+        extraValueLostPounds,
       ),
     );
   }
@@ -455,7 +500,9 @@ export function lifetimeCosts(
   };
   record(0, "grant", grant);
   const evGrant =
-    devices.ev && params.includeEvPremium && params.ev.grantApplied ? -params.ev.grantPounds : 0;
+    devices.ev && params.includeEvPremium && params.ev.bought === "new" && params.ev.grantApplied
+      ? -params.ev.grantPounds
+      : 0;
   record(0, "evGrant", evGrant);
 
   for (const purchase of purchases) {
