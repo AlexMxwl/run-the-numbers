@@ -102,7 +102,7 @@ const PURCHASE_OPTIONS: readonly { value: CarPurchase; label: string }[] = [
   { value: "finance", label: "On finance" },
 ];
 
-/** A car bought outright (its price) or on finance (deposit, payments, term), and how long it is kept. */
+/** A car's price, its finance (deposit, payments, term) if bought that way, how long it is kept and how fast it loses value. */
 function CarCostFields({
   car,
   onChange,
@@ -118,9 +118,8 @@ function CarCostFields({
         value={car.purchase}
         onChange={(purchase) => onChange({ purchase })}
       />
-      {car.purchase === "cash" ? (
-        <ParamFields values={car} specs={CAR_CASH_FIELDS} onChange={onChange} />
-      ) : (
+      <ParamFields values={car} specs={CAR_CASH_FIELDS} onChange={onChange} />
+      {car.purchase === "finance" && (
         <ParamFields values={car} specs={CAR_FINANCE_FIELDS} onChange={onChange} />
       )}
       <ParamFields values={car} specs={CAR_LIFETIME_FIELDS} onChange={onChange} />

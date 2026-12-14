@@ -33,6 +33,9 @@ const LINE_LABELS: Record<CostLine, string> = {
   evGrant: "Electric car grant",
   boiler: "Boiler not bought",
   petrolCar: "Petrol car not bought",
+  evResale: "EV sold or kept",
+  petrolCarSold: "Today's petrol car sold",
+  petrolCarResale: "Petrol car sales not made",
   energy: "Energy savings",
   leftOver: "Life left in the devices",
 };

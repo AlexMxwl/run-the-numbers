@@ -310,9 +310,11 @@ export const EV_GRANT_FIELDS: FieldSpecs<
   grantPounds: pounds("Grant (Electric Car Grant)", 50_000),
 };
 
-export const CAR_LIFETIME_FIELDS: FieldSpecs<Pick<CarCosts, "lifetimeYears">> = {
-  lifetimeYears: years("Years kept before buying the next"),
-};
+export const CAR_LIFETIME_FIELDS: FieldSpecs<Pick<CarCosts, "lifetimeYears" | "depreciationRate">> =
+  {
+    lifetimeYears: years("Years kept before buying the next"),
+    depreciationRate: percent("Value lost each year", 0, 1),
+  };
 
 export const BOILER_COST_FIELDS: FieldSpecs<
   Pick<AvoidedCosts, "boilerPounds" | "boilerLifetimeYears" | "boilerAgeYears">

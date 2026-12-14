@@ -20,7 +20,8 @@
  *   payment shrinks a little in real terms as prices rise.
  * - A device that wears out within the period is bought again at today's
  *   price (without the grant). Whatever life is left in any device at the
- *   end of the period is credited back, in proportion to its price.
+ *   end of the period is credited back, in proportion to its price; a car is
+ *   instead sold when replaced, and valued at the end, at its depreciated price.
  */
 import type { DeviceSelection } from "#src/simulation/household.ts";
 
@@ -83,6 +84,12 @@ export interface CarCosts {
   readonly termMonths: number;
   /** Years the household keeps the car before buying another the same way. */
   readonly lifetimeYears: number;
+  /**
+   * The share of its value the car loses each year, on what is left
+   * (declining balance): 0.15 for 15%. Sets what it sells for when it is
+   * replaced, and what it is worth at the end of the period.
+   */
+  readonly depreciationRate: number;
 }
 
 /**
@@ -157,6 +164,12 @@ export interface LifetimeCostParams {
  *   2026, £40 dearer in July (Autotrader). List prices are used: lower the
  *   EV's to enter a dealer discount. Both are bought on finance by default,
  *   as most new cars are: 10% deposit, the rest over four years at about 8% APR.
+ * - Depreciation: a petrol car keeps about 60% of its value after three
+ *   years, 15% a year on what is left; EVs lose value faster, about half in
+ *   three years, so 20% a year (Cox Automotive and What Car? forecasts, 2026).
+ *   Over the 12 years a car is kept, that leaves a petrol car worth about 14%
+ *   of its price and an EV about 7%. Resale is on the list price, before any
+ *   grant or dealer discount.
  * - Electric Car Grant: up to £3,750 for the most sustainably made EVs (band
  *   1) or £1,500 (band 2), for cars from £37,000 or less, funded to 2030. Most
  *   eligible models are in band 2, so the default is £1,500, applied.
@@ -200,6 +213,7 @@ export const DEFAULT_LIFETIME_COSTS: LifetimeCostParams = {
     monthlyPaymentPounds: 847,
     termMonths: 48,
     lifetimeYears: 12,
+    depreciationRate: 0.2,
     grantApplied: true,
     grantPounds: 1_500,
   },
@@ -214,6 +228,7 @@ export const DEFAULT_LIFETIME_COSTS: LifetimeCostParams = {
       monthlyPaymentPounds: 770,
       termMonths: 48,
       lifetimeYears: 12,
+      depreciationRate: 0.15,
     },
     petrolCarAgeYears: 6,
   },
@@ -234,6 +249,9 @@ export type CostLine =
   | "evGrant"
   | "boiler"
   | "petrolCar"
+  | "evResale"
+  | "petrolCarSold"
+  | "petrolCarResale"
   | "leftOver"
   | "energy";
 
@@ -278,6 +296,12 @@ interface Purchase {
   readonly lifetimeMonths: number;
   /** Whether this is the first of its kind, for the upfront cost and the grants. */
   readonly first: boolean;
+  /**
+   * A car is sold when it is replaced, and valued at the end of the period, at
+   * its depreciated price instead of by the life left in it. Negative for a
+   * car the home no longer buys, as that sale no longer happens.
+   */
+  readonly resale?: { readonly line: CostLine; readonly car: CarCosts; readonly sign: number };
 }
 
 const withVat = (pounds: number, vatRate: VatRate) => pounds * (1 + vatRate);
@@ -293,6 +317,7 @@ function repeated(
   payments: Purchase["payments"],
   firstPayments: Purchase["payments"] = payments,
   startMonth = 0,
+  resale?: Purchase["resale"],
 ): Purchase[] {
   const lifetimeMonths = Math.max(1, Math.round(lifetimeYears * MONTHS_PER_YEAR));
   const purchases: Purchase[] = [];
@@ -304,6 +329,7 @@ function repeated(
       payments: first ? firstPayments : payments,
       lifetimeMonths,
       first,
+      ...(resale && { resale }),
     });
   }
   return purchases;
@@ -331,6 +357,11 @@ function carPayments(car: CarCosts, sign = 1): Purchase["payments"] {
       pounds: sign * car.monthlyPaymentPounds,
     })),
   ];
+}
+
+/** What a car is worth, in today's money, after this many months. */
+function carValue(car: CarCosts, months: number): number {
+  return car.pricePounds * (1 - car.depreciationRate) ** (months / MONTHS_PER_YEAR);
 }
 
 /** Months until a device this old wears out, or is replaced: none if it is already due. */
@@ -390,7 +421,11 @@ function purchasesFor(
   }
   if (devices.ev) {
     purchases.push(
-      ...repeated("ev", ev.lifetimeYears, periodMonths, carPayments(ev)),
+      ...repeated("ev", ev.lifetimeYears, periodMonths, carPayments(ev), carPayments(ev), 0, {
+        line: "evResale",
+        car: ev,
+        sign: 1,
+      }),
       ...repeated("charger", charger.lifetimeYears, periodMonths, once(charger.pricePounds)),
       // Credited when today's petrol car would have been replaced, then each time its successor would.
       ...repeated(
@@ -400,6 +435,7 @@ function purchasesFor(
         carPayments(avoided.petrolCar, -1),
         carPayments(avoided.petrolCar, -1),
         monthsLeft(avoided.petrolCar.lifetimeYears, avoided.petrolCarAgeYears),
+        { line: "petrolCarResale", car: avoided.petrolCar, sign: -1 },
       ),
     );
   }
@@ -418,6 +454,9 @@ function emptyBreakdown(): Record<CostLine, number> {
     evGrant: 0,
     boiler: 0,
     petrolCar: 0,
+    evResale: 0,
+    petrolCarSold: 0,
+    petrolCarResale: 0,
     leftOver: 0,
     energy: 0,
   };
@@ -465,11 +504,31 @@ export function lifetimeCosts(
       const month = Math.min(periodMonths, purchase.month + afterMonths);
       record(month, purchase.line, pounds);
     }
+    if (purchase.resale) {
+      // Sold when it is replaced, or valued at the end of the period if that comes first.
+      const { line, car, sign } = purchase.resale;
+      const soldMonth = Math.min(periodMonths, purchase.month + purchase.lifetimeMonths);
+      record(soldMonth, line, -sign * carValue(car, soldMonth - purchase.month));
+      continue;
+    }
     // Life left at the end of the period is worth its share of what was paid.
     const leftMonths = purchase.month + purchase.lifetimeMonths - periodMonths;
     if (leftMonths > 0) {
       record(periodMonths, "leftOver", -(total * leftMonths) / purchase.lifetimeMonths);
     }
+  }
+
+  if (devices.ev) {
+    // Today's petrol car is sold on day one for what it is worth at its age. The home would
+    // otherwise have sold it when it was replaced, or kept it to the end of the period.
+    const { petrolCar, petrolCarAgeYears } = params.avoided;
+    const ageMonths = Math.max(0, Math.round(petrolCarAgeYears * MONTHS_PER_YEAR));
+    const keptMonths = Math.min(
+      periodMonths,
+      monthsLeft(petrolCar.lifetimeYears, petrolCarAgeYears),
+    );
+    record(0, "petrolCarSold", -carValue(petrolCar, ageMonths));
+    record(keptMonths, "petrolCarResale", carValue(petrolCar, ageMonths + keptMonths));
   }
 
   // The saving comes in month by month, rising with energy prices each year.
