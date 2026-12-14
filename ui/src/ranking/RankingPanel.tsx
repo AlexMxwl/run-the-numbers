@@ -90,39 +90,34 @@ function SplitFigure({
   readonly parts: Parts;
   readonly total: number;
   readonly format: (value: number) => string;
-  /** Shown once, on the total, so the column stays narrow enough to fit. */
+  /** Shown on every figure: home, transport and total. */
   readonly unit?: string;
 }) {
   const split = use(SplitShown);
+  const withUnit = (value: number) => (
+    <>
+      {format(value)}
+      {unit !== undefined && (
+        <span className="split-unit">
+          {" "}
+          <Subscripted text={unit} />
+        </span>
+      )}
+    </>
+  );
   if (!split) {
-    return (
-      <span>
-        {format(total)}
-        {unit !== undefined && (
-          <>
-            {" "}
-            <Subscripted text={unit} />
-          </>
-        )}
-      </span>
-    );
+    return <span>{withUnit(total)}</span>;
   }
   return (
     <span className="split">
       <span className="split-part">
-        <span className="split-name">Home</span> {format(parts.home)}
+        <span className="split-name">Home</span> {withUnit(parts.home)}
       </span>
       <span className="split-part">
-        <span className="split-name">Transport</span> <Subscripted text={format(parts.transport)} />
+        <span className="split-name">Transport</span> {withUnit(parts.transport)}
       </span>
       <span className="split-total">
-        <span className="split-name">Total</span> {format(total)}
-        {unit !== undefined && (
-          <span className="split-unit">
-            {" "}
-            <Subscripted text={unit} />
-          </span>
-        )}
+        <span className="split-name">Total</span> {withUnit(total)}
       </span>
     </span>
   );
