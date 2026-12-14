@@ -334,7 +334,11 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
             />
           </Costs>
           <Embodied>
-            <p className="unit">The car battery&apos;s size is its capacity, set above.</p>
+            <p className="unit">
+              The car battery&apos;s size is its capacity, set above. A car&apos;s carbon is shared
+              between its owners: the household carries the share of its working life it uses, from
+              the age it was bought at for the years it is kept.
+            </p>
             <ParamFields values={embodied} specs={EV_EMBODIED_FIELDS} onChange={setEmbodied} />
           </Embodied>
         </Group>
