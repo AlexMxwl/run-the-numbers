@@ -153,15 +153,28 @@ export const HOT_WATER_FIELDS: FieldSpecs<HotWaterParams> = {
   immersionKW: numeric("Immersion heater power", "kW", 0, 6),
 };
 
-export const EV_FIELDS: FieldSpecs<ElectricVehicleParams> = {
+/* The EV's own make-up, and how the household drives it, so each can have a group of its own. */
+export const EV_SPEC_FIELDS: FieldSpecs<
+  Pick<ElectricVehicleParams, "batteryKWh" | "chargerKW" | "chargingEfficiency" | "kWhPerKm">
+> = {
   batteryKWh: numeric("Usable battery", "kWh", 10, 200),
   chargerKW: numeric("Charger power", "kW", 1.4, 22),
   chargingEfficiency: percent("Charging efficiency", 0.5),
   kWhPerKm: numeric("Energy per km", "kWh/km", 0.05, 0.5),
+};
+
+export const VEHICLE_USE_FIELDS: FieldSpecs<
+  Pick<ElectricVehicleParams, "weekdayKm" | "departureSlot" | "returnSlot" | "targetFraction">
+> = {
   weekdayKm: numeric("Distance each weekday", "km", 0, 500),
   departureSlot: slot("Leaves on weekdays"),
   returnSlot: slot("Returns on weekdays"),
-  targetFraction: percent("Charge to by departure", 0.2),
+  targetFraction: percent("EV charged to by departure", 0.2),
+};
+
+export const EV_FIELDS: FieldSpecs<ElectricVehicleParams> = {
+  ...EV_SPEC_FIELDS,
+  ...VEHICLE_USE_FIELDS,
 };
 
 export const SITE_FIELDS: FieldSpecs<SiteInputs> = {
@@ -381,11 +394,10 @@ export const HEAT_PUMP_EMBODIED_FIELDS: FieldSpecs<Pick<EmbodiedCarbonParams, "h
 };
 
 export const EV_EMBODIED_FIELDS: FieldSpecs<
-  Pick<EmbodiedCarbonParams, "evKg" | "evBatteryKgPerKWh" | "chargerKg" | "carWorkingLifeYears">
+  Pick<EmbodiedCarbonParams, "evKg" | "evBatteryKgPerKWh" | "chargerKg">
 > = {
-  evKg: kgCO2e("Car, without its battery"),
-  evBatteryKgPerKWh: kgCO2e("Car battery, per kWh of capacity", "kgCO2e/kWh", 1_000),
-  carWorkingLifeYears: years("Working life of a car, all owners"),
+  evKg: kgCO2e("EV, without its battery"),
+  evBatteryKgPerKWh: kgCO2e("EV battery, per kWh of capacity", "kgCO2e/kWh", 1_000),
   chargerKg: kgCO2e("Charger", "kgCO2e", 5_000),
 };
 
@@ -393,12 +405,15 @@ export const BOILER_EMBODIED_FIELDS: FieldSpecs<Pick<EmbodiedCarbonParams, "boil
   boilerKg: kgCO2e("Replacement boiler", "kgCO2e", 5_000),
 };
 
-export const PETROL_CAR_EMBODIED_FIELDS: FieldSpecs<
-  Pick<EmbodiedCarbonParams, "petrolCarKg" | "carWorkingLifeYears" | "todaysCarAgeYears">
+export const PETROL_CAR_EMBODIED_FIELDS: FieldSpecs<Pick<EmbodiedCarbonParams, "petrolCarKg">> = {
+  petrolCarKg: kgCO2e("Petrol car"),
+};
+
+export const CAR_LIFE_EMBODIED_FIELDS: FieldSpecs<
+  Pick<EmbodiedCarbonParams, "carWorkingLifeYears" | "todaysCarAgeYears">
 > = {
-  petrolCarKg: kgCO2e("Replacement car"),
   carWorkingLifeYears: years("Working life of a car, all owners"),
-  todaysCarAgeYears: years("Age of today's car", 0),
+  todaysCarAgeYears: years("Age of today's petrol car", 0),
 };
 
 /** "07:00" for slot 14. */
