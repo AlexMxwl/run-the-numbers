@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode, createContext, use, useState } from "react";
-import { gridCarbonFactors } from "@rtn/domain";
+import { WEEKDAYS_PER_YEAR, gridCarbonFactors } from "@rtn/domain";
 import { type ChartSet, Charts } from "#src/charts/Charts.tsx";
 import {
   formatDecimal,
@@ -391,16 +391,23 @@ interface View {
   readonly note: string;
 }
 
-function viewFor(priority: Priority, periodYears: number, transportShown: boolean): View {
+function viewFor(
+  priority: Priority,
+  periodYears: number,
+  transportShown: boolean,
+  vehicleCosts: boolean,
+): View {
   switch (priority) {
     case "costs":
       return {
         columns: costColumns(periodYears),
         keyFigures: ["upfrontPounds", "savingPence", "paybackYears", "netSavingPounds"],
         sort: { key: "netSavingPounds", direction: "descending" },
-        note: transportShown
-          ? `Upfront cost is paid on day one: prices with VAT, less any grant, or an EV's deposit on finance. The net saving over ${periodYears} years adds the energy savings and the boiler and petrol car the setup no longer needs, takes off replacements, and credits the life left in each device at the end. Cars are sold when replaced, today's petrol car on day one, and valued at the end, at their depreciated price. Payback is when that running total is ahead for good. Both are discounted to today's money.`
-          : `Upfront cost is paid on day one: prices with VAT, less any grant. The net saving over ${periodYears} years adds the energy savings and any boiler the setup no longer needs, takes off replacements, and credits the life left in each device at the end. Payback is when that running total is ahead for good. Both are discounted to today's money.`,
+        note: !transportShown
+          ? `Upfront cost is paid on day one: prices with VAT, less any grant. The net saving over ${periodYears} years adds the energy savings and any boiler the setup no longer needs, takes off replacements, and credits the life left in each device at the end. Payback is when that running total is ahead for good. Both are discounted to today's money.`
+          : !vehicleCosts
+            ? `Upfront cost is paid on day one: prices with VAT, less any grant. The net saving over ${periodYears} years adds the energy savings, petrol included, and any boiler the setup no longer needs, takes off replacements, and credits the life left in each device at the end. The cars themselves are left out: only the EV charger is counted. Payback is when that running total is ahead for good. Both are discounted to today's money.`
+            : `Upfront cost is paid on day one: prices with VAT, less any grant, or an EV's deposit on finance. The net saving over ${periodYears} years adds the energy savings and the boiler and petrol car the setup no longer needs, takes off replacements, and credits the life left in each device at the end. Cars are sold when replaced, today's petrol car on day one, and valued at the end, at their depreciated price. The EV's servicing, insurance, tax and mileage charge count against the petrol car's. Payback is when that running total is ahead for good. Both are discounted to today's money.`,
       };
     case "emissions":
       return {
@@ -483,7 +490,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   const transportShown = ranking.rows.some((row) => row.variant.deviceSet.devices.ev);
   // Embodied carbon too: it is counted over the same years as the costs.
   const rows = withLifecycleCarbon(
-    withLifetimeCosts(ranking.rows, inputs.costs),
+    withLifetimeCosts(ranking.rows, inputs.costs, inputs.ev.weekdayKm * WEEKDAYS_PER_YEAR),
     inputs.embodied,
     inputs.costs,
     deviceSizes(inputs),
@@ -492,7 +499,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   );
   const periodYears = Math.max(1, Math.round(inputs.costs.periodYears));
   const [priority, setPriority] = useState<Priority>("costs");
-  const view = viewFor(priority, periodYears, transportShown);
+  const view = viewFor(priority, periodYears, transportShown, inputs.costs.includeVehicleCosts);
   const columns = [SETUP_COLUMN, ...view.columns];
   const columnFor = (key: SortKey) => columnIn(view.columns, key);
   const moreFigures = view.columns
@@ -501,7 +508,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   const choices = sortChoices(view.columns);
   /** The rows open to show their charts, with when each was opened. */
   const [open, setOpen] = useState<ReadonlyMap<string, number>>(new Map());
-  const [sort, setSort] = useState<Sort>(viewFor("costs", periodYears, true).sort);
+  const [sort, setSort] = useState<Sort>(viewFor("costs", periodYears, true, true).sort);
   const [show, setShow] = useState<Show>("all");
   const narrow = useNarrow();
   // A new ranking closes every row.
@@ -596,7 +603,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
 
   function pick(next: Priority) {
     setPriority(next);
-    const nextView = viewFor(next, periodYears, transportShown);
+    const nextView = viewFor(next, periodYears, transportShown, inputs.costs.includeVehicleCosts);
     // Keep the sort if the new tab has that column; otherwise sort by what matters there.
     if (!nextView.columns.some((column) => column.key === sort.key)) setSort(nextView.sort);
   }

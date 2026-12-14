@@ -22,9 +22,18 @@ const SIMPLE: LifetimeCostParams = {
   },
   // Today's petrol car is due for replacement, so the first one avoided is credited on day one.
   avoided: { ...DEFAULT_LIFETIME_COSTS.avoided, petrolCarAgeYears: 20 },
+  includeVehicleCosts: true,
   periodYears: 20,
   energyPriceRise: 0,
   discountRate: 0,
+};
+
+/** No running costs, so a test sees only what it sets. */
+const NO_RUNNING = {
+  servicingPoundsPerYear: 0,
+  insurancePoundsPerYear: 0,
+  taxPoundsPerYear: 0,
+  firstYearTaxPounds: 0,
 };
 
 /** A car bought outright and kept for the whole period, worth nothing once used. */
@@ -36,9 +45,15 @@ const CASH_CAR: CarCosts = {
   termMonths: 1,
   lifetimeYears: 20,
   depreciationRate: 1,
+  ...NO_RUNNING,
 };
 
-const NO_GRANT = { grantApplied: false, grantPounds: 0 };
+const NO_GRANT = {
+  grantApplied: false,
+  grantPounds: 0,
+  mileageChargePencePerMile: 0,
+  mileageChargeFromYears: 0,
+};
 
 const sum = (breakdown: Record<string, number>) =>
   Object.values(breakdown).reduce((total, value) => total + value, 0);
@@ -179,6 +194,7 @@ describe("lifetime costs", () => {
         termMonths: 60,
         lifetimeYears: 20,
         depreciationRate: 1,
+        ...NO_RUNNING,
         ...NO_GRANT,
       },
       charger: { pricePounds: 0, lifetimeYears: 20 },
@@ -202,6 +218,7 @@ describe("lifetime costs", () => {
         termMonths: 60,
         lifetimeYears: 20,
         depreciationRate: 1,
+        ...NO_RUNNING,
         ...NO_GRANT,
       },
       charger: { pricePounds: 0, lifetimeYears: 20 },
@@ -223,6 +240,7 @@ describe("lifetime costs", () => {
       termMonths: 48,
       lifetimeYears: 20,
       depreciationRate: 1,
+      ...NO_RUNNING,
     };
     const params: LifetimeCostParams = {
       ...SIMPLE,
@@ -390,6 +408,75 @@ describe("lifetime costs", () => {
     ).toBeCloseTo(0, 6);
   });
 
+  it("counts the EV's running costs against the petrol car's, with first-year tax", () => {
+    const running = {
+      servicingPoundsPerYear: 600,
+      insurancePoundsPerYear: 600,
+      taxPoundsPerYear: 200,
+    };
+    const params: LifetimeCostParams = {
+      ...SIMPLE,
+      ev: {
+        ...CASH_CAR,
+        pricePounds: 0,
+        ...running,
+        firstYearTaxPounds: 10,
+        ...NO_GRANT,
+        mileageChargePencePerMile: 3,
+        mileageChargeFromYears: 2,
+      },
+      charger: { pricePounds: 0, lifetimeYears: 20 },
+      avoided: {
+        ...SIMPLE.avoided,
+        petrolCar: { ...CASH_CAR, pricePounds: 0, ...running, servicingPoundsPerYear: 1_000 },
+      },
+    };
+    // 10,000 miles a year.
+    const costs = lifetimeCosts(params, { ...NONE, ev: true }, 0, 10_000 * 1.609344);
+    // £1,400 a year to run, but the first year's tax is £190 less, counted on day one. The
+    // petrol car's £1,800 a year is no longer paid.
+    expect(costs.yearlyBreakdown[0]!.evRunning).toBeCloseTo(-190, 6);
+    expect(costs.yearlyBreakdown[1]!.evRunning).toBeCloseTo(1_400, 6);
+    expect(costs.yearlyBreakdown[1]!.petrolCarRunning).toBeCloseTo(-1_800, 6);
+    // The mileage charge, £300 a year, from the third year.
+    expect(costs.yearlyBreakdown[2]!.evRunning).toBeCloseTo(1_400, 6);
+    expect(costs.yearlyBreakdown[3]!.evRunning).toBeCloseTo(1_700, 6);
+    expect(costs.breakdown.evRunning).toBeCloseTo(20 * 1_400 - 190 + 18 * 300, 6);
+  });
+
+  it("leaves car running costs out of a setup without an EV", () => {
+    const costs = lifetimeCosts(DEFAULT_LIFETIME_COSTS, SOLAR, 50_000, 11_000);
+    expect(costs.breakdown.evRunning).toBe(0);
+    expect(costs.breakdown.petrolCarRunning).toBe(0);
+  });
+
+  it("counts only the charger and the energy for an EV when vehicle costs are left out", () => {
+    const params: LifetimeCostParams = {
+      ...DEFAULT_LIFETIME_COSTS,
+      discountRate: 0,
+      energyPriceRise: 0,
+      charger: { pricePounds: 1_000, lifetimeYears: 10 },
+    };
+    expect(params.includeVehicleCosts).toBe(false);
+    const costs = lifetimeCosts(params, { ...NONE, ev: true }, 50_000, 11_000);
+    expect(costs.upfrontPounds).toBe(1_000);
+    for (const line of [
+      "ev",
+      "evGrant",
+      "petrolCar",
+      "evResale",
+      "petrolCarSold",
+      "petrolCarResale",
+      "evRunning",
+      "petrolCarRunning",
+    ] as const) {
+      expect(costs.breakdown[line], line).toBe(0);
+    }
+    // Two chargers over 20 years, £500 a year saved: paid back in 2 years.
+    expect(costs.breakdown.charger).toBe(2_000);
+    expect(costs.paybackYears).toBeCloseTo(2, 6);
+  });
+
   it("is paid back at once when nothing is spent and the saving is positive", () => {
     expect(lifetimeCosts(SIMPLE, NONE, 10_000).paybackYears).toBe(0);
   });
@@ -418,8 +505,11 @@ describe("lifetime costs", () => {
         termMonths: 60,
         lifetimeYears: 10,
         depreciationRate: 1,
+        ...NO_RUNNING,
         grantApplied: true,
         grantPounds: 1_500,
+        mileageChargePencePerMile: 0,
+        mileageChargeFromYears: 0,
       },
       charger: { pricePounds: 0, lifetimeYears: 20 },
       avoided: { ...SIMPLE.avoided, petrolCar: { ...CASH_CAR, pricePounds: 0 } },
