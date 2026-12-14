@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode, createContext, use, useState } from "react";
+import { WEEKDAYS_PER_YEAR } from "@rtn/domain";
 import { type ChartSet, Charts } from "#src/charts/Charts.tsx";
 import {
   formatDecimal,
@@ -398,7 +399,7 @@ function viewFor(priority: Priority, periodYears: number, transportShown: boolea
         keyFigures: ["upfrontPounds", "savingPence", "paybackYears", "netSavingPounds"],
         sort: { key: "netSavingPounds", direction: "descending" },
         note: transportShown
-          ? `Upfront cost is paid on day one: prices with VAT, less any grant, or an EV's deposit on finance. The net saving over ${periodYears} years adds the energy savings and the boiler and petrol car the setup no longer needs, takes off replacements, and credits the life left in each device at the end. Cars are sold when replaced, today's petrol car on day one, and valued at the end, at their depreciated price. Payback is when that running total is ahead for good. Both are discounted to today's money.`
+          ? `Upfront cost is paid on day one: prices with VAT, less any grant, or an EV's deposit on finance. The net saving over ${periodYears} years adds the energy savings and the boiler and petrol car the setup no longer needs, takes off replacements, and credits the life left in each device at the end. Cars are sold when replaced, today's petrol car on day one, and valued at the end, at their depreciated price. The EV's servicing, insurance, tax and mileage charge count against the petrol car's. Payback is when that running total is ahead for good. Both are discounted to today's money.`
           : `Upfront cost is paid on day one: prices with VAT, less any grant. The net saving over ${periodYears} years adds the energy savings and any boiler the setup no longer needs, takes off replacements, and credits the life left in each device at the end. Payback is when that running total is ahead for good. Both are discounted to today's money.`,
       };
     case "emissions":
@@ -482,7 +483,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   const transportShown = ranking.rows.some((row) => row.variant.deviceSet.devices.ev);
   // Embodied carbon too: it is counted over the same years as the costs.
   const rows = withLifecycleCarbon(
-    withLifetimeCosts(ranking.rows, inputs.costs),
+    withLifetimeCosts(ranking.rows, inputs.costs, inputs.ev.weekdayKm * WEEKDAYS_PER_YEAR),
     inputs.embodied,
     inputs.costs,
     deviceSizes(inputs),

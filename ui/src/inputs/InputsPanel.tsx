@@ -25,6 +25,8 @@ import {
   CAR_CASH_FIELDS,
   CAR_FINANCE_FIELDS,
   CAR_LIFETIME_FIELDS,
+  CAR_RUNNING_FIELDS,
+  EV_MILEAGE_CHARGE_FIELDS,
   HEAT_PUMP_COST_FIELDS,
   EV_GRANT_FIELDS,
   GAS_SUPPLY_FIELDS,
@@ -119,7 +121,7 @@ const PURCHASE_OPTIONS: readonly { value: CarPurchase; label: string }[] = [
   { value: "finance", label: "On finance" },
 ];
 
-/** A car's price, its finance (deposit, payments, term) if bought that way, how long it is kept and how fast it loses value. */
+/** A car's price, its finance (deposit, payments, term) if bought that way, how long it is kept, how fast it loses value and what it costs to run. */
 function CarCostFields({
   car,
   onChange,
@@ -140,6 +142,7 @@ function CarCostFields({
         <ParamFields values={car} specs={CAR_FINANCE_FIELDS} onChange={onChange} />
       )}
       <ParamFields values={car} specs={CAR_LIFETIME_FIELDS} onChange={onChange} />
+      <ParamFields values={car} specs={CAR_RUNNING_FIELDS} onChange={onChange} />
     </>
   );
 }
@@ -278,6 +281,11 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
           <Costs>
             <CarCostFields car={costs.ev} onChange={setCost("ev")} />
             <ParamFields values={costs.ev} specs={EV_GRANT_FIELDS} onChange={setCost("ev")} />
+            <ParamFields
+              values={costs.ev}
+              specs={EV_MILEAGE_CHARGE_FIELDS}
+              onChange={setCost("ev")}
+            />
             <ParamFields
               values={costs.charger}
               specs={CHARGER_COST_FIELDS}
