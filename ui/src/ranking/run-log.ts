@@ -13,8 +13,10 @@ export interface RunLogEntry {
   readonly devices: string;
   /** Years of weather every setup ran over. */
   readonly weatherYears: number;
-  /** Every setup in every year of weather. */
+  /** Every setup in every year of weather, each battery at each size tried. */
   readonly runs: number;
+  /** Rounds the battery size search took: 1 when no battery was on offer. */
+  readonly rounds: number;
   /** Values the engine worked out across every run: one per channel per half-hour step. */
   readonly calculations: number;
   readonly workers: number;
@@ -53,6 +55,7 @@ export function logEntry(
   workers: number,
   batch: BatchResult,
   weatherYears = 1,
+  rounds = 1,
 ): RunLogEntry {
   const timings = batch.results.map((result) => result.result.timings);
   return {
@@ -61,6 +64,7 @@ export function logEntry(
     devices: describeOffered(devices),
     weatherYears,
     runs: batch.results.length,
+    rounds,
     calculations: batch.results.reduce((total, run) => total + run.result.calculations, 0),
     workers,
     wallMs: batch.wallMs,

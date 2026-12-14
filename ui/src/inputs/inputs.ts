@@ -47,6 +47,7 @@ import {
   type SolarParams,
 } from "@rtn/domain";
 import type { Scenario, StrategyName } from "@rtn/worker";
+import { type BatterySizing, DEFAULT_BATTERY_SIZING } from "./battery-sizes.ts";
 
 /** Where the home is and which way its panels face. */
 export interface SiteInputs {
@@ -69,6 +70,8 @@ export interface Inputs {
   readonly solar: SolarParams;
   /** The battery's coupling lives in batteryCoupling; this field's own copy is ignored. */
   readonly battery: BatteryParams;
+  /** The sizes a ranking tries the battery at; its capacity above is then left aside. */
+  readonly batterySizing: BatterySizing;
   readonly heatPump: HeatPumpParams;
   readonly building: BuildingParams;
   readonly hotWater: HotWaterParams;
@@ -120,6 +123,7 @@ export function defaultInputs(): Inputs {
     applianceLoad: DEFAULT_APPLIANCE_LOAD,
     solar: DEFAULT_SOLAR,
     battery: DEFAULT_BATTERY,
+    batterySizing: DEFAULT_BATTERY_SIZING,
     heatPump: DEFAULT_HEATING.heatPump,
     building: DEFAULT_HEATING.building,
     hotWater: DEFAULT_HEATING.hotWater,
