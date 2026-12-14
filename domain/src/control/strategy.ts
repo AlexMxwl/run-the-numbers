@@ -23,6 +23,17 @@ export interface DispatchInput {
   batteryMaxChargeFromGridKWh: number;
   /** Most the battery can deliver. */
   batteryMaxDischargeKWh: number;
+  /**
+   * All the energy the battery holds above its reserve, as it would arrive on the AC wiring
+   * after its losses: what it could deliver over the coming steps, not just this one.
+   */
+  batteryAvailableKWh: number;
+  /**
+   * Share of the energy taken from the AC wiring to charge the battery that comes back to it
+   * when discharged, 0 to 1 (1 if there is no battery). For a DC-coupled battery this
+   * includes the shared inverter's two conversions.
+   */
+  batteryRoundTripEfficiency: number;
   /** Most the EV can draw this step (0 if absent, away or full). */
   evMaxChargeKWh: number;
   /** Most the EV charger can deliver in a step, whatever the EV's state (0 if there is no EV). */

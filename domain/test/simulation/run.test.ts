@@ -11,9 +11,16 @@ import { ALL_DEVICES, smoothYear } from "../test-conditions.ts";
  * test year. A model change that moves these should be deliberate: update
  * the numbers in the same change and say why.
  *
- * Last changed when the EV's default weekday distance rose from 40 km to
- * 44 km, to match the average car's yearly mileage: EV charging rose by 10%,
- * and imports, cost and carbon by 1 to 4%. (Before that: the heat pump
+ * Last changed when time of use learned to hold the battery for dearer
+ * half-hours and to sell what the home will not need when the export price
+ * beats the next cheap import price after losses. On the smooth year it now
+ * sells at 15 p/kWh what it bought at 7 p/kWh: its cost fell by 16%, its
+ * imports rose by 19%, its exports by 73% and its carbon by 15%, and with
+ * more grid charging at night against the import limit it pre-heats a little
+ * less (heating down 3%). Self-consumption did not move. (Before that: the
+ * EV's default weekday distance rose from 40 km to 44 km, to match the
+ * average car's yearly mileage: EV charging rose by 10%, and imports, cost
+ * and carbon by 1 to 4%. Before that: the heat pump
  * learned to pre-heat the home up to 1 °C above its setpoint: in cheap hours
  * under time of use, and with spare solar under both strategies. Time of use now heats more (running warmer loses
  * more heat) but far more cheaply: its cost fell by about 17%, and its
@@ -37,14 +44,14 @@ const GOLDEN: Record<string, Partial<PeriodTotals>> = {
   },
   "Time of use": {
     solarKWh: 4475,
-    gridImportKWh: 7629,
-    gridExportKWh: 1976,
-    heatingKWh: 3908,
-    hotWaterKWh: 743,
+    gridImportKWh: 9087,
+    gridExportKWh: 3416,
+    heatingKWh: 3796,
+    hotWaterKWh: 734,
     legionellaKWh: 139,
     evKWh: 2419,
-    netCostPence: 67551,
-    carbonKg: 1222,
+    netCostPence: 56502,
+    carbonKg: 1409,
   },
 };
 
