@@ -99,12 +99,16 @@ export function dailyRates(bands: readonly TimeOfUseBand[]): Float32Array {
 }
 
 /** The same daily pattern of rates every day, with any number of bands. */
-export function timeOfUseTariff(steps: number, params: TimeOfUseTariffParams): Tariff {
+export function timeOfUseTariff(
+  steps: number,
+  params: TimeOfUseTariffParams,
+  name = "Time of use",
+): Tariff {
   const rates = dailyRates(params.bands);
   const importPencePerKWh = new Float32Array(steps);
   for (let step = 0; step < steps; step++) importPencePerKWh[step] = rates[step % STEPS_PER_DAY]!;
   return {
-    name: "Time of use",
+    name,
     importPencePerKWh,
     exportPencePerKWh: new Float32Array(steps).fill(params.exportPencePerKWh),
     standingChargePencePerDay: params.standingChargePencePerDay,
