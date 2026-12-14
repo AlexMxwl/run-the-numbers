@@ -282,22 +282,8 @@ function emissionsColumns(periodYears: number): Column[] {
       cell: (row) => carbonPaybackText(row, periodYears),
     },
     {
-      key: "lifetimeCarbonKg",
-      label: `Lifetime carbon over ${periodYears} years`,
-      number: true,
-      cell: (row) => (row.lifecycle === null ? "—" : tonnesText(row.lifecycle.lifetimeKg)),
-      render: (row) =>
-        row.lifecycle === null ? (
-          "—"
-        ) : (
-          <span>
-            {formatTonnes(row.lifecycle.lifetimeKg)} <Subscripted text="tCO2e" />
-          </span>
-        ),
-    },
-    {
       key: "lifetimeReductionKg",
-      label: "Lifetime reduction",
+      label: `Lifetime reduction over ${periodYears} years`,
       number: true,
       cell: (row) =>
         row.lifecycle === null
@@ -411,14 +397,14 @@ function viewFor(
         columns: emissionsColumns(periodYears),
         keyFigures: [
           "upfrontCarbonKg",
+          "carbonSavedKg",
           "carbonPaybackYears",
-          "lifetimeCarbonKg",
           "lifetimeReductionKg",
         ],
-        sort: { key: "lifetimeCarbonKg", direction: "ascending" },
+        sort: { key: "lifetimeReductionKg", direction: "descending" },
         note: transportShown
-          ? `Carbon per year is from electricity, gas and petrol, for the home and for driving. Upfront carbon is the carbon of making the setup's new devices, on day one. Lifetime carbon over ${periodYears} years adds the carbon per year to the carbon of making every device bought: the new devices, their replacements, and the boilers and petrol cars a setup still buys as today's wear out, less the life left in each at the end. The baseline counts its own replacement boilers and petrol cars the same way, and the lifetime reduction is against it. Carbon payback is when the carbon saved in use has made up for the extra carbon of making the devices, for good.`
-          : `Carbon per year is from electricity and gas; driving is left out, as no EV is being considered. Upfront carbon is the carbon of making the setup's new devices, on day one. Lifetime carbon over ${periodYears} years adds the carbon per year to the carbon of making every device bought: the new devices, their replacements, and the boilers a setup still buys as today's wears out, less the life left in each at the end. The baseline counts its own replacement boilers the same way, and the lifetime reduction is against it. Carbon payback is when the carbon saved in use has made up for the extra carbon of making the devices, for good.`,
+          ? `Carbon per year is from electricity, gas and petrol, for the home and for driving. Upfront carbon is the carbon of making the setup's new devices, on day one. The lifetime reduction over ${periodYears} years is the carbon a setup avoids against the baseline. It is the carbon saved per year, less the carbon of making the new devices and their replacements, with credit for the life left in each at the end. Boilers and petrol cars count on both sides: those a setup still buys as today's wear out count against it, and those the baseline would buy count in its favour. Carbon payback is when the carbon saved in use has made up for the extra carbon of making the devices, for good.`
+          : `Carbon per year is from electricity and gas; driving is left out, as no EV is being considered. Upfront carbon is the carbon of making the setup's new devices, on day one. The lifetime reduction over ${periodYears} years is the carbon a setup avoids against the baseline. It is the carbon saved per year, less the carbon of making the new devices and their replacements, with credit for the life left in each at the end. Boilers count on both sides: those a setup still buys as today's wears out count against it, and those the baseline would buy count in its favour. Carbon payback is when the carbon saved in use has made up for the extra carbon of making the devices, for good.`,
       };
     case "self-sufficiency":
       return {

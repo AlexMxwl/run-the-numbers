@@ -250,7 +250,6 @@ export type SortKey =
   | "paybackYears"
   | "netSavingPounds"
   | "upfrontCarbonKg"
-  | "lifetimeCarbonKg"
   | "lifetimeReductionKg"
   | "carbonPaybackYears";
 
@@ -292,8 +291,6 @@ function value(row: RankedRow, key: SortKey): number | string | null {
       return row.lifetime?.netSavingPounds ?? null;
     case "upfrontCarbonKg":
       return row.lifecycle?.upfrontKg ?? null;
-    case "lifetimeCarbonKg":
-      return row.lifecycle?.lifetimeKg ?? null;
     case "lifetimeReductionKg":
       return row.lifecycle?.reductionKg ?? null;
     case "carbonPaybackYears":
