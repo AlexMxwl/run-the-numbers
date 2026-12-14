@@ -5,10 +5,11 @@ import {
   formatDecimal,
   formatPence,
   formatPercent,
+  formatTonnes,
   formatWhole,
   formatWholePounds,
 } from "#src/format.ts";
-import type { Inputs } from "#src/inputs/inputs.ts";
+import { type Inputs, deviceSizes } from "#src/inputs/inputs.ts";
 import { STRATEGY_NAMES, TARIFF_NAMES } from "#src/inputs/names.ts";
 import { rankingKey } from "./permutations.ts";
 import { recordDrawn, startStep } from "./render-cost.ts";
@@ -24,6 +25,7 @@ import {
   rebaseComparison,
   sortRows,
   isBaseline,
+  withLifecycleCarbon,
   withLifetimeCosts,
 } from "./ranking.ts";
 import type { Ranking } from "./use-ranking.ts";
@@ -88,46 +90,40 @@ function SplitFigure({
   readonly parts: Parts;
   readonly total: number;
   readonly format: (value: number) => string;
-  /** Shown once, on the total, so the column stays narrow enough to fit. */
+  /** Shown on every figure: home, transport and total. */
   readonly unit?: string;
 }) {
   const split = use(SplitShown);
+  const withUnit = (value: number) => (
+    <>
+      {format(value)}
+      {unit !== undefined && (
+        <span className="split-unit">
+          {" "}
+          <Subscripted text={unit} />
+        </span>
+      )}
+    </>
+  );
   if (!split) {
-    return (
-      <span>
-        {format(total)}
-        {unit !== undefined && (
-          <>
-            {" "}
-            <Subscripted text={unit} />
-          </>
-        )}
-      </span>
-    );
+    return <span>{withUnit(total)}</span>;
   }
   return (
     <span className="split">
       <span className="split-part">
-        <span className="split-name">Home</span> {format(parts.home)}
+        <span className="split-name">Home</span> {withUnit(parts.home)}
       </span>
       <span className="split-part">
-        <span className="split-name">Transport</span> <Subscripted text={format(parts.transport)} />
+        <span className="split-name">Transport</span> {withUnit(parts.transport)}
       </span>
       <span className="split-total">
-        <span className="split-name">Total</span> {format(total)}
-        {unit !== undefined && (
-          <span className="split-unit">
-            {" "}
-            <Subscripted text={unit} />
-          </span>
-        )}
+        <span className="split-name">Total</span> {withUnit(total)}
       </span>
     </span>
   );
 }
 
 /** Units go with the figures rather than the headings. */
-const formatCarbon = (kg: number) => `${formatWhole(kg)} kgCO2e`;
 const formatEnergy = (kWh: number) => `${formatWhole(kWh)} kWh`;
 
 /** Rows shown before the list is opened up: the best ten, and the baseline wherever it ranks. */
@@ -206,37 +202,98 @@ function costColumns(periodYears: number): Column[] {
   ];
 }
 
-const EMISSIONS_COLUMNS: readonly Column[] = [
-  {
-    key: "totalCarbonKg",
-    label: "Carbon per year",
-    number: true,
-    cell: (row) => formatCarbon(row.totalCarbonKg),
-    render: (row) => (
-      <SplitFigure
-        parts={row.carbonParts}
-        total={row.totalCarbonKg}
-        format={formatWhole}
-        unit="kgCO2e"
-      />
-    ),
-  },
-  {
-    key: "carbonSavedKg",
-    label: "Carbon saved per year",
-    number: true,
-    cell: (row) => formatCarbon(row.carbonSavedKg),
-    render: (row) => (
-      <SplitFigure
-        parts={row.carbonSavedParts}
-        total={row.carbonSavedKg}
-        format={formatWhole}
-        unit="kgCO2e"
-      />
-    ),
-    tone: (row) => row.carbonSavedKg,
-  },
-];
+/** "7.4 years", "Immediate", or why there is none, for the carbon of making the devices. */
+function carbonPaybackText(row: RankedRow, periodYears: number): string {
+  if (isBaseline(row) || row.lifecycle === null) return "—";
+  const years = row.lifecycle.paybackYears;
+  if (years === null) return row.carbonSavedKg > 0 ? `Over ${periodYears} years` : "Never";
+  if (years === 0) return "Immediate";
+  return `${formatDecimal(years)} years`;
+}
+
+/** "12.3 tCO2e (24%)": the reduction in tonnes, and as a share of the baseline's. */
+function ReductionFigure({ row }: { readonly row: RankedRow }) {
+  if (row.lifecycle === null) return <span>—</span>;
+  const { reductionKg, reductionShare } = row.lifecycle;
+  return (
+    <span>
+      {formatTonnes(reductionKg)} <Subscripted text="tCO2e" />
+      {reductionShare !== null && <> ({formatPercent(reductionShare)})</>}
+    </span>
+  );
+}
+
+const tonnesText = (kg: number) => `${formatTonnes(kg)} tCO2e`;
+
+function emissionsColumns(periodYears: number): Column[] {
+  return [
+    {
+      key: "upfrontCarbonKg",
+      label: "Upfront carbon",
+      number: true,
+      cell: (row) => (row.lifecycle === null ? "—" : tonnesText(row.lifecycle.upfrontKg)),
+      render: (row) =>
+        row.lifecycle === null ? (
+          "—"
+        ) : (
+          <span>
+            {formatTonnes(row.lifecycle.upfrontKg)} <Subscripted text="tCO2e" />
+          </span>
+        ),
+    },
+    {
+      key: "totalCarbonKg",
+      label: "Carbon per year",
+      number: true,
+      cell: (row) => tonnesText(row.totalCarbonKg),
+      render: (row) => (
+        <SplitFigure
+          parts={row.carbonParts}
+          total={row.totalCarbonKg}
+          format={formatTonnes}
+          unit="tCO2e"
+        />
+      ),
+    },
+    {
+      key: "carbonSavedKg",
+      label: "Carbon saved per year",
+      number: true,
+      cell: (row) => tonnesText(row.carbonSavedKg),
+      render: (row) => (
+        <SplitFigure
+          parts={row.carbonSavedParts}
+          total={row.carbonSavedKg}
+          format={formatTonnes}
+          unit="tCO2e"
+        />
+      ),
+      tone: (row) => row.carbonSavedKg,
+    },
+    {
+      key: "carbonPaybackYears",
+      label: "Carbon payback",
+      number: true,
+      cell: (row) => carbonPaybackText(row, periodYears),
+    },
+    {
+      key: "lifetimeReductionKg",
+      label: `Lifetime reduction over ${periodYears} years`,
+      number: true,
+      cell: (row) =>
+        row.lifecycle === null
+          ? "—"
+          : `${tonnesText(row.lifecycle.reductionKg)}${
+              row.lifecycle.reductionShare === null
+                ? ""
+                : ` (${formatPercent(row.lifecycle.reductionShare)})`
+            }`,
+      render: (row) => <ReductionFigure row={row} />,
+      // Tonnes to one decimal place: anything under 50 kg reads as 0.0.
+      tone: (row) => (row.lifecycle?.reductionKg ?? 0) / 100,
+    },
+  ];
+}
 
 const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
   {
@@ -332,12 +389,17 @@ function viewFor(
       };
     case "emissions":
       return {
-        columns: EMISSIONS_COLUMNS,
-        keyFigures: ["totalCarbonKg", "carbonSavedKg"],
-        sort: { key: "totalCarbonKg", direction: "ascending" },
+        columns: emissionsColumns(periodYears),
+        keyFigures: [
+          "upfrontCarbonKg",
+          "carbonSavedKg",
+          "carbonPaybackYears",
+          "lifetimeReductionKg",
+        ],
+        sort: { key: "lifetimeReductionKg", direction: "descending" },
         note: transportShown
-          ? "Carbon from electricity, gas and petrol, for the home and for driving."
-          : "Carbon from electricity and gas. Driving is left out, as no EV is being considered.",
+          ? `Carbon per year is from electricity, gas and petrol, for the home and for driving. Upfront carbon is the carbon of making the setup's new devices, on day one. The lifetime reduction over ${periodYears} years is the carbon a setup avoids against the baseline. It is the carbon saved per year, less the carbon of making the new devices and their replacements, with credit for the life left in each at the end. Boilers and petrol cars count on both sides: those a setup still buys as today's wear out count against it, and those the baseline would buy count in its favour. Carbon payback is when the carbon saved in use has made up for the extra carbon of making the devices, for good.`
+          : `Carbon per year is from electricity and gas; driving is left out, as no EV is being considered. Upfront carbon is the carbon of making the setup's new devices, on day one. The lifetime reduction over ${periodYears} years is the carbon a setup avoids against the baseline. It is the carbon saved per year, less the carbon of making the new devices and their replacements, with credit for the life left in each at the end. Boilers count on both sides: those a setup still buys as today's wears out count against it, and those the baseline would buy count in its favour. Carbon payback is when the carbon saved in use has made up for the extra carbon of making the devices, for good.`,
       };
     case "self-sufficiency":
       return {
@@ -402,15 +464,18 @@ interface RankingPanelProps {
 export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   const { results, rankedKey, running, done, total, error, setSteps } = ranking;
   // Costs are worked out here, from the costs as they are now, so changing a price needs no new run.
-  const rows = withLifetimeCosts(
-    ranking.rows,
+  // Device sets with an EV are only run when it is on offer; without one, driving is left out.
+  const transportShown = ranking.rows.some((row) => row.variant.deviceSet.devices.ev);
+  // Embodied carbon too: it is counted over the same years as the costs.
+  const rows = withLifecycleCarbon(
+    withLifetimeCosts(ranking.rows, inputs.costs, inputs.ev.weekdayKm * WEEKDAYS_PER_YEAR),
+    inputs.embodied,
     inputs.costs,
-    inputs.ev.weekdayKm * WEEKDAYS_PER_YEAR,
+    deviceSizes(inputs),
+    transportShown,
   );
   const periodYears = Math.max(1, Math.round(inputs.costs.periodYears));
   const [priority, setPriority] = useState<Priority>("costs");
-  // Device sets with an EV are only run when it is on offer; without one, driving is left out.
-  const transportShown = rows.some((row) => row.variant.deviceSet.devices.ev);
   const view = viewFor(priority, periodYears, transportShown, inputs.costs.includeEvPremium);
   const columns = [SETUP_COLUMN, ...view.columns];
   const columnFor = (key: SortKey) => columnIn(view.columns, key);
@@ -488,6 +553,11 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
           isBaseline(row) || row.lifetime === null
             ? undefined
             : { costs: row.lifetime, periodYears }
+        }
+        lifecycle={
+          isBaseline(row) || row.lifecycle === null
+            ? undefined
+            : { carbon: row.lifecycle, periodYears }
         }
         comparison={
           // The baseline against itself would only show two equal bars.

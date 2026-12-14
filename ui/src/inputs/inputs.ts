@@ -23,6 +23,7 @@ import {
   DEFAULT_APPLIANCE_LOAD,
   DEFAULT_BATTERY,
   DEFAULT_DC_BATTERY,
+  DEFAULT_EMBODIED_CARBON,
   DEFAULT_EV,
   DEFAULT_FOSSIL,
   DEFAULT_GRID_CONNECTION,
@@ -34,6 +35,8 @@ import {
   type BatteryParams,
   type BuildingParams,
   type DeviceSelection,
+  type DeviceSizes,
+  type EmbodiedCarbonParams,
   type ElectricVehicleParams,
   type FossilParams,
   type GridConnectionParams,
@@ -97,6 +100,11 @@ export interface Inputs {
    * these needs no new runs.
    */
   readonly costs: LifetimeCostParams;
+  /**
+   * The carbon of making each device. Like the costs, worked out against each
+   * run's yearly carbon over the same period, so changing these needs no new runs.
+   */
+  readonly embodied: EmbodiedCarbonParams;
 }
 
 /** The most years of weather a ranking can run over. */
@@ -133,6 +141,7 @@ export function defaultInputs(): Inputs {
     // Enough years for the yearly range and box plots to mean something.
     weatherYears: 20,
     costs: DEFAULT_LIFETIME_COSTS,
+    embodied: DEFAULT_EMBODIED_CARBON,
   };
 }
 
@@ -156,6 +165,15 @@ export function problems(inputs: Inputs): string[] {
   if (devices.battery && inputs.batteryCoupling === "dc" && !devices.solar)
     found.push("A DC-coupled battery shares the solar inverter, so it needs solar panels.");
   return found;
+}
+
+/** The sizes each device's embodied carbon scales with, as set on the page. */
+export function deviceSizes(inputs: Inputs): DeviceSizes {
+  return {
+    solarKWp: inputs.solar.peakKW,
+    batteryKWh: inputs.battery.capacityKWh,
+    evBatteryKWh: inputs.ev.batteryKWh,
+  };
 }
 
 export function toHousehold(inputs: Inputs): HouseholdConfig {

@@ -14,6 +14,11 @@ import { ParamFields } from "./ParamFields.tsx";
 import {
   APPLIANCE_LOAD_FIELDS,
   BATTERY_COST_FIELDS,
+  BATTERY_EMBODIED_FIELDS,
+  BOILER_EMBODIED_FIELDS,
+  EV_EMBODIED_FIELDS,
+  HEAT_PUMP_EMBODIED_FIELDS,
+  SOLAR_EMBODIED_FIELDS,
   BATTERY_FIELDS,
   BOILER_COST_FIELDS,
   BOILER_FIELDS,
@@ -41,6 +46,8 @@ import {
   HOT_WATER_FIELDS,
   PETROL_CAR_FIELDS,
   PETROL_CARBON_FIELDS,
+  PETROL_CAR_EMBODIED_FIELDS,
+  CAR_LIFE_EMBODIED_FIELDS,
   PETROL_PRICE_FIELDS,
   SITE_FIELDS,
   SOLAR_FIELDS,
@@ -90,6 +97,16 @@ function Costs({ children }: { readonly children: ReactNode }) {
   );
 }
 
+/** A small heading over the carbon of making a device, below its costs. */
+function Embodied({ children }: { readonly children: ReactNode }) {
+  return (
+    <>
+      <h4 className="fields-heading">Embodied Carbon</h4>
+      {children}
+    </>
+  );
+}
+
 const VAT_OPTIONS: readonly { value: VatRate; label: string }[] = VAT_RATES.map((rate) => ({
   value: rate,
   label: `${rate * 100}%`,
@@ -134,12 +151,14 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
     <K extends keyof Inputs>(key: K) =>
     (value: Inputs[K]) =>
       onChange({ ...inputs, [key]: value });
-  const { costs } = inputs;
+  const { costs, embodied } = inputs;
   /** Change part of one device's costs. */
   const setCost =
     <K extends keyof LifetimeCostParams>(key: K) =>
     (value: Partial<LifetimeCostParams[K]>) =>
       set("costs")({ ...costs, [key]: { ...(costs[key] as object), ...value } });
+  const setEmbodied = (value: Partial<typeof embodied>) =>
+    set("embodied")({ ...embodied, ...value });
 
   return (
     <div className="inputs">
@@ -173,6 +192,9 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
               onChange={(vatRate) => setCost("solar")({ vatRate })}
             />
           </Costs>
+          <Embodied>
+            <ParamFields values={embodied} specs={SOLAR_EMBODIED_FIELDS} onChange={setEmbodied} />
+          </Embodied>
         </Group>
         <Group title="Site and Panel Direction">
           <ParamFields values={inputs.site} specs={SITE_FIELDS} onChange={set("site")} />
@@ -194,6 +216,9 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
               onChange={(vatRate) => setCost("battery")({ vatRate })}
             />
           </Costs>
+          <Embodied>
+            <ParamFields values={embodied} specs={BATTERY_EMBODIED_FIELDS} onChange={setEmbodied} />
+          </Embodied>
         </Group>
       </Section>
 
@@ -220,6 +245,13 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
               onChange={(vatRate) => setCost("heatPump")({ vatRate })}
             />
           </Costs>
+          <Embodied>
+            <ParamFields
+              values={embodied}
+              specs={HEAT_PUMP_EMBODIED_FIELDS}
+              onChange={setEmbodied}
+            />
+          </Embodied>
         </Group>
         <Group title="Gas Boiler (Baseline)">
           <ParamFields
@@ -249,6 +281,9 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
               onChange={setCost("avoided")}
             />
           </Costs>
+          <Embodied>
+            <ParamFields values={embodied} specs={BOILER_EMBODIED_FIELDS} onChange={setEmbodied} />
+          </Embodied>
         </Group>
         <Group title="Building">
           <ParamFields
@@ -273,6 +308,13 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
             specs={EV_SPEC_FIELDS}
             onChange={(ev) => set("ev")({ ...inputs.ev, ...ev })}
           />
+          <Embodied>
+            <p className="unit">
+              Unlike its costs, the carbon of making the whole EV is counted, against the whole
+              petrol cars it replaces. The battery&apos;s size is its usable capacity, set above.
+            </p>
+            <ParamFields values={embodied} specs={EV_EMBODIED_FIELDS} onChange={setEmbodied} />
+          </Embodied>
         </Group>
         <Group title="Baseline Vehicle Specifications">
           <ParamFields
@@ -294,6 +336,14 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
               set("fossil")({ ...inputs.fossil, carbon: { ...inputs.fossil.carbon, ...petrol } })
             }
           />
+          <Embodied>
+            <p className="unit">A comparable car. Not bought by a home with an EV.</p>
+            <ParamFields
+              values={embodied}
+              specs={PETROL_CAR_EMBODIED_FIELDS}
+              onChange={setEmbodied}
+            />
+          </Embodied>
         </Group>
         <Group title="Vehicle Use">
           <ParamFields
@@ -301,6 +351,19 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
             specs={VEHICLE_USE_FIELDS}
             onChange={(ev) => set("ev")({ ...inputs.ev, ...ev })}
           />
+          <Embodied>
+            <p className="unit">
+              A car&apos;s carbon is shared between its owners: the household carries the share of
+              its working life it uses, from the age it is bought at for the years it is kept (both
+              under Relative Ownership Costs). Today&apos;s petrol car is replaced once it has been
+              kept that long.
+            </p>
+            <ParamFields
+              values={embodied}
+              specs={CAR_LIFE_EMBODIED_FIELDS}
+              onChange={setEmbodied}
+            />
+          </Embodied>
         </Group>
         <Group title="Relative Ownership Costs">
           {costs.includeEvPremium ? (
@@ -373,7 +436,7 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
 
       <Section
         title="Payback and Lifetime Savings"
-        note="Each setup's yearly saving is repeated over these years, against what its devices cost to buy and replace. Prices are in each device's Costs. Everything is in today's money: later years are discounted at the discount rate, so a pound saved in year 20 counts for less than one spent today. Set it to 0% to count every pound the same."
+        note="Each setup's yearly saving is repeated over these years, against what its devices cost to buy and replace. Prices are in each device's Costs. Everything is in today's money: later years are discounted at the discount rate, so a pound saved in year 20 counts for less than one spent today. Set it to 0% to count every pound the same. Each setup's yearly carbon is repeated over the same years, with the carbon of making and replacing its devices, from each device's Embodied Carbon. Carbon is not discounted."
       >
         <div className="fields">
           <ParamFields
