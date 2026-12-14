@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 import type { TimeOfUseTariffParams } from "@rtn/api";
 import {
   VAT_RATES,
@@ -6,8 +6,11 @@ import {
   type CarPurchase,
   type LifetimeCostParams,
   type VatRate,
+  GRID_PATHWAYS,
+  type GridPathway,
 } from "@rtn/domain";
 import { Choice } from "./Choice.tsx";
+import { GRID_PATHWAY_NAMES } from "./names.ts";
 import { ParamFields } from "./ParamFields.tsx";
 import {
   APPLIANCE_LOAD_FIELDS,
@@ -29,6 +32,7 @@ import {
   EV_GRANT_FIELDS,
   GAS_SUPPLY_FIELDS,
   PERIOD_FIELDS,
+  START_YEAR_FIELDS,
   SOLAR_COST_FIELDS,
   BUILDING_FIELDS,
   CARBON_FIELDS,
@@ -141,6 +145,34 @@ function CarCostFields({
       )}
       <ParamFields values={car} specs={CAR_LIFETIME_FIELDS} onChange={onChange} />
     </>
+  );
+}
+
+/** Which way the grid's carbon intensity goes over the years compared. */
+function GridPathwayField({
+  value,
+  onChange,
+}: {
+  readonly value: GridPathway;
+  readonly onChange: (value: GridPathway) => void;
+}) {
+  const id = useId();
+  return (
+    <div className="field">
+      <label htmlFor={id}>Grid carbon pathway</label>
+      <select
+        id={id}
+        value={value}
+        onChange={(event) => onChange(event.target.value as GridPathway)}
+      >
+        {GRID_PATHWAYS.map((pathway) => (
+          <option key={pathway} value={pathway}>
+            {GRID_PATHWAY_NAMES[pathway]}
+          </option>
+        ))}
+      </select>
+      <span className="unit" />
+    </div>
   );
 }
 
@@ -323,7 +355,7 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
 
       <Section
         title="Payback and Lifetime Savings"
-        note="Each setup's yearly saving is repeated over these years, against what its devices cost to buy and replace. Prices are in each device's Costs. Everything is in today's money: later years are discounted at the discount rate, so a pound saved in year 20 counts for less than one spent today. Set it to 0% to count every pound the same. Each setup's yearly carbon is repeated over the same years, with the carbon of making and replacing its devices, from each device's Embodied Carbon. Carbon is not discounted."
+        note="Each setup's yearly saving is repeated over these years, against what its devices cost to buy and replace. Prices are in each device's Costs. Everything is in today's money: later years are discounted at the discount rate, so a pound saved in year 20 counts for less than one spent today. Set it to 0% to count every pound the same. Each setup's yearly carbon is counted over the same years, with the grid's part following the pathway below, and with the carbon of making and replacing its devices, from each device's Embodied Carbon. Carbon is not discounted."
       >
         <div className="fields">
           <ParamFields
@@ -331,7 +363,22 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
             specs={PERIOD_FIELDS}
             onChange={(period) => set("costs")({ ...costs, ...period })}
           />
+          <GridPathwayField value={inputs.gridPathway} onChange={set("gridPathway")} />
+          <ParamFields
+            values={inputs}
+            specs={START_YEAR_FIELDS}
+            onChange={(value) => onChange({ ...inputs, ...value })}
+          />
         </div>
+        <p className="note">
+          The grid's carbon follows the pathway chosen from the first year, scaling the carbon of
+          the electricity imported each year; gas and petrol stay as they are. The pathways are
+          NESO's{" "}
+          <a href="https://www.neso.energy/publications/future-energy-scenarios-fes">
+            Future Energy Scenarios 2025
+          </a>
+          ; below zero, as with carbon capture in the 2040s, a year counts as zero.
+        </p>
       </Section>
 
       <Section

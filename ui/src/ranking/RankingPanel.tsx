@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode, createContext, use, useState } from "react";
+import { gridCarbonFactors } from "@rtn/domain";
 import { type ChartSet, Charts } from "#src/charts/Charts.tsx";
 import {
   formatDecimal,
@@ -487,6 +488,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
     inputs.costs,
     deviceSizes(inputs),
     transportShown,
+    gridCarbonFactors(inputs.gridPathway, inputs.startYear, inputs.costs.periodYears),
   );
   const periodYears = Math.max(1, Math.round(inputs.costs.periodYears));
   const [priority, setPriority] = useState<Priority>("costs");

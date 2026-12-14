@@ -185,3 +185,41 @@ describe("lifecycleCarbon", () => {
     for (const value of Object.values(DEFAULT_EMBODIED_CARBON)) expect(value).toBeGreaterThan(0);
   });
 });
+
+describe("lifecycleCarbon on a changing grid", () => {
+  const halving = Array.from({ length: 20 }, (_, year) => (year < 10 ? 1 : 0.5));
+
+  it("scales only the grid's part of each year", () => {
+    // 1,000 kg of the setup's 3,000 is grid; 500 of the baseline's 4,000.
+    const result = lifecycleCarbon(CARBON, COSTS, NONE, SIZES, 3_000, 4_000, false, {
+      gridKg: 1_000,
+      baselineGridKg: 500,
+      factors: halving,
+    });
+    expect(result.operationalKg).toBeCloseTo(20 * 3_000 - 10 * 500);
+    expect(result.baselineLifetimeKg).toBeCloseTo(300 + 20 * 4_000 - 10 * 250);
+  });
+
+  it("matches the flat grid when every factor is 1", () => {
+    const flat = lifecycleCarbon(CARBON, COSTS, NONE, SIZES, 3_000, 4_000, false);
+    const ones = lifecycleCarbon(CARBON, COSTS, NONE, SIZES, 3_000, 4_000, false, {
+      gridKg: 1_000,
+      baselineGridKg: 500,
+      factors: Array.from({ length: 20 }, () => 1),
+    });
+    expect(ones).toEqual(flat);
+  });
+
+  it("brings an electric setup's payback forward as the grid cleans up", () => {
+    // A heat pump: more grid carbon than the baseline, less gas.
+    const devices = { ...NONE, heatPump: true };
+    const flat = lifecycleCarbon(CARBON, COSTS, devices, SIZES, 3_800, 4_000, false);
+    const cleaner = lifecycleCarbon(CARBON, COSTS, devices, SIZES, 3_800, 4_000, false, {
+      gridKg: 2_000,
+      baselineGridKg: 500,
+      factors: Array.from({ length: 20 }, (_, year) => Math.max(0.2, 1 - year * 0.1)),
+    });
+    expect(cleaner.reductionKg).toBeGreaterThan(flat.reductionKg);
+    expect(cleaner.paybackYears!).toBeLessThan(flat.paybackYears ?? Infinity);
+  });
+});

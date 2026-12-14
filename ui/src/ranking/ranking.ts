@@ -48,6 +48,10 @@ export interface RankedRow {
   readonly carbonParts: Parts;
   readonly carbonSavedKg: number;
   readonly carbonSavedParts: Parts;
+  /** The carbon of the electricity imported, kgCO2e a year: the part a cleaner grid cuts. */
+  readonly gridCarbonKg: number;
+  /** The same for the baseline the saving is measured from. See againstBaseline. */
+  readonly baselineGridCarbonKg: number;
   /** Electricity alone: imports less export payments, pence a year. */
   readonly electricityCostPence: number;
   readonly gridImportKWh: number;
@@ -132,6 +136,8 @@ export function toRow(variant: Variant, result: YearFigures): RankedRow {
     carbonParts,
     carbonSavedKg: comparison.carbonSavedKg,
     carbonSavedParts: minus(baselineCarbon, carbonParts),
+    gridCarbonKg: comparison.system.electricity.carbonKg,
+    baselineGridCarbonKg: comparison.baseline.electricity.carbonKg,
     electricityCostPence: annual.netCostPence,
     gridImportKWh: annual.gridImportKWh,
     gridImportParts: {
@@ -177,6 +183,8 @@ export function withLifetimeCosts(
  * the row's own plus what it saves.
  *
  * @param drives Whether driving is counted: only when an EV is on offer.
+ * @param gridFactors The factor on the grid's carbon for each year compared:
+ *   see gridCarbonFactors. Gas and petrol stay as they are.
  */
 export function withLifecycleCarbon(
   rows: readonly RankedRow[],
@@ -184,6 +192,7 @@ export function withLifecycleCarbon(
   costs: LifetimeCostParams,
   sizes: DeviceSizes,
   drives: boolean,
+  gridFactors: readonly number[],
 ): RankedRow[] {
   return rows.map((row) => ({
     ...row,
@@ -195,6 +204,7 @@ export function withLifecycleCarbon(
       row.totalCarbonKg,
       row.totalCarbonKg + row.carbonSavedKg,
       drives,
+      { gridKg: row.gridCarbonKg, baselineGridKg: row.baselineGridCarbonKg, factors: gridFactors },
     ),
   }));
 }
@@ -221,6 +231,7 @@ export function againstBaseline(rows: readonly RankedRow[]): RankedRow[] {
     savingParts: minus(baseline.costParts, row.costParts),
     carbonSavedKg: baseline.totalCarbonKg - row.totalCarbonKg,
     carbonSavedParts: minus(baseline.carbonParts, row.carbonParts),
+    baselineGridCarbonKg: baseline.gridCarbonKg,
   }));
 }
 

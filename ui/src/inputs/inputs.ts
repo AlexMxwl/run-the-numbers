@@ -37,6 +37,8 @@ import {
   type DeviceSelection,
   type DeviceSizes,
   type EmbodiedCarbonParams,
+  type GridPathway,
+  DEFAULT_GRID_PATHWAY,
   type ElectricVehicleParams,
   type FossilParams,
   type GridConnectionParams,
@@ -105,6 +107,13 @@ export interface Inputs {
    * run's yearly carbon over the same period, so changing these needs no new runs.
    */
   readonly embodied: EmbodiedCarbonParams;
+  /**
+   * How the grid's carbon intensity changes over the years compared, from the
+   * simulated year's. Applied to each run's yearly carbon, so changing it needs no new runs.
+   */
+  readonly gridPathway: GridPathway;
+  /** The calendar year the years compared start in: the simulated grid is that year's. */
+  readonly startYear: number;
 }
 
 /** The most years of weather a ranking can run over. */
@@ -142,6 +151,8 @@ export function defaultInputs(): Inputs {
     weatherYears: 20,
     costs: DEFAULT_LIFETIME_COSTS,
     embodied: DEFAULT_EMBODIED_CARBON,
+    gridPathway: DEFAULT_GRID_PATHWAY,
+    startYear: new Date().getFullYear(),
   };
 }
 
