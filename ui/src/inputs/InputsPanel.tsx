@@ -477,6 +477,12 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
             onChange={(period) => set("costs")({ ...costs, ...period })}
           />
           <ParamFields
+            values={inputs}
+            specs={START_YEAR_FIELDS}
+            onChange={(value) => onChange({ ...inputs, ...value })}
+          />
+          <GridPathwayField value={inputs.gridPathway} onChange={set("gridPathway")} />
+          <ParamFields
             values={costs}
             specs={EV_PREMIUM_TOGGLE_FIELDS}
             onChange={(toggle) => set("costs")({ ...costs, ...toggle })}
@@ -487,12 +493,6 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
             car cost calculators. Off, an EV setup counts only its charger and the energy it saves,
             petrol and any mileage charge included.
           </p>
-          <GridPathwayField value={inputs.gridPathway} onChange={set("gridPathway")} />
-          <ParamFields
-            values={inputs}
-            specs={START_YEAR_FIELDS}
-            onChange={(value) => onChange({ ...inputs, ...value })}
-          />
         </div>
         <p className="note">
           The grid's carbon follows the pathway chosen from the first year, scaling the carbon of
