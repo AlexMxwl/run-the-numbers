@@ -55,8 +55,9 @@ const CARBON_LINE_LABELS: Record<CarbonLine, string> = {
   battery: "Battery",
   heatPump: "Heat pump",
   charger: "EV charger",
-  ev: "EV, extra over a petrol car",
+  ev: "Electric vehicle",
   boiler: "Boiler not made",
+  petrolCar: "Petrol car not made",
   operational: "Saved in use",
   leftOver: "Life left in the devices",
 };
