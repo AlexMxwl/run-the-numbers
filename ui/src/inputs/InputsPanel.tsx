@@ -1,6 +1,14 @@
 import type { ReactNode } from "react";
 import type { TimeOfUseTariffParams } from "@rtn/api";
-import { VAT_RATES, type LifetimeCostParams, type VatRate } from "@rtn/domain";
+import {
+  VAT_RATES,
+  evPremium,
+  type CarBought,
+  type ElectricVehicleCosts,
+  type LifetimeCostParams,
+  type VatRate,
+} from "@rtn/domain";
+import { formatWholePounds } from "../format.ts";
 import { Choice } from "./Choice.tsx";
 import { ParamFields } from "./ParamFields.tsx";
 import {
@@ -10,7 +18,9 @@ import {
   BOILER_COST_FIELDS,
   BOILER_FIELDS,
   CHARGER_COST_FIELDS,
-  EV_PREMIUM_FIELDS,
+  EV_PRICE_FIELDS,
+  EV_USED_FIELDS,
+  EV_KEPT_FIELDS,
   EV_MILEAGE_CHARGE_FIELDS,
   HEAT_PUMP_COST_FIELDS,
   EV_GRANT_FIELDS,
@@ -83,6 +93,26 @@ const VAT_OPTIONS: readonly { value: VatRate; label: string }[] = VAT_RATES.map(
   value: rate,
   label: `${rate * 100}%`,
 }));
+
+const BOUGHT_OPTIONS: readonly { value: CarBought; label: string }[] = [
+  { value: "new", label: "New" },
+  { value: "used", label: "Used" },
+];
+
+/** What the EV's settings work out to, over the equivalent petrol car. */
+function premiumNote(ev: ElectricVehicleCosts): string {
+  const { premiumPounds, extraValueLostPounds } = evPremium(ev);
+  const priced =
+    premiumPounds >= 0
+      ? `costs ${formatWholePounds(premiumPounds)} more`
+      : `costs ${formatWholePounds(-premiumPounds)} less`;
+  const lost =
+    extraValueLostPounds >= 0
+      ? `loses ${formatWholePounds(extraValueLostPounds)} more value`
+      : `loses ${formatWholePounds(-extraValueLostPounds)} less value`;
+  const grant = ev.bought === "used" ? " No grant applies to a used car." : "";
+  return `Bought this way, the EV ${priced} than the petrol car and ${lost} by the time it is sold.${grant}`;
+}
 
 function VatChoice({
   value,
@@ -217,8 +247,21 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
                   What the EV adds over the equivalent petrol car, bought when the household next
                   replaces its car.
                 </p>
-                <ParamFields values={costs.ev} specs={EV_PREMIUM_FIELDS} onChange={setCost("ev")} />
-                <ParamFields values={costs.ev} specs={EV_GRANT_FIELDS} onChange={setCost("ev")} />
+                <Choice
+                  label="Bought"
+                  options={BOUGHT_OPTIONS}
+                  value={costs.ev.bought}
+                  onChange={(bought) => setCost("ev")({ bought })}
+                />
+                <ParamFields values={costs.ev} specs={EV_PRICE_FIELDS} onChange={setCost("ev")} />
+                {costs.ev.bought === "used" && (
+                  <ParamFields values={costs.ev} specs={EV_USED_FIELDS} onChange={setCost("ev")} />
+                )}
+                <ParamFields values={costs.ev} specs={EV_KEPT_FIELDS} onChange={setCost("ev")} />
+                <p className="unit">{premiumNote(costs.ev)}</p>
+                {costs.ev.bought === "new" && (
+                  <ParamFields values={costs.ev} specs={EV_GRANT_FIELDS} onChange={setCost("ev")} />
+                )}
               </>
             ) : (
               <p className="unit">{EV_PREMIUM_OFF}</p>
