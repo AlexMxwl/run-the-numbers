@@ -111,6 +111,12 @@ h2 {
   justify-self: start;
 }
 
+/* A list too wide for the number column takes the unit's column as well. */
+.field-wide select {
+  grid-column: 2 / 4;
+  min-width: 0;
+}
+
 /* Costs sit under the device's own settings, below a small heading. */
 .fields-heading {
   font-size: 13px;

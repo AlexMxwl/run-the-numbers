@@ -342,7 +342,7 @@ export const PERIOD_FIELDS: FieldSpecs<
 };
 
 export const START_YEAR_FIELDS: FieldSpecs<{ readonly startYear: number }> = {
-  startYear: numeric("First year compared", undefined, 2024, 2100),
+  startYear: numeric("First year compared", undefined, 2025, 2100),
 };
 
 /*

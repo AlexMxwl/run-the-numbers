@@ -17,7 +17,7 @@ export const STRATEGY_NAMES: Record<StrategyName, string> = {
 
 /** NESO's Future Energy Scenarios 2025 pathways, and the grid staying as it is. */
 export const GRID_PATHWAY_NAMES: Record<GridPathway, string> = {
-  today: "Today's grid throughout",
+  today: "Today's grid",
   "holistic-transition": "Holistic Transition",
   "electric-engagement": "Electric Engagement",
   "hydrogen-evolution": "Hydrogen Evolution",

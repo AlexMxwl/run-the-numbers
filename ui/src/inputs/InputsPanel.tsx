@@ -158,7 +158,7 @@ function GridPathwayField({
 }) {
   const id = useId();
   return (
-    <div className="field">
+    <div className="field field-wide">
       <label htmlFor={id}>Grid carbon pathway</label>
       <select
         id={id}
@@ -171,7 +171,6 @@ function GridPathwayField({
           </option>
         ))}
       </select>
-      <span className="unit" />
     </div>
   );
 }
@@ -377,7 +376,7 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
           <a href="https://www.neso.energy/publications/future-energy-scenarios-fes">
             Future Energy Scenarios 2025
           </a>
-          ; below zero, as with carbon capture in the 2040s, a year counts as zero.
+          , leaving out carbon removed by power stations with carbon capture.
         </p>
       </Section>
 
