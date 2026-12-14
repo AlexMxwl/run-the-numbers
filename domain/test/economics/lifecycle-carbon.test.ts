@@ -3,6 +3,7 @@ import {
   DEFAULT_EMBODIED_CARBON,
   type DeviceSizes,
   type EmbodiedCarbonParams,
+  carShare,
   lifecycleCarbon,
 } from "#src/economics/lifecycle-carbon.ts";
 import { DEFAULT_LIFETIME_COSTS, type LifetimeCostParams } from "#src/economics/lifetime-costs.ts";
@@ -22,6 +23,10 @@ const CARBON: EmbodiedCarbonParams = {
   evBatteryKgPerKWh: 80,
   boilerKg: 300,
   petrolCarKg: 7_000,
+  // As long as either car is kept, both bought new: each household carries the whole car.
+  carWorkingLifeYears: 10,
+  evAgeWhenBoughtYears: 0,
+  petrolCarAgeWhenBoughtYears: 0,
 };
 
 const COSTS: LifetimeCostParams = {
@@ -181,7 +186,36 @@ describe("lifecycleCarbon", () => {
     expect(result.yearlyBreakdown[1]!.operational).toBeCloseTo(-1_500);
   });
 
+  it("shares a car's carbon by the part of its working life the household uses", () => {
+    expect(carShare(16, 0, 12)).toBe(12 / 16);
+    expect(carShare(16, 0, 20)).toBe(1);
+    // Bought at 6 years old and kept 6 more.
+    expect(carShare(16, 6, 6)).toBe(6 / 16);
+    // Bought at 12, scrapped at 16 though kept for 6.
+    expect(carShare(16, 12, 6)).toBe(4 / 16);
+    expect(carShare(16, 20, 6)).toBe(0);
+  });
+
+  it("counts a share of a second-hand EV and of the petrol cars not bought", () => {
+    const carbon: EmbodiedCarbonParams = {
+      ...CARBON,
+      carWorkingLifeYears: 16,
+      evAgeWhenBoughtYears: 4,
+      petrolCarAgeWhenBoughtYears: 0,
+    };
+    const result = lifecycleCarbon(carbon, COSTS, { ...NONE, ev: true }, SIZES, 0, 0, true);
+    // The EV is kept 20 years but only 12 of its 16 are left.
+    expect(result.yearlyBreakdown[0]!.ev).toBeCloseTo(((6_000 + 80 * 50) * 12) / 16);
+    // New petrol cars kept 10 of their 16 years.
+    expect(result.yearlyBreakdown[5]!.petrolCar).toBeCloseTo((-7_000 * 10) / 16);
+  });
+
   it("has sourced defaults for every device", () => {
-    for (const value of Object.values(DEFAULT_EMBODIED_CARBON)) expect(value).toBeGreaterThan(0);
+    const { evAgeWhenBoughtYears, petrolCarAgeWhenBoughtYears, ...figures } =
+      DEFAULT_EMBODIED_CARBON;
+    for (const value of Object.values(figures)) expect(value).toBeGreaterThan(0);
+    // Both cars are bought new by default.
+    expect(evAgeWhenBoughtYears).toBe(0);
+    expect(petrolCarAgeWhenBoughtYears).toBe(0);
   });
 });

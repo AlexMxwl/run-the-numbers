@@ -17,9 +17,10 @@
  *   assumed to get cleaner, though in Great Britain it is expected to, which
  *   would favour electric setups further.
  * - Carbon is not discounted: a tonne in year 20 counts the same as one today.
- * - A car's embodied carbon is spread over the years the household keeps it,
- *   as its cost is, not over its whole working life. Both cars are treated
- *   the same, so the comparison stays fair.
+ * - A car's embodied carbon is shared between its owners by the share of
+ *   its working life each uses (see carShare): there is no single consensus
+ *   in life-cycle assessment on second-hand goods, and this treats new and
+ *   used cars alike.
  * - Refrigerant leaking from a heat pump in use, and recycling at the end of
  *   a device's life, are left out.
  */
@@ -51,6 +52,12 @@ export interface EmbodiedCarbonParams {
   readonly boilerKg: number;
   /** A comparable petrol car. */
   readonly petrolCarKg: number;
+  /** Years a car is driven, by all its owners, before it is scrapped. */
+  readonly carWorkingLifeYears: number;
+  /** How old each EV is when the household buys it: 0 for new. */
+  readonly evAgeWhenBoughtYears: number;
+  /** How old each petrol car is when the household buys it: 0 for new. */
+  readonly petrolCarAgeWhenBoughtYears: number;
 }
 
 /*
@@ -80,6 +87,9 @@ export interface EmbodiedCarbonParams {
  *   tCO2e for a battery electric car and 7.2 tCO2e for a petrol car. EU
  *   NMC622 batteries come to 72.8 kgCO2e/kWh, so 73. The EV's battery size
  *   is the one set for the EV: 4.4 tCO2e for the default 60 kWh.
+ * - Car working life: 16 years. Cars scrapped in the UK in 2025 averaged
+ *   16.6 years old (Car.co.uk scrap car report, 461,991 cars); ICCT assumes
+ *   20 for the EU. Both cars are bought new by default.
  * - Boiler: about 9 kgCO2e per kg of product across UK heating products
  *   (CIBSE research behind TM65.1, 2021), so about 300 kgCO2e for a 30 to 35
  *   kg wall-hung combi. A heavier 79 kg floor-standing boiler's EPD gives 417
@@ -95,7 +105,27 @@ export const DEFAULT_EMBODIED_CARBON: EmbodiedCarbonParams = {
   evBatteryKgPerKWh: 73,
   boilerKg: 300,
   petrolCarKg: 7_200,
+  carWorkingLifeYears: 16,
+  evAgeWhenBoughtYears: 0,
+  petrolCarAgeWhenBoughtYears: 0,
 };
+
+/**
+ * The share of a car's embodied carbon a household carries: the share of
+ * the car's working life it uses, from the age it was bought at for the
+ * years it is kept, and none once the car is past its working life. Life
+ * left at the end of the period is then credited from this share, as for
+ * any device.
+ */
+export function carShare(
+  workingLifeYears: number,
+  ageWhenBoughtYears: number,
+  keptYears: number,
+): number {
+  if (workingLifeYears <= 0) return 1;
+  const used = Math.min(keptYears, Math.max(0, workingLifeYears - ageWhenBoughtYears));
+  return Math.max(0, used) / workingLifeYears;
+}
 
 /** The sizes embodied carbon scales with. A device that is not in the setup can have any size. */
 export interface DeviceSizes {
@@ -201,7 +231,12 @@ function fossilDevices(
     ...(petrolCar
       ? repeated(
           "petrolCar",
-          carbon.petrolCarKg,
+          carbon.petrolCarKg *
+            carShare(
+              carbon.carWorkingLifeYears,
+              carbon.petrolCarAgeWhenBoughtYears,
+              avoided.petrolCar.lifetimeYears,
+            ),
           avoided.petrolCar.lifetimeYears,
           periodMonths,
           monthsLeft(avoided.petrolCar.lifetimeYears, avoided.petrolCarAgeYears),
@@ -261,7 +296,8 @@ function newDevices(
     made.push(
       ...repeated(
         "ev",
-        carbon.evKg + carbon.evBatteryKgPerKWh * sizes.evBatteryKWh,
+        (carbon.evKg + carbon.evBatteryKgPerKWh * sizes.evBatteryKWh) *
+          carShare(carbon.carWorkingLifeYears, carbon.evAgeWhenBoughtYears, ev.lifetimeYears),
         ev.lifetimeYears,
         periodMonths,
       ),

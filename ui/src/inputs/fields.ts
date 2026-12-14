@@ -386,10 +386,15 @@ export const HEAT_PUMP_EMBODIED_FIELDS: FieldSpecs<Pick<EmbodiedCarbonParams, "h
 };
 
 export const EV_EMBODIED_FIELDS: FieldSpecs<
-  Pick<EmbodiedCarbonParams, "evKg" | "evBatteryKgPerKWh" | "chargerKg">
+  Pick<
+    EmbodiedCarbonParams,
+    "evKg" | "evBatteryKgPerKWh" | "evAgeWhenBoughtYears" | "chargerKg" | "carWorkingLifeYears"
+  >
 > = {
   evKg: kgCO2e("Car, without its battery"),
   evBatteryKgPerKWh: kgCO2e("Car battery, per kWh of capacity", "kgCO2e/kWh", 1_000),
+  evAgeWhenBoughtYears: years("Age when bought (0 for new)", 0),
+  carWorkingLifeYears: years("Working life of a car, all owners"),
   chargerKg: kgCO2e("Charger", "kgCO2e", 5_000),
 };
 
@@ -397,8 +402,12 @@ export const BOILER_EMBODIED_FIELDS: FieldSpecs<Pick<EmbodiedCarbonParams, "boil
   boilerKg: kgCO2e("Replacement boiler", "kgCO2e", 5_000),
 };
 
-export const PETROL_CAR_EMBODIED_FIELDS: FieldSpecs<Pick<EmbodiedCarbonParams, "petrolCarKg">> = {
+export const PETROL_CAR_EMBODIED_FIELDS: FieldSpecs<
+  Pick<EmbodiedCarbonParams, "petrolCarKg" | "petrolCarAgeWhenBoughtYears" | "carWorkingLifeYears">
+> = {
   petrolCarKg: kgCO2e("Replacement car"),
+  petrolCarAgeWhenBoughtYears: years("Age when bought (0 for new)", 0),
+  carWorkingLifeYears: years("Working life of a car, all owners"),
 };
 
 /** "07:00" for slot 14. */
