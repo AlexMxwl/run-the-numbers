@@ -6,6 +6,7 @@
 import {
   DEFAULT_CARBON,
   DEFAULT_DYNAMIC_TARIFF,
+  DEFAULT_EV_TIME_OF_USE_TARIFF,
   DEFAULT_FLAT_TARIFF,
   DEFAULT_REQUEST,
   DEFAULT_SEED,
@@ -78,6 +79,8 @@ export interface Inputs {
   readonly tariff: TariffKind;
   readonly flatTariff: FlatTariffParams;
   readonly timeOfUseTariff: TimeOfUseTariffParams;
+  /** Only run for setups with an EV. */
+  readonly evTimeOfUseTariff: TimeOfUseTariffParams;
   readonly dynamicTariff: DynamicTariffParams;
   readonly strategy: StrategyName;
   /** The gas boiler and petrol car each run is compared against. */
@@ -127,6 +130,7 @@ export function defaultInputs(): Inputs {
     tariff: "flat",
     flatTariff: DEFAULT_FLAT_TARIFF,
     timeOfUseTariff: DEFAULT_TIME_OF_USE_TARIFF,
+    evTimeOfUseTariff: DEFAULT_EV_TIME_OF_USE_TARIFF,
     dynamicTariff: DEFAULT_DYNAMIC_TARIFF,
     strategy: "self-consumption",
     fossil: DEFAULT_FOSSIL,
@@ -210,6 +214,7 @@ export function toScenario(inputs: Inputs, id: string, drives = inputs.devices.e
       carbon: inputs.carbon,
       flatTariff: inputs.flatTariff,
       timeOfUseTariff: inputs.timeOfUseTariff,
+      evTimeOfUseTariff: inputs.evTimeOfUseTariff,
       dynamicTariff: inputs.dynamicTariff,
     },
     // The same home, heated by gas and driven on petrol. The building, cylinder and trips are

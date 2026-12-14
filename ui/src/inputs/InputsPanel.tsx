@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { TimeOfUseTariffParams } from "@rtn/api";
 import {
   VAT_RATES,
   type CarCosts,
@@ -299,7 +300,17 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
           />
         </Group>
         <Group title="Time of Use Tariff">
-          <TimeOfUseBands inputs={inputs} onChange={onChange} />
+          <TimeOfUseBands
+            tariff={inputs.timeOfUseTariff}
+            onChange={(timeOfUseTariff) => onChange({ ...inputs, timeOfUseTariff })}
+          />
+        </Group>
+        <Group title="EV Time of Use Tariff">
+          <p className="unit">For homes with an EV only.</p>
+          <TimeOfUseBands
+            tariff={inputs.evTimeOfUseTariff}
+            onChange={(evTimeOfUseTariff) => onChange({ ...inputs, evTimeOfUseTariff })}
+          />
         </Group>
         <Group title="Dynamic Tariff">
           <ParamFields
@@ -455,8 +466,13 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
 }
 
 /** One import price per rate band; the band start times stay as they are for now. */
-function TimeOfUseBands({ inputs, onChange }: InputsPanelProps) {
-  const tariff = inputs.timeOfUseTariff;
+function TimeOfUseBands({
+  tariff,
+  onChange,
+}: {
+  readonly tariff: TimeOfUseTariffParams;
+  readonly onChange: (tariff: TimeOfUseTariffParams) => void;
+}) {
   return (
     <>
       {tariff.bands.map((band, bandIndex) => (
@@ -474,13 +490,10 @@ function TimeOfUseBands({ inputs, onChange }: InputsPanelProps) {
           }}
           onChange={({ pencePerKWh }) =>
             onChange({
-              ...inputs,
-              timeOfUseTariff: {
-                ...tariff,
-                bands: tariff.bands.map((other, otherIndex) =>
-                  otherIndex === bandIndex ? { ...other, pencePerKWh } : other,
-                ),
-              },
+              ...tariff,
+              bands: tariff.bands.map((other, otherIndex) =>
+                otherIndex === bandIndex ? { ...other, pencePerKWh } : other,
+              ),
             })
           }
         />
@@ -488,7 +501,7 @@ function TimeOfUseBands({ inputs, onChange }: InputsPanelProps) {
       <ParamFields
         values={tariff}
         specs={TIME_OF_USE_TARIFF_FIELDS}
-        onChange={(timeOfUseTariff) => onChange({ ...inputs, timeOfUseTariff })}
+        onChange={(values) => onChange({ ...tariff, ...values })}
       />
     </>
   );

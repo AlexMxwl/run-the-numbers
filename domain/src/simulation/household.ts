@@ -133,7 +133,9 @@ export const DEFAULT_EV: ElectricVehicleParams = {
   chargerKW: 7,
   chargingEfficiency: 0.9,
   kWhPerKm: 0.19,
-  weekdayKm: 40,
+  // All of a year's driving falls on weekdays. An average car in England was driven about
+  // 7,100 miles in 2025 (DfT National Travel Survey, NTS0901): 11,400 km over 261 weekdays.
+  weekdayKm: 44,
   departureSlot: 16, // 08:00
   returnSlot: 36, // 18:00
   targetFraction: 0.8,

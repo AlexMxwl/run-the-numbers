@@ -4,6 +4,7 @@ import { generateCarbonIntensity, type CarbonParams } from "./carbon.ts";
 import {
   DEFAULT_CARBON,
   DEFAULT_DYNAMIC_TARIFF,
+  DEFAULT_EV_TIME_OF_USE_TARIFF,
   DEFAULT_FLAT_TARIFF,
   DEFAULT_SEED,
   DEFAULT_TIME_OF_USE_TARIFF,
@@ -29,6 +30,7 @@ export interface SyntheticOptions {
   readonly carbon?: Partial<CarbonParams>;
   readonly flatTariff?: Partial<FlatTariffParams>;
   readonly timeOfUseTariff?: Partial<TimeOfUseTariffParams>;
+  readonly evTimeOfUseTariff?: Partial<TimeOfUseTariffParams>;
   readonly dynamicTariff?: Partial<DynamicTariffParams>;
 }
 
@@ -98,6 +100,13 @@ export function withTariff(
         ...DEFAULT_TIME_OF_USE_TARIFF,
         ...options.timeOfUseTariff,
       });
+      break;
+    case "ev-time-of-use":
+      tariff = timeOfUseTariff(
+        year.steps,
+        { ...DEFAULT_EV_TIME_OF_USE_TARIFF, ...options.evTimeOfUseTariff },
+        "EV time of use",
+      );
       break;
     case "dynamic":
       tariff = dynamicTariff(year.carbonGPerKWh, {
