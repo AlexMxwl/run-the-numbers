@@ -11,12 +11,14 @@ import { ALL_DEVICES, smoothYear } from "../test-conditions.ts";
  * test year. A model change that moves these should be deliberate: update
  * the numbers in the same change and say why.
  *
- * Last changed when the heat pump learned to pre-heat the home up to 1 °C
- * above its setpoint: in cheap hours under time of use, and with spare solar
- * under both strategies. Time of use now heats more (running warmer loses
+ * Last changed when the EV's default weekday distance rose from 40 km to
+ * 44 km, to match the average car's yearly mileage: EV charging rose by 10%,
+ * and imports, cost and carbon by 1 to 4%. (Before that: the heat pump
+ * learned to pre-heat the home up to 1 °C above its setpoint: in cheap hours
+ * under time of use, and with spare solar under both strategies. Time of use now heats more (running warmer loses
  * more heat) but far more cheaply: its cost fell by about 17%, and its
  * imports, exports and carbon rose by 6 to 16%. Self-consumption moved by under
- * 1%. (Before that: the default heat pump's Carnot fraction fell from 0.45 to
+ * 1%. Before that, the default heat pump's Carnot fraction fell from 0.45 to
  * 0.35, bringing its seasonal COP down to the UK field median of about 2.8;
  * and before that, hot water became flexible and the weekly legionella cycle
  * was added.)
@@ -24,25 +26,25 @@ import { ALL_DEVICES, smoothYear } from "../test-conditions.ts";
 const GOLDEN: Record<string, Partial<PeriodTotals>> = {
   "Self-consumption": {
     solarKWh: 4475,
-    gridImportKWh: 5578,
+    gridImportKWh: 5799,
     gridExportKWh: 545,
     heatingKWh: 3560,
     hotWaterKWh: 732,
     legionellaKWh: 140,
-    evKWh: 2204,
-    netCostPence: 171229,
-    carbonKg: 950,
+    evKWh: 2424,
+    netCostPence: 177330,
+    carbonKg: 983,
   },
   "Time of use": {
     solarKWh: 4475,
-    gridImportKWh: 7410,
+    gridImportKWh: 7629,
     gridExportKWh: 1976,
     heatingKWh: 3908,
     hotWaterKWh: 743,
     legionellaKWh: 139,
-    evKWh: 2199,
-    netCostPence: 66014,
-    carbonKg: 1189,
+    evKWh: 2419,
+    netCostPence: 67551,
+    carbonKg: 1222,
   },
 };
 
