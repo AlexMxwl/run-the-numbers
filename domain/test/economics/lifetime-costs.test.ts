@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
-  type CarCosts,
   DEFAULT_LIFETIME_COSTS,
+  type ElectricVehicleCosts,
   type LifetimeCostParams,
   lifetimeCosts,
 } from "#src/economics/lifetime-costs.ts";
@@ -20,35 +20,17 @@ const SIMPLE: LifetimeCostParams = {
     inverterReplacementPounds: 0,
     inverterLifetimeYears: 0,
   },
-  // Today's petrol car is due for replacement, so the first one avoided is credited on day one.
-  avoided: { ...DEFAULT_LIFETIME_COSTS.avoided, petrolCarAgeYears: 20 },
-  includeVehicleCosts: true,
+  includeEvPremium: true,
   periodYears: 20,
   energyPriceRise: 0,
   discountRate: 0,
 };
 
-/** No running costs, so a test sees only what it sets. */
-const NO_RUNNING = {
-  servicingPoundsPerYear: 0,
-  insurancePoundsPerYear: 0,
-  taxPoundsPerYear: 0,
-  firstYearTaxPounds: 0,
-};
-
-/** A car bought outright and kept for the whole period, worth nothing once used. */
-const CASH_CAR: CarCosts = {
-  purchase: "cash",
-  pricePounds: 30_000,
-  depositPounds: 0,
-  monthlyPaymentPounds: 0,
-  termMonths: 1,
+/** An EV with no premium, value lost, grant or mileage charge, so a test sees only what it sets. */
+const EV: ElectricVehicleCosts = {
+  premiumPounds: 0,
+  extraValueLostPounds: 0,
   lifetimeYears: 20,
-  depreciationRate: 1,
-  ...NO_RUNNING,
-};
-
-const NO_GRANT = {
   grantApplied: false,
   grantPounds: 0,
   mileageChargePencePerMile: 0,
@@ -183,169 +165,45 @@ describe("lifetime costs", () => {
     expect(lifetimeCosts(params, SOLAR, 0).breakdown.inverter).toBe(1_000);
   });
 
-  it("spreads an EV on finance over its term", () => {
+  it("counts an EV by its premium, paid again with its extra value lost when replaced", () => {
     const params: LifetimeCostParams = {
       ...SIMPLE,
-      ev: {
-        purchase: "finance",
-        pricePounds: 30_000,
-        depositPounds: 3_000,
-        monthlyPaymentPounds: 500,
-        termMonths: 60,
-        lifetimeYears: 20,
-        depreciationRate: 1,
-        ...NO_RUNNING,
-        ...NO_GRANT,
-      },
+      ev: { ...EV, premiumPounds: 3_000, extraValueLostPounds: 1_200, lifetimeYears: 12 },
       charger: { pricePounds: 0, lifetimeYears: 20 },
-      avoided: { ...SIMPLE.avoided, petrolCar: { ...CASH_CAR, pricePounds: 0 } },
     };
     const costs = lifetimeCosts(params, { ...NONE, ev: true }, 0);
     expect(costs.upfrontPounds).toBe(3_000);
-    expect(costs.breakdown.ev).toBe(3_000 + 60 * 500);
-    // After the deposit and a year of payments.
-    expect(costs.yearlyPositionPounds[1]).toBe(-(3_000 + 12 * 500));
+    // Bought at 0 and 12 years.
+    expect(costs.yearlyBreakdown[0]!.ev).toBe(3_000);
+    expect(costs.yearlyBreakdown[12]!.ev).toBe(3_000);
+    // The first sold at 12 years; the second 8 of its 12 years in at 20.
+    expect(costs.yearlyBreakdown[12]!.evValueLost).toBeCloseTo(1_200, 6);
+    expect(costs.yearlyBreakdown[20]!.evValueLost).toBeCloseTo((8 / 12) * 1_200, 6);
+    // 4 of the second premium's 12 years are left at 20.
+    expect(costs.breakdown.leftOver).toBeCloseTo(-(4 / 12) * 3_000, 6);
   });
 
-  it("is paid back on finance only once the payments are behind it", () => {
+  it("charges the EV mileage charge from its start, on the distance driven", () => {
     const params: LifetimeCostParams = {
       ...SIMPLE,
-      ev: {
-        purchase: "finance",
-        pricePounds: 30_000,
-        depositPounds: 0,
-        monthlyPaymentPounds: 600,
-        termMonths: 60,
-        lifetimeYears: 20,
-        depreciationRate: 1,
-        ...NO_RUNNING,
-        ...NO_GRANT,
-      },
+      ev: { ...EV, mileageChargePencePerMile: 3, mileageChargeFromYears: 2 },
       charger: { pricePounds: 0, lifetimeYears: 20 },
-      avoided: { ...SIMPLE.avoided, petrolCar: { ...CASH_CAR, pricePounds: 20_000 } },
     };
-    // Ahead by £20,000 on day one for not buying a petrol car, then £500 a month behind while
-    // paying £600 and saving £100. Behind by £10,000 after five years, then back to zero after
-    // 100 more months of saving.
-    const costs = lifetimeCosts(params, { ...NONE, ev: true }, 120_000);
-    expect(costs.paybackYears).toBeCloseTo(160 / 12, 6);
-  });
-
-  it("evens out when the EV and the petrol car are financed on the same terms", () => {
-    const financed: CarCosts = {
-      purchase: "finance",
-      pricePounds: 30_000,
-      depositPounds: 3_000,
-      monthlyPaymentPounds: 600,
-      termMonths: 48,
-      lifetimeYears: 20,
-      depreciationRate: 1,
-      ...NO_RUNNING,
-    };
-    const params: LifetimeCostParams = {
-      ...SIMPLE,
-      ev: { ...financed, ...NO_GRANT },
-      charger: { pricePounds: 0, lifetimeYears: 20 },
-      avoided: { ...SIMPLE.avoided, petrolCar: financed },
-    };
-    const costs = lifetimeCosts(params, { ...NONE, ev: true }, 120_000);
-    expect(costs.breakdown.ev + costs.breakdown.petrolCar).toBe(0);
-    expect(costs.upfrontPounds).toBe(3_000);
-    expect(costs.netUpfrontPounds).toBeCloseTo(0, 6);
-    // Nothing owed at any point, and £1,200 a year saved.
-    expect(costs.paybackYears).toBe(0);
-    expect(costs.netSavingPounds).toBeCloseTo(20 * 1_200, 6);
-  });
-
-  it("credits a financed petrol car's payments as they would have been paid", () => {
-    const params: LifetimeCostParams = {
-      ...SIMPLE,
-      ev: { ...CASH_CAR, pricePounds: 0, ...NO_GRANT },
-      charger: { pricePounds: 0, lifetimeYears: 20 },
-      avoided: {
-        ...SIMPLE.avoided,
-        petrolCar: {
-          ...CASH_CAR,
-          purchase: "finance",
-          depositPounds: 1_000,
-          monthlyPaymentPounds: 500,
-          termMonths: 24,
-        },
-      },
-    };
-    const costs = lifetimeCosts(params, { ...NONE, ev: true }, 0);
-    expect(costs.breakdown.petrolCar).toBe(-(1_000 + 24 * 500));
-    expect(costs.yearlyPositionPounds[1]).toBe(1_000 + 12 * 500);
-  });
-
-  it("credits the petrol cars an EV home no longer buys, when they would have been bought", () => {
-    const params: LifetimeCostParams = {
-      ...SIMPLE,
-      ev: { ...CASH_CAR, pricePounds: 0, ...NO_GRANT },
-      charger: { pricePounds: 0, lifetimeYears: 20 },
-      avoided: {
-        ...SIMPLE.avoided,
-        petrolCar: { ...CASH_CAR, lifetimeYears: 12 },
-        petrolCarAgeYears: 6,
-      },
-    };
-    const ev = { ...NONE, ev: true };
-    // 6 years into the 12 it is kept: replaced at 6 years and again at 18, not on day one.
-    const costs = lifetimeCosts(params, ev, 0);
-    expect(costs.breakdown.petrolCar).toBe(-2 * 30_000);
-    expect(costs.yearlyBreakdown[0]!.petrolCar).toBe(0);
-    expect(costs.yearlyBreakdown[6]!.petrolCar).toBe(-30_000);
-    expect(costs.yearlyBreakdown[18]!.petrolCar).toBe(-30_000);
-    expect(costs.netUpfrontPounds).toBeCloseTo(costs.upfrontPounds, 6);
-    // Cars are valued by depreciation, not by the life left in them, and these are worth nothing.
-    expect(costs.breakdown.leftOver).toBe(0);
-    // A car kept its full term already is due today.
-    const due = lifetimeCosts(
-      { ...params, avoided: { ...params.avoided, petrolCarAgeYears: 12 } },
-      ev,
+    // 10,000 miles a year: £300 a year from the third year.
+    const costs = lifetimeCosts(params, { ...NONE, ev: true }, 0, 10_000 * 1.609344);
+    expect(costs.yearlyBreakdown[2]!.mileageCharge).toBeCloseTo(0, 6);
+    expect(costs.yearlyBreakdown[3]!.mileageCharge).toBeCloseTo(300, 6);
+    expect(costs.breakdown.mileageCharge).toBeCloseTo(18 * 300, 6);
+    // Counted with the premium left out too, as the EV's counterpart to fuel duty.
+    const without = lifetimeCosts(
+      { ...params, includeEvPremium: false },
+      { ...NONE, ev: true },
       0,
+      10_000 * 1.609344,
     );
-    expect(due.yearlyBreakdown[0]!.petrolCar).toBe(-30_000);
-    expect(due.netUpfrontPounds).toBe(due.upfrontPounds - 30_000);
-  });
-
-  it("starts a financed petrol car's payments when it would have been bought", () => {
-    const params: LifetimeCostParams = {
-      ...SIMPLE,
-      ev: { ...CASH_CAR, pricePounds: 0, ...NO_GRANT },
-      charger: { pricePounds: 0, lifetimeYears: 20 },
-      avoided: {
-        ...SIMPLE.avoided,
-        petrolCar: {
-          ...CASH_CAR,
-          purchase: "finance",
-          depositPounds: 1_000,
-          monthlyPaymentPounds: 500,
-          termMonths: 24,
-        },
-        petrolCarAgeYears: 17,
-      },
-    };
-    const costs = lifetimeCosts(params, { ...NONE, ev: true }, 0);
-    // Bought at 3 years: nothing before, then the deposit and two years of payments.
-    expect(costs.yearlyPositionPounds[2]).toBe(0);
-    expect(costs.yearlyPositionPounds[3]).toBe(1_000);
-    expect(costs.yearlyPositionPounds[4]).toBe(1_000 + 12 * 500);
-    expect(costs.yearlyPositionPounds[5]).toBe(1_000 + 24 * 500);
-  });
-
-  it("counts the first petrol car avoided towards payback, even when it comes later", () => {
-    // £30,000 for the EV, £1,000 a year saved, a £30,000 petrol car avoided at 6 years.
-    const params: LifetimeCostParams = {
-      ...SIMPLE,
-      ev: { ...CASH_CAR, ...NO_GRANT },
-      charger: { pricePounds: 0, lifetimeYears: 20 },
-      avoided: { ...SIMPLE.avoided, petrolCar: CASH_CAR, petrolCarAgeYears: 14 },
-    };
-    const costs = lifetimeCosts(params, { ...NONE, ev: true }, 100_000);
-    // £6,000 saved by 6 years, then the petrol car: paid back in the month it is credited.
-    expect(costs.paybackYears).toBeGreaterThan(71 / 12);
-    expect(costs.paybackYears).toBeLessThanOrEqual(6);
+    expect(without.breakdown.mileageCharge).toBeCloseTo(18 * 300, 6);
+    // Nothing without an EV.
+    expect(lifetimeCosts(params, SOLAR, 0, 10_000).breakdown.mileageCharge).toBe(0);
   });
 
   it("is not paid back when replacements and the life left at the end leave it behind", () => {
@@ -361,115 +219,15 @@ describe("lifetime costs", () => {
     expect(costs.paybackYears).toBeNull();
   });
 
-  it("sells each EV when it is replaced, and values the last at the end, by depreciation", () => {
+  it("counts only the charger and the energy for an EV when its premium is left out", () => {
     const params: LifetimeCostParams = {
       ...SIMPLE,
-      ev: { ...CASH_CAR, lifetimeYears: 12, depreciationRate: 0.2, ...NO_GRANT },
-      charger: { pricePounds: 0, lifetimeYears: 20 },
-      avoided: { ...SIMPLE.avoided, petrolCar: { ...CASH_CAR, pricePounds: 0 } },
-    };
-    const costs = lifetimeCosts(params, { ...NONE, ev: true }, 0);
-    // Sold at 12 years, then the second is 8 years old at 20.
-    expect(costs.yearlyBreakdown[12]!.evResale).toBeCloseTo(-30_000 * 0.8 ** 12, 6);
-    expect(costs.yearlyBreakdown[20]!.evResale).toBeCloseTo(-30_000 * 0.8 ** 8, 6);
-    expect(costs.breakdown.leftOver).toBe(0);
-  });
-
-  it("sells today's petrol car on day one, in place of the sales the home would have made", () => {
-    const petrolCar: CarCosts = { ...CASH_CAR, lifetimeYears: 12, depreciationRate: 0.15 };
-    const params: LifetimeCostParams = {
-      ...SIMPLE,
-      ev: { ...CASH_CAR, pricePounds: 0, ...NO_GRANT },
-      charger: { pricePounds: 0, lifetimeYears: 20 },
-      avoided: { ...SIMPLE.avoided, petrolCar, petrolCarAgeYears: 6 },
-    };
-    const costs = lifetimeCosts(params, { ...NONE, ev: true }, 0);
-    const value = (years: number) => 30_000 * 0.85 ** years;
-    // Today's car sold at 6 years old.
-    expect(costs.yearlyBreakdown[0]!.petrolCarSold).toBeCloseTo(-value(6), 6);
-    // Without the EV it would have been sold at 12 years old, in 6 years' time; its successor
-    // too, at 18 years; and the one after would be 2 years old at 20.
-    expect(costs.yearlyBreakdown[6]!.petrolCarResale).toBeCloseTo(value(12), 6);
-    expect(costs.yearlyBreakdown[18]!.petrolCarResale).toBeCloseTo(value(12), 6);
-    expect(costs.yearlyBreakdown[20]!.petrolCarResale).toBeCloseTo(value(2), 6);
-  });
-
-  it("cancels out the sale of a petrol car that is due for replacement today", () => {
-    const petrolCar: CarCosts = { ...CASH_CAR, lifetimeYears: 12, depreciationRate: 0.15 };
-    const params: LifetimeCostParams = {
-      ...SIMPLE,
-      ev: { ...CASH_CAR, pricePounds: 0, ...NO_GRANT },
-      charger: { pricePounds: 0, lifetimeYears: 20 },
-      avoided: { ...SIMPLE.avoided, petrolCar, petrolCarAgeYears: 12 },
-    };
-    const costs = lifetimeCosts(params, { ...NONE, ev: true }, 0);
-    expect(
-      costs.yearlyBreakdown[0]!.petrolCarSold + costs.yearlyBreakdown[0]!.petrolCarResale,
-    ).toBeCloseTo(0, 6);
-  });
-
-  it("counts the EV's running costs against the petrol car's, with first-year tax", () => {
-    const running = {
-      servicingPoundsPerYear: 600,
-      insurancePoundsPerYear: 600,
-      taxPoundsPerYear: 200,
-    };
-    const params: LifetimeCostParams = {
-      ...SIMPLE,
-      ev: {
-        ...CASH_CAR,
-        pricePounds: 0,
-        ...running,
-        firstYearTaxPounds: 10,
-        ...NO_GRANT,
-        mileageChargePencePerMile: 3,
-        mileageChargeFromYears: 2,
-      },
-      charger: { pricePounds: 0, lifetimeYears: 20 },
-      avoided: {
-        ...SIMPLE.avoided,
-        petrolCar: { ...CASH_CAR, pricePounds: 0, ...running, servicingPoundsPerYear: 1_000 },
-      },
-    };
-    // 10,000 miles a year.
-    const costs = lifetimeCosts(params, { ...NONE, ev: true }, 0, 10_000 * 1.609344);
-    // £1,400 a year to run, but the first year's tax is £190 less, counted on day one. The
-    // petrol car's £1,800 a year is no longer paid.
-    expect(costs.yearlyBreakdown[0]!.evRunning).toBeCloseTo(-190, 6);
-    expect(costs.yearlyBreakdown[1]!.evRunning).toBeCloseTo(1_400, 6);
-    expect(costs.yearlyBreakdown[1]!.petrolCarRunning).toBeCloseTo(-1_800, 6);
-    // The mileage charge, £300 a year, from the third year.
-    expect(costs.yearlyBreakdown[2]!.evRunning).toBeCloseTo(1_400, 6);
-    expect(costs.yearlyBreakdown[3]!.evRunning).toBeCloseTo(1_700, 6);
-    expect(costs.breakdown.evRunning).toBeCloseTo(20 * 1_400 - 190 + 18 * 300, 6);
-  });
-
-  it("leaves car running costs out of a setup without an EV", () => {
-    const costs = lifetimeCosts(DEFAULT_LIFETIME_COSTS, SOLAR, 50_000, 11_000);
-    expect(costs.breakdown.evRunning).toBe(0);
-    expect(costs.breakdown.petrolCarRunning).toBe(0);
-  });
-
-  it("counts only the charger and the energy for an EV when vehicle costs are left out", () => {
-    const params: LifetimeCostParams = {
-      ...DEFAULT_LIFETIME_COSTS,
-      discountRate: 0,
-      energyPriceRise: 0,
+      includeEvPremium: false,
       charger: { pricePounds: 1_000, lifetimeYears: 10 },
     };
-    expect(params.includeVehicleCosts).toBe(false);
-    const costs = lifetimeCosts(params, { ...NONE, ev: true }, 50_000, 11_000);
+    const costs = lifetimeCosts(params, { ...NONE, ev: true }, 50_000);
     expect(costs.upfrontPounds).toBe(1_000);
-    for (const line of [
-      "ev",
-      "evGrant",
-      "petrolCar",
-      "evResale",
-      "petrolCarSold",
-      "petrolCarResale",
-      "evRunning",
-      "petrolCarRunning",
-    ] as const) {
+    for (const line of ["ev", "evGrant", "evValueLost"] as const) {
       expect(costs.breakdown[line], line).toBe(0);
     }
     // Two chargers over 20 years, £500 a year saved: paid back in 2 years.
@@ -498,21 +256,13 @@ describe("lifetime costs", () => {
     const params: LifetimeCostParams = {
       ...SIMPLE,
       ev: {
-        purchase: "finance",
-        pricePounds: 30_000,
-        depositPounds: 3_000,
-        monthlyPaymentPounds: 500,
-        termMonths: 60,
+        ...EV,
+        premiumPounds: 3_000,
         lifetimeYears: 10,
-        depreciationRate: 1,
-        ...NO_RUNNING,
         grantApplied: true,
         grantPounds: 1_500,
-        mileageChargePencePerMile: 0,
-        mileageChargeFromYears: 0,
       },
       charger: { pricePounds: 0, lifetimeYears: 20 },
-      avoided: { ...SIMPLE.avoided, petrolCar: { ...CASH_CAR, pricePounds: 0 } },
     };
     const costs = lifetimeCosts(params, { ...NONE, ev: true }, 0);
     // Bought at 0 and 10 years; the grant only once.
@@ -526,8 +276,12 @@ describe("lifetime costs", () => {
     );
     expect(without.breakdown.evGrant).toBe(0);
     expect(costs.netSavingPounds - without.netSavingPounds).toBeCloseTo(1_500, 6);
-    // Nothing without an EV.
+    // Nothing without an EV, or with its premium left out.
     expect(lifetimeCosts(params, SOLAR, 0).breakdown.evGrant).toBe(0);
+    expect(
+      lifetimeCosts({ ...params, includeEvPremium: false }, { ...NONE, ev: true }, 0).breakdown
+        .evGrant,
+    ).toBe(0);
   });
 
   describe("discounting", () => {

@@ -49,7 +49,6 @@ describe("carbon payback chart rows", () => {
     { solarKWp: 4, batteryKWh: 10, evBatteryKWh: 60 },
     1_000,
     4_500,
-    true,
   );
   const rows = carbonPaybackRows(carbon);
 
@@ -64,7 +63,12 @@ describe("carbon payback chart rows", () => {
 
   it("names the devices made on day one and the carbon saved in use after", () => {
     expect(rows[0]!.spent.map((item) => item.label)).toEqual(
-      expect.arrayContaining(["Electric vehicle", "Solar panels", "Heat pump", "Battery"]),
+      expect.arrayContaining([
+        "EV, extra over a petrol car",
+        "Solar panels",
+        "Heat pump",
+        "Battery",
+      ]),
     );
     expect(rows[1]!.saved.map((item) => item.label)).toContain("Saved in use");
   });
