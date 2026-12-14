@@ -22,6 +22,7 @@ const SIMPLE: LifetimeCostParams = {
   },
   // Today's petrol car is due for replacement, so the first one avoided is credited on day one.
   avoided: { ...DEFAULT_LIFETIME_COSTS.avoided, petrolCarAgeYears: 20 },
+  includeVehicleCosts: true,
   periodYears: 20,
   energyPriceRise: 0,
   discountRate: 0,
@@ -447,6 +448,33 @@ describe("lifetime costs", () => {
     const costs = lifetimeCosts(DEFAULT_LIFETIME_COSTS, SOLAR, 50_000, 11_000);
     expect(costs.breakdown.evRunning).toBe(0);
     expect(costs.breakdown.petrolCarRunning).toBe(0);
+  });
+
+  it("counts only the charger and the energy for an EV when vehicle costs are left out", () => {
+    const params: LifetimeCostParams = {
+      ...DEFAULT_LIFETIME_COSTS,
+      discountRate: 0,
+      energyPriceRise: 0,
+      charger: { pricePounds: 1_000, lifetimeYears: 10 },
+    };
+    expect(params.includeVehicleCosts).toBe(false);
+    const costs = lifetimeCosts(params, { ...NONE, ev: true }, 50_000, 11_000);
+    expect(costs.upfrontPounds).toBe(1_000);
+    for (const line of [
+      "ev",
+      "evGrant",
+      "petrolCar",
+      "evResale",
+      "petrolCarSold",
+      "petrolCarResale",
+      "evRunning",
+      "petrolCarRunning",
+    ] as const) {
+      expect(costs.breakdown[line], line).toBe(0);
+    }
+    // Two chargers over 20 years, £500 a year saved: paid back in 2 years.
+    expect(costs.breakdown.charger).toBe(2_000);
+    expect(costs.paybackYears).toBeCloseTo(2, 6);
   });
 
   it("is paid back at once when nothing is spent and the saving is positive", () => {

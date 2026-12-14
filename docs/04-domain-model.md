@@ -117,6 +117,7 @@ Once every step has run, the Accounting context rolls the **Simulation Record** 
 | **Terminals** | The point at which a **Battery**'s flows are measured: AC for an AC-coupled battery, DC for a DC-coupled one. | |
 | **Upfront Carbon** | The **Embodied Carbon** of the devices a **System** buys on day one. None for the **Baseline**, whose boiler and petrol car already exist. | `upfrontKg` |
 | **Upfront Cost** | What is paid on day one: each device's installed price with its VAT rate (0%, 5% or 20%), less any **Grant** that applies. A car on finance counts its deposit. | `upfrontPounds`, `netUpfrontPounds`, `VatRate` |
+| **Vehicle Costs** | The cars themselves: the **Electric Vehicle** bought and the petrol cars it replaces, with the grant, **Resale Value** and **Running Costs**. Left out by default, as they depend on choices beyond energy; then an EV setup counts only its charger and the energy it saves, petrol included. | `includeVehicleCosts` |
 | **Whole-home Totals** | A year's cost and carbon across every fuel the home uses: electricity, gas and petrol. | `WholeHomeTotals` |
 
 ## 4.3 Bounded Contexts

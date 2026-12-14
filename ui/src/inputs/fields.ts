@@ -352,6 +352,10 @@ export const GAS_SUPPLY_FIELDS: FieldSpecs<{ readonly disconnectGas: boolean }> 
   disconnectGas: toggle("Disconnect the gas supply"),
 };
 
+export const VEHICLE_COSTS_FIELDS: FieldSpecs<Pick<LifetimeCostParams, "includeVehicleCosts">> = {
+  includeVehicleCosts: toggle("Include the cost of the cars"),
+};
+
 export const PERIOD_FIELDS: FieldSpecs<
   Pick<LifetimeCostParams, "periodYears" | "energyPriceRise" | "discountRate">
 > = {
