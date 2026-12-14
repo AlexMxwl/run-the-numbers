@@ -87,14 +87,17 @@ function SplitFigure({
   total,
   format,
   unit,
+  split: splitHere = true,
 }: {
   readonly parts: Parts;
   readonly total: number;
   readonly format: (value: number) => string;
   /** Shown on every figure: home, transport and total. */
   readonly unit?: string;
+  /** False to show only the total here, even when other rows are split. */
+  readonly split?: boolean;
 }) {
-  const split = use(SplitShown);
+  const split = use(SplitShown) && splitHere;
   const withUnit = (value: number) => (
     <>
       {format(value)}
@@ -296,6 +299,12 @@ function emissionsColumns(periodYears: number): Column[] {
   ];
 }
 
+/**
+ * Electricity is only split for a setup with an EV: without one, transport's
+ * share of the electricity is always nothing, so the split says nothing.
+ */
+const hasEv = (row: RankedRow) => row.variant.deviceSet.devices.ev;
+
 const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
   {
     key: "selfSufficiency",
@@ -314,6 +323,7 @@ const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
         total={row.gridImportKWh}
         format={formatWhole}
         unit="kWh"
+        split={hasEv(row)}
       />
     ),
   },
@@ -328,6 +338,7 @@ const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
         total={row.gridExportKWh}
         format={formatWhole}
         unit="kWh"
+        split={hasEv(row)}
       />
     ),
   },
@@ -342,6 +353,7 @@ const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
         total={row.selfConsumedKWh}
         format={formatWhole}
         unit="kWh"
+        split={hasEv(row)}
       />
     ),
   },
@@ -356,6 +368,7 @@ const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
         total={row.consumptionKWh}
         format={formatWhole}
         unit="kWh"
+        split={hasEv(row)}
       />
     ),
   },
@@ -408,7 +421,7 @@ function viewFor(
         keyFigures: ["selfSufficiency", "gridImportKWh", "gridExportKWh", "selfConsumedKWh"],
         sort: { key: "selfSufficiency", direction: "descending" },
         note: transportShown
-          ? "Electricity only. Self-consumption is the electricity used that the home's own solar supplied, directly or through the battery, rather than the grid; self-sufficiency is its share of all the electricity the home and EV use. Transport is the EV's share of imports and self-consumption, as for costs. The EV only charges, so none of the export is transport's."
+          ? "Electricity only. Self-consumption is the electricity used that the home's own solar supplied, directly or through the battery, rather than the grid; self-sufficiency is its share of all the electricity the home and EV use. For a setup with an EV, transport is the EV's share of imports and self-consumption, as for costs. The EV only charges, so none of the export is transport's."
           : "Electricity only. Self-consumption is the electricity used that the home's own solar supplied, directly or through the battery, rather than the grid; self-sufficiency is its share of all the electricity the home uses.",
       };
   }
