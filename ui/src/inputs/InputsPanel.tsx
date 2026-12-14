@@ -103,16 +103,15 @@ const BOUGHT_OPTIONS: readonly { value: CarBought; label: string }[] = [
 /** What the EV's settings work out to, over the equivalent petrol car. */
 function premiumNote(ev: ElectricVehicleCosts): string {
   const { premiumPounds, extraValueLostPounds } = evPremium(ev);
-  const priced =
-    premiumPounds >= 0
-      ? `costs ${formatWholePounds(premiumPounds)} more`
-      : `costs ${formatWholePounds(-premiumPounds)} less`;
-  const lost =
-    extraValueLostPounds >= 0
-      ? `loses ${formatWholePounds(extraValueLostPounds)} more value`
-      : `loses ${formatWholePounds(-extraValueLostPounds)} less value`;
   const grant = ev.bought === "used" ? " No grant applies to a used car." : "";
-  return `Bought this way, the EV ${priced} than the petrol car and ${lost} by the time it is sold.${grant}`;
+  if (premiumPounds === 0)
+    return `Bought this way, the EV costs the same as the petrol car: its faster depreciation has closed the gap.${grant}`;
+  const left = -extraValueLostPounds;
+  const sold =
+    left > 0
+      ? `${formatWholePounds(left)} of it is left when the EV is sold`
+      : "its faster depreciation wears that down to nothing by the time it is sold";
+  return `Bought this way, the EV costs ${formatWholePounds(premiumPounds)} more than the petrol car, and ${sold}.${grant}`;
 }
 
 function VatChoice({

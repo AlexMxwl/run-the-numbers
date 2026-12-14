@@ -110,11 +110,15 @@ export interface ElectricVehicleCosts {
 
 /** What choosing an EV adds over the equivalent petrol car, before any grant. */
 export interface EvPremium {
-  /** How much more the EV costs to buy, at the age it is bought: below 0 when it costs less. */
+  /**
+   * How much more the EV costs to buy, at the age it is bought: never below 0,
+   * as a used EV is taken to cost no less than the petrol car.
+   */
   readonly premiumPounds: number;
   /**
-   * How much less the EV is worth than the petrol car when it is sold, after
-   * the years it is kept, as EVs lose value faster.
+   * The premium's value lost by the time the EV is sold, after the years it
+   * is kept: it pays the premium and gets back what is left of it then, so
+   * below 0 when the EV is still worth more than the petrol car.
    */
   readonly extraValueLostPounds: number;
 }
@@ -123,18 +127,22 @@ export interface EvPremium {
 const valueAfter = (pricePounds: number, rate: number, years: number) =>
   pricePounds * (1 - rate) ** years;
 
-/** The EV's premium over the petrol car, from their prices, depreciation and ages. */
+/**
+ * The EV's premium over the petrol car, from their prices, depreciation and
+ * ages. The EV's faster depreciation wears its premium down until the two
+ * cars are worth the same, and no further: an EV is never taken to be worth
+ * less than the equivalent petrol car.
+ */
 export function evPremium(ev: ElectricVehicleCosts): EvPremium {
   const age = ev.bought === "used" ? ev.ageWhenBoughtYears : 0;
   const sold = age + ev.lifetimeYears;
-  return {
-    premiumPounds:
-      valueAfter(ev.pricePounds, ev.depreciationRate, age) -
-      valueAfter(ev.petrolPricePounds, ev.petrolDepreciationRate, age),
-    extraValueLostPounds:
-      valueAfter(ev.petrolPricePounds, ev.petrolDepreciationRate, sold) -
-      valueAfter(ev.pricePounds, ev.depreciationRate, sold),
-  };
+  const premiumAt = (years: number) =>
+    Math.max(
+      0,
+      valueAfter(ev.pricePounds, ev.depreciationRate, years) -
+        valueAfter(ev.petrolPricePounds, ev.petrolDepreciationRate, years),
+    );
+  return { premiumPounds: premiumAt(age), extraValueLostPounds: -premiumAt(sold) };
 }
 
 /**
@@ -197,12 +205,13 @@ export interface LifetimeCostParams {
  * - Depreciation: a petrol car keeps about 60% of its value after three
  *   years, about 15% a year on what is left; EVs lose value faster, about half
  *   in three years, so about 20% a year (Cox Automotive and What Car?
- *   forecasts, 2026). Over the 12 years a new car is kept, that leaves the
- *   petrol car worth about £4,900 and the EV about £2,600: £2,300 more lost.
- * - Used: a 3-year-old EV then costs about £19,700 against £21,500 for the
- *   petrol car, £1,800 less, but no grant. Used EV prices have been rising,
- *   up 9.4% in a year for 3 to 5-year-old EVs in August 2026 while petrol
- *   fell (Auto Trader), so that gap may narrow.
+ *   forecasts, 2026). That wears the £3,500 premium down to nothing in about
+ *   a year and a half, and the EV is taken to be worth no less than the
+ *   petrol car after that, so a new EV costs its premium, less the grant.
+ * - Used: a 3-year-old EV has reached the petrol car's price, so it costs no
+ *   premium, but no grant either. Used EV prices have been rising, up 9.4% in
+ *   a year for 3 to 5-year-old EVs in August 2026 while petrol fell (Auto
+ *   Trader), so parity is a fair floor.
  * - Mileage charge: Electric Vehicle Excise Duty, 3p a mile for EVs from
  *   April 2028, raised with CPI, so flat in today's money (HM Treasury
  *   consultation response, July 2026); day one is taken as January 2027, so
