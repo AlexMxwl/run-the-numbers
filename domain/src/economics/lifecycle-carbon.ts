@@ -60,10 +60,6 @@ export interface EmbodiedCarbonParams {
   readonly petrolCarKg: number;
   /** Years a car is driven, by all its owners, before it is scrapped. */
   readonly carWorkingLifeYears: number;
-  /** How old each EV is when the household buys it: 0 for new. */
-  readonly evAgeWhenBoughtYears: number;
-  /** How old each petrol car is when the household buys it: 0 for new. */
-  readonly petrolCarAgeWhenBoughtYears: number;
   /**
    * How long the household has had today's petrol car. The next is bought
    * once it has been kept as long as a car is kept.
@@ -100,7 +96,7 @@ export interface EmbodiedCarbonParams {
  *   is the one set for the EV: 4.4 tCO2e for the default 60 kWh.
  * - Car working life: 16 years. Cars scrapped in the UK in 2025 averaged
  *   16.6 years old (Car.co.uk scrap car report, 461,991 cars); ICCT assumes
- *   20 for the EU. Both cars are bought new by default.
+ *   20 for the EU.
  * - Today's car: 6 years into the 12 a car is kept, halfway, as today's
  *   boiler is 8 years into its 15.
  * - Boiler: about 9 kgCO2e per kg of product across UK heating products
@@ -119,10 +115,13 @@ export const DEFAULT_EMBODIED_CARBON: EmbodiedCarbonParams = {
   boilerKg: 300,
   petrolCarKg: 7_200,
   carWorkingLifeYears: 16,
-  evAgeWhenBoughtYears: 0,
-  petrolCarAgeWhenBoughtYears: 0,
   todaysCarAgeYears: 6,
 };
+
+/** How old each car is when the household buys it, new or used, as the costs say: both cars alike. */
+function carAgeWhenBought(costs: LifetimeCostParams): number {
+  return costs.ev.bought === "used" ? costs.ev.ageWhenBoughtYears : 0;
+}
 
 /**
  * The share of a car's embodied carbon a household carries: the share of
@@ -246,11 +245,7 @@ function fossilDevices(
       ? repeated(
           "petrolCar",
           carbon.petrolCarKg *
-            carShare(
-              carbon.carWorkingLifeYears,
-              carbon.petrolCarAgeWhenBoughtYears,
-              costs.ev.lifetimeYears,
-            ),
+            carShare(carbon.carWorkingLifeYears, carAgeWhenBought(costs), costs.ev.lifetimeYears),
           costs.ev.lifetimeYears,
           periodMonths,
           monthsLeft(costs.ev.lifetimeYears, carbon.todaysCarAgeYears),
@@ -311,7 +306,7 @@ function newDevices(
       ...repeated(
         "ev",
         (carbon.evKg + carbon.evBatteryKgPerKWh * sizes.evBatteryKWh) *
-          carShare(carbon.carWorkingLifeYears, carbon.evAgeWhenBoughtYears, ev.lifetimeYears),
+          carShare(carbon.carWorkingLifeYears, carAgeWhenBought(costs), ev.lifetimeYears),
         ev.lifetimeYears,
         periodMonths,
       ),
