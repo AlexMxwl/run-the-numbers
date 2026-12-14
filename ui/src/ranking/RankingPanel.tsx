@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode, createContext, use, useState } from "react";
+import { WEEKDAYS_PER_YEAR } from "@rtn/domain";
 import { type ChartSet, Charts } from "#src/charts/Charts.tsx";
 import {
   formatDecimal,
@@ -321,7 +322,7 @@ function viewFor(priority: Priority, periodYears: number, transportShown: boolea
         keyFigures: ["upfrontPounds", "savingPence", "paybackYears", "netSavingPounds"],
         sort: { key: "netSavingPounds", direction: "descending" },
         note: transportShown
-          ? `Upfront cost is paid on day one: prices with VAT, less any grant, or an EV's deposit on finance. The net saving over ${periodYears} years adds the energy savings and the boiler and petrol car the setup no longer needs, takes off replacements, and credits the life left in each device at the end. Cars are sold when replaced, today's petrol car on day one, and valued at the end, at their depreciated price. Payback is when that running total is ahead for good. Both are discounted to today's money.`
+          ? `Upfront cost is paid on day one: prices with VAT, less any grant, or an EV's deposit on finance. The net saving over ${periodYears} years adds the energy savings and the boiler and petrol car the setup no longer needs, takes off replacements, and credits the life left in each device at the end. Cars are sold when replaced, today's petrol car on day one, and valued at the end, at their depreciated price. The EV's servicing, insurance, tax and mileage charge count against the petrol car's. Payback is when that running total is ahead for good. Both are discounted to today's money.`
           : `Upfront cost is paid on day one: prices with VAT, less any grant. The net saving over ${periodYears} years adds the energy savings and any boiler the setup no longer needs, takes off replacements, and credits the life left in each device at the end. Payback is when that running total is ahead for good. Both are discounted to today's money.`,
       };
     case "emissions":
@@ -396,7 +397,11 @@ interface RankingPanelProps {
 export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   const { results, rankedKey, running, done, total, error, setSteps } = ranking;
   // Costs are worked out here, from the costs as they are now, so changing a price needs no new run.
-  const rows = withLifetimeCosts(ranking.rows, inputs.costs);
+  const rows = withLifetimeCosts(
+    ranking.rows,
+    inputs.costs,
+    inputs.ev.weekdayKm * WEEKDAYS_PER_YEAR,
+  );
   const periodYears = Math.max(1, Math.round(inputs.costs.periodYears));
   const [priority, setPriority] = useState<Priority>("costs");
   // Device sets with an EV are only run when it is on offer; without one, driving is left out.

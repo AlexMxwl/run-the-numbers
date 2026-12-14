@@ -316,6 +316,25 @@ export const CAR_LIFETIME_FIELDS: FieldSpecs<Pick<CarCosts, "lifetimeYears" | "d
     depreciationRate: percent("Value lost each year", 0, 1),
   };
 
+export const CAR_RUNNING_FIELDS: FieldSpecs<
+  Pick<
+    CarCosts,
+    "servicingPoundsPerYear" | "insurancePoundsPerYear" | "taxPoundsPerYear" | "firstYearTaxPounds"
+  >
+> = {
+  servicingPoundsPerYear: pounds("Servicing, maintenance and repairs a year", 20_000),
+  insurancePoundsPerYear: pounds("Insurance a year", 20_000),
+  firstYearTaxPounds: pounds("Vehicle tax, first year of a new car", 20_000),
+  taxPoundsPerYear: pounds("Vehicle tax a year after that", 20_000),
+};
+
+export const EV_MILEAGE_CHARGE_FIELDS: FieldSpecs<
+  Pick<ElectricVehicleCosts, "mileageChargePencePerMile" | "mileageChargeFromYears">
+> = {
+  mileageChargePencePerMile: numeric("Mileage charge (eVED)", "p/mile", 0, 100),
+  mileageChargeFromYears: numeric("Mileage charge starts after", "years", 0, 50),
+};
+
 export const BOILER_COST_FIELDS: FieldSpecs<
   Pick<AvoidedCosts, "boilerPounds" | "boilerLifetimeYears" | "boilerAgeYears">
 > = {

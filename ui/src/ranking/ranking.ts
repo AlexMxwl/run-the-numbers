@@ -153,10 +153,16 @@ const consumption = (result: YearFigures): number => consumptionKWh(result.accou
 export function withLifetimeCosts(
   rows: readonly RankedRow[],
   params: LifetimeCostParams,
+  drivingKmPerYear = 0,
 ): RankedRow[] {
   return rows.map((row) => ({
     ...row,
-    lifetime: lifetimeCosts(params, row.variant.deviceSet.devices, row.savingPence),
+    lifetime: lifetimeCosts(
+      params,
+      row.variant.deviceSet.devices,
+      row.savingPence,
+      drivingKmPerYear,
+    ),
   }));
 }
 
