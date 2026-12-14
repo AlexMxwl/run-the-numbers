@@ -12,6 +12,7 @@ import {
   selfSuppliedKWh,
 } from "@rtn/domain";
 import type { Variant } from "./permutations.ts";
+import type { RowSizing } from "./sizing.ts";
 import type { YearFigures } from "./years.ts";
 
 /** A figure for the year split between the home and driving; the two add up to its total. */
@@ -80,6 +81,12 @@ export interface RankedRow {
    * worked out from the costs, which can change without a new run: see withLifetimeCosts.
    */
   readonly lifetime: LifetimeCosts | null;
+  /**
+   * With a battery: how the setup fared at each size tried, and whether this
+   * row is its best-value size, its lowest-carbon size or both. Set by
+   * withBatterySizes.
+   */
+  readonly sizing?: RowSizing;
 }
 
 /**
@@ -156,7 +163,12 @@ export function withLifetimeCosts(
 ): RankedRow[] {
   return rows.map((row) => ({
     ...row,
-    lifetime: lifetimeCosts(params, row.variant.deviceSet.devices, row.savingPence),
+    lifetime: lifetimeCosts(
+      params,
+      row.variant.deviceSet.devices,
+      row.variant.batteryKWh ?? 0,
+      row.savingPence,
+    ),
   }));
 }
 

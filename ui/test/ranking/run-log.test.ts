@@ -38,6 +38,7 @@ describe("the run log", () => {
       devices: "Solar, battery",
       weatherYears: 3,
       runs: 3,
+      rounds: 1,
       calculations: 3 * 402_960,
       workers: 3,
       wallMs: 30,

@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode, createContext, use, useState } from "react";
+import { sizeLabel } from "#src/charts/BatterySizeCharts.tsx";
 import { type ChartSet, Charts } from "#src/charts/Charts.tsx";
 import {
   formatDecimal,
@@ -25,6 +26,7 @@ import {
   isBaseline,
   withLifetimeCosts,
 } from "./ranking.ts";
+import { type RowSizing, withBatterySizes } from "./sizing.ts";
 import type { Ranking } from "./use-ranking.ts";
 import { Subscripted } from "#src/Subscripted.tsx";
 import { useNarrow } from "#src/use-narrow.ts";
@@ -59,6 +61,18 @@ const tariffOf = (row: RankedRow) => TARIFF_NAMES[row.variant.tariff];
 const strategyOf = (row: RankedRow) =>
   row.variant.strategy === null ? undefined : STRATEGY_NAMES[row.variant.strategy];
 
+const ROLE_WORDS: Record<RowSizing["role"], string> = {
+  cost: "best value",
+  carbon: "lowest carbon",
+  both: "best value and lowest carbon",
+};
+
+/** "Battery: 5 kWh, best value", for a row with a battery. */
+const batteryOf = (row: RankedRow) =>
+  row.sizing === undefined || row.variant.batteryKWh === null
+    ? undefined
+    : `Battery: ${sizeLabel(row.variant.batteryKWh)}, ${ROLE_WORDS[row.sizing.role]}`;
+
 /** The devices, then the tariff and strategy named, since the two can share a name. */
 function Setup({ row }: { readonly row: RankedRow }) {
   const strategy = strategyOf(row);
@@ -67,6 +81,7 @@ function Setup({ row }: { readonly row: RankedRow }) {
       <span className="setup-devices">{devicesOf(row)}</span>
       <span className="setup-detail">Tariff: {tariffOf(row)}</span>
       {strategy !== undefined && <span className="setup-detail">Strategy: {strategy}</span>}
+      {batteryOf(row) !== undefined && <span className="setup-detail">{batteryOf(row)}</span>}
     </span>
   );
 }
@@ -146,7 +161,7 @@ const SETUP_COLUMN: Column = {
   label: "Setup",
   sortable: false,
   cell: (row) =>
-    [devicesOf(row), tariffOf(row), strategyOf(row)]
+    [devicesOf(row), tariffOf(row), strategyOf(row), batteryOf(row)]
       .filter((part) => part !== undefined)
       .join(", "),
   render: (row) => <Setup row={row} />,
@@ -396,7 +411,8 @@ interface RankingPanelProps {
 export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   const { results, rankedKey, running, done, total, error, setSteps } = ranking;
   // Costs are worked out here, from the costs as they are now, so changing a price needs no new run.
-  const rows = withLifetimeCosts(ranking.rows, inputs.costs);
+  // Each battery setup at its best-value size, and its lowest-carbon size when that differs.
+  const rows = withBatterySizes(withLifetimeCosts(ranking.rows, inputs.costs), inputs);
   const periodYears = Math.max(1, Math.round(inputs.costs.periodYears));
   const [priority, setPriority] = useState<Priority>("costs");
   // Device sets with an EV are only run when it is on offer; without one, driving is left out.
@@ -488,6 +504,16 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
               : rebaseComparison(result.comparison, baseline)
         }
         years={result.years}
+        sizing={
+          row.sizing === undefined
+            ? undefined
+            : {
+                curve: row.sizing.curve,
+                periodYears,
+                manufactureKgPerKWh: inputs.batterySizing.manufactureKgPerKWh,
+                lifetimeYears: inputs.costs.battery.lifetimeYears,
+              }
+        }
         // The baseline's own spread is its only one; beside itself it would be drawn twice.
         baselineYears={isBaseline(row) ? undefined : baselineResult?.years}
         requestedAt={requestedAt}
@@ -520,7 +546,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
 
         {running && (
           <p className="progress">
-            <progress value={done} max={total} /> Running {done} of {total}…
+            <progress value={done} max={total} /> Running {done} of up to {total}…
           </p>
         )}
         {error !== undefined && (

@@ -3,6 +3,7 @@ import {
   type CarCosts,
   DEFAULT_LIFETIME_COSTS,
   type LifetimeCostParams,
+  batteryPricePounds,
   lifetimeCosts,
 } from "#src/economics/lifetime-costs.ts";
 import type { DeviceSelection } from "#src/simulation/household.ts";
@@ -41,14 +42,25 @@ const sum = (breakdown: Record<string, number>) =>
   Object.values(breakdown).reduce((total, value) => total + value, 0);
 
 describe("lifetime costs", () => {
+  it("prices a battery as a fixed part plus each kWh", () => {
+    const battery = DEFAULT_LIFETIME_COSTS.battery;
+    expect(batteryPricePounds(battery, 10)).toBe(6_000);
+    expect(batteryPricePounds(battery, 5)).toBe(3_750);
+    const BATTERY: DeviceSelection = { ...NONE, battery: true };
+    const small = lifetimeCosts(SIMPLE, BATTERY, 5, 0);
+    const large = lifetimeCosts(SIMPLE, BATTERY, 15, 0);
+    expect(small.upfrontPounds).toBe(3_750);
+    expect(large.upfrontPounds - small.upfrontPounds).toBe(4_500);
+  });
+
   it("pays back the price over price ÷ saving years", () => {
-    const costs = lifetimeCosts(SIMPLE, SOLAR, 50_000); // £500 a year
+    const costs = lifetimeCosts(SIMPLE, SOLAR, 10, 50_000); // £500 a year
     expect(costs.upfrontPounds).toBe(5_000);
     expect(costs.paybackYears).toBeCloseTo(10, 6);
   });
 
   it("puts day one's purchases in year 0 and the saving in the years after", () => {
-    const costs = lifetimeCosts(SIMPLE, SOLAR, 50_000);
+    const costs = lifetimeCosts(SIMPLE, SOLAR, 10, 50_000);
     expect(costs.yearlyBreakdown[0]!.solar).toBe(5_000);
     expect(costs.yearlyBreakdown[0]!.energy).toBe(0);
     expect(costs.yearlyBreakdown[1]!.energy).toBeCloseTo(-500, 6);
@@ -56,7 +68,7 @@ describe("lifetime costs", () => {
   });
 
   it("credits the life left in the panels at the end of the period", () => {
-    const costs = lifetimeCosts(SIMPLE, SOLAR, 50_000);
+    const costs = lifetimeCosts(SIMPLE, SOLAR, 10, 50_000);
     // 5 of 25 years left: a fifth of £5,000.
     expect(costs.breakdown.leftOver).toBeCloseTo(-1_000, 6);
     expect(costs.netSavingPounds).toBeCloseTo(20 * 500 - 5_000 + 1_000, 6);
@@ -64,7 +76,7 @@ describe("lifetime costs", () => {
 
   it("keeps the breakdown and the net saving in step", () => {
     for (const devices of [SOLAR, { solar: true, battery: true, heatPump: true, ev: true }]) {
-      const costs = lifetimeCosts(DEFAULT_LIFETIME_COSTS, devices, 123_456);
+      const costs = lifetimeCosts(DEFAULT_LIFETIME_COSTS, devices, 10, 123_456);
       expect(-sum(costs.breakdown)).toBeCloseTo(costs.netSavingPounds, 6);
       expect(costs.yearlyPositionPounds).toHaveLength(DEFAULT_LIFETIME_COSTS.periodYears + 1);
       expect(costs.yearlyPositionPounds.at(-1)).toBeCloseTo(costs.netSavingPounds, 6);
@@ -81,6 +93,7 @@ describe("lifetime costs", () => {
     const costs = lifetimeCosts(
       { ...SIMPLE, solar: { ...SIMPLE.solar, vatRate: 0.2 } },
       SOLAR,
+      10,
       50_000,
     );
     expect(costs.upfrontPounds).toBeCloseTo(6_000, 6);
@@ -99,7 +112,7 @@ describe("lifetime costs", () => {
       },
       avoided: { ...SIMPLE.avoided, boilerPounds: 0, boilerLifetimeYears: 15 },
     };
-    const costs = lifetimeCosts(params, { ...NONE, heatPump: true }, 0);
+    const costs = lifetimeCosts(params, { ...NONE, heatPump: true }, 10, 0);
     expect(costs.upfrontPounds).toBe(4_500);
     // The first at full price, the replacement at year 10 at its own lower price.
     expect(costs.breakdown.heatPump).toBe(16_000);
@@ -108,6 +121,7 @@ describe("lifetime costs", () => {
     const without = lifetimeCosts(
       { ...params, heatPump: { ...params.heatPump, grantApplied: false } },
       { ...NONE, heatPump: true },
+      10,
       0,
     );
     expect(without.upfrontPounds).toBe(12_000);
@@ -121,12 +135,13 @@ describe("lifetime costs", () => {
     const due = lifetimeCosts(
       { ...params, avoided: { ...params.avoided, boilerAgeYears: 15 } },
       heatPump,
+      10,
       0,
     );
     expect(due.breakdown.boiler).toBe(-2 * boilerPounds);
     expect(due.netUpfrontPounds).toBe(due.upfrontPounds - boilerPounds);
     // An 8-year-old boiler of 15 years would have been replaced at 7 years, and not again.
-    const midLife = lifetimeCosts(params, heatPump, 0);
+    const midLife = lifetimeCosts(params, heatPump, 10, 0);
     expect(midLife.breakdown.boiler).toBe(-boilerPounds);
     expect(midLife.yearlyBreakdown[7]!.boiler).toBe(-boilerPounds);
     expect(midLife.netUpfrontPounds).toBe(midLife.upfrontPounds);
@@ -150,7 +165,7 @@ describe("lifetime costs", () => {
         boilerAgeYears: 8,
       },
     };
-    const costs = lifetimeCosts(params, { ...NONE, heatPump: true }, 50_000);
+    const costs = lifetimeCosts(params, { ...NONE, heatPump: true }, 10, 50_000);
     // £3,500 saved by 7 years, then the boiler: £6,500 against £5,500, so paid back in the
     // month the boiler is credited, not at 11 years on savings alone.
     expect(costs.paybackYears).toBeGreaterThan(83 / 12);
@@ -162,7 +177,7 @@ describe("lifetime costs", () => {
       ...SIMPLE,
       solar: { ...SIMPLE.solar, inverterReplacementPounds: 1_000, inverterLifetimeYears: 12 },
     };
-    expect(lifetimeCosts(params, SOLAR, 0).breakdown.inverter).toBe(1_000);
+    expect(lifetimeCosts(params, SOLAR, 10, 0).breakdown.inverter).toBe(1_000);
   });
 
   it("spreads an EV on finance over its term", () => {
@@ -180,7 +195,7 @@ describe("lifetime costs", () => {
       charger: { pricePounds: 0, lifetimeYears: 20 },
       avoided: { ...SIMPLE.avoided, petrolCar: { ...CASH_CAR, pricePounds: 0 } },
     };
-    const costs = lifetimeCosts(params, { ...NONE, ev: true }, 0);
+    const costs = lifetimeCosts(params, { ...NONE, ev: true }, 10, 0);
     expect(costs.upfrontPounds).toBe(3_000);
     expect(costs.breakdown.ev).toBe(3_000 + 60 * 500);
     // After the deposit and a year of payments.
@@ -205,7 +220,7 @@ describe("lifetime costs", () => {
     // Ahead by £20,000 on day one for not buying a petrol car, then £500 a month behind while
     // paying £600 and saving £100. Behind by £10,000 after five years, then back to zero after
     // 100 more months of saving.
-    const costs = lifetimeCosts(params, { ...NONE, ev: true }, 120_000);
+    const costs = lifetimeCosts(params, { ...NONE, ev: true }, 10, 120_000);
     expect(costs.paybackYears).toBeCloseTo(160 / 12, 6);
   });
 
@@ -224,7 +239,7 @@ describe("lifetime costs", () => {
       charger: { pricePounds: 0, lifetimeYears: 20 },
       avoided: { ...SIMPLE.avoided, petrolCar: financed },
     };
-    const costs = lifetimeCosts(params, { ...NONE, ev: true }, 120_000);
+    const costs = lifetimeCosts(params, { ...NONE, ev: true }, 10, 120_000);
     expect(costs.breakdown.ev + costs.breakdown.petrolCar).toBe(0);
     expect(costs.upfrontPounds).toBe(3_000);
     expect(costs.netUpfrontPounds).toBeCloseTo(0, 6);
@@ -249,23 +264,23 @@ describe("lifetime costs", () => {
         },
       },
     };
-    const costs = lifetimeCosts(params, { ...NONE, ev: true }, 0);
+    const costs = lifetimeCosts(params, { ...NONE, ev: true }, 10, 0);
     expect(costs.breakdown.petrolCar).toBe(-(1_000 + 24 * 500));
     expect(costs.yearlyPositionPounds[1]).toBe(1_000 + 12 * 500);
   });
 
   it("is paid back at once when nothing is spent and the saving is positive", () => {
-    expect(lifetimeCosts(SIMPLE, NONE, 10_000).paybackYears).toBe(0);
+    expect(lifetimeCosts(SIMPLE, NONE, 10, 10_000).paybackYears).toBe(0);
   });
 
   it("is never paid back when the setup saves nothing", () => {
-    expect(lifetimeCosts(SIMPLE, SOLAR, 0).paybackYears).toBeNull();
-    expect(lifetimeCosts(SIMPLE, NONE, -10_000).paybackYears).toBeNull();
+    expect(lifetimeCosts(SIMPLE, SOLAR, 10, 0).paybackYears).toBeNull();
+    expect(lifetimeCosts(SIMPLE, NONE, 10, -10_000).paybackYears).toBeNull();
   });
 
   it("raises the saving with energy prices", () => {
-    const flat = lifetimeCosts(SIMPLE, SOLAR, 50_000);
-    const rising = lifetimeCosts({ ...SIMPLE, energyPriceRise: 0.05 }, SOLAR, 50_000);
+    const flat = lifetimeCosts(SIMPLE, SOLAR, 10, 50_000);
+    const rising = lifetimeCosts({ ...SIMPLE, energyPriceRise: 0.05 }, SOLAR, 10, 50_000);
     expect(rising.breakdown.energy).toBeLessThan(flat.breakdown.energy);
     // 500 × (1.05²⁰ − 1) / 0.05
     expect(-rising.breakdown.energy).toBeCloseTo((500 * (1.05 ** 20 - 1)) / 0.05, 6);
@@ -287,7 +302,7 @@ describe("lifetime costs", () => {
       charger: { pricePounds: 0, lifetimeYears: 20 },
       avoided: { ...SIMPLE.avoided, petrolCar: { ...CASH_CAR, pricePounds: 0 } },
     };
-    const costs = lifetimeCosts(params, { ...NONE, ev: true }, 0);
+    const costs = lifetimeCosts(params, { ...NONE, ev: true }, 10, 0);
     // Bought at 0 and 10 years; the grant only once.
     expect(costs.breakdown.evGrant).toBe(-1_500);
     expect(costs.yearlyBreakdown[0]!.evGrant).toBe(-1_500);
@@ -295,18 +310,19 @@ describe("lifetime costs", () => {
     const without = lifetimeCosts(
       { ...params, ev: { ...params.ev, grantApplied: false } },
       { ...NONE, ev: true },
+      10,
       0,
     );
     expect(without.breakdown.evGrant).toBe(0);
     expect(costs.netSavingPounds - without.netSavingPounds).toBeCloseTo(1_500, 6);
     // Nothing without an EV.
-    expect(lifetimeCosts(params, SOLAR, 0).breakdown.evGrant).toBe(0);
+    expect(lifetimeCosts(params, SOLAR, 10, 0).breakdown.evGrant).toBe(0);
   });
 
   describe("discounting", () => {
     it("counts money later for less, and leaves day one alone", () => {
-      const flat = lifetimeCosts(SIMPLE, SOLAR, 50_000);
-      const discounted = lifetimeCosts({ ...SIMPLE, discountRate: 0.03 }, SOLAR, 50_000);
+      const flat = lifetimeCosts(SIMPLE, SOLAR, 10, 50_000);
+      const discounted = lifetimeCosts({ ...SIMPLE, discountRate: 0.03 }, SOLAR, 10, 50_000);
       expect(discounted.upfrontPounds).toBe(flat.upfrontPounds);
       expect(discounted.breakdown.solar).toBe(flat.breakdown.solar);
       // £500 a year for 20 years is £10,000 undiscounted; at 3% it is worth about £7,500 today.
@@ -320,7 +336,7 @@ describe("lifetime costs", () => {
     it("discounts each month by the rate for its time", () => {
       // A single year: £1,200 saved, £100 at the end of each month.
       const oneYear = { ...SIMPLE, periodYears: 1, discountRate: 0.1 };
-      const costs = lifetimeCosts(oneYear, NONE, 120_000);
+      const costs = lifetimeCosts(oneYear, NONE, 10, 120_000);
       let expected = 0;
       for (let month = 1; month <= 12; month++) expected -= 100 * 1.1 ** (-month / 12);
       expect(costs.breakdown.energy).toBeCloseTo(expected, 6);
@@ -328,7 +344,7 @@ describe("lifetime costs", () => {
     });
 
     it("keeps the yearly figures adding up to the discounted totals", () => {
-      const discounted = lifetimeCosts({ ...SIMPLE, discountRate: 0.03 }, SOLAR, 50_000);
+      const discounted = lifetimeCosts({ ...SIMPLE, discountRate: 0.03 }, SOLAR, 10, 50_000);
       const yearlySum = discounted.yearlyBreakdown.reduce((total, year) => total + sum(year), 0);
       expect(yearlySum).toBeCloseTo(sum(discounted.breakdown), 6);
       expect(discounted.yearlyPositionPounds.at(-1)!).toBeCloseTo(discounted.netSavingPounds, 6);
@@ -336,9 +352,9 @@ describe("lifetime costs", () => {
 
     it("never pays back if the discounted saving never covers the cost", () => {
       // £5,000 of panels and £300 a year: 16.7 years undiscounted, beyond 20 years at 5%.
-      expect(lifetimeCosts(SIMPLE, SOLAR, 30_000).paybackYears).not.toBeNull();
+      expect(lifetimeCosts(SIMPLE, SOLAR, 10, 30_000).paybackYears).not.toBeNull();
       expect(
-        lifetimeCosts({ ...SIMPLE, discountRate: 0.05 }, SOLAR, 30_000).paybackYears,
+        lifetimeCosts({ ...SIMPLE, discountRate: 0.05 }, SOLAR, 10, 30_000).paybackYears,
       ).toBeNull();
     });
   });

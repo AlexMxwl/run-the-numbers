@@ -41,9 +41,17 @@ export interface SolarCosts {
   readonly inverterLifetimeYears: number;
 }
 
+/**
+ * A battery's price, fitted, in two parts: what any battery costs to fit
+ * whatever its size (an AC battery's own inverter, labour, electrical work),
+ * and what each kWh of modules adds. AC-coupled with its own inverter, or
+ * DC-coupled.
+ */
 export interface BatteryCosts {
-  /** The battery fitted, before VAT. AC-coupled with its own inverter, or DC-coupled. */
-  readonly pricePounds: number;
+  /** The part of the price that does not depend on size, before VAT. */
+  readonly fixedPounds: number;
+  /** What each kWh of usable capacity adds, before VAT. */
+  readonly perKWhPounds: number;
   readonly vatRate: VatRate;
   readonly lifetimeYears: number;
 }
@@ -136,7 +144,13 @@ export interface LifetimeCostParams {
  *
  * - Solar: Energy Saving Trust estimate of about £7,600 for 4.5 kWp, scaled
  *   to 4 kWp. Inverter replacement about £1,000, every 12 years or so.
- * - Battery: £4,000 to £8,000 fitted for 10 kWh (Selectra, December 2026).
+ * - Battery: £4,000 to £8,000 fitted for 10 kWh (Selectra, December 2026),
+ *   split into £1,500 that any battery costs to fit and £450 a kWh, so 10 kWh
+ *   is still £6,000. Battery cells and modules are 45–60% of an installed
+ *   price and scale with kWh; the inverter, labour and electrical work are
+ *   largely fixed (Best Builders, September 2026). The split matches their
+ *   installed ranges: £3,750 for 5 kWh against £2,500–£4,000, and £9,375 for
+ *   17.5 kWh against £9,000–£14,000 for 15–20 kWh stacked.
  * - Heat pump: median installed cost under the Boiler Upgrade Scheme,
  *   2025-26, £13,041 (Nesta). Grant £7,500 for an air source heat pump.
  *   Replacing it later is "a lot less" than the first installation, as only
@@ -175,7 +189,7 @@ export const DEFAULT_LIFETIME_COSTS: LifetimeCostParams = {
     inverterReplacementPounds: 1_000,
     inverterLifetimeYears: 12,
   },
-  battery: { pricePounds: 6_000, vatRate: 0, lifetimeYears: 12 },
+  battery: { fixedPounds: 1_500, perKWhPounds: 450, vatRate: 0, lifetimeYears: 12 },
   heatPump: {
     pricePounds: 13_000,
     replacementPounds: 5_000,
@@ -274,6 +288,11 @@ interface Purchase {
 
 const withVat = (pounds: number, vatRate: VatRate) => pounds * (1 + vatRate);
 
+/** A battery of this usable capacity, fitted, before VAT. */
+export function batteryPricePounds(battery: BatteryCosts, capacityKWh: number): number {
+  return battery.fixedPounds + battery.perKWhPounds * capacityKWh;
+}
+
 /**
  * The same thing bought on day one, or at a later start, and again each
  * time it wears out within the period.
@@ -329,6 +348,7 @@ function carPayments(car: CarCosts, sign = 1): Purchase["payments"] {
 function purchasesFor(
   params: LifetimeCostParams,
   devices: DeviceSelection,
+  batteryKWh: number,
   periodMonths: number,
 ): Purchase[] {
   const { solar, battery, heatPump, charger, ev, avoided } = params;
@@ -351,7 +371,7 @@ function purchasesFor(
         "battery",
         battery.lifetimeYears,
         periodMonths,
-        once(withVat(battery.pricePounds, battery.vatRate)),
+        once(withVat(batteryPricePounds(battery, batteryKWh), battery.vatRate)),
       ),
     );
   }
@@ -411,17 +431,19 @@ function emptyBreakdown(): Record<CostLine, number> {
 }
 
 /**
- * A setup's costs and savings over the period, given the devices it has and
- * the yearly saving its simulated year made against the baseline.
+ * A setup's costs and savings over the period, given the devices it has, the
+ * usable capacity of its battery if it has one, and the yearly saving its
+ * simulated year made against the baseline.
  */
 export function lifetimeCosts(
   params: LifetimeCostParams,
   devices: DeviceSelection,
+  batteryKWh: number,
   yearlySavingPence: number,
 ): LifetimeCosts {
   const periodYears = Math.max(1, Math.round(params.periodYears));
   const periodMonths = periodYears * MONTHS_PER_YEAR;
-  const purchases = purchasesFor(params, devices, periodMonths);
+  const purchases = purchasesFor(params, devices, batteryKWh, periodMonths);
   const grant = devices.heatPump && params.heatPump.grantApplied ? -params.heatPump.grantPounds : 0;
 
   // Money out (+) or in (−) at the end of each month, month 0 being day one.
