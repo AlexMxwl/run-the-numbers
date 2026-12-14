@@ -151,15 +151,28 @@ export const HOT_WATER_FIELDS: FieldSpecs<HotWaterParams> = {
   immersionKW: numeric("Immersion heater power", "kW", 0, 6),
 };
 
-export const EV_FIELDS: FieldSpecs<ElectricVehicleParams> = {
+/* The EV's own make-up, and how the household drives it, so each can have a group of its own. */
+export const EV_SPEC_FIELDS: FieldSpecs<
+  Pick<ElectricVehicleParams, "batteryKWh" | "chargerKW" | "chargingEfficiency" | "kWhPerKm">
+> = {
   batteryKWh: numeric("Usable battery", "kWh", 10, 200),
   chargerKW: numeric("Charger power", "kW", 1.4, 22),
   chargingEfficiency: percent("Charging efficiency", 0.5),
   kWhPerKm: numeric("Energy per km", "kWh/km", 0.05, 0.5),
+};
+
+export const VEHICLE_USE_FIELDS: FieldSpecs<
+  Pick<ElectricVehicleParams, "weekdayKm" | "departureSlot" | "returnSlot" | "targetFraction">
+> = {
   weekdayKm: numeric("Distance each weekday", "km", 0, 500),
   departureSlot: slot("Leaves on weekdays"),
   returnSlot: slot("Returns on weekdays"),
-  targetFraction: percent("Charge to by departure", 0.2),
+  targetFraction: percent("EV charged to by departure", 0.2),
+};
+
+export const EV_FIELDS: FieldSpecs<ElectricVehicleParams> = {
+  ...EV_SPEC_FIELDS,
+  ...VEHICLE_USE_FIELDS,
 };
 
 export const SITE_FIELDS: FieldSpecs<SiteInputs> = {
