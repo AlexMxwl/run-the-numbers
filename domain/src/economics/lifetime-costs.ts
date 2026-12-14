@@ -285,7 +285,7 @@ export interface LifetimeCosts {
   readonly yearlyPositionPounds: readonly number[];
 }
 
-const MONTHS_PER_YEAR = 12;
+export const MONTHS_PER_YEAR = 12;
 
 /** One purchase: money out at given months, and how long what was bought lasts. */
 interface Purchase {
@@ -365,7 +365,7 @@ function carValue(car: CarCosts, months: number): number {
 }
 
 /** Months until a device this old wears out, or is replaced: none if it is already due. */
-function monthsLeft(lifetimeYears: number, ageYears: number): number {
+export function monthsLeft(lifetimeYears: number, ageYears: number): number {
   return Math.max(0, Math.round((lifetimeYears - ageYears) * MONTHS_PER_YEAR));
 }
 
@@ -573,7 +573,7 @@ export function lifetimeCosts(
  * Last rather than first, so an EV on finance, ahead on day one because no
  * petrol car was bought, is not paid back until the payments are behind it.
  */
-function paybackYears(position: readonly number[]): number | null {
+export function paybackYears(position: readonly number[]): number | null {
   const end = position.length - 1;
   if (position[end]! < 0) return null;
   for (let month = end; month > 0; month--) {

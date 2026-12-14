@@ -23,6 +23,13 @@ export const formatWhole = (value: number): string => whole.format(value);
 export const formatDecimal = (value: number): string => oneDecimal.format(value);
 /** Large counts in millions, to one decimal place: "36.3 million". */
 export const formatMillions = (value: number): string => `${formatDecimal(value / 1e6)} million`;
+const tonnes = new Intl.NumberFormat("en-GB", {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+  signDisplay: "negative",
+});
+/** Kilograms as tonnes, to one decimal place: "12.3". */
+export const formatTonnes = (kg: number): string => tonnes.format(kg / 1000);
 export const formatMs = (ms: number): string => `${formatDecimal(ms)} ms`;
 
 export const MONTH_NAMES = [

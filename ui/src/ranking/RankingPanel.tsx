@@ -4,10 +4,11 @@ import {
   formatDecimal,
   formatPence,
   formatPercent,
+  formatTonnes,
   formatWhole,
   formatWholePounds,
 } from "#src/format.ts";
-import type { Inputs } from "#src/inputs/inputs.ts";
+import { type Inputs, deviceSizes } from "#src/inputs/inputs.ts";
 import { STRATEGY_NAMES, TARIFF_NAMES } from "#src/inputs/names.ts";
 import { rankingKey } from "./permutations.ts";
 import { recordDrawn, startStep } from "./render-cost.ts";
@@ -23,6 +24,7 @@ import {
   rebaseComparison,
   sortRows,
   isBaseline,
+  withLifecycleCarbon,
   withLifetimeCosts,
 } from "./ranking.ts";
 import type { Ranking } from "./use-ranking.ts";
@@ -205,37 +207,112 @@ function costColumns(periodYears: number): Column[] {
   ];
 }
 
-const EMISSIONS_COLUMNS: readonly Column[] = [
-  {
-    key: "totalCarbonKg",
-    label: "Carbon per year",
-    number: true,
-    cell: (row) => formatCarbon(row.totalCarbonKg),
-    render: (row) => (
-      <SplitFigure
-        parts={row.carbonParts}
-        total={row.totalCarbonKg}
-        format={formatWhole}
-        unit="kgCO2e"
-      />
-    ),
-  },
-  {
-    key: "carbonSavedKg",
-    label: "Carbon saved per year",
-    number: true,
-    cell: (row) => formatCarbon(row.carbonSavedKg),
-    render: (row) => (
-      <SplitFigure
-        parts={row.carbonSavedParts}
-        total={row.carbonSavedKg}
-        format={formatWhole}
-        unit="kgCO2e"
-      />
-    ),
-    tone: (row) => row.carbonSavedKg,
-  },
-];
+/** "7.4 years", "Immediate", or why there is none, for the carbon of making the devices. */
+function carbonPaybackText(row: RankedRow, periodYears: number): string {
+  if (isBaseline(row) || row.lifecycle === null) return "—";
+  const years = row.lifecycle.paybackYears;
+  if (years === null) return row.carbonSavedKg > 0 ? `Over ${periodYears} years` : "Never";
+  if (years === 0) return "Immediate";
+  return `${formatDecimal(years)} years`;
+}
+
+/** "12.3 tCO2e (24%)": the reduction in tonnes, and as a share of the baseline's. */
+function ReductionFigure({ row }: { readonly row: RankedRow }) {
+  if (row.lifecycle === null) return <span>—</span>;
+  const { reductionKg, reductionShare } = row.lifecycle;
+  return (
+    <span>
+      {formatTonnes(reductionKg)} <Subscripted text="tCO2e" />
+      {reductionShare !== null && <> ({formatPercent(reductionShare)})</>}
+    </span>
+  );
+}
+
+const tonnesText = (kg: number) => `${formatTonnes(kg)} tCO2e`;
+
+function emissionsColumns(periodYears: number): Column[] {
+  return [
+    {
+      key: "upfrontCarbonKg",
+      label: "Upfront carbon",
+      number: true,
+      cell: (row) => (row.lifecycle === null ? "—" : tonnesText(row.lifecycle.upfrontKg)),
+      render: (row) =>
+        row.lifecycle === null ? (
+          "—"
+        ) : (
+          <span>
+            {formatTonnes(row.lifecycle.upfrontKg)} <Subscripted text="tCO2e" />
+          </span>
+        ),
+    },
+    {
+      key: "totalCarbonKg",
+      label: "Carbon per year",
+      number: true,
+      cell: (row) => formatCarbon(row.totalCarbonKg),
+      render: (row) => (
+        <SplitFigure
+          parts={row.carbonParts}
+          total={row.totalCarbonKg}
+          format={formatWhole}
+          unit="kgCO2e"
+        />
+      ),
+    },
+    {
+      key: "carbonSavedKg",
+      label: "Carbon saved per year",
+      number: true,
+      cell: (row) => formatCarbon(row.carbonSavedKg),
+      render: (row) => (
+        <SplitFigure
+          parts={row.carbonSavedParts}
+          total={row.carbonSavedKg}
+          format={formatWhole}
+          unit="kgCO2e"
+        />
+      ),
+      tone: (row) => row.carbonSavedKg,
+    },
+    {
+      key: "carbonPaybackYears",
+      label: "Carbon payback",
+      number: true,
+      cell: (row) => carbonPaybackText(row, periodYears),
+    },
+    {
+      key: "lifetimeCarbonKg",
+      label: `Lifetime carbon over ${periodYears} years`,
+      number: true,
+      cell: (row) => (row.lifecycle === null ? "—" : tonnesText(row.lifecycle.lifetimeKg)),
+      render: (row) =>
+        row.lifecycle === null ? (
+          "—"
+        ) : (
+          <span>
+            {formatTonnes(row.lifecycle.lifetimeKg)} <Subscripted text="tCO2e" />
+          </span>
+        ),
+    },
+    {
+      key: "lifetimeReductionKg",
+      label: "Lifetime reduction",
+      number: true,
+      cell: (row) =>
+        row.lifecycle === null
+          ? "—"
+          : `${tonnesText(row.lifecycle.reductionKg)}${
+              row.lifecycle.reductionShare === null
+                ? ""
+                : ` (${formatPercent(row.lifecycle.reductionShare)})`
+            }`,
+      render: (row) => <ReductionFigure row={row} />,
+      // Tonnes to one decimal place: anything under 50 kg reads as 0.0.
+      tone: (row) => (row.lifecycle?.reductionKg ?? 0) / 100,
+    },
+  ];
+}
 
 const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
   {
@@ -326,12 +403,17 @@ function viewFor(priority: Priority, periodYears: number, transportShown: boolea
       };
     case "emissions":
       return {
-        columns: EMISSIONS_COLUMNS,
-        keyFigures: ["totalCarbonKg", "carbonSavedKg"],
-        sort: { key: "totalCarbonKg", direction: "ascending" },
+        columns: emissionsColumns(periodYears),
+        keyFigures: [
+          "upfrontCarbonKg",
+          "carbonPaybackYears",
+          "lifetimeCarbonKg",
+          "lifetimeReductionKg",
+        ],
+        sort: { key: "lifetimeCarbonKg", direction: "ascending" },
         note: transportShown
-          ? "Carbon from electricity, gas and petrol, for the home and for driving."
-          : "Carbon from electricity and gas. Driving is left out, as no EV is being considered.",
+          ? `Carbon per year is from electricity, gas and petrol, for the home and for driving. Upfront carbon is the carbon of making the setup's new devices, on day one. Lifetime carbon over ${periodYears} years adds the carbon per year to the carbon of making every device bought: the new devices, their replacements, and the boilers and petrol cars a setup still buys as today's wear out, less the life left in each at the end. The baseline counts its own replacement boilers and petrol cars the same way, and the lifetime reduction is against it. Carbon payback is when the carbon saved in use has made up for the extra carbon of making the devices, for good.`
+          : `Carbon per year is from electricity and gas; driving is left out, as no EV is being considered. Upfront carbon is the carbon of making the setup's new devices, on day one. Lifetime carbon over ${periodYears} years adds the carbon per year to the carbon of making every device bought: the new devices, their replacements, and the boilers a setup still buys as today's wears out, less the life left in each at the end. The baseline counts its own replacement boilers the same way, and the lifetime reduction is against it. Carbon payback is when the carbon saved in use has made up for the extra carbon of making the devices, for good.`,
       };
     case "self-sufficiency":
       return {
@@ -396,11 +478,18 @@ interface RankingPanelProps {
 export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   const { results, rankedKey, running, done, total, error, setSteps } = ranking;
   // Costs are worked out here, from the costs as they are now, so changing a price needs no new run.
-  const rows = withLifetimeCosts(ranking.rows, inputs.costs);
+  // Device sets with an EV are only run when it is on offer; without one, driving is left out.
+  const transportShown = ranking.rows.some((row) => row.variant.deviceSet.devices.ev);
+  // Embodied carbon too: it is counted over the same years as the costs.
+  const rows = withLifecycleCarbon(
+    withLifetimeCosts(ranking.rows, inputs.costs),
+    inputs.embodied,
+    inputs.costs,
+    deviceSizes(inputs),
+    transportShown,
+  );
   const periodYears = Math.max(1, Math.round(inputs.costs.periodYears));
   const [priority, setPriority] = useState<Priority>("costs");
-  // Device sets with an EV are only run when it is on offer; without one, driving is left out.
-  const transportShown = rows.some((row) => row.variant.deviceSet.devices.ev);
   const view = viewFor(priority, periodYears, transportShown);
   const columns = [SETUP_COLUMN, ...view.columns];
   const columnFor = (key: SortKey) => columnIn(view.columns, key);

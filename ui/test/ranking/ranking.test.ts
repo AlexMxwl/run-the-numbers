@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
+import { DEFAULT_EMBODIED_CARBON, DEFAULT_LIFETIME_COSTS } from "@rtn/domain";
 import { type Variant, variants } from "#src/ranking/permutations.ts";
 import {
   type RankedRow,
@@ -7,6 +8,7 @@ import {
   bestPerDeviceSet,
   rebaseComparison,
   sortRows,
+  withLifecycleCarbon,
 } from "#src/ranking/ranking.ts";
 
 function row(variant: Variant, cost: number, carbon: number, intensity: number | null = 100) {
@@ -32,6 +34,7 @@ function row(variant: Variant, cost: number, carbon: number, intensity: number |
     consumptionParts: { home: 1, transport: 0 },
     selfSufficiency: 0,
     lifetime: null,
+    lifecycle: null,
   } satisfies RankedRow;
 }
 
@@ -145,5 +148,42 @@ describe("measuring an opened row's charts like its row", () => {
       savingPence: 1500,
       carbonSavedKg: 500,
     });
+  });
+});
+
+describe("lifecycle carbon", () => {
+  const sizes = { solarKWp: 4, batteryKWh: 10, evBatteryKWh: 60 };
+  const baselineVariant = variants().find(
+    (variant) => variant.deviceSet.key === "none" && variant.tariff === "flat",
+  )!;
+
+  it("measures each row against the baseline's yearly carbon", () => {
+    const rows = againstBaseline([row(baselineVariant, 1000, 500), row(a!, 300, 300)]);
+    const [baseline, solar] = withLifecycleCarbon(
+      rows,
+      DEFAULT_EMBODIED_CARBON,
+      DEFAULT_LIFETIME_COSTS,
+      sizes,
+      false,
+    );
+    expect(baseline!.lifecycle!.reductionKg).toBeCloseTo(0);
+    expect(baseline!.lifecycle!.upfrontKg).toBe(0);
+    expect(solar!.lifecycle!.baselineLifetimeKg).toBeCloseTo(baseline!.lifecycle!.lifetimeKg);
+    // Solar and a 10 kWh battery, on day one.
+    expect(solar!.lifecycle!.upfrontKg).toBe(4 * 1_000 + 10 * 80);
+  });
+
+  it("sorts by lifetime carbon and by reduction, best first", () => {
+    const rows = withLifecycleCarbon(
+      againstBaseline([row(baselineVariant, 1000, 2000), row(a!, 300, 1500), row(b!, 300, 1000)]),
+      DEFAULT_EMBODIED_CARBON,
+      DEFAULT_LIFETIME_COSTS,
+      sizes,
+      false,
+    );
+    const lowest = sortRows(rows, { key: "lifetimeCarbonKg", direction: "ascending" });
+    expect(lowest.map((r) => r.totalCarbonKg)).toEqual([1000, 1500, 2000]);
+    const most = sortRows(rows, { key: "lifetimeReductionKg", direction: "descending" });
+    expect(most[0]!.totalCarbonKg).toBe(1000);
   });
 });

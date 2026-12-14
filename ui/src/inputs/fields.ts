@@ -19,6 +19,7 @@ import type {
   ChargerCosts,
   CarCosts,
   ElectricVehicleCosts,
+  EmbodiedCarbonParams,
   HeatPumpCosts,
   LifetimeCostParams,
   SolarCosts,
@@ -338,6 +339,43 @@ export const PERIOD_FIELDS: FieldSpecs<
   periodYears: years("Years compared"),
   energyPriceRise: percent("Energy prices rise above inflation each year by", -0.1, 0.2),
   discountRate: percent("Discount rate", 0, 0.2),
+};
+
+/*
+ * Embodied carbon: the carbon of making each device, from published
+ * life-cycle assessments. Shown under each device, beside its costs.
+ */
+const kgCO2e = (label: string, unit = "kgCO2e", max = 50_000) => numeric(label, unit, 0, max);
+
+export const SOLAR_EMBODIED_FIELDS: FieldSpecs<
+  Pick<EmbodiedCarbonParams, "solarKgPerKWp" | "inverterKg">
+> = {
+  solarKgPerKWp: kgCO2e("Panels, mounting and inverter", "kgCO2e/kWp", 10_000),
+  inverterKg: kgCO2e("Each replacement inverter", "kgCO2e", 5_000),
+};
+
+export const BATTERY_EMBODIED_FIELDS: FieldSpecs<Pick<EmbodiedCarbonParams, "batteryKgPerKWh">> = {
+  batteryKgPerKWh: kgCO2e("Battery, per kWh of capacity", "kgCO2e/kWh", 1_000),
+};
+
+export const HEAT_PUMP_EMBODIED_FIELDS: FieldSpecs<Pick<EmbodiedCarbonParams, "heatPumpKg">> = {
+  heatPumpKg: kgCO2e("Heat pump, first or replacement", "kgCO2e", 20_000),
+};
+
+export const EV_EMBODIED_FIELDS: FieldSpecs<
+  Pick<EmbodiedCarbonParams, "evKg" | "evBatteryKgPerKWh" | "chargerKg">
+> = {
+  evKg: kgCO2e("Car, without its battery"),
+  evBatteryKgPerKWh: kgCO2e("Car battery, per kWh of capacity", "kgCO2e/kWh", 1_000),
+  chargerKg: kgCO2e("Charger", "kgCO2e", 5_000),
+};
+
+export const BOILER_EMBODIED_FIELDS: FieldSpecs<Pick<EmbodiedCarbonParams, "boilerKg">> = {
+  boilerKg: kgCO2e("Replacement boiler", "kgCO2e", 5_000),
+};
+
+export const PETROL_CAR_EMBODIED_FIELDS: FieldSpecs<Pick<EmbodiedCarbonParams, "petrolCarKg">> = {
+  petrolCarKg: kgCO2e("Replacement car"),
 };
 
 /** "07:00" for slot 14. */

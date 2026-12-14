@@ -4,10 +4,14 @@
  */
 import {
   type BaselineComparison,
+  type DeviceSizes,
+  type EmbodiedCarbonParams,
+  type LifecycleCarbon,
   type LifetimeCostParams,
   type LifetimeCosts,
   type WholeHomeTotals,
   consumptionKWh,
+  lifecycleCarbon,
   lifetimeCosts,
   selfSuppliedKWh,
 } from "@rtn/domain";
@@ -80,6 +84,11 @@ export interface RankedRow {
    * worked out from the costs, which can change without a new run: see withLifetimeCosts.
    */
   readonly lifetime: LifetimeCosts | null;
+  /**
+   * Upfront, lifetime and saved carbon over the same years, counting the
+   * carbon of making the devices. Null until worked out: see withLifecycleCarbon.
+   */
+  readonly lifecycle: LifecycleCarbon | null;
 }
 
 /**
@@ -139,6 +148,7 @@ export function toRow(variant: Variant, result: YearFigures): RankedRow {
     consumptionParts: { home: used - annual.evKWh, transport: annual.evKWh },
     selfSufficiency: used > 0 ? selfSupplied / used : null,
     lifetime: null,
+    lifecycle: null,
   };
 }
 
@@ -157,6 +167,35 @@ export function withLifetimeCosts(
   return rows.map((row) => ({
     ...row,
     lifetime: lifetimeCosts(params, row.variant.deviceSet.devices, row.savingPence),
+  }));
+}
+
+/**
+ * Each row with its carbon over the years compared: the carbon of making its
+ * devices and replacing them, and its yearly carbon repeated, against the
+ * baseline's. Run after againstBaseline, so the baseline's yearly carbon is
+ * the row's own plus what it saves.
+ *
+ * @param drives Whether driving is counted: only when an EV is on offer.
+ */
+export function withLifecycleCarbon(
+  rows: readonly RankedRow[],
+  embodied: EmbodiedCarbonParams,
+  costs: LifetimeCostParams,
+  sizes: DeviceSizes,
+  drives: boolean,
+): RankedRow[] {
+  return rows.map((row) => ({
+    ...row,
+    lifecycle: lifecycleCarbon(
+      embodied,
+      costs,
+      row.variant.deviceSet.devices,
+      sizes,
+      row.totalCarbonKg,
+      row.totalCarbonKg + row.carbonSavedKg,
+      drives,
+    ),
   }));
 }
 
@@ -203,7 +242,11 @@ export type SortKey =
   | "selfSufficiency"
   | "upfrontPounds"
   | "paybackYears"
-  | "netSavingPounds";
+  | "netSavingPounds"
+  | "upfrontCarbonKg"
+  | "lifetimeCarbonKg"
+  | "lifetimeReductionKg"
+  | "carbonPaybackYears";
 
 export type SortDirection = "ascending" | "descending";
 
@@ -219,6 +262,7 @@ const MORE_IS_BETTER: readonly SortKey[] = [
   "selfConsumedKWh",
   "selfSufficiency",
   "netSavingPounds",
+  "lifetimeReductionKg",
 ];
 
 /** The way a column first sorts when picked: best first, so savings go high to low. */
@@ -240,6 +284,14 @@ function value(row: RankedRow, key: SortKey): number | string | null {
       return paybackSortValue(row);
     case "netSavingPounds":
       return row.lifetime?.netSavingPounds ?? null;
+    case "upfrontCarbonKg":
+      return row.lifecycle?.upfrontKg ?? null;
+    case "lifetimeCarbonKg":
+      return row.lifecycle?.lifetimeKg ?? null;
+    case "lifetimeReductionKg":
+      return row.lifecycle?.reductionKg ?? null;
+    case "carbonPaybackYears":
+      return carbonPaybackSortValue(row);
     default:
       return row[key];
   }
@@ -255,6 +307,13 @@ function paybackSortValue(row: RankedRow): number | null {
   if (row.lifetime === null) return null;
   if (row.lifetime.paybackYears !== null) return row.lifetime.paybackYears;
   return row.savingPence > 0 ? Number.MAX_VALUE : Number.POSITIVE_INFINITY;
+}
+
+/** Carbon payback to sort on, as for payback: past the period, then never, sort last. */
+function carbonPaybackSortValue(row: RankedRow): number | null {
+  if (row.lifecycle === null) return null;
+  if (row.lifecycle.paybackYears !== null) return row.lifecycle.paybackYears;
+  return row.carbonSavedKg > 0 ? Number.MAX_VALUE : Number.POSITIVE_INFINITY;
 }
 
 /**
