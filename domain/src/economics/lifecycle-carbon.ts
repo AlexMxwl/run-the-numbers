@@ -143,6 +143,14 @@ export interface LifecycleCarbon {
   readonly paybackYears: number | null;
   /** This setup's own carbon, line by line. Adds up to lifetimeKg. */
   readonly breakdown: CarbonBreakdown;
+  /**
+   * Against the baseline, for day one and then each year of the period:
+   * periodYears + 1 entries. Positive is carbon emitted beyond the
+   * baseline's: making the setup's devices. Negative is carbon saved: in use,
+   * by the boilers and petrol cars not made (on their own lines), and by the
+   * life left at the end. A boiler or petrol car both make nets to zero.
+   */
+  readonly yearlyBreakdown: readonly CarbonBreakdown[];
   /** The reduction so far at the end of each year, year 0 first: periodYears + 1 entries. */
   readonly yearlyReductionKg: readonly number[];
 }
@@ -316,24 +324,32 @@ export function lifecycleCarbon(
   const breakdown = emptyBreakdown();
   // The reduction against the baseline made in each month, month 0 being day one.
   const reduction: number[] = Array.from({ length: periodMonths + 1 }, () => 0);
+  // Day one, then each year: the carbon emitted (+) or saved (−) against the baseline during it.
+  const yearly = Array.from({ length: periodYears + 1 }, emptyBreakdown);
+  /** Carbon emitted (+) or saved (−) against the baseline at the end of a month, on one line. */
+  const record = (month: number, line: CarbonLine, kg: number) => {
+    reduction[month] = reduction[month]! - kg;
+    yearly[Math.ceil(month / MONTHS_PER_YEAR)]![line] += kg;
+  };
   for (const made of system) {
-    breakdown[made.line] += made.kg;
-    reduction[made.month] = reduction[made.month]! - made.kg;
     const left = leftOverKg(made, periodMonths);
+    breakdown[made.line] += made.kg;
     breakdown.leftOver -= left;
-    reduction[periodMonths] = reduction[periodMonths]! + left;
+    record(made.month, made.line, made.kg);
+    record(periodMonths, "leftOver", -left);
   }
+  // A boiler or petrol car the setup still buys is made by the baseline too, so the two cancel.
   let baselineEmbodiedKg = 0;
   for (const made of baseline) {
     const left = leftOverKg(made, periodMonths);
     baselineEmbodiedKg += made.kg - left;
-    reduction[made.month] = reduction[made.month]! + made.kg;
-    reduction[periodMonths] = reduction[periodMonths]! - left;
+    record(made.month, made.line, -made.kg);
+    record(periodMonths, "leftOver", left);
   }
   // Carbon saved in use comes in month by month.
   const savedPerMonth = (baselineYearlyCarbonKg - yearlyCarbonKg) / MONTHS_PER_YEAR;
   for (let month = 1; month <= periodMonths; month++) {
-    reduction[month] = reduction[month]! + savedPerMonth;
+    record(month, "operational", -savedPerMonth);
   }
   breakdown.operational = yearlyCarbonKg * periodYears;
 
@@ -353,6 +369,7 @@ export function lifecycleCarbon(
     reductionShare: baselineLifetimeKg > 0 ? reductionKg / baselineLifetimeKg : null,
     paybackYears: paybackYears(position),
     breakdown,
+    yearlyBreakdown: yearly,
     yearlyReductionKg: position.filter((_, month) => month % MONTHS_PER_YEAR === 0),
   };
 }

@@ -1,4 +1,10 @@
-import type { Accounts, BaselineComparison, LifetimeCosts, WholeHomeTotals } from "@rtn/domain";
+import type {
+  Accounts,
+  BaselineComparison,
+  LifecycleCarbon,
+  LifetimeCosts,
+  WholeHomeTotals,
+} from "@rtn/domain";
 import type { ScenarioResult } from "@rtn/worker";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { formatMs } from "#src/format.ts";
@@ -7,7 +13,7 @@ import { ComparisonChart } from "./ComparisonChart.tsx";
 import { BASELINE_NAME, SYSTEM_NAME } from "./comparison.ts";
 import { CostChart } from "./CostChart.tsx";
 import { EnergyChart } from "./EnergyChart.tsx";
-import { PaybackChart } from "./PaybackChart.tsx";
+import { CarbonPaybackChart, PaybackChart } from "./PaybackChart.tsx";
 import { ElectricityRangeNote, SetupRangeNote } from "./RangeNote.tsx";
 import { carbonSpread, costSpread, generationSpread, useSpread } from "./spread.ts";
 import { YearToYearChart } from "./YearToYearChart.tsx";
@@ -26,6 +32,8 @@ interface ChartsProps {
   readonly requestedAt: number;
   /** What the setup costs and saves over the years compared, when there is anything to show. */
   readonly lifetime?: { readonly costs: LifetimeCosts; readonly periodYears: number };
+  /** The setup's carbon over the same years, embodied and in use, against the baseline's. */
+  readonly lifecycle?: { readonly carbon: LifecycleCarbon; readonly periodYears: number };
   /**
    * Each year of weather's own run, for how much the figures vary. With one
    * year there is no spread, so no box plots are drawn.
@@ -51,6 +59,7 @@ export function Charts({
   comparison,
   home,
   lifetime,
+  lifecycle,
   years = [],
   baselineYears,
   requestedAt,
@@ -136,6 +145,12 @@ export function Charts({
                     <SetupRangeNote rows={carbonRanges} measure="carbon" />
                   )
                 }
+              />
+            )}
+            {lifecycle !== undefined && (
+              <CarbonPaybackChart
+                lifecycle={lifecycle.carbon}
+                periodYears={lifecycle.periodYears}
               />
             )}
           </>

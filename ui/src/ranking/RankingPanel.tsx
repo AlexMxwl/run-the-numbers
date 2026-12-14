@@ -568,6 +568,11 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
             ? undefined
             : { costs: row.lifetime, periodYears }
         }
+        lifecycle={
+          isBaseline(row) || row.lifecycle === null
+            ? undefined
+            : { carbon: row.lifecycle, periodYears }
+        }
         comparison={
           // The baseline against itself would only show two equal bars.
           isBaseline(row)

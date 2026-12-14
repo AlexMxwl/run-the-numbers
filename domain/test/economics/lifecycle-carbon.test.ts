@@ -156,6 +156,31 @@ describe("lifecycleCarbon", () => {
     expect(result.reductionKg).toBeLessThan(0);
   });
 
+  it("breaks the reduction down year by year, adding up to it", () => {
+    const result = lifecycleCarbon(
+      CARBON,
+      COSTS,
+      { ...NONE, solar: true, ev: true },
+      SIZES,
+      2_500,
+      4_000,
+      true,
+    );
+    const total = (breakdown: Record<string, number>) =>
+      Object.values(breakdown).reduce((sum, kg) => sum + kg, 0);
+    let running = 0;
+    result.yearlyBreakdown.forEach((year, index) => {
+      running -= total(year);
+      expect(running).toBeCloseTo(result.yearlyReductionKg[index]!, 6);
+    });
+    expect(result.yearlyBreakdown).toHaveLength(21);
+    expect(result.yearlyBreakdown[0]!.ev).toBe(6_000 + 80 * 50);
+    // The petrol cars not made, at years 5 and 15, are credited; the boiler, made by both, nets to zero.
+    expect(result.yearlyBreakdown[5]!.petrolCar).toBe(-7_000);
+    expect(result.yearlyBreakdown[5]!.boiler).toBe(0);
+    expect(result.yearlyBreakdown[1]!.operational).toBeCloseTo(-1_500);
+  });
+
   it("has sourced defaults for every device", () => {
     for (const value of Object.values(DEFAULT_EMBODIED_CARBON)) expect(value).toBeGreaterThan(0);
   });
