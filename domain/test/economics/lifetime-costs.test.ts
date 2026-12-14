@@ -170,16 +170,14 @@ describe("lifetime costs", () => {
     expect(lifetimeCosts(params, SOLAR, 0).breakdown.inverter).toBe(1_000);
   });
 
-  it("counts an EV by its premium, paid again with its extra value lost when replaced", () => {
+  it("counts an EV by its premium, paid again with what is left of it got back when replaced", () => {
     const params: LifetimeCostParams = {
       ...SIMPLE,
-      // An EV worth nothing when sold and a petrol car that keeps its £1,200: premium £3,000,
-      // extra value lost £1,200.
+      // A £3,000 premium over a free petrol car, worth 40% of that, £1,200, when sold at 12 years.
       ev: {
         ...EV,
-        pricePounds: 4_200,
-        depreciationRate: 1,
-        petrolPricePounds: 1_200,
+        pricePounds: 3_000,
+        depreciationRate: 1 - 0.4 ** (1 / 12),
         lifetimeYears: 12,
       },
       charger: { pricePounds: 0, lifetimeYears: 20 },
@@ -190,8 +188,8 @@ describe("lifetime costs", () => {
     expect(costs.yearlyBreakdown[0]!.ev).toBe(3_000);
     expect(costs.yearlyBreakdown[12]!.ev).toBe(3_000);
     // The first sold at 12 years; the second 8 of its 12 years in at 20.
-    expect(costs.yearlyBreakdown[12]!.evValueLost).toBeCloseTo(1_200, 6);
-    expect(costs.yearlyBreakdown[20]!.evValueLost).toBeCloseTo((8 / 12) * 1_200, 6);
+    expect(costs.yearlyBreakdown[12]!.evValueLost).toBeCloseTo(-1_200, 6);
+    expect(costs.yearlyBreakdown[20]!.evValueLost).toBeCloseTo((8 / 12) * -1_200, 6);
     // 4 of the second premium's 12 years are left at 20.
     expect(costs.breakdown.leftOver).toBeCloseTo(-(4 / 12) * 3_000, 6);
   });
@@ -308,20 +306,29 @@ describe("lifetime costs", () => {
 
   describe("EV premium", () => {
     const ev = DEFAULT_LIFETIME_COSTS.ev;
+    const gap = (years: number) => 38_500 * 0.8 ** years - 35_000 * 0.85 ** years;
 
-    it("prices a new EV at the gap in list prices, and loses the gap in values when sold", () => {
-      const { premiumPounds, extraValueLostPounds } = evPremium({ ...ev, bought: "new" });
+    it("prices a new EV at the gap in list prices", () => {
+      const { premiumPounds } = evPremium({ ...ev, bought: "new" });
       expect(premiumPounds).toBeCloseTo(ev.pricePounds - ev.petrolPricePounds, 6);
-      // Sold at 12 years: £35,000 × 0.85^12 less £38,500 × 0.8^12.
-      expect(extraValueLostPounds).toBeCloseTo(35_000 * 0.85 ** 12 - 38_500 * 0.8 ** 12, 6);
     });
 
-    it("prices a used EV at the gap in values at its age, which faster depreciation can close", () => {
-      const used = { ...ev, bought: "used" as const, ageWhenBoughtYears: 3 };
-      const { premiumPounds, extraValueLostPounds } = evPremium(used);
-      expect(premiumPounds).toBeCloseTo(38_500 * 0.8 ** 3 - 35_000 * 0.85 ** 3, 6);
-      expect(premiumPounds).toBeLessThan(0);
-      expect(extraValueLostPounds).toBeCloseTo(35_000 * 0.85 ** 15 - 38_500 * 0.8 ** 15, 6);
+    it("loses the premium as the EV depreciates, until the two cars are worth the same", () => {
+      // Kept a year, the EV is still worth more when sold, and that is got back.
+      const kept1 = evPremium({ ...ev, bought: "new", lifetimeYears: 1 });
+      expect(gap(1)).toBeGreaterThan(0);
+      expect(kept1.extraValueLostPounds).toBeCloseTo(-gap(1), 6);
+      // Kept 12 years, the gap has closed and would turn, but stops at parity.
+      expect(gap(12)).toBeLessThan(0);
+      expect(evPremium({ ...ev, bought: "new" }).extraValueLostPounds).toBe(-0);
+    });
+
+    it("prices a used EV at no less than the petrol car", () => {
+      const used = { ...ev, bought: "used" as const, ageWhenBoughtYears: 1 };
+      expect(evPremium(used).premiumPounds).toBeCloseTo(gap(1), 6);
+      // At 3 years the EV would cost less than the petrol car: parity instead.
+      expect(gap(3)).toBeLessThan(0);
+      expect(evPremium({ ...used, ageWhenBoughtYears: 3 }).premiumPounds).toBe(0);
       // The age only counts for a used car.
       expect(evPremium({ ...used, bought: "new" }).premiumPounds).toBeCloseTo(3_500, 6);
     });
