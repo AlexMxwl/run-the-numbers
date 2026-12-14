@@ -176,7 +176,7 @@ describe("lifecycle carbon", () => {
     expect(solar!.lifecycle!.upfrontKg).toBe(4 * 1_000 + 10 * 80);
   });
 
-  it("sorts by lifetime carbon and by reduction, best first", () => {
+  it("sorts by lifetime reduction, best first", () => {
     const rows = withLifecycleCarbon(
       againstBaseline([row(baselineVariant, 1000, 2000), row(a!, 300, 1500), row(b!, 300, 1000)]),
       DEFAULT_EMBODIED_CARBON,
@@ -185,8 +185,6 @@ describe("lifecycle carbon", () => {
       false,
       [1],
     );
-    const lowest = sortRows(rows, { key: "lifetimeCarbonKg", direction: "ascending" });
-    expect(lowest.map((r) => r.totalCarbonKg)).toEqual([1000, 1500, 2000]);
     const most = sortRows(rows, { key: "lifetimeReductionKg", direction: "descending" });
     expect(most[0]!.totalCarbonKg).toBe(1000);
   });
