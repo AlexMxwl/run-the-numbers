@@ -326,6 +326,24 @@ describe("lifetime costs", () => {
     expect(costs.paybackYears).toBeLessThanOrEqual(6);
   });
 
+  it("is not paid back when replacements and the life left at the end leave it behind", () => {
+    // The EV pays back against the petrol car avoided at 6 years, but the one avoided at 18
+    // years has 10 of its 12 years left at 20, and that share of its credit is given back.
+    const params: LifetimeCostParams = {
+      ...SIMPLE,
+      ev: { ...CASH_CAR, lifetimeYears: 12, ...NO_GRANT },
+      charger: { pricePounds: 0, lifetimeYears: 20 },
+      avoided: {
+        ...SIMPLE.avoided,
+        petrolCar: { ...CASH_CAR, lifetimeYears: 12 },
+        petrolCarAgeYears: 6,
+      },
+    };
+    const costs = lifetimeCosts(params, { ...NONE, ev: true }, 50_000);
+    expect(costs.netSavingPounds).toBeLessThan(0);
+    expect(costs.paybackYears).toBeNull();
+  });
+
   it("is paid back at once when nothing is spent and the saving is positive", () => {
     expect(lifetimeCosts(SIMPLE, NONE, 10_000).paybackYears).toBe(0);
   });

@@ -246,10 +246,9 @@ export interface LifetimeCosts {
   /** The same, less the boiler and petrol car the home no longer buys on day one. */
   readonly netUpfrontPounds: number;
   /**
-   * Years until the discounted energy savings have paid back the first purchases, to
-   * the month. 0 when nothing is owed; null when the period ends first.
-   * Replacements later in the period are left out, as they come out of
-   * savings already made.
+   * Years until the discounted savings and credits have paid back everything spent,
+   * replacements included, for good, to the month. 0 when nothing is owed; null when
+   * the period ends first, so whenever the net saving is below zero.
    */
   readonly paybackYears: number | null;
   /**
@@ -277,7 +276,7 @@ interface Purchase {
   /** Positive is spent, negative is a credit (an avoided purchase). Months from the purchase. */
   readonly payments: readonly { readonly afterMonths: number; readonly pounds: number }[];
   readonly lifetimeMonths: number;
-  /** Whether this is the first of its kind, for the payback. */
+  /** Whether this is the first of its kind, for the upfront cost and the grants. */
   readonly first: boolean;
 }
 
@@ -440,7 +439,6 @@ export function lifetimeCosts(
 
   // Money out (+) or in (−) at the end of each month, month 0 being day one.
   const all: number[] = Array.from({ length: periodMonths + 1 }, () => 0);
-  const firstOnly: number[] = [...all];
   // What a pound at the end of a month is worth today.
   const discount = (month: number) => (1 + params.discountRate) ** (-month / MONTHS_PER_YEAR);
   const add = (flows: number[], month: number, pounds: number) => {
@@ -456,10 +454,8 @@ export function lifetimeCosts(
     yearly[Math.ceil(month / MONTHS_PER_YEAR)]![line] += pounds * discount(month);
   };
   record(0, "grant", grant);
-  add(firstOnly, 0, grant);
   const evGrant = devices.ev && params.ev.grantApplied ? -params.ev.grantPounds : 0;
   record(0, "evGrant", evGrant);
-  add(firstOnly, 0, evGrant);
 
   for (const purchase of purchases) {
     let total = 0;
@@ -468,7 +464,6 @@ export function lifetimeCosts(
       // Payments beyond the period are still owed: they land on its last month.
       const month = Math.min(periodMonths, purchase.month + afterMonths);
       record(month, purchase.line, pounds);
-      if (purchase.first) add(firstOnly, month, pounds);
     }
     // Life left at the end of the period is worth its share of what was paid.
     const leftMonths = purchase.month + purchase.lifetimeMonths - periodMonths;
@@ -483,15 +478,10 @@ export function lifetimeCosts(
     const year = Math.floor((month - 1) / MONTHS_PER_YEAR);
     const saved = (yearlySavingPounds * (1 + params.energyPriceRise) ** year) / MONTHS_PER_YEAR;
     record(month, "energy", -saved);
-    add(firstOnly, month, -saved);
   }
 
-  const position = (flows: readonly number[]) => {
-    let running = 0;
-    return flows.map((flow) => (running -= flow));
-  };
-  const allPosition = position(all);
-  const firstPosition = position(firstOnly);
+  let running = 0;
+  const allPosition = all.map((flow) => (running -= flow));
   const upfrontPounds =
     purchases
       .filter(
@@ -510,8 +500,8 @@ export function lifetimeCosts(
 
   return {
     upfrontPounds,
-    netUpfrontPounds: -firstPosition[0]!,
-    paybackYears: paybackYears(firstPosition),
+    netUpfrontPounds: -allPosition[0]!,
+    paybackYears: paybackYears(allPosition),
     netSavingPounds: allPosition[periodMonths]!,
     breakdown,
     yearlyBreakdown: yearly,
