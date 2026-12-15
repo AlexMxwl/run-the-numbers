@@ -327,7 +327,13 @@ export function EmissionsChart({ lifecycle, periodYears }: EmissionsChartProps) 
             domain={barsScale.domain}
             ticks={barsScale.ticks}
             tickFormatter={tonnesTick}
-            width={48}
+            width={64}
+            label={{
+              value: "Each year",
+              angle: -90,
+              position: "insideLeft",
+              style: { textAnchor: "middle", fill: "var(--text-secondary)", fontSize: 12 },
+            }}
           />
           <YAxis
             yAxisId="total"
@@ -336,7 +342,13 @@ export function EmissionsChart({ lifecycle, periodYears }: EmissionsChartProps) 
             domain={totalsScale.domain}
             ticks={totalsScale.ticks}
             tickFormatter={tonnesTick}
-            width={48}
+            width={64}
+            label={{
+              value: "Running total",
+              angle: 90,
+              position: "insideRight",
+              style: { textAnchor: "middle", fill: "var(--text-secondary)", fontSize: 12 },
+            }}
           />
           <ReferenceLine yAxisId="year" y={0} stroke="var(--chart-axis)" />
           {crossing !== null && (
@@ -358,7 +370,7 @@ export function EmissionsChart({ lifecycle, periodYears }: EmissionsChartProps) 
           <Bar
             yAxisId="year"
             dataKey={SYSTEM.key}
-            name={SYSTEM.label}
+            name={`${SYSTEM.label}, each year`}
             fill={SYSTEM.colour}
             fillOpacity={0.6}
             radius={[3, 3, 0, 0]}
@@ -366,7 +378,7 @@ export function EmissionsChart({ lifecycle, periodYears }: EmissionsChartProps) 
           <Bar
             yAxisId="year"
             dataKey={BASELINE.key}
-            name={BASELINE.label}
+            name={`${BASELINE.label}, each year`}
             fill={BASELINE.colour}
             fillOpacity={0.6}
             radius={[3, 3, 0, 0]}
