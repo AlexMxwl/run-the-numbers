@@ -418,6 +418,35 @@ thead th {
   z-index: 1;
 }
 
+.emissions-side {
+  border-left: 3px solid;
+  padding-left: 8px;
+  margin: 8px 0;
+}
+
+.emissions-side-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.emissions-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 6px;
+  vertical-align: baseline;
+}
+
+.emissions-side-title .emissions-swatch {
+  margin-right: 0;
+}
+
 .payback-tooltip {
   background: var(--surface);
   border: 1px solid var(--chart-border);

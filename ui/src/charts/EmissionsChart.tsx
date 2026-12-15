@@ -179,59 +179,6 @@ function Tonnes({ kg }: { readonly kg: number }) {
   );
 }
 
-function Side({
-  title,
-  items,
-  total,
-}: {
-  readonly title: string;
-  readonly items: readonly EmissionsItem[];
-  readonly total: number;
-}) {
-  return (
-    <>
-      <dt className="payback-tooltip-heading">{title}</dt>
-      {items.map((item) => (
-        <dd key={item.label}>
-          <span>{item.label}</span> <Tonnes kg={item.kg} />
-        </dd>
-      ))}
-      <dd className="payback-tooltip-total">
-        <span>In the year</span> <Tonnes kg={total} />
-      </dd>
-    </>
-  );
-}
-
-/** Each side's emissions in the year hovered, line by line, and both running totals. */
-function EmissionsTooltip({
-  active,
-  payload,
-}: {
-  readonly active?: boolean;
-  readonly payload?: readonly { readonly payload?: EmissionsRow }[];
-}) {
-  const row = payload?.[0]?.payload;
-  if (!active || row === undefined) return null;
-  const when = row.year.toLowerCase();
-  return (
-    <div className="payback-tooltip">
-      <p className="payback-tooltip-title">{row.year}</p>
-      <dl>
-        <Side title="This setup" items={row.systemItems} total={row.system} />
-        <Side title="Baseline" items={row.baselineItems} total={row.baseline} />
-        <dt className="payback-tooltip-heading">Running totals at the end of {when}</dt>
-        <dd>
-          <span>This setup</span> <Tonnes kg={row.systemTotal} />
-        </dd>
-        <dd>
-          <span>Baseline</span> <Tonnes kg={row.baselineTotal} />
-        </dd>
-      </dl>
-    </div>
-  );
-}
-
 const SYSTEM: Series<EmissionsRow> = {
   key: "system",
   label: "This setup",
@@ -252,6 +199,87 @@ const BASELINE_TOTAL: Series<EmissionsRow> = {
   label: "Baseline, running total",
   colour: "var(--series-2)",
 };
+
+/** A small square in a series' colour, as in the legend. */
+function Swatch({ colour }: { readonly colour: string }) {
+  return <span className="emissions-swatch" style={{ background: colour }} aria-hidden="true" />;
+}
+
+function Side({
+  title,
+  colour,
+  items,
+  total,
+}: {
+  readonly title: string;
+  readonly colour: string;
+  readonly items: readonly EmissionsItem[];
+  readonly total: number;
+}) {
+  return (
+    <div className="emissions-side" style={{ borderColor: colour }}>
+      <dt className="emissions-side-title">
+        <Swatch colour={colour} />
+        {title}
+      </dt>
+      {items.map((item) => (
+        <dd key={item.label}>
+          <span>{item.label}</span> <Tonnes kg={item.kg} />
+        </dd>
+      ))}
+      <dd className="payback-tooltip-total">
+        <span>In the year</span> <Tonnes kg={total} />
+      </dd>
+    </div>
+  );
+}
+
+/** Each side's emissions in the year hovered, line by line, and both running totals. */
+function EmissionsTooltip({
+  active,
+  payload,
+}: {
+  readonly active?: boolean;
+  readonly payload?: readonly { readonly payload?: EmissionsRow }[];
+}) {
+  const row = payload?.[0]?.payload;
+  if (!active || row === undefined) return null;
+  const when = row.year.toLowerCase();
+  return (
+    <div className="payback-tooltip">
+      <p className="payback-tooltip-title">{row.year}</p>
+      <dl>
+        <Side
+          title={SYSTEM.label}
+          colour={SYSTEM.colour}
+          items={row.systemItems}
+          total={row.system}
+        />
+        <Side
+          title={BASELINE.label}
+          colour={BASELINE.colour}
+          items={row.baselineItems}
+          total={row.baseline}
+        />
+        <dt className="payback-tooltip-heading">Running totals at the end of {when}</dt>
+        <dd>
+          <span>
+            <Swatch colour={SYSTEM.colour} />
+            {SYSTEM.label}
+          </span>{" "}
+          <Tonnes kg={row.systemTotal} />
+        </dd>
+        <dd>
+          <span>
+            <Swatch colour={BASELINE.colour} />
+            {BASELINE.label}
+          </span>{" "}
+          <Tonnes kg={row.baselineTotal} />
+        </dd>
+      </dl>
+    </div>
+  );
+}
 
 interface EmissionsChartProps {
   readonly lifecycle: LifecycleCarbon;
