@@ -413,6 +413,11 @@ thead th {
 }
 
 /* The payback chart's tooltip: the year's outgoings and savings, line by line. */
+/* A tall tooltip runs over the legend below the chart: keep it on top. */
+.recharts-tooltip-wrapper {
+  z-index: 1;
+}
+
 .payback-tooltip {
   background: var(--surface);
   border: 1px solid var(--chart-border);

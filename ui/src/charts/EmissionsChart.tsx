@@ -47,7 +47,7 @@ export interface EmissionsItem {
 }
 
 export interface EmissionsRow {
-  /** "Day one", then "Year 1" and so on. */
+  /** "Year 1" and so on. */
   readonly year: string;
   /** What this setup emits in the year, kgCO2e. */
   readonly system: number;
@@ -71,17 +71,38 @@ function itemised(breakdown: EmissionsBreakdown): EmissionsItem[] {
 const sum = (breakdown: EmissionsBreakdown) =>
   LINES.reduce((total, line) => total + breakdown[line], 0);
 
-/** Day one and each year: what the setup and the baseline emit, and their running totals. */
+/** Two breakdowns added line by line. */
+function plus(a: EmissionsBreakdown, b: EmissionsBreakdown): EmissionsBreakdown {
+  return Object.fromEntries(LINES.map((line) => [line, a[line] + b[line]])) as EmissionsBreakdown;
+}
+
+/**
+ * Each year: what the setup and the baseline emit, and their running totals.
+ * Day one's devices are counted in year 1, the year they are bought.
+ */
 export function emissionsRows(lifecycle: LifecycleCarbon): EmissionsRow[] {
+  const [dayOne, ...years] = lifecycle.yearlyEmissions;
+  if (dayOne === undefined) return [];
+  const yearly =
+    years.length === 0
+      ? [dayOne]
+      : years.map((year, index) =>
+          index === 0
+            ? {
+                system: plus(dayOne.system, year.system),
+                baseline: plus(dayOne.baseline, year.baseline),
+              }
+            : year,
+        );
   let systemTotal = 0;
   let baselineTotal = 0;
-  return lifecycle.yearlyEmissions.map(({ system, baseline }, index) => {
+  return yearly.map(({ system, baseline }, index) => {
     const own = sum(system);
     const theirs = sum(baseline);
     systemTotal += own;
     baselineTotal += theirs;
     return {
-      year: index === 0 ? "Day one" : `Year ${index}`,
+      year: `Year ${index + 1}`,
       system: own,
       baseline: theirs,
       systemTotal,
@@ -100,7 +121,7 @@ export function emissionsRows(lifecycle: LifecycleCarbon): EmissionsRow[] {
 export function crossingYear(lifecycle: LifecycleCarbon): string | null {
   const years = lifecycle.paybackYears;
   if (years === null || years === 0) return null;
-  return `Year ${Math.ceil(years)}`;
+  return `Year ${Math.max(1, Math.ceil(years))}`;
 }
 
 /** The smallest round step, 1, 2, 2.5 or 5 times a power of ten, at least this big. */
@@ -192,7 +213,7 @@ function EmissionsTooltip({
 }) {
   const row = payload?.[0]?.payload;
   if (!active || row === undefined) return null;
-  const when = row.year === "Day one" ? "day one" : row.year.toLowerCase();
+  const when = row.year.toLowerCase();
   return (
     <div className="payback-tooltip">
       <p className="payback-tooltip-title">{row.year}</p>
@@ -270,11 +291,7 @@ export function EmissionsChart({ lifecycle, periodYears }: EmissionsChartProps) 
           margin={{ top: 20, right: 8, left: 8, bottom: 0 }}
         >
           <CartesianGrid {...GRID_PROPS} />
-          <XAxis
-            dataKey="year"
-            {...AXIS_PROPS}
-            tickFormatter={(year: string) => (year === "Day one" ? "0" : year.slice(5))}
-          />
+          <XAxis dataKey="year" {...AXIS_PROPS} tickFormatter={(year: string) => year.slice(5)} />
           <YAxis
             yAxisId="year"
             {...AXIS_PROPS}

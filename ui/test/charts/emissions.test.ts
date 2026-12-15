@@ -28,7 +28,8 @@ describe("emissions chart rows", () => {
   const rows = emissionsRows(carbon);
 
   it("runs each side's total up to its lifetime carbon", () => {
-    expect(rows).toHaveLength(DEFAULT_LIFETIME_COSTS.periodYears + 1);
+    expect(rows).toHaveLength(DEFAULT_LIFETIME_COSTS.periodYears);
+    expect(rows[0]!.year).toBe("Year 1");
     rows.forEach((row, index) => {
       const before = index === 0 ? { systemTotal: 0, baselineTotal: 0 } : rows[index - 1]!;
       expect(before.systemTotal + row.system).toBeCloseTo(row.systemTotal, 6);
@@ -43,12 +44,14 @@ describe("emissions chart rows", () => {
       const own = row.systemItems.reduce((sum, item) => sum + item.kg, 0);
       expect(own).toBeCloseTo(row.system, 0);
     }
+    // Year 1 holds the devices bought on day one, and the year's energy.
     expect(rows[0]!.systemItems.map((item) => item.label)).toEqual(
       expect.arrayContaining([
         "Electric vehicle made",
         "Solar panels made",
         "Heat pump made",
         "Battery made",
+        "Grid electricity",
       ]),
     );
     // Every device electric: only grid electricity in use. The baseline burns gas and petrol too.
@@ -64,7 +67,9 @@ describe("emissions chart rows", () => {
     const crossing = crossingYear(carbon)!;
     const index = rows.findIndex((row) => row.year === crossing);
     expect(rows[index]!.systemTotal).toBeLessThanOrEqual(rows[index]!.baselineTotal);
-    expect(rows[index - 1]!.systemTotal).toBeGreaterThan(rows[index - 1]!.baselineTotal);
+    if (index > 0) {
+      expect(rows[index - 1]!.systemTotal).toBeGreaterThan(rows[index - 1]!.baselineTotal);
+    }
   });
 
   it("marks nothing when the setup never rises above the baseline", () => {
