@@ -22,7 +22,6 @@ const SIMPLE: LifetimeCostParams = {
     inverterLifetimeYears: 0,
   },
   includeEvPremium: true,
-  scrapGasStandingCharge: false,
   periodYears: 20,
   energyPriceRise: 0,
   discountRate: 0,
@@ -216,29 +215,6 @@ describe("lifetime costs", () => {
     expect(without.breakdown.mileageCharge).toBeCloseTo(18 * 300, 6);
     // Nothing without an EV.
     expect(lifetimeCosts(params, SOLAR, 0, 10_000).breakdown.mileageCharge).toBe(0);
-  });
-
-  it("switches to the saving without the gas standing charge once it is scrapped", () => {
-    const params: LifetimeCostParams = {
-      ...SIMPLE,
-      scrapGasStandingCharge: true,
-      gasStandingChargeEndsAfterYears: 1.5,
-    };
-    // £500 a year, then £620 from halfway through the second year.
-    const costs = lifetimeCosts(params, SOLAR, 50_000, 0, 62_000);
-    expect(costs.yearlyBreakdown[1]!.energy).toBeCloseTo(-500, 6);
-    expect(costs.yearlyBreakdown[2]!.energy).toBeCloseTo(-560, 6);
-    expect(costs.yearlyBreakdown[3]!.energy).toBeCloseTo(-620, 6);
-    expect(costs.breakdown.energy).toBeCloseTo(-(1.5 * 500 + 18.5 * 620), 6);
-    // Kept, the saving never changes.
-    const kept = lifetimeCosts(
-      { ...params, scrapGasStandingCharge: false },
-      SOLAR,
-      50_000,
-      0,
-      62_000,
-    );
-    expect(kept.breakdown.energy).toBeCloseTo(-20 * 500, 6);
   });
 
   it("is not paid back when replacements and the life left at the end leave it behind", () => {

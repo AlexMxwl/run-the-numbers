@@ -15,9 +15,7 @@
  *
  * Simplifications, on purpose for a first version:
  * - Every year saves the same as the simulated year, raised by the energy
- *   price rise, until the gas standing charge is scrapped: from then on, the
- *   year saves what it would have with the charge moved onto the unit rate.
- *   Panels and batteries do not degrade.
+ *   price rise. Panels and batteries do not degrade.
  * - A device that wears out within the period is bought again at today's
  *   price (without the grant). Whatever life is left in any device at the
  *   end of the period is credited back, in proportion to its price.
@@ -175,13 +173,6 @@ export interface LifetimeCostParams {
    * it saves, petrol and any mileage charge included.
    */
   readonly includeEvPremium: boolean;
-  /**
-   * Scrap the gas standing charge and move its cost onto the unit rate, after
-   * gasStandingChargeEndsAfterYears. Off, it is paid for the whole period.
-   */
-  readonly scrapGasStandingCharge: boolean;
-  /** Years from day one until the gas standing charge is scrapped. */
-  readonly gasStandingChargeEndsAfterYears: number;
   /** The years the setups are compared over. */
   readonly periodYears: number;
   /** Energy prices, and so the yearly saving, rise by this share each year above inflation: 0.02 for 2%. */
@@ -228,9 +219,6 @@ export interface LifetimeCostParams {
  * - Electric Car Grant: up to £3,750 for the most sustainably made EVs (band
  *   1) or £1,500 (band 2), for cars from £37,000 or less, funded to 2030. Most
  *   eligible models are in band 2, so the default is £1,500, applied.
- * - Gas standing charge: to be scrapped, its cost moved onto the unit rate,
- *   "in 2027 or as soon as possible after", by the end of 2027 (HM Treasury,
- *   Budget 2026). Day one is taken as January 2027, so it ends after a year.
  * - Boiler: a gas combi boiler fitted, about £3,000, lasting about 15 years.
  *   Today's boiler is taken as 8 years old, about halfway through its life,
  *   so the first one avoided would have been bought in 7 years' time.
@@ -281,8 +269,6 @@ export const DEFAULT_LIFETIME_COSTS: LifetimeCostParams = {
     boilerAgeYears: 8,
   },
   includeEvPremium: true,
-  scrapGasStandingCharge: true,
-  gasStandingChargeEndsAfterYears: 1,
   periodYears: 20,
   energyPriceRise: 0.02,
   discountRate: 0.03,
@@ -491,17 +477,14 @@ const KM_PER_MILE = 1.609344;
 
 /**
  * A setup's costs and savings over the period, given the devices it has, the
- * yearly saving its simulated year made against the baseline, how far the
- * household drives in a year (for the EV's mileage charge), and the yearly
- * saving once the gas standing charge is scrapped (see
- * costWithoutGasStandingCharge), the same as before if left out.
+ * yearly saving its simulated year made against the baseline, and how far the
+ * household drives in a year (for the EV's mileage charge).
  */
 export function lifetimeCosts(
   params: LifetimeCostParams,
   devices: DeviceSelection,
   yearlySavingPence: number,
   drivingKmPerYear = 0,
-  savingWithoutGasStandingChargePence = yearlySavingPence,
 ): LifetimeCosts {
   const periodYears = Math.max(1, Math.round(params.periodYears));
   const periodMonths = periodYears * MONTHS_PER_YEAR;
@@ -567,17 +550,10 @@ export function lifetimeCosts(
     }
   }
 
-  // The saving comes in month by month, rising with energy prices each year, and changes once the
-  // gas standing charge is scrapped.
-  const gasStandingChargeEndsMonth = params.scrapGasStandingCharge
-    ? Math.round(params.gasStandingChargeEndsAfterYears * MONTHS_PER_YEAR)
-    : Number.POSITIVE_INFINITY;
+  // The saving comes in month by month, rising with energy prices each year.
+  const yearlySavingPounds = yearlySavingPence / 100;
   for (let month = 1; month <= periodMonths; month++) {
     const year = Math.floor((month - 1) / MONTHS_PER_YEAR);
-    const yearlySavingPounds =
-      (month > gasStandingChargeEndsMonth
-        ? savingWithoutGasStandingChargePence
-        : yearlySavingPence) / 100;
     const saved = (yearlySavingPounds * (1 + params.energyPriceRise) ** year) / MONTHS_PER_YEAR;
     record(month, "energy", -saved);
   }

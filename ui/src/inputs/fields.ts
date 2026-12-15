@@ -243,17 +243,11 @@ export const PETROL_CAR_FIELDS: FieldSpecs<PetrolCarParams> = {
 
 /* Fuel prices and emissions, split by fuel so the gas boiler and petrol car can have a group each. */
 export const GAS_PRICE_FIELDS: FieldSpecs<
-  Pick<FuelPrices, "gasPencePerKWh" | "gasStandingChargePencePerDay">
+  Pick<FuelPrices, "gasPencePerKWh" | "gasStandingChargePencePerDay" | "scrapGasStandingCharge">
 > = {
   gasPencePerKWh: numeric("Gas price", "p/kWh", 0, 50),
   gasStandingChargePencePerDay: numeric("Gas standing charge", "p/day", 0, 200),
-};
-
-export const GAS_STANDING_CHARGE_FIELDS: FieldSpecs<
-  Pick<LifetimeCostParams, "scrapGasStandingCharge" | "gasStandingChargeEndsAfterYears">
-> = {
   scrapGasStandingCharge: toggle("Scrap the standing charge"),
-  gasStandingChargeEndsAfterYears: numeric("Standing charge ends after", "years", 0, 50),
 };
 
 export const PETROL_PRICE_FIELDS: FieldSpecs<Pick<FuelPrices, "petrolPencePerLitre">> = {

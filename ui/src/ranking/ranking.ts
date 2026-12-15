@@ -11,7 +11,6 @@ import {
   type LifetimeCosts,
   type WholeHomeTotals,
   consumptionKWh,
-  costWithoutGasStandingCharge,
   lifecycleCarbon,
   lifetimeCosts,
   selfSuppliedKWh,
@@ -44,13 +43,6 @@ export interface RankedRow {
    */
   readonly savingPence: number;
   readonly savingParts: Parts;
-  /**
-   * totalCostPence once the gas standing charge is scrapped and its cost
-   * moved onto the gas unit rate. See costWithoutGasStandingCharge.
-   */
-  readonly costWithoutGasStandingChargePence: number;
-  /** savingPence once the gas standing charge is scrapped, for the years after it ends. */
-  readonly savingWithoutGasStandingChargePence: number;
   /** Electricity, gas and petrol, kgCO2e a year. */
   readonly totalCarbonKg: number;
   readonly carbonParts: Parts;
@@ -136,10 +128,6 @@ export function toRow(variant: Variant, result: YearFigures): RankedRow {
     costParts,
     savingPence: comparison.savingPence,
     savingParts: minus(baselineCost, costParts),
-    costWithoutGasStandingChargePence: costWithoutGasStandingCharge(comparison.system),
-    savingWithoutGasStandingChargePence:
-      costWithoutGasStandingCharge(comparison.baseline) -
-      costWithoutGasStandingCharge(comparison.system),
     totalCarbonKg: comparison.system.totalCarbonKg,
     carbonParts,
     carbonSavedKg: comparison.carbonSavedKg,
@@ -184,7 +172,6 @@ export function withLifetimeCosts(
       row.variant.deviceSet.devices,
       row.savingPence,
       drivingKmPerYear,
-      row.savingWithoutGasStandingChargePence,
     ),
   }));
 }
@@ -238,8 +225,6 @@ export function againstBaseline(rows: readonly RankedRow[]): RankedRow[] {
     ...row,
     savingPence: baseline.totalCostPence - row.totalCostPence,
     savingParts: minus(baseline.costParts, row.costParts),
-    savingWithoutGasStandingChargePence:
-      baseline.costWithoutGasStandingChargePence - row.costWithoutGasStandingChargePence,
     carbonSavedKg: baseline.totalCarbonKg - row.totalCarbonKg,
     carbonSavedParts: minus(baseline.carbonParts, row.carbonParts),
   }));

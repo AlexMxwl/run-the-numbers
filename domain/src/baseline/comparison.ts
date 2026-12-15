@@ -103,31 +103,6 @@ function wholeHome(
 }
 
 /**
- * A typical home's gas use in a year, kWh: Ofgem's typical domestic
- * consumption value for a medium user. Gas standing charges are to be
- * scrapped and their cost moved onto the unit rate (HM Treasury, Budget 2026,
- * by the end of 2027 or as soon as possible after). Spread over a typical
- * home's use, today's charge of about £108 a year adds about 0.94p to each kWh.
- */
-export const TYPICAL_GAS_KWH_PER_YEAR = 11_500;
-
-/**
- * The year's total cost, pence, once the gas standing charge is scrapped and
- * its cost moved onto the unit rate: the standing charge the totals' gas paid
- * over the year, spread over a typical home's gas use, goes on every kWh
- * instead. A home that burns less than a typical one pays less than before,
- * one that burns more pays more, and a supply kept for cooking burns none
- * and pays nothing.
- */
-export function costWithoutGasStandingCharge(totals: WholeHomeTotals): number {
-  const { gas } = totals;
-  if (gas === null) return totals.totalCostPence;
-  const standingPence = gas.monthlyStandingChargePence.reduce((total, pence) => total + pence, 0);
-  const unitRisePence = standingPence / TYPICAL_GAS_KWH_PER_YEAR;
-  return totals.totalCostPence - standingPence + gas.amount * unitRisePence;
-}
-
-/**
  * Everything the fossil-fuel baseline depends on besides the year of
  * conditions: the home's grid connection and everyday use, the building and
  * cylinder a boiler heats, the driving, and the fuels. Setups that agree on
