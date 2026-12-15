@@ -3,6 +3,7 @@ import {
   type BaselineConfig,
   type WholeHomeTotals,
   compareWithBaseline,
+  repriceComparison,
 } from "#src/baseline/comparison.ts";
 import { DEFAULT_FOSSIL } from "#src/baseline/fossil.ts";
 import { account } from "#src/accounting/accounts.ts";
@@ -124,6 +125,37 @@ describe.each(YEARS)("baseline comparison: %s year", (_, conditions) => {
     expectTotalsAddUp(cut.system);
   });
 
+  it("prices gas and petrol again from the fuel burned, as a comparison at those prices would", () => {
+    const household = defaultHousehold({ solar: true, battery: false, heatPump: true, ev: false });
+    const accounts = account(
+      simulate(household, conditions, new SelfConsumptionStrategy()),
+      conditions,
+    );
+    const prices = {
+      gasPencePerKWh: 7,
+      gasStandingChargePencePerDay: 35,
+      scrapGasStandingCharge: true,
+      petrolPencePerLitre: 140,
+    };
+    const repriced = repriceComparison(
+      compareWithBaseline(household, accounts, CONFIG, conditions),
+      prices,
+    );
+    const direct = compareWithBaseline(
+      household,
+      accounts,
+      { ...CONFIG, fossil: { ...CONFIG.fossil, prices } },
+      conditions,
+    );
+    expect(repriced.savingPence).toBeCloseTo(direct.savingPence, 6);
+    expect(repriced.baseline.totalCostPence).toBeCloseTo(direct.baseline.totalCostPence, 6);
+    expect(repriced.baseline.gas!.monthlyCostPence).toEqual(
+      direct.baseline.gas!.monthlyCostPence.map((pence) => expect.closeTo(pence, 6)),
+    );
+    expectTotalsAddUp(repriced.system);
+    expectTotalsAddUp(repriced.baseline);
+  });
+
   it("leaves petrol out of both when driving is not counted", () => {
     const household = defaultHousehold({ solar: true, battery: false, heatPump: true, ev: false });
     const accounts = account(
@@ -146,6 +178,7 @@ describe.each(YEARS)("baseline comparison: %s year", (_, conditions) => {
       const { annual, monthly, comparison } = compare(devices, conditions);
       expect(comparison.system.electricity).toEqual({
         amount: annual.gridImportKWh,
+        monthlyAmount: monthly.map((month) => month.gridImportKWh),
         costPence: annual.netCostPence,
         carbonKg: annual.carbonKg,
         monthlyCarbonKg: monthly.map((month) => month.carbonKg),

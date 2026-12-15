@@ -121,6 +121,12 @@ export const DEFAULT_FOSSIL: FossilParams = {
 export interface FuelUse {
   /** kWh of gas, or litres of petrol. */
   readonly amount: number;
+  /**
+   * The same amount month by month, January first: twelve entries that add up
+   * to amount. Kept so the cost can be worked out again at other prices
+   * without a new run: see priceGas and pricePetrol.
+   */
+  readonly monthlyAmount: readonly number[];
   readonly costPence: number;
   readonly carbonKg: number;
   /** The same carbon month by month, January first: twelve entries that add up to carbonKg. */
@@ -132,8 +138,42 @@ export interface FuelUse {
 /** Heat delivered by a gas boiler, and the gas it burned to do it. */
 export interface GasHeating extends FuelUse {
   readonly heatDeliveredKWh: number;
+  /** Days in each month the home had a gas supply, so paid any standing charge. */
+  readonly monthlyDays: readonly number[];
   /** The part of monthlyCostPence that is the standing charge, month by month. */
   readonly monthlyStandingChargePence: readonly number[];
+}
+
+/** What gas costs: kWh burned and days of supply, month by month, at these prices. */
+export function priceGas(
+  monthlyKWh: readonly number[],
+  monthlyDays: readonly number[],
+  fuelPrices: FuelPrices,
+): Pick<GasHeating, "costPence" | "monthlyCostPence" | "monthlyStandingChargePence"> {
+  const prices = gasUnitPrices(fuelPrices);
+  const monthlyStandingChargePence = monthlyDays.map(
+    (days) => days * prices.standingChargePencePerDay,
+  );
+  const monthlyCostPence = monthlyKWh.map(
+    (kWh, month) => kWh * prices.pencePerKWh + monthlyStandingChargePence[month]!,
+  );
+  return {
+    costPence: monthlyCostPence.reduce((total, pence) => total + pence, 0),
+    monthlyCostPence,
+    monthlyStandingChargePence,
+  };
+}
+
+/** What petrol costs: litres burned month by month, at these prices. */
+export function pricePetrol(
+  monthlyLitres: readonly number[],
+  prices: FuelPrices,
+): Pick<FuelUse, "costPence" | "monthlyCostPence"> {
+  const monthlyCostPence = monthlyLitres.map((litres) => litres * prices.petrolPencePerLitre);
+  return {
+    costPence: monthlyCostPence.reduce((total, pence) => total + pence, 0),
+    monthlyCostPence,
+  };
 }
 
 /**
@@ -149,7 +189,6 @@ export function gasHeating(
   conditions: Conditions,
 ): GasHeating {
   const { boiler, carbon } = fossil;
-  const prices = gasUnitPrices(fossil.prices);
   const home = new Building(building);
   // A boiler can store water hot enough to keep bacteria down, so its cylinder needs no
   // separate legionella cycle and the immersion heater stays off.
@@ -181,22 +220,16 @@ export function gasHeating(
     if (++slot === STEPS_PER_DAY) slot = 0;
   }
 
+  const monthlyGasKWh = monthlyHeatKWh.map((heatKWh) => heatKWh / boiler.efficiency);
   const gasKWh = heatDeliveredKWh / boiler.efficiency;
-  const days = conditions.steps / STEPS_PER_DAY;
   return {
     heatDeliveredKWh,
     amount: gasKWh,
-    costPence: gasKWh * prices.pencePerKWh + days * prices.standingChargePencePerDay,
+    monthlyAmount: monthlyGasKWh,
+    monthlyDays,
     carbonKg: gasKWh * carbon.gasKgPerKWh,
-    monthlyCarbonKg: monthlyHeatKWh.map(
-      (heatKWh) => (heatKWh / boiler.efficiency) * carbon.gasKgPerKWh,
-    ),
-    monthlyCostPence: monthlyHeatKWh.map(
-      (heatKWh, month) =>
-        (heatKWh / boiler.efficiency) * prices.pencePerKWh +
-        monthlyDays[month]! * prices.standingChargePencePerDay,
-    ),
-    monthlyStandingChargePence: monthlyDays.map((days) => days * prices.standingChargePencePerDay),
+    monthlyCarbonKg: monthlyGasKWh.map((kWh) => kWh * carbon.gasKgPerKWh),
+    ...priceGas(monthlyGasKWh, monthlyDays, fossil.prices),
   };
 }
 
@@ -217,15 +250,12 @@ export function petrolDriving(
   }
   const litresPerDay = (weekdayKm * fossil.car.litresPer100Km) / 100;
   const litres = weekdays * litresPerDay;
+  const monthlyLitres = monthlyWeekdays.map((count) => count * litresPerDay);
   return {
     amount: litres,
-    costPence: litres * fossil.prices.petrolPencePerLitre,
+    monthlyAmount: monthlyLitres,
     carbonKg: litres * fossil.carbon.petrolKgPerLitre,
-    monthlyCarbonKg: monthlyWeekdays.map(
-      (count) => count * litresPerDay * fossil.carbon.petrolKgPerLitre,
-    ),
-    monthlyCostPence: monthlyWeekdays.map(
-      (count) => count * litresPerDay * fossil.prices.petrolPencePerLitre,
-    ),
+    monthlyCarbonKg: monthlyLitres.map((amount) => amount * fossil.carbon.petrolKgPerLitre),
+    ...pricePetrol(monthlyLitres, fossil.prices),
   };
 }

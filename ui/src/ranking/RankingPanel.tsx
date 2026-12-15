@@ -26,6 +26,7 @@ import {
   sortRows,
   isBaseline,
   withLifecycleCarbon,
+  withFuelPrices,
   withLifetimeCosts,
 } from "./ranking.ts";
 import type { Ranking } from "./use-ranking.ts";
@@ -462,13 +463,17 @@ interface RankingPanelProps {
  * column. A row opens to show that setup's charts; several can be open.
  */
 export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
-  const { results, rankedKey, running, done, total, error, setSteps } = ranking;
-  // Costs are worked out here, from the costs as they are now, so changing a price needs no new run.
-  // Device sets with an EV are only run when it is on offer; without one, driving is left out.
-  const transportShown = ranking.rows.some((row) => row.variant.deviceSet.devices.ev);
+  const { rankedKey, running, done, total, error, setSteps } = ranking;
+  // Gas and petrol are priced here, from the fuel each run burned and the prices as they are now,
+  // so changing a fuel price needs no new run.
+  const priced = withFuelPrices(ranking.rows, ranking.results, inputs.fossil.prices);
+  const { results } = priced;
+  // Costs are worked out here too, from the costs as they are now, so changing a price needs no new
+  // run. Device sets with an EV are only run when it is on offer; without one, driving is left out.
+  const transportShown = priced.rows.some((row) => row.variant.deviceSet.devices.ev);
   // Embodied carbon too: it is counted over the same years as the costs.
   const rows = withLifecycleCarbon(
-    withLifetimeCosts(ranking.rows, inputs.costs, inputs.ev.weekdayKm * WEEKDAYS_PER_YEAR),
+    withLifetimeCosts(priced.rows, inputs.costs, inputs.ev.weekdayKm * WEEKDAYS_PER_YEAR),
     inputs.embodied,
     inputs.costs,
     deviceSizes(inputs),
@@ -489,9 +494,9 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   const [show, setShow] = useState<Show>("all");
   const narrow = useNarrow();
   // A new ranking closes every row.
-  const [shownResults, setShownResults] = useState(results);
-  if (shownResults !== results) {
-    setShownResults(results);
+  const [shownResults, setShownResults] = useState(ranking.results);
+  if (shownResults !== ranking.results) {
+    setShownResults(ranking.results);
     setOpen(new Map());
   }
 
