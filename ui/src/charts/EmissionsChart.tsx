@@ -305,7 +305,7 @@ export function EmissionsChart({ lifecycle, periodYears }: EmissionsChartProps) 
   });
   return (
     <ChartFrame
-      title={`Emissions over ${periodYears} years`}
+      title={<Subscripted text={`Cumulative emissions over ${periodYears} years (tCO2e)`} />}
       rows={rows}
       labelKey="year"
       labelHeading="Year"
