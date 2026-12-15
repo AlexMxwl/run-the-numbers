@@ -14,6 +14,7 @@ import {
 import { formatTonnes } from "#src/format.ts";
 import { Subscripted } from "#src/Subscripted.tsx";
 import { ChartFrame, type Series } from "./ChartFrame.tsx";
+import { BASELINE_NAME, SYSTEM_NAME } from "./comparison.ts";
 import {
   AXIS_PROPS,
   CHART_HEIGHT,
@@ -181,22 +182,22 @@ function Tonnes({ kg }: { readonly kg: number }) {
 
 const SYSTEM: Series<EmissionsRow> = {
   key: "system",
-  label: "This setup",
+  label: SYSTEM_NAME,
   colour: "var(--series-1)",
 };
 const BASELINE: Series<EmissionsRow> = {
   key: "baseline",
-  label: "Baseline",
+  label: BASELINE_NAME,
   colour: "var(--series-2)",
 };
 const SYSTEM_TOTAL: Series<EmissionsRow> = {
   key: "systemTotal",
-  label: "This setup, running total",
+  label: `${SYSTEM_NAME}, running total`,
   colour: "var(--series-1)",
 };
 const BASELINE_TOTAL: Series<EmissionsRow> = {
   key: "baselineTotal",
-  label: "Baseline, running total",
+  label: `${BASELINE_NAME}, running total`,
   colour: "var(--series-2)",
 };
 
@@ -218,7 +219,7 @@ function Side({
 }) {
   return (
     <div className="emissions-side" style={{ borderColor: colour }}>
-      <dt className="emissions-side-title">
+      <dt className="emissions-side-title" style={{ color: colour }}>
         <Swatch colour={colour} />
         {title}
       </dt>
@@ -263,14 +264,14 @@ function EmissionsTooltip({
         />
         <dt className="payback-tooltip-heading">Running totals at the end of {when}</dt>
         <dd>
-          <span>
+          <span style={{ color: SYSTEM.colour }}>
             <Swatch colour={SYSTEM.colour} />
             {SYSTEM.label}
           </span>{" "}
           <Tonnes kg={row.systemTotal} />
         </dd>
         <dd>
-          <span>
+          <span style={{ color: BASELINE.colour }}>
             <Swatch colour={BASELINE.colour} />
             {BASELINE.label}
           </span>{" "}
