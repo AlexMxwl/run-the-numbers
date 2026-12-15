@@ -8,6 +8,8 @@ import type {
 import type { ScenarioResult } from "@rtn/worker";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { formatMs } from "#src/format.ts";
+import type { SizeCurve } from "#src/ranking/sizing.ts";
+import { BatterySizeCarbonChart, BatterySizeCostCharts } from "./BatterySizeCharts.tsx";
 import { CarbonChart } from "./CarbonChart.tsx";
 import { ComparisonChart } from "./ComparisonChart.tsx";
 import { BASELINE_NAME, SYSTEM_NAME } from "./comparison.ts";
@@ -41,6 +43,8 @@ interface ChartsProps {
   readonly years?: readonly ScenarioResult[];
   /** The baseline's run in the same years, to compare spreads with; left out for the baseline itself. */
   readonly baselineYears?: readonly ScenarioResult[];
+  /** For a setup with a battery: how it fared at each size tried. */
+  readonly sizing?: { readonly curve: SizeCurve; readonly periodYears: number };
   /** Show how long the charts took to reach the screen. */
   readonly showTimings: boolean;
   /** Told how long the charts took to reach the screen, once they have. */
@@ -62,6 +66,7 @@ export function Charts({
   lifecycle,
   years = [],
   baselineYears,
+  sizing,
   requestedAt,
   showTimings,
   onDrawn,
@@ -128,6 +133,9 @@ export function Charts({
             {lifetime !== undefined && (
               <PaybackChart lifetime={lifetime.costs} periodYears={lifetime.periodYears} />
             )}
+            {sizing !== undefined && (
+              <BatterySizeCostCharts curve={sizing.curve} periodYears={sizing.periodYears} />
+            )}
           </>
         )}
         {show === "emissions" && (
@@ -152,6 +160,9 @@ export function Charts({
                 lifecycle={lifecycle.carbon}
                 periodYears={lifecycle.periodYears}
               />
+            )}
+            {sizing !== undefined && (
+              <BatterySizeCarbonChart curve={sizing.curve} periodYears={sizing.periodYears} />
             )}
           </>
         )}

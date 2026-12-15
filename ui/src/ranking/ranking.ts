@@ -10,12 +10,15 @@ import {
   type LifetimeCostParams,
   type LifetimeCosts,
   type WholeHomeTotals,
+  WEEKDAYS_PER_YEAR,
   consumptionKWh,
   lifecycleCarbon,
   lifetimeCosts,
   selfSuppliedKWh,
 } from "@rtn/domain";
+import { type Inputs, deviceSizes } from "#src/inputs/inputs.ts";
 import type { Variant } from "./permutations.ts";
+import type { RowSizing } from "./sizing.ts";
 import type { YearFigures } from "./years.ts";
 
 /** A figure for the year split between the home and driving; the two add up to its total. */
@@ -89,6 +92,12 @@ export interface RankedRow {
    * carbon of making the devices. Null until worked out: see withLifecycleCarbon.
    */
   readonly lifecycle: LifecycleCarbon | null;
+  /**
+   * With a battery: how the setup fared at each size tried, and whether this
+   * row is its best-value size, its lowest-carbon size or both. Set by
+   * withBatterySizes.
+   */
+  readonly sizing?: RowSizing;
 }
 
 /**
@@ -170,6 +179,7 @@ export function withLifetimeCosts(
     lifetime: lifetimeCosts(
       params,
       row.variant.deviceSet.devices,
+      row.variant.batteryKWh ?? 0,
       row.savingPence,
       drivingKmPerYear,
     ),
@@ -182,6 +192,7 @@ export function withLifetimeCosts(
  * baseline's. Run after againstBaseline, so the baseline's yearly carbon is
  * the row's own plus what it saves.
  *
+ * @param sizes The devices' sizes; a row's own battery size, where it has one, replaces the battery's.
  * @param drives Whether driving is counted: only when an EV is on offer.
  */
 export function withLifecycleCarbon(
@@ -197,12 +208,29 @@ export function withLifecycleCarbon(
       embodied,
       costs,
       row.variant.deviceSet.devices,
-      sizes,
+      { ...sizes, batteryKWh: row.variant.batteryKWh ?? sizes.batteryKWh },
       row.totalCarbonKg,
       row.totalCarbonKg + row.carbonSavedKg,
       drives,
     ),
   }));
+}
+
+/**
+ * Each row with its costs and its carbon over the years compared, from the
+ * page's settings as they are now: changing a price or an embodied carbon
+ * figure needs no new run. Run after againstBaseline.
+ */
+export function withLifetimeFigures(rows: readonly RankedRow[], inputs: Inputs): RankedRow[] {
+  // Device sets with an EV are only run when it is on offer; without one, driving is left out.
+  const drives = rows.some((row) => row.variant.deviceSet.devices.ev);
+  return withLifecycleCarbon(
+    withLifetimeCosts(rows, inputs.costs, inputs.ev.weekdayKm * WEEKDAYS_PER_YEAR),
+    inputs.embodied,
+    inputs.costs,
+    deviceSizes(inputs),
+    drives,
+  );
 }
 
 /** The baseline: today's home, with no devices, on the flat tariff. */
