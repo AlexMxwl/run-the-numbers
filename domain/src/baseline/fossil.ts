@@ -100,7 +100,7 @@ export interface FossilParams {
  *
  * - Gas: Ofgem price cap, 1 January to 31 March 2027, direct debit, GB
  *   average including VAT: 10.96 p/kWh and 29.65 p/day. The standing
- *   charge is scrapped by default, as planned: see gasUnitPrices.
+ *   charge is kept by default, as it has not been scrapped yet: see gasUnitPrices.
  * - Petrol: UK average E10 pump price, November 2026: about 164 p/litre.
  * - Carbon: natural gas 0.18231 kgCO2e/kWh (gross calorific value); petrol
  *   with the average biofuel blend 2.075 kgCO2e/litre.
@@ -111,7 +111,7 @@ export const DEFAULT_FOSSIL: FossilParams = {
   prices: {
     gasPencePerKWh: 10.96,
     gasStandingChargePencePerDay: 29.65,
-    scrapGasStandingCharge: true,
+    scrapGasStandingCharge: false,
     petrolPencePerLitre: 164,
   },
   carbon: { gasKgPerKWh: 0.18231, petrolKgPerLitre: 2.075 },
