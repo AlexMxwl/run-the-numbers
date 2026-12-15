@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode, createContext, use, useState } from "react";
-import { WEEKDAYS_PER_YEAR } from "@rtn/domain";
+import { WEEKDAYS_PER_YEAR, gridCarbonFactors } from "@rtn/domain";
 import { type ChartSet, Charts } from "#src/charts/Charts.tsx";
 import {
   formatDecimal,
@@ -399,8 +399,8 @@ function viewFor(
         ],
         sort: { key: "lifetimeReductionKg", direction: "descending" },
         note: transportShown
-          ? `Carbon per year is from electricity, gas and petrol, for the home and for driving. Upfront carbon is the carbon of making the setup's new devices, on day one. The lifetime reduction over ${periodYears} years is the carbon a setup avoids against the baseline. It is the carbon saved per year, less the carbon of making the new devices and their replacements, with credit for the life left in each at the end. Boilers and petrol cars count on both sides: those a setup still buys as today's wear out count against it, and those the baseline would buy count in its favour. Carbon payback is when the carbon saved in use has made up for the extra carbon of making the devices, for good.`
-          : `Carbon per year is from electricity and gas; driving is left out, as no EV is being considered. Upfront carbon is the carbon of making the setup's new devices, on day one. The lifetime reduction over ${periodYears} years is the carbon a setup avoids against the baseline. It is the carbon saved per year, less the carbon of making the new devices and their replacements, with credit for the life left in each at the end. Boilers count on both sides: those a setup still buys as today's wears out count against it, and those the baseline would buy count in its favour. Carbon payback is when the carbon saved in use has made up for the extra carbon of making the devices, for good.`,
+          ? `Carbon per year is from electricity, gas and petrol, for the home and for driving. Upfront carbon is the carbon of making the setup's new devices, on day one. The lifetime reduction over ${periodYears} years is the carbon a setup avoids against the baseline. It is the carbon saved per year, less the carbon of making the new devices and their replacements. No credit is given for the life left in a device at the end: a longer or shorter period shows what it is worth. Boilers and petrol cars count on both sides: those a setup still buys as today's wear out count against it, and those the baseline would buy count in its favour. Carbon payback is when the carbon saved in use has made up for the extra carbon of making the devices, for good.`
+          : `Carbon per year is from electricity and gas; driving is left out, as no EV is being considered. Upfront carbon is the carbon of making the setup's new devices, on day one. The lifetime reduction over ${periodYears} years is the carbon a setup avoids against the baseline. It is the carbon saved per year, less the carbon of making the new devices and their replacements. No credit is given for the life left in a device at the end: a longer or shorter period shows what it is worth. Boilers count on both sides: those a setup still buys as today's wears out count against it, and those the baseline would buy count in its favour. Carbon payback is when the carbon saved in use has made up for the extra carbon of making the devices, for good.`,
       };
     case "self-sufficiency":
       return {
@@ -478,6 +478,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
     inputs.costs,
     deviceSizes(inputs),
     transportShown,
+    gridCarbonFactors(inputs.gridPathway, inputs.startYear, inputs.costs.periodYears),
   );
   const periodYears = Math.max(1, Math.round(inputs.costs.periodYears));
   const [priority, setPriority] = useState<Priority>("costs");

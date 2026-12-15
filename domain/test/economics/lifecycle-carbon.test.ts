@@ -42,10 +42,10 @@ const COSTS: LifetimeCostParams = {
 describe("lifecycleCarbon", () => {
   it("counts the baseline's own boiler and petrol car replacements", () => {
     // Boiler due at year 5 (15 − 10), lasting 15: worn out just as the period ends.
-    // Petrol car due at year 5, then 15, each kept 10: 5 of 10 left at year 20.
+    // Petrol car due at year 5, then 15, each kept 10: both count in full, though 5 of 10 years are left at year 20.
     const result = lifecycleCarbon(CARBON, COSTS, NONE, SIZES, 4_000, 4_000, true);
     const boiler = 300;
-    const cars = 2 * 7_000 - 7_000 / 2;
+    const cars = 2 * 7_000;
     expect(result.upfrontKg).toBe(0);
     expect(result.baselineLifetimeKg).toBeCloseTo(boiler + cars + 80_000);
     expect(result.lifetimeKg).toBeCloseTo(result.baselineLifetimeKg);
@@ -70,10 +70,9 @@ describe("lifecycleCarbon", () => {
       false,
     );
     expect(result.upfrontKg).toBe(4 * 1_000 + 10 * 100);
-    // The battery is made again at year 10 and is worn out at year 20; the panels have 5 of 25 years left.
+    // The battery is made again at year 10. The panels have 5 of 25 years left, but no credit is given for them.
     expect(result.breakdown.battery).toBe(2_000);
-    expect(result.breakdown.leftOver).toBeCloseTo(-(4_000 * 5) / 25);
-    expect(result.embodiedKg).toBeCloseTo(4_000 + 2_000 + 300 - 800);
+    expect(result.embodiedKg).toBeCloseTo(4_000 + 2_000 + 300);
   });
 
   it("replaces the inverter between panels, but not with new panels", () => {
@@ -120,8 +119,8 @@ describe("lifecycleCarbon", () => {
     const none = lifecycleCarbon(CARBON, COSTS, NONE, SIZES, 4_000, 4_000, true);
     expect(solar.breakdown.boiler).toBe(none.breakdown.boiler);
     expect(solar.breakdown.petrolCar).toBe(none.breakdown.petrolCar);
-    // Only the panels and the carbon saved in use differ: 4,000 kg made, 800 credited, 10,000 saved.
-    expect(solar.reductionKg).toBeCloseTo(10_000 - 3_200);
+    // Only the panels and the carbon saved in use differ: 4,000 kg made, 10,000 saved.
+    expect(solar.reductionKg).toBeCloseTo(10_000 - 4_000);
   });
 
   it("pays back the carbon of making the devices from the carbon saved in use", () => {
@@ -232,5 +231,93 @@ describe("lifecycleCarbon", () => {
 
   it("has sourced defaults for every device", () => {
     for (const value of Object.values(DEFAULT_EMBODIED_CARBON)) expect(value).toBeGreaterThan(0);
+  });
+});
+
+describe("lifecycleCarbon on a changing grid", () => {
+  const halving = Array.from({ length: 20 }, (_, year) => (year < 10 ? 1 : 0.5));
+
+  it("scales only the grid's part of each year", () => {
+    // 1,000 kg of the setup's 3,000 is grid; 500 of the baseline's 4,000.
+    const result = lifecycleCarbon(CARBON, COSTS, NONE, SIZES, 3_000, 4_000, false, {
+      gridKg: 1_000,
+      baselineGridKg: 500,
+      factors: halving,
+    });
+    expect(result.operationalKg).toBeCloseTo(20 * 3_000 - 10 * 500);
+    expect(result.baselineLifetimeKg).toBeCloseTo(300 + 20 * 4_000 - 10 * 250);
+  });
+
+  it("matches the flat grid when every factor is 1", () => {
+    const flat = lifecycleCarbon(CARBON, COSTS, NONE, SIZES, 3_000, 4_000, false);
+    const ones = lifecycleCarbon(CARBON, COSTS, NONE, SIZES, 3_000, 4_000, false, {
+      gridKg: 1_000,
+      baselineGridKg: 500,
+      factors: Array.from({ length: 20 }, () => 1),
+    });
+    const { yearlyEmissions: _ones, ...onesRest } = ones;
+    const { yearlyEmissions: _flat, ...flatRest } = flat;
+    expect(onesRest).toEqual(flatRest);
+  });
+
+  it("brings an electric setup's payback forward as the grid cleans up", () => {
+    // A heat pump: more grid carbon than the baseline, less gas.
+    const devices = { ...NONE, heatPump: true };
+    const flat = lifecycleCarbon(CARBON, COSTS, devices, SIZES, 3_800, 4_000, false);
+    const cleaner = lifecycleCarbon(CARBON, COSTS, devices, SIZES, 3_800, 4_000, false, {
+      gridKg: 2_000,
+      baselineGridKg: 500,
+      factors: Array.from({ length: 20 }, (_, year) => Math.max(0.2, 1 - year * 0.1)),
+    });
+    expect(cleaner.reductionKg).toBeGreaterThan(flat.reductionKg);
+    expect(cleaner.paybackYears!).toBeLessThan(flat.paybackYears ?? Infinity);
+  });
+});
+
+describe("lifecycleCarbon's emissions year by year", () => {
+  const total = (line: Readonly<Record<string, number>>) =>
+    Object.values(line).reduce((sum, kg) => sum + kg, 0);
+  const devices = { ...NONE, solar: true, heatPump: true };
+  const grid = {
+    gridKg: 1_500,
+    baselineGridKg: 500,
+    factors: Array.from({ length: 20 }, (_, year) => 1 - year * 0.04),
+  };
+  const result = lifecycleCarbon(CARBON, COSTS, devices, SIZES, 2_000, 4_000, true, grid);
+
+  it("adds up to each side's lifetime carbon", () => {
+    expect(result.yearlyEmissions).toHaveLength(21);
+    const own = result.yearlyEmissions.reduce((sum, year) => sum + total(year.system), 0);
+    const baseline = result.yearlyEmissions.reduce((sum, year) => sum + total(year.baseline), 0);
+    expect(own).toBeCloseTo(result.lifetimeKg, 6);
+    expect(baseline).toBeCloseTo(result.baselineLifetimeKg, 6);
+    expect(baseline - own).toBeCloseTo(result.reductionKg, 6);
+  });
+
+  it("puts the devices on day one, and the energy in each year after", () => {
+    const [dayOne, first] = result.yearlyEmissions;
+    expect(dayOne!.system.solar).toBe(4_000);
+    expect(dayOne!.system.heatPump).toBe(2_000);
+    expect(dayOne!.system.electricity).toBe(0);
+    expect(first!.system.electricity).toBe(1_500);
+    expect(first!.system.gasAndPetrol).toBe(500);
+    expect(result.yearlyEmissions[20]!.system.electricity).toBeCloseTo(1_500 * 0.24);
+    // The baseline's boiler is replaced at year 5, and gas does not get cleaner.
+    expect(result.yearlyEmissions[5]!.baseline.boiler).toBe(300);
+    expect(result.yearlyEmissions[20]!.baseline.gasAndPetrol).toBe(3_500);
+  });
+
+  it("never goes below zero, with no credit for the life left in devices", () => {
+    for (const year of result.yearlyEmissions) {
+      for (const kg of [...Object.values(year.system), ...Object.values(year.baseline)]) {
+        expect(kg).toBeGreaterThanOrEqual(0);
+      }
+    }
+  });
+
+  it("counts energy as a whole when the grid's part is not known", () => {
+    const flat = lifecycleCarbon(CARBON, COSTS, devices, SIZES, 2_000, 4_000, true);
+    expect(flat.yearlyEmissions[1]!.system.inUse).toBe(2_000);
+    expect(flat.yearlyEmissions[1]!.system.electricity).toBe(0);
   });
 });

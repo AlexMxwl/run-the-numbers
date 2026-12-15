@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 import type { TimeOfUseTariffParams } from "@rtn/api";
 import {
   TYPICAL_GAS_KWH_PER_YEAR,
@@ -10,9 +10,12 @@ import {
   type FuelPrices,
   type LifetimeCostParams,
   type VatRate,
+  GRID_PATHWAYS,
+  type GridPathway,
 } from "@rtn/domain";
 import { formatWholePounds } from "../format.ts";
 import { Choice } from "./Choice.tsx";
+import { GRID_PATHWAY_NAMES } from "./names.ts";
 import { ParamFields } from "./ParamFields.tsx";
 import {
   APPLIANCE_LOAD_FIELDS,
@@ -35,6 +38,7 @@ import {
   GAS_SUPPLY_FIELDS,
   PERIOD_FIELDS,
   EV_PREMIUM_TOGGLE_FIELDS,
+  START_YEAR_FIELDS,
   SOLAR_COST_FIELDS,
   BUILDING_FIELDS,
   CARBON_FIELDS,
@@ -151,6 +155,33 @@ function VatChoice({
   readonly onChange: (value: VatRate) => void;
 }) {
   return <Choice label="VAT" options={VAT_OPTIONS} value={value} onChange={onChange} />;
+}
+
+/** Which way the grid's carbon intensity goes over the years compared. */
+function GridPathwayField({
+  value,
+  onChange,
+}: {
+  readonly value: GridPathway;
+  readonly onChange: (value: GridPathway) => void;
+}) {
+  const id = useId();
+  return (
+    <div className="field field-wide">
+      <label htmlFor={id}>Grid carbon pathway</label>
+      <select
+        id={id}
+        value={value}
+        onChange={(event) => onChange(event.target.value as GridPathway)}
+      >
+        {GRID_PATHWAYS.map((pathway) => (
+          <option key={pathway} value={pathway}>
+            {GRID_PATHWAY_NAMES[pathway]}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
 }
 
 interface InputsPanelProps {
@@ -449,7 +480,7 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
 
       <Section
         title="Payback and Lifetime Savings"
-        note="Each setup's yearly saving is repeated over these years, against what its devices cost to buy and replace. Prices are in each device's Costs. Everything is in today's money: later years are discounted at the discount rate, so a pound saved in year 20 counts for less than one spent today. Set it to 0% to count every pound the same. Each setup's yearly carbon is repeated over the same years, with the carbon of making and replacing its devices, from each device's Embodied Carbon. Carbon is not discounted."
+        note="Each setup's yearly saving is repeated over these years, against what its devices cost to buy and replace. Prices are in each device's Costs. Everything is in today's money: later years are discounted at the discount rate, so a pound saved in year 20 counts for less than one spent today. Set it to 0% to count every pound the same. Each setup's yearly carbon is counted over the same years, with the grid's part following the pathway below, and with the carbon of making and replacing its devices, from each device's Embodied Carbon. Carbon is not discounted."
       >
         <div className="fields">
           <ParamFields
@@ -457,6 +488,12 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
             specs={PERIOD_FIELDS}
             onChange={(period) => set("costs")({ ...costs, ...period })}
           />
+          <ParamFields
+            values={inputs}
+            specs={START_YEAR_FIELDS}
+            onChange={(value) => onChange({ ...inputs, ...value })}
+          />
+          <GridPathwayField value={inputs.gridPathway} onChange={set("gridPathway")} />
           <ParamFields
             values={costs}
             specs={EV_PREMIUM_TOGGLE_FIELDS}
@@ -469,6 +506,15 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
             petrol and any mileage charge included.
           </p>
         </div>
+        <p className="note">
+          The grid's carbon follows the pathway chosen from the first year, scaling the carbon of
+          the electricity imported each year; gas and petrol stay as they are. The pathways are
+          NESO's{" "}
+          <a href="https://www.neso.energy/publications/future-energy-scenarios-fes">
+            Future Energy Scenarios 2025
+          </a>
+          , leaving out carbon removed by power stations with carbon capture.
+        </p>
       </Section>
 
       <Section

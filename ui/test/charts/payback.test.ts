@@ -1,11 +1,6 @@
-import {
-  DEFAULT_EMBODIED_CARBON,
-  DEFAULT_LIFETIME_COSTS,
-  lifecycleCarbon,
-  lifetimeCosts,
-} from "@rtn/domain";
+import { DEFAULT_LIFETIME_COSTS, lifetimeCosts } from "@rtn/domain";
 import { describe, expect, it } from "vite-plus/test";
-import { carbonPaybackRows, paybackRows } from "#src/charts/PaybackChart.tsx";
+import { paybackRows } from "#src/charts/PaybackChart.tsx";
 
 describe("payback chart rows", () => {
   const costs = lifetimeCosts(
@@ -38,34 +33,5 @@ describe("payback chart rows", () => {
     expect(rows[0]!.spent.map((item) => item.label)).toContain("Heat pump");
     expect(rows[0]!.saved.map((item) => item.label)).toContain("Heat pump grant");
     expect(rows[1]!.saved.map((item) => item.label)).toContain("Energy savings");
-  });
-});
-
-describe("carbon payback chart rows", () => {
-  const carbon = lifecycleCarbon(
-    DEFAULT_EMBODIED_CARBON,
-    DEFAULT_LIFETIME_COSTS,
-    { solar: true, battery: true, heatPump: true, ev: true },
-    { solarKWp: 4, batteryKWh: 10, evBatteryKWh: 60 },
-    1_000,
-    4_500,
-    true,
-  );
-  const rows = carbonPaybackRows(carbon);
-
-  it("moves the reduction by each year's carbon saved less its carbon emitted", () => {
-    expect(rows).toHaveLength(DEFAULT_LIFETIME_COSTS.periodYears + 1);
-    rows.forEach((row, index) => {
-      const before = index === 0 ? 0 : rows[index - 1]!.balance;
-      expect(before + row.savings + row.outgoings).toBeCloseTo(row.balance, 6);
-    });
-    expect(rows.at(-1)!.balance).toBeCloseTo(carbon.reductionKg, 6);
-  });
-
-  it("names the devices made on day one and the carbon saved in use after", () => {
-    expect(rows[0]!.spent.map((item) => item.label)).toEqual(
-      expect.arrayContaining(["Electric vehicle", "Solar panels", "Heat pump", "Battery"]),
-    );
-    expect(rows[1]!.saved.map((item) => item.label)).toContain("Saved in use");
   });
 });

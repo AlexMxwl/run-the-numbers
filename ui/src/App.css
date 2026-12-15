@@ -111,6 +111,12 @@ h2 {
   justify-self: start;
 }
 
+/* A list too wide for the number column takes the unit's column as well. */
+.field-wide select {
+  grid-column: 2 / 4;
+  min-width: 0;
+}
+
 /* Costs sit under the device's own settings, below a small heading. */
 .fields-heading {
   font-size: 13px;
@@ -407,6 +413,40 @@ thead th {
 }
 
 /* The payback chart's tooltip: the year's outgoings and savings, line by line. */
+/* A tall tooltip runs over the legend below the chart: keep it on top. */
+.recharts-tooltip-wrapper {
+  z-index: 1;
+}
+
+.emissions-side {
+  border-left: 3px solid;
+  padding-left: 8px;
+  margin: 8px 0;
+}
+
+.emissions-side-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.emissions-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 6px;
+  vertical-align: baseline;
+}
+
+.emissions-side-title .emissions-swatch {
+  margin-right: 0;
+}
+
 .payback-tooltip {
   background: var(--surface);
   border: 1px solid var(--chart-border);
@@ -428,6 +468,13 @@ thead th {
 .payback-tooltip-heading {
   color: var(--text-secondary);
   margin-top: 6px;
+}
+
+.payback-tooltip .payback-tooltip-total {
+  border-top: 1px solid var(--chart-border);
+  margin-top: 2px;
+  padding-top: 2px;
+  font-weight: 600;
 }
 
 .payback-tooltip dd {

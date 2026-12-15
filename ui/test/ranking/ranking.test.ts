@@ -22,6 +22,8 @@ function row(variant: Variant, cost: number, carbon: number, intensity: number |
     carbonParts: { home: carbon, transport: 0 },
     carbonSavedKg: 500 - carbon,
     carbonSavedParts: { home: 500 - carbon, transport: 0 },
+    gridCarbonKg: carbon / 2,
+    baselineGridCarbonKg: 250,
     electricityCostPence: cost,
     gridImportKWh: 1,
     gridImportParts: { home: 1, transport: 0 },
@@ -166,6 +168,7 @@ describe("lifecycle carbon", () => {
       DEFAULT_LIFETIME_COSTS,
       sizes,
       false,
+      [1],
     );
     expect(baseline!.lifecycle!.reductionKg).toBeCloseTo(0);
     expect(baseline!.lifecycle!.upfrontKg).toBe(0);
@@ -181,6 +184,7 @@ describe("lifecycle carbon", () => {
       DEFAULT_LIFETIME_COSTS,
       sizes,
       false,
+      [1],
     );
     const most = sortRows(rows, { key: "lifetimeReductionKg", direction: "descending" });
     expect(most[0]!.totalCarbonKg).toBe(1000);

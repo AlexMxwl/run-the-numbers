@@ -3,9 +3,10 @@
  * of making its devices as well as the carbon of running them. The
  * simulation gives one year's operational carbon; this module repeats it
  * over the period and adds the embodied carbon of each device bought, on
- * the same timeline as the costs: bought on day one, bought again each time
- * it wears out, with the share of life left at the end of the period
- * credited back.
+ * the same timeline as the costs: bought on day one, and bought again each
+ * time it wears out. Unlike the costs, no credit is given for the life left
+ * in a device at the end of the period: its carbon has been emitted, and a
+ * longer or shorter period shows what that life is worth.
  *
  * The baseline is counted the same way. Today's boiler wears out and today's
  * petrol car is replaced within the period, and making their successors
@@ -19,9 +20,11 @@
  * comes when today's is due for replacement, given its age.
  *
  * Simplifications, on purpose for a first version:
- * - Every year emits the same as the simulated year. The grid is not
- *   assumed to get cleaner, though in Great Britain it is expected to, which
- *   would favour electric setups further.
+ * - Gas and petrol emit the same every year as in the simulated year. Only
+ *   the grid's carbon changes from year to year, along the pathway chosen
+ *   (see grid-pathways.ts): with none, every year emits as the simulated one.
+ * - Devices made later in the period are counted at today's embodied carbon,
+ *   though a cleaner grid would make some of them cleaner to make.
  * - Carbon is not discounted: a tonne in year 20 counts the same as one today.
  * - A car's embodied carbon is shared between its owners by the share of
  *   its working life each uses (see carShare): there is no single consensus
@@ -157,16 +160,34 @@ export type CarbonLine =
   | "ev"
   | "boiler"
   | "petrolCar"
-  | "leftOver"
   | "operational";
 
-/** A setup's carbon over the period, kgCO2e. Positive is emitted, negative is credited. */
+/**
+ * The lines one year's own emissions are broken into, for the setup or the
+ * baseline: each device made, and the energy used. Energy in use is split into grid electricity and gas and
+ * petrol when the grid's part is known, and is all `inUse` when it is not.
+ */
+export type EmissionLine =
+  | Exclude<CarbonLine, "operational">
+  | "electricity"
+  | "gasAndPetrol"
+  | "inUse";
+
+export type EmissionsBreakdown = Readonly<Record<EmissionLine, number>>;
+
+/** What the setup and the baseline each emit in one year, kgCO2e, line by line. */
+export interface YearEmissions {
+  readonly system: EmissionsBreakdown;
+  readonly baseline: EmissionsBreakdown;
+}
+
+/** A setup's carbon over the period, kgCO2e. */
 export type CarbonBreakdown = Readonly<Record<CarbonLine, number>>;
 
 export interface LifecycleCarbon {
   /** Making the setup's new devices, on day one. None for today's home. */
   readonly upfrontKg: number;
-  /** Making every device over the period, replacements included, less the life left at the end. */
+  /** Making every device over the period, replacements included. */
   readonly embodiedKg: number;
   /** Electricity, gas and petrol over the period. */
   readonly operationalKg: number;
@@ -190,12 +211,37 @@ export interface LifecycleCarbon {
    * Against the baseline, for day one and then each year of the period:
    * periodYears + 1 entries. Positive is carbon emitted beyond the
    * baseline's: making the setup's devices. Negative is carbon saved: in use,
-   * by the boilers and petrol cars not made (on their own lines), and by the
-   * life left at the end. A boiler or petrol car both make nets to zero.
+   * and by the boilers and petrol cars not made (on their own lines). A
+   * boiler or petrol car both make nets to zero.
    */
   readonly yearlyBreakdown: readonly CarbonBreakdown[];
   /** The reduction so far at the end of each year, year 0 first: periodYears + 1 entries. */
   readonly yearlyReductionKg: readonly number[];
+  /**
+   * What the setup and the baseline each emit, for day one and then each
+   * year of the period: periodYears + 1 entries. Never below zero. Summed,
+   * the setup's come to lifetimeKg and the baseline's to baselineLifetimeKg.
+   */
+  readonly yearlyEmissions: readonly YearEmissions[];
+}
+
+/** The grid's part of the simulated year's carbon, and how it changes year by year. */
+export interface GridCarbon {
+  /** The setup's carbon from imported electricity in the simulated year, kgCO2e. */
+  readonly gridKg: number;
+  /** The baseline's carbon from imported electricity in the simulated year, kgCO2e. */
+  readonly baselineGridKg: number;
+  /**
+   * The factor on the grid's carbon for each year of the period, first year
+   * first (see gridCarbonFactors). A year past the end of the list keeps the last factor.
+   */
+  readonly factors: readonly number[];
+}
+
+/** The grid's carbon in each year of the period as a factor; 1 throughout without a pathway. */
+function factorFor(grid: GridCarbon | undefined, year: number): number {
+  if (grid === undefined || grid.factors.length === 0) return 1;
+  return grid.factors[Math.min(year, grid.factors.length) - 1]!;
 }
 
 /** One device made: its carbon, when, and how long it lasts. */
@@ -316,10 +362,20 @@ function newDevices(
   return made;
 }
 
-/** The life left in a device at the end of the period, as its share of the carbon of making it. */
-function leftOverKg(made: Made, periodMonths: number): number {
-  const leftMonths = made.month + made.lifetimeMonths - periodMonths;
-  return leftMonths > 0 ? (made.kg * leftMonths) / made.lifetimeMonths : 0;
+function emptyEmissions(): Record<EmissionLine, number> {
+  return {
+    solar: 0,
+    inverter: 0,
+    battery: 0,
+    heatPump: 0,
+    charger: 0,
+    ev: 0,
+    boiler: 0,
+    petrolCar: 0,
+    electricity: 0,
+    gasAndPetrol: 0,
+    inUse: 0,
+  };
 }
 
 function emptyBreakdown(): Record<CarbonLine, number> {
@@ -332,7 +388,6 @@ function emptyBreakdown(): Record<CarbonLine, number> {
     ev: 0,
     boiler: 0,
     petrolCar: 0,
-    leftOver: 0,
     operational: 0,
   };
 }
@@ -347,6 +402,8 @@ function emptyBreakdown(): Record<CarbonLine, number> {
  * @param baselineYearlyCarbonKg The baseline's simulated year.
  * @param drives Whether driving is counted at all: if not, no petrol car is
  *   bought, by the baseline or by the setup.
+ * @param grid The grid's part of each simulated year, and how it changes over
+ *   the period. Without it, every year emits the same as the simulated year.
  */
 export function lifecycleCarbon(
   carbon: EmbodiedCarbonParams,
@@ -356,6 +413,7 @@ export function lifecycleCarbon(
   yearlyCarbonKg: number,
   baselineYearlyCarbonKg: number,
   drives: boolean,
+  grid?: GridCarbon,
 ): LifecycleCarbon {
   const periodYears = Math.max(1, Math.round(costs.periodYears));
   const periodMonths = periodYears * MONTHS_PER_YEAR;
@@ -376,33 +434,55 @@ export function lifecycleCarbon(
     reduction[month] = reduction[month]! - kg;
     yearly[Math.ceil(month / MONTHS_PER_YEAR)]![line] += kg;
   };
+  // Each side's own emissions, day one and then each year.
+  const systemYears = Array.from({ length: periodYears + 1 }, emptyEmissions);
+  const baselineYears = Array.from({ length: periodYears + 1 }, emptyEmissions);
+  const yearOf = (month: number) => Math.ceil(month / MONTHS_PER_YEAR);
   for (const made of system) {
-    const left = leftOverKg(made, periodMonths);
+    systemYears[yearOf(made.month)]![made.line as EmissionLine] += made.kg;
     breakdown[made.line] += made.kg;
-    breakdown.leftOver -= left;
     record(made.month, made.line, made.kg);
-    record(periodMonths, "leftOver", -left);
   }
   // A boiler or petrol car the setup still buys is made by the baseline too, so the two cancel.
   let baselineEmbodiedKg = 0;
   for (const made of baseline) {
-    const left = leftOverKg(made, periodMonths);
-    baselineEmbodiedKg += made.kg - left;
+    baselineEmbodiedKg += made.kg;
+    baselineYears[yearOf(made.month)]![made.line as EmissionLine] += made.kg;
     record(made.month, made.line, -made.kg);
-    record(periodMonths, "leftOver", left);
+  }
+  // Each year's carbon in use: the simulated year's, with the grid's part scaled for that year.
+  const inUse = (year: number) =>
+    yearlyCarbonKg + (grid?.gridKg ?? 0) * (factorFor(grid, year) - 1);
+  const baselineInUse = (year: number) =>
+    baselineYearlyCarbonKg + (grid?.baselineGridKg ?? 0) * (factorFor(grid, year) - 1);
+  let operationalKg = 0;
+  let baselineOperationalKg = 0;
+  for (let year = 1; year <= periodYears; year++) {
+    operationalKg += inUse(year);
+    baselineOperationalKg += baselineInUse(year);
+    if (grid === undefined) {
+      systemYears[year]!.inUse += inUse(year);
+      baselineYears[year]!.inUse += baselineInUse(year);
+    } else {
+      const factor = factorFor(grid, year);
+      systemYears[year]!.electricity += grid.gridKg * factor;
+      systemYears[year]!.gasAndPetrol += yearlyCarbonKg - grid.gridKg;
+      baselineYears[year]!.electricity += grid.baselineGridKg * factor;
+      baselineYears[year]!.gasAndPetrol += baselineYearlyCarbonKg - grid.baselineGridKg;
+    }
   }
   // Carbon saved in use comes in month by month.
-  const savedPerMonth = (baselineYearlyCarbonKg - yearlyCarbonKg) / MONTHS_PER_YEAR;
   for (let month = 1; month <= periodMonths; month++) {
-    record(month, "operational", -savedPerMonth);
+    const year = Math.ceil(month / MONTHS_PER_YEAR);
+    record(month, "operational", -(baselineInUse(year) - inUse(year)) / MONTHS_PER_YEAR);
   }
-  breakdown.operational = yearlyCarbonKg * periodYears;
+  breakdown.operational = operationalKg;
 
   let running = 0;
   const position = reduction.map((kg) => (running += kg));
-  const embodiedKg = system.reduce((sum, made) => sum + made.kg, 0) + breakdown.leftOver;
+  const embodiedKg = system.reduce((sum, made) => sum + made.kg, 0);
   const lifetimeKg = embodiedKg + breakdown.operational;
-  const baselineLifetimeKg = baselineEmbodiedKg + baselineYearlyCarbonKg * periodYears;
+  const baselineLifetimeKg = baselineEmbodiedKg + baselineOperationalKg;
   const reductionKg = baselineLifetimeKg - lifetimeKg;
   return {
     upfrontKg: own.filter((made) => made.month === 0).reduce((sum, made) => sum + made.kg, 0),
@@ -416,5 +496,9 @@ export function lifecycleCarbon(
     breakdown,
     yearlyBreakdown: yearly,
     yearlyReductionKg: position.filter((_, month) => month % MONTHS_PER_YEAR === 0),
+    yearlyEmissions: systemYears.map((own, year) => ({
+      system: own,
+      baseline: baselineYears[year]!,
+    })),
   };
 }

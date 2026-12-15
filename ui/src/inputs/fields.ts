@@ -363,6 +363,10 @@ export const PERIOD_FIELDS: FieldSpecs<
   discountRate: percent("Discount rate", 0, 0.2),
 };
 
+export const START_YEAR_FIELDS: FieldSpecs<{ readonly startYear: number }> = {
+  startYear: numeric("First year compared", undefined, 2025, 2100),
+};
+
 /*
  * Embodied carbon: the carbon of making each device, from published
  * life-cycle assessments. Shown under each device, beside its costs.
