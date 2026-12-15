@@ -1,5 +1,6 @@
 import { defaultPoolSize } from "@rtn/worker";
 import { type FormEvent, useEffect, useState } from "react";
+import { batterySizes } from "./inputs/battery-sizes.ts";
 import { DevicePicker } from "./inputs/DevicePicker.tsx";
 import { InputsPanel } from "./inputs/InputsPanel.tsx";
 import { defaultInputs } from "./inputs/inputs.ts";
@@ -83,6 +84,7 @@ export function App() {
           form={SETTINGS_FORM}
           running={ranking.running}
           weatherYears={inputs.weatherYears}
+          batterySizes={batterySizes(inputs.batterySizing).length}
         />
 
         <form

@@ -1,6 +1,8 @@
 import {
   Bar,
   BarChart,
+  ComposedChart,
+  Line,
   CartesianGrid,
   Legend,
   ReferenceLine,
@@ -27,27 +29,41 @@ export interface SizeRow {
   readonly netSaving: number;
   /** Years, or null when it does not pay back within the period. */
   readonly payback: number | null;
-  /** Carbon over the years compared from running the home, kgCO2e. */
+  /**
+   * Against the comparison point (no battery, or the smallest size): the
+   * change in carbon from running the home over the years compared, kgCO2e.
+   * Below zero is saved.
+   */
   readonly inUse: number;
-  /** Carbon over the years compared from making the devices, replacements included, kgCO2e. */
+  /** The same, from making the devices, replacements included: the battery's share, kgCO2e. */
   readonly making: number;
+  /** The two together: below zero, this size emits less over its lifetime. */
+  readonly net: number;
 }
 
+/** "None", "2.5 kWh", "5 kWh". */
 export const sizeLabel = (kWh: number): string =>
-  kWh === 0 ? "None" : `${formatDecimal(kWh)} kWh`;
+  kWh === 0 ? "None" : `${Number(kWh.toFixed(2))} kWh`;
 
-/** The same devices without a battery first, when that was run, then each size tried. */
+/**
+ * The same devices without a battery first, when that was run, then each
+ * size tried. Carbon is measured from the first of them: every size shares
+ * the rest of the setup's carbon, so only the change shows what the battery does.
+ */
 export function sizeRows(curve: SizeCurve): SizeRow[] {
   const points: SizePoint[] = [
     ...(curve.withoutBattery === null ? [] : [curve.withoutBattery]),
     ...curve.points,
   ];
+  const first = points[0]!;
+  const inUse = (entry: SizePoint) => entry.lifetimeKg - entry.embodiedKg;
   return points.map((entry) => ({
     size: sizeLabel(entry.kWh),
     netSaving: entry.netSavingPounds,
     payback: entry.paybackYears,
-    inUse: entry.lifetimeKg - entry.embodiedKg,
-    making: entry.embodiedKg,
+    inUse: inUse(entry) - inUse(first),
+    making: entry.embodiedKg - first.embodiedKg,
+    net: entry.lifetimeKg - first.lifetimeKg,
   }));
 }
 
@@ -59,12 +75,13 @@ const NET_SAVING: Series<SizeRow> = {
 const PAYBACK: Series<SizeRow> = { key: "payback", label: "Payback", colour: "var(--series-1)" };
 const IN_USE: Series<SizeRow> = {
   key: "inUse",
-  label: "In use",
+  label: "Saved in use",
   colour: "var(--series-1)",
 };
+const NET: Series<SizeRow> = { key: "net", label: "Net change", colour: "var(--text-primary)" };
 const MAKING: Series<SizeRow> = {
   key: "making",
-  label: "Making the devices",
+  label: "Making the battery",
   colour: "var(--series-5)",
 };
 
@@ -73,6 +90,22 @@ function poundsTick(pounds: number): string {
   const thousands = Math.abs(pounds) / 1000;
   const text = `£${thousands >= 10 || Number.isInteger(thousands) ? Math.round(thousands) : thousands.toFixed(1)}k`;
   return pounds < 0 ? `−${text}` : text;
+}
+
+/** Ticks at a round step in kg, from below the lowest value to above the highest, about five of them. */
+export function niceTicks(values: readonly number[]): number[] {
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  const step =
+    [10, 20, 25, 50, 100, 200, 250, 500, 1_000, 2_000, 2_500, 5_000, 10_000, 20_000, 50_000].find(
+      (candidate) => (high - low) / candidate <= 5,
+    ) ?? 100_000;
+  const ticks: number[] = [];
+  for (let tick = Math.floor(low / step) * step; tick < high + step; tick += step) {
+    ticks.push(tick);
+    if (tick >= high) break;
+  }
+  return ticks;
 }
 
 /** A dashed line at the size picked, named above the plot. */
@@ -174,32 +207,37 @@ interface CarbonProps {
 }
 
 /**
- * Carbon over the years compared at each battery size tried: in use, and from
- * making the devices. Only the battery's share of the making changes with size.
+ * Lifetime carbon at each battery size tried, against no battery: what a
+ * larger battery saves in use, below zero, and what making it adds, above.
+ * The line nets the two; its lowest point is the lowest-carbon size.
  */
 export function BatterySizeCarbonChart({ curve, periodYears }: CarbonProps) {
   const rows = sizeRows(curve);
+  const ticks = niceTicks(rows.flatMap((row) => [row.inUse, row.making, row.net, 0]));
+  const against = curve.withoutBattery === null ? `a ${rows[0]!.size} battery` : "no battery";
   return (
     <>
       <ChartFrame
-        title={`Lifetime carbon over ${periodYears} years by battery size`}
+        title={`Lifetime carbon over ${periodYears} years by battery size, against ${against}`}
         unit="tCO2e"
         rows={rows}
         labelKey="size"
         labelHeading="Battery"
-        series={[IN_USE, MAKING]}
+        series={[IN_USE, MAKING, NET]}
         format={formatTonnes}
-        totals={[{ label: "Total", keys: ["inUse", "making"] }]}
       >
         <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
-          <BarChart data={rows} maxBarSize={MAX_BAR_WIDTH} margin={MARGIN}>
+          <ComposedChart data={rows} stackOffset="sign" maxBarSize={MAX_BAR_WIDTH} margin={MARGIN}>
             <CartesianGrid {...GRID_PROPS} />
             <XAxis dataKey="size" {...AXIS_PROPS} />
             <YAxis
               {...AXIS_PROPS}
+              domain={[ticks[0]!, ticks.at(-1)!]}
+              ticks={ticks}
               tickFormatter={(kg: number) => `${formatTonnes(kg)} t`}
-              width={48}
+              width={56}
             />
+            <ReferenceLine y={0} stroke="var(--chart-axis)" />
             <Tooltip
               {...TOOLTIP_PROPS}
               formatter={(value) => `${formatTonnes(Number(value))} tCO₂e`}
@@ -211,7 +249,7 @@ export function BatterySizeCarbonChart({ curve, periodYears }: CarbonProps) {
               name={IN_USE.label}
               stackId="carbon"
               fill={IN_USE.colour}
-              stroke="var(--surface)"
+              radius={[0, 0, 4, 4]}
               isAnimationActive={false}
             />
             <Bar
@@ -219,11 +257,18 @@ export function BatterySizeCarbonChart({ curve, periodYears }: CarbonProps) {
               name={MAKING.label}
               stackId="carbon"
               fill={MAKING.colour}
-              stroke="var(--surface)"
               radius={[4, 4, 0, 0]}
               isAnimationActive={false}
             />
-          </BarChart>
+            <Line
+              dataKey={NET.key}
+              name={NET.label}
+              stroke={NET.colour}
+              strokeWidth={2}
+              dot={{ r: 4, fill: NET.colour, stroke: "var(--surface)", strokeWidth: 2 }}
+              isAnimationActive={false}
+            />
+          </ComposedChart>
         </ResponsiveContainer>
       </ChartFrame>
       <SizeNote curve={curve} />
