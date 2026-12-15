@@ -18,6 +18,8 @@ function row(variant: Variant, cost: number, carbon: number, intensity: number |
     costParts: { home: cost, transport: 0 },
     savingPence: 1000 - cost,
     savingParts: { home: 1000 - cost, transport: 0 },
+    costWithoutGasStandingChargePence: cost - 100,
+    savingWithoutGasStandingChargePence: 900 - cost,
     totalCarbonKg: carbon,
     carbonParts: { home: carbon, transport: 0 },
     carbonSavedKg: 500 - carbon,
@@ -111,6 +113,7 @@ describe("savings against the baseline", () => {
     const measured = againstBaseline(rows);
     expect(measured.map((r) => r.savingPence)).toEqual([-50, 0, 100]);
     expect(measured.map((r) => r.carbonSavedKg)).toEqual([-10, 0, 30]);
+    expect(measured.map((r) => r.savingWithoutGasStandingChargePence)).toEqual([-50, 0, 100]);
     expect(rows.filter(isBaseline).map((r) => r.variant.id)).toEqual([baseline!.id]);
   });
 

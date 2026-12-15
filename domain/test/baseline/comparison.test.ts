@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
   type BaselineConfig,
+  TYPICAL_GAS_KWH_PER_YEAR,
   type WholeHomeTotals,
   compareWithBaseline,
+  costWithoutGasStandingCharge,
 } from "#src/baseline/comparison.ts";
 import { DEFAULT_FOSSIL } from "#src/baseline/fossil.ts";
 import { account } from "#src/accounting/accounts.ts";
@@ -118,6 +120,44 @@ describe.each(YEARS)("baseline comparison: %s year", (_, conditions) => {
     expect(cut.system.gas).toBeNull();
     expect(cut.savingPence - kept.savingPence).toBeCloseTo(kept.system.gas!.costPence, 6);
     expectTotalsAddUp(cut.system);
+  });
+
+  it("moves the gas standing charge onto the unit rate once it is scrapped", () => {
+    const { comparison } = compare(allCombinations[0]!, conditions);
+    const { baseline } = comparison;
+    const gas = baseline.gas!;
+    const standing = gas.monthlyStandingChargePence.reduce((total, pence) => total + pence, 0);
+    expect(costWithoutGasStandingCharge(baseline)).toBeCloseTo(
+      baseline.totalCostPence - standing + (gas.amount * standing) / TYPICAL_GAS_KWH_PER_YEAR,
+      6,
+    );
+    // Only gas changes: a home with no gas supply pays the same.
+    expect(costWithoutGasStandingCharge({ ...baseline, gas: null })).toBe(baseline.totalCostPence);
+  });
+
+  it("saves a heat pump home that keeps its gas supply the whole standing charge once it is scrapped", () => {
+    const household = defaultHousehold({ solar: false, battery: false, heatPump: true, ev: false });
+    const accounts = account(
+      simulate(household, conditions, new SelfConsumptionStrategy()),
+      conditions,
+    );
+    const kept = compareWithBaseline(household, accounts, CONFIG, conditions);
+    const cut = compareWithBaseline(
+      household,
+      accounts,
+      { ...CONFIG, disconnectGas: true },
+      conditions,
+    );
+    const saving = (comparison: typeof kept) =>
+      costWithoutGasStandingCharge(comparison.baseline) -
+      costWithoutGasStandingCharge(comparison.system);
+    // A supply kept for cooking burns no gas, so costs nothing once the charge is scrapped, and
+    // disconnecting it saves nothing more.
+    expect(costWithoutGasStandingCharge(kept.system)).toBeCloseTo(
+      kept.system.electricity.costPence + (kept.system.petrol?.costPence ?? 0),
+      6,
+    );
+    expect(saving(cut)).toBeCloseTo(saving(kept), 6);
   });
 
   it("leaves petrol out of both when driving is not counted", () => {

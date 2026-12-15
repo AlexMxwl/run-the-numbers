@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 import type { TimeOfUseTariffParams } from "@rtn/api";
 import {
+  TYPICAL_GAS_KWH_PER_YEAR,
   VAT_RATES,
   evPremium,
   type CarBought,
   type ElectricVehicleCosts,
+  type FuelPrices,
   type LifetimeCostParams,
   type VatRate,
 } from "@rtn/domain";
@@ -42,6 +44,7 @@ import {
   FLAT_TARIFF_FIELDS,
   GAS_CARBON_FIELDS,
   GAS_PRICE_FIELDS,
+  GAS_STANDING_CHARGE_FIELDS,
   HEAT_PUMP_FIELDS,
   HOT_WATER_FIELDS,
   PETROL_CAR_FIELDS,
@@ -129,6 +132,15 @@ function premiumNote(ev: ElectricVehicleCosts): string {
       ? `${formatWholePounds(left)} of it is left when the EV is sold`
       : "its faster depreciation wears that down to nothing by the time it is sold";
   return `Bought this way, the EV costs ${formatWholePounds(premiumPounds)} more than the petrol car, and ${sold}.${grant}`;
+}
+
+/** What scrapping the gas standing charge works out to, at the price set. */
+function gasStandingChargeNote(prices: FuelPrices, costs: LifetimeCostParams): string {
+  if (!costs.scrapGasStandingCharge)
+    return "The standing charge is paid for every year compared, by any home with a gas supply.";
+  const yearlyPence = prices.gasStandingChargePencePerDay * 365;
+  const risePence = yearlyPence / TYPICAL_GAS_KWH_PER_YEAR;
+  return `The government plans to scrap the standing charge and move its cost onto the unit rate. Spread over a typical home's ${TYPICAL_GAS_KWH_PER_YEAR.toLocaleString("en-GB")} kWh, ${formatWholePounds(yearlyPence / 100)} a year adds ${risePence.toFixed(2)}p to each kWh. Payback and lifetime savings count it from then on; the yearly figures are before it.`;
 }
 
 function VatChoice({
@@ -266,6 +278,12 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
               set("fossil")({ ...inputs.fossil, prices: { ...inputs.fossil.prices, ...gas } })
             }
           />
+          <ParamFields
+            values={costs}
+            specs={GAS_STANDING_CHARGE_FIELDS}
+            onChange={(change) => set("costs")({ ...costs, ...change })}
+          />
+          <p className="unit">{gasStandingChargeNote(inputs.fossil.prices, costs)}</p>
           <ParamFields
             values={inputs.fossil.carbon}
             specs={GAS_CARBON_FIELDS}

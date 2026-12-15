@@ -249,6 +249,13 @@ export const GAS_PRICE_FIELDS: FieldSpecs<
   gasStandingChargePencePerDay: numeric("Gas standing charge", "p/day", 0, 200),
 };
 
+export const GAS_STANDING_CHARGE_FIELDS: FieldSpecs<
+  Pick<LifetimeCostParams, "scrapGasStandingCharge" | "gasStandingChargeEndsAfterYears">
+> = {
+  scrapGasStandingCharge: toggle("Scrap the standing charge"),
+  gasStandingChargeEndsAfterYears: numeric("Standing charge ends after", "years", 0, 50),
+};
+
 export const PETROL_PRICE_FIELDS: FieldSpecs<Pick<FuelPrices, "petrolPencePerLitre">> = {
   petrolPencePerLitre: numeric("Fuel price", "p/litre", 50, 400),
 };
