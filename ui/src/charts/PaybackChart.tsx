@@ -1,11 +1,4 @@
-import type {
-  CarbonBreakdown,
-  CarbonLine,
-  CostBreakdown,
-  CostLine,
-  LifecycleCarbon,
-  LifetimeCosts,
-} from "@rtn/domain";
+import type { CostBreakdown, CostLine, LifetimeCosts } from "@rtn/domain";
 import {
   Bar,
   CartesianGrid,
@@ -18,7 +11,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { formatTonnes, formatWholePounds } from "#src/format.ts";
+import { formatWholePounds } from "#src/format.ts";
 import { Subscripted } from "#src/Subscripted.tsx";
 import { ChartFrame, type Series } from "./ChartFrame.tsx";
 import {
@@ -48,28 +41,12 @@ const LINE_LABELS: Record<CostLine, string> = {
 
 const LINES = Object.keys(LINE_LABELS) as CostLine[];
 
-/** Each line of the carbon breakdown against the baseline, named as the tooltip lists it. */
-const CARBON_LINE_LABELS: Record<CarbonLine, string> = {
-  solar: "Solar panels",
-  inverter: "Replacement inverter",
-  battery: "Battery",
-  heatPump: "Heat pump",
-  charger: "EV charger",
-  ev: "Electric vehicle",
-  boiler: "Boiler not made",
-  petrolCar: "Petrol car not made",
-  operational: "Saved in use",
-  leftOver: "Life left in the devices",
-};
-
-const CARBON_LINES = Object.keys(CARBON_LINE_LABELS) as CarbonLine[];
-
 export interface PaybackRow {
   /** "Day one", then "Year 1" and so on. */
   readonly year: string;
-  /** Money out (or carbon emitted) during the year, drawn below zero: zero or less. */
+  /** Money out during the year, drawn below zero: zero or less. */
   readonly outgoings: number;
-  /** Money saved or credited (or carbon saved) during the year, drawn above zero: zero or more. */
+  /** Money saved or credited during the year, drawn above zero: zero or more. */
   readonly savings: number;
   /** Everything saved less everything spent, at the end of the year. */
   readonly balance: number;
@@ -78,7 +55,7 @@ export interface PaybackRow {
   readonly saved: readonly PaybackItem[];
 }
 
-/** One line of a year: pounds, or kgCO2e for carbon. */
+/** One line of a year, in pounds. */
 interface PaybackItem {
   readonly label: string;
   readonly amount: number;
@@ -129,16 +106,6 @@ export function paybackRows(lifetime: LifetimeCosts): PaybackRow[] {
   );
 }
 
-/** The same for carbon against the baseline, in kgCO2e: carbon emitted, carbon saved and the reduction so far. */
-export function carbonPaybackRows(lifecycle: LifecycleCarbon): PaybackRow[] {
-  return rowsFrom<CarbonLine>(
-    lifecycle.yearlyBreakdown satisfies readonly CarbonBreakdown[],
-    lifecycle.yearlyReductionKg,
-    CARBON_LINES,
-    CARBON_LINE_LABELS,
-  );
-}
-
 /** What each part of the chart is called, and how its figures are written. */
 interface Wording {
   readonly outgoings: string;
@@ -159,28 +126,12 @@ function poundsTick(pounds: number): string {
   return pounds < 0 ? `−${text}` : text;
 }
 
-/** "12t", "−3.5t": tonnes, short enough for the axis. */
-function tonnesTick(kg: number): string {
-  const tonnes = kg / 1000;
-  const text = `${Math.abs(tonnes) >= 10 || tonnes === Math.round(tonnes) ? Math.round(Math.abs(tonnes)) : Math.abs(tonnes).toFixed(1)}t`;
-  return kg < 0 ? `−${text}` : text;
-}
-
 const MONEY: Wording = {
   outgoings: "Outgoings",
   savings: "Savings and credits",
   balance: "Net balance",
   format: formatWholePounds,
   tick: poundsTick,
-};
-
-const CARBON: Wording = {
-  outgoings: "Carbon emitted",
-  savings: "Carbon saved and credited",
-  balance: "Net reduction",
-  format: formatTonnes,
-  unit: "tCO2e",
-  tick: tonnesTick,
 };
 
 /** A figure with its unit, if it has one, the 2 in CO₂ set small. */
@@ -342,26 +293,6 @@ export function PaybackChart({ lifetime, periodYears }: PaybackChartProps) {
       title={`Payback over ${periodYears} years`}
       rows={paybackRows(lifetime)}
       wording={MONEY}
-    />
-  );
-}
-
-interface CarbonPaybackChartProps {
-  readonly lifecycle: LifecycleCarbon;
-  readonly periodYears: number;
-}
-
-/**
- * The carbon of making the setup's devices against the carbon it saves, year
- * by year, with the running reduction against the baseline: where the line
- * crosses zero the setup has paid back its embodied carbon.
- */
-export function CarbonPaybackChart({ lifecycle, periodYears }: CarbonPaybackChartProps) {
-  return (
-    <PaybackView
-      title={`Carbon payback over ${periodYears} years`}
-      rows={carbonPaybackRows(lifecycle)}
-      wording={CARBON}
     />
   );
 }

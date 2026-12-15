@@ -256,7 +256,9 @@ describe("lifecycleCarbon on a changing grid", () => {
       baselineGridKg: 500,
       factors: Array.from({ length: 20 }, () => 1),
     });
-    expect(ones).toEqual(flat);
+    const { yearlyEmissions: _ones, ...onesRest } = ones;
+    const { yearlyEmissions: _flat, ...flatRest } = flat;
+    expect(onesRest).toEqual(flatRest);
   });
 
   it("brings an electric setup's payback forward as the grid cleans up", () => {
@@ -270,5 +272,51 @@ describe("lifecycleCarbon on a changing grid", () => {
     });
     expect(cleaner.reductionKg).toBeGreaterThan(flat.reductionKg);
     expect(cleaner.paybackYears!).toBeLessThan(flat.paybackYears ?? Infinity);
+  });
+});
+
+describe("lifecycleCarbon's emissions year by year", () => {
+  const total = (line: Readonly<Record<string, number>>) =>
+    Object.values(line).reduce((sum, kg) => sum + kg, 0);
+  const devices = { ...NONE, solar: true, heatPump: true };
+  const grid = {
+    gridKg: 1_500,
+    baselineGridKg: 500,
+    factors: Array.from({ length: 20 }, (_, year) => 1 - year * 0.04),
+  };
+  const result = lifecycleCarbon(CARBON, COSTS, devices, SIZES, 2_000, 4_000, true, grid);
+
+  it("adds up to each side's lifetime carbon", () => {
+    expect(result.yearlyEmissions).toHaveLength(21);
+    const own = result.yearlyEmissions.reduce((sum, year) => sum + total(year.system), 0);
+    const baseline = result.yearlyEmissions.reduce((sum, year) => sum + total(year.baseline), 0);
+    expect(own).toBeCloseTo(result.lifetimeKg, 6);
+    expect(baseline).toBeCloseTo(result.baselineLifetimeKg, 6);
+    expect(baseline - own).toBeCloseTo(result.reductionKg, 6);
+  });
+
+  it("puts the devices on day one, and the energy in each year after", () => {
+    const [dayOne, first] = result.yearlyEmissions;
+    expect(dayOne!.system.solar).toBe(4_000);
+    expect(dayOne!.system.heatPump).toBe(2_000);
+    expect(dayOne!.system.electricity).toBe(0);
+    expect(first!.system.electricity).toBe(1_500);
+    expect(first!.system.gasAndPetrol).toBe(500);
+    expect(result.yearlyEmissions[20]!.system.electricity).toBeCloseTo(1_500 * 0.24);
+    // The baseline's boiler is replaced at year 5, and gas does not get cleaner.
+    expect(result.yearlyEmissions[5]!.baseline.boiler).toBe(300);
+    expect(result.yearlyEmissions[20]!.baseline.gasAndPetrol).toBe(3_500);
+  });
+
+  it("credits the life left in the setup's devices in the last year", () => {
+    // Panels last 25 years: 5 of 25 left at the end. The petrol car the setup
+    // still drives, bought at year 15 and kept 10, has half its life left.
+    expect(result.yearlyEmissions[20]!.system.leftOver).toBeCloseTo(-(4_000 * 5) / 25 - 7_000 / 2);
+  });
+
+  it("counts energy as a whole when the grid's part is not known", () => {
+    const flat = lifecycleCarbon(CARBON, COSTS, devices, SIZES, 2_000, 4_000, true);
+    expect(flat.yearlyEmissions[1]!.system.inUse).toBe(2_000);
+    expect(flat.yearlyEmissions[1]!.system.electricity).toBe(0);
   });
 });

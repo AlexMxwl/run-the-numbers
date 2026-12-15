@@ -162,6 +162,26 @@ export type CarbonLine =
   | "leftOver"
   | "operational";
 
+/**
+ * The lines one year's own emissions are broken into, for the setup or the
+ * baseline: each device made, the life left in them credited at the end, and
+ * the energy used. Energy in use is split into grid electricity and gas and
+ * petrol when the grid's part is known, and is all `inUse` when it is not.
+ */
+export type EmissionLine =
+  | Exclude<CarbonLine, "operational">
+  | "electricity"
+  | "gasAndPetrol"
+  | "inUse";
+
+export type EmissionsBreakdown = Readonly<Record<EmissionLine, number>>;
+
+/** What the setup and the baseline each emit in one year, kgCO2e, line by line. */
+export interface YearEmissions {
+  readonly system: EmissionsBreakdown;
+  readonly baseline: EmissionsBreakdown;
+}
+
 /** A setup's carbon over the period, kgCO2e. Positive is emitted, negative is credited. */
 export type CarbonBreakdown = Readonly<Record<CarbonLine, number>>;
 
@@ -198,6 +218,13 @@ export interface LifecycleCarbon {
   readonly yearlyBreakdown: readonly CarbonBreakdown[];
   /** The reduction so far at the end of each year, year 0 first: periodYears + 1 entries. */
   readonly yearlyReductionKg: readonly number[];
+  /**
+   * What the setup and the baseline each emit, for day one and then each
+   * year of the period: periodYears + 1 entries. The life left in devices is
+   * credited in the last year. Summed, the setup's come to lifetimeKg and the
+   * baseline's to baselineLifetimeKg.
+   */
+  readonly yearlyEmissions: readonly YearEmissions[];
 }
 
 /** The grid's part of the simulated year's carbon, and how it changes year by year. */
@@ -343,6 +370,23 @@ function leftOverKg(made: Made, periodMonths: number): number {
   return leftMonths > 0 ? (made.kg * leftMonths) / made.lifetimeMonths : 0;
 }
 
+function emptyEmissions(): Record<EmissionLine, number> {
+  return {
+    solar: 0,
+    inverter: 0,
+    battery: 0,
+    heatPump: 0,
+    charger: 0,
+    ev: 0,
+    boiler: 0,
+    petrolCar: 0,
+    leftOver: 0,
+    electricity: 0,
+    gasAndPetrol: 0,
+    inUse: 0,
+  };
+}
+
 function emptyBreakdown(): Record<CarbonLine, number> {
   return {
     solar: 0,
@@ -400,8 +444,14 @@ export function lifecycleCarbon(
     reduction[month] = reduction[month]! - kg;
     yearly[Math.ceil(month / MONTHS_PER_YEAR)]![line] += kg;
   };
+  // Each side's own emissions, day one and then each year.
+  const systemYears = Array.from({ length: periodYears + 1 }, emptyEmissions);
+  const baselineYears = Array.from({ length: periodYears + 1 }, emptyEmissions);
+  const yearOf = (month: number) => Math.ceil(month / MONTHS_PER_YEAR);
   for (const made of system) {
     const left = leftOverKg(made, periodMonths);
+    systemYears[yearOf(made.month)]![made.line as EmissionLine] += made.kg;
+    systemYears[periodYears]!.leftOver -= left;
     breakdown[made.line] += made.kg;
     breakdown.leftOver -= left;
     record(made.month, made.line, made.kg);
@@ -412,6 +462,8 @@ export function lifecycleCarbon(
   for (const made of baseline) {
     const left = leftOverKg(made, periodMonths);
     baselineEmbodiedKg += made.kg - left;
+    baselineYears[yearOf(made.month)]![made.line as EmissionLine] += made.kg;
+    baselineYears[periodYears]!.leftOver -= left;
     record(made.month, made.line, -made.kg);
     record(periodMonths, "leftOver", left);
   }
@@ -425,6 +477,16 @@ export function lifecycleCarbon(
   for (let year = 1; year <= periodYears; year++) {
     operationalKg += inUse(year);
     baselineOperationalKg += baselineInUse(year);
+    if (grid === undefined) {
+      systemYears[year]!.inUse += inUse(year);
+      baselineYears[year]!.inUse += baselineInUse(year);
+    } else {
+      const factor = factorFor(grid, year);
+      systemYears[year]!.electricity += grid.gridKg * factor;
+      systemYears[year]!.gasAndPetrol += yearlyCarbonKg - grid.gridKg;
+      baselineYears[year]!.electricity += grid.baselineGridKg * factor;
+      baselineYears[year]!.gasAndPetrol += baselineYearlyCarbonKg - grid.baselineGridKg;
+    }
   }
   // Carbon saved in use comes in month by month.
   for (let month = 1; month <= periodMonths; month++) {
@@ -451,5 +513,9 @@ export function lifecycleCarbon(
     breakdown,
     yearlyBreakdown: yearly,
     yearlyReductionKg: position.filter((_, month) => month % MONTHS_PER_YEAR === 0),
+    yearlyEmissions: systemYears.map((own, year) => ({
+      system: own,
+      baseline: baselineYears[year]!,
+    })),
   };
 }

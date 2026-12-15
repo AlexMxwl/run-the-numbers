@@ -436,6 +436,13 @@ thead th {
   margin-top: 6px;
 }
 
+.payback-tooltip .payback-tooltip-total {
+  border-top: 1px solid var(--chart-border);
+  margin-top: 2px;
+  padding-top: 2px;
+  font-weight: 600;
+}
+
 .payback-tooltip dd {
   display: flex;
   justify-content: space-between;
