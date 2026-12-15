@@ -257,8 +257,8 @@ export function rankingBatch(inputs: Inputs): RankingRun[] {
 /**
  * The part of the inputs a ranking depends on. Tariff, strategy and coupling
  * are what a ranking varies, so they do not make it out of date; nor do the
- * costs and embodied carbon, which are worked out from the results as they stand. Anything else
- * does, including which devices are on offer.
+ * costs, embodied carbon and gas and petrol prices, which are worked out from the results as they
+ * stand. Anything else does, including which devices are on offer.
  */
 export function rankingKey(inputs: Inputs): string {
   const battery = batteryFor(inputs, "ac");
@@ -269,6 +269,7 @@ export function rankingKey(inputs: Inputs): string {
     strategy: null,
     costs: null,
     embodied: null,
+    fossil: { ...inputs.fossil, prices: null },
     // Recoupling multiplies and divides, which can leave a last-digit difference.
     battery: { ...battery, roundTripEfficiency: Number(battery.roundTripEfficiency.toFixed(9)) },
   });

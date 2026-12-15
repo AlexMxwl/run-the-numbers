@@ -2,7 +2,14 @@ import { ScenarioRunner } from "@rtn/worker";
 import { describe, expect, it } from "vite-plus/test";
 import { defaultInputs } from "#src/inputs/inputs.ts";
 import { RANKED_STRATEGIES, inputsFor, rankingBatch } from "#src/ranking/permutations.ts";
-import { againstBaseline, bestPerDeviceSet, isBaseline, toRow } from "#src/ranking/ranking.ts";
+import {
+  againstBaseline,
+  bestPerDeviceSet,
+  isBaseline,
+  toRow,
+  withFuelPrices,
+} from "#src/ranking/ranking.ts";
+import { averageYears } from "#src/ranking/years.ts";
 import { toScenario } from "#src/inputs/inputs.ts";
 
 describe("ranking every setup for the default household", () => {
@@ -109,26 +116,52 @@ describe("ranking every setup for the default household", () => {
     expect(bestPerDeviceSet(rows, "cost")).toHaveLength(20);
     expect(bestPerDeviceSet(rows, "carbon")).toHaveLength(20);
   });
-});
 
-describe("ranking without an EV on offer", () => {
-  const runner = new ScenarioRunner(() => performance.now());
-  const inputs = { ...defaultInputs(), weatherYears: 1 };
-  const batch = rankingBatch({ ...inputs, devices: { ...inputs.devices, ev: false } });
-  const results = batch.map(({ scenario }) => runner.run(scenario).result);
-
-  it("counts no petrol, in any setup or the baseline", () => {
-    for (const result of results) {
-      expect(result.comparison!.baseline.petrol).toBeNull();
-      expect(result.comparison!.system.petrol).toBeNull();
-    }
+  it("prices gas and petrol again without a run, as a run at those prices would", () => {
+    const inputs = { ...defaultInputs(), weatherYears: 1 };
+    const prices = {
+      ...inputs.fossil.prices,
+      gasPencePerKWh: 7,
+      gasStandingChargePencePerDay: 35,
+      scrapGasStandingCharge: false,
+      petrolPencePerLitre: 140,
+    };
+    const rerun = rankingBatch({ ...inputs, fossil: { ...inputs.fossil, prices } });
+    const results = new Map(
+      batch.map(({ variant, scenario }) => [
+        variant.id,
+        averageYears([runner.run(scenario).result]),
+      ]),
+    );
+    const priced = withFuelPrices(againstBaseline(rows), results, prices);
+    const expected = againstBaseline(
+      rerun.map(({ variant, scenario }) => toRow(variant, runner.run(scenario).result)),
+    );
+    priced.rows.forEach((row, index) => {
+      expect(row.totalCostPence).toBeCloseTo(expected[index]!.totalCostPence, 6);
+      expect(row.savingPence).toBeCloseTo(expected[index]!.savingPence, 6);
+    });
   });
 
-  it("has no driving in any setup's transport share", () => {
-    for (const [index, { variant }] of batch.entries()) {
-      const row = toRow(variant, results[index]!);
-      expect(row.costParts.transport).toBe(0);
-      expect(row.carbonParts.transport).toBe(0);
-    }
+  describe("ranking without an EV on offer", () => {
+    const runner = new ScenarioRunner(() => performance.now());
+    const inputs = { ...defaultInputs(), weatherYears: 1 };
+    const batch = rankingBatch({ ...inputs, devices: { ...inputs.devices, ev: false } });
+    const results = batch.map(({ scenario }) => runner.run(scenario).result);
+
+    it("counts no petrol, in any setup or the baseline", () => {
+      for (const result of results) {
+        expect(result.comparison!.baseline.petrol).toBeNull();
+        expect(result.comparison!.system.petrol).toBeNull();
+      }
+    });
+
+    it("has no driving in any setup's transport share", () => {
+      for (const [index, { variant }] of batch.entries()) {
+        const row = toRow(variant, results[index]!);
+        expect(row.costParts.transport).toBe(0);
+        expect(row.carbonParts.transport).toBe(0);
+      }
+    });
   });
 });

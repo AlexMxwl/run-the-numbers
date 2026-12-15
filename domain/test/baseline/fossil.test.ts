@@ -2,7 +2,9 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   DEFAULT_FOSSIL,
   type FossilParams,
+  TYPICAL_GAS_KWH_PER_YEAR,
   gasHeating,
+  gasUnitPrices,
   petrolDriving,
 } from "#src/baseline/fossil.ts";
 import { SelfConsumptionStrategy } from "#src/control/self-consumption.ts";
@@ -26,13 +28,23 @@ const FOSSIL_VARIANTS: FossilParams[] = [
   {
     boiler: { efficiency: 0.7, maxOutputKW: 12 },
     car: { litresPer100Km: 9 },
-    prices: { gasPencePerKWh: 6, gasStandingChargePencePerDay: 40, petrolPencePerLitre: 140 },
+    prices: {
+      gasPencePerKWh: 6,
+      gasStandingChargePencePerDay: 40,
+      scrapGasStandingCharge: false,
+      petrolPencePerLitre: 140,
+    },
     carbon: { gasKgPerKWh: 0.2, petrolKgPerLitre: 2.3 },
   },
   {
     boiler: { efficiency: 0.95, maxOutputKW: 30 },
     car: { litresPer100Km: 4.5 },
-    prices: { gasPencePerKWh: 15, gasStandingChargePencePerDay: 20, petrolPencePerLitre: 190 },
+    prices: {
+      gasPencePerKWh: 15,
+      gasStandingChargePencePerDay: 20,
+      scrapGasStandingCharge: true,
+      petrolPencePerLitre: 190,
+    },
     carbon: { gasKgPerKWh: 0.18, petrolKgPerLitre: 2 },
   },
 ];
@@ -46,13 +58,36 @@ describe.each(YEARS)("gas heating: %s year", (_, conditions) => {
       const heating = gasHeating(DEFAULT_APPLIANCE_LOAD, building, hotWater, fossil, conditions);
       expect(heating.heatDeliveredKWh).toBeGreaterThan(0);
       expect(heating.amount).toBeCloseTo(heating.heatDeliveredKWh / fossil.boiler.efficiency, 6);
+      const prices = gasUnitPrices(fossil.prices);
       expect(heating.costPence).toBeCloseTo(
-        heating.amount * fossil.prices.gasPencePerKWh +
-          days * fossil.prices.gasStandingChargePencePerDay,
+        heating.amount * prices.pencePerKWh + days * prices.standingChargePencePerDay,
         6,
       );
       expect(heating.carbonKg).toBeCloseTo(heating.amount * fossil.carbon.gasKgPerKWh, 6);
     }
+  });
+
+  it("moves a scrapped standing charge onto the unit rate, spread over a typical home's gas", () => {
+    const kept = { ...DEFAULT_FOSSIL.prices, scrapGasStandingCharge: false };
+    const scrapped = { ...kept, scrapGasStandingCharge: true };
+    expect(gasUnitPrices(kept)).toEqual({
+      pencePerKWh: kept.gasPencePerKWh,
+      standingChargePencePerDay: kept.gasStandingChargePencePerDay,
+    });
+    expect(gasUnitPrices(scrapped).standingChargePencePerDay).toBe(0);
+    // About 0.94p/kWh at 29.65p a day.
+    expect(gasUnitPrices(scrapped).pencePerKWh - kept.gasPencePerKWh).toBeCloseTo(
+      (kept.gasStandingChargePencePerDay * 365) / TYPICAL_GAS_KWH_PER_YEAR,
+      9,
+    );
+    const heating = gasHeating(
+      DEFAULT_APPLIANCE_LOAD,
+      building,
+      hotWater,
+      { ...DEFAULT_FOSSIL, prices: scrapped },
+      conditions,
+    );
+    expect(heating.monthlyStandingChargePence.every((pence) => pence === 0)).toBe(true);
   });
 
   it("delivers the same heat as a heat pump with the same output, because both serve the same home", () => {
