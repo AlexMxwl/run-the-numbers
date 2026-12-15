@@ -36,12 +36,11 @@ const LINE_LABELS: Record<EmissionLine, string> = {
   electricity: "Grid electricity",
   gasAndPetrol: "Gas and petrol",
   inUse: "Energy in use",
-  leftOver: "Life left in devices, credited",
 };
 
 const LINES = Object.keys(LINE_LABELS) as EmissionLine[];
 
-/** One line of a year: kgCO2e, negative for a credit. */
+/** One line of a year, kgCO2e. */
 export interface EmissionsItem {
   readonly label: string;
   readonly kg: number;
@@ -57,14 +56,14 @@ export interface EmissionsRow {
   /** Each one's emissions so far, at the end of the year. */
   readonly systemTotal: number;
   readonly baselineTotal: number;
-  /** Each one's year, line by line: emissions largest first, then any credit. For the tooltip. */
+  /** Each one's year, line by line, largest first. For the tooltip. */
   readonly systemItems: readonly EmissionsItem[];
   readonly baselineItems: readonly EmissionsItem[];
 }
 
-/** A year's lines worth showing: anything under half a kilogram either way is left out. */
+/** A year's lines worth showing: anything under half a kilogram is left out. */
 function itemised(breakdown: EmissionsBreakdown): EmissionsItem[] {
-  return LINES.filter((line) => Math.abs(breakdown[line]) >= 0.5)
+  return LINES.filter((line) => breakdown[line] >= 0.5)
     .map((line) => ({ label: LINE_LABELS[line], kg: breakdown[line] }))
     .sort((a, b) => b.kg - a.kg);
 }
@@ -143,8 +142,8 @@ const STEPS_ABOVE = 4;
 /**
  * Round ticks for the bars' axis and the running totals' axis, with zero at
  * the same height on both and the same number of steps above and below it,
- * so the two share their grid lines. The life left in devices, credited in
- * the last year, can take a bar below zero.
+ * so the two share their grid lines. Emissions are never below zero, so
+ * both axes normally start at zero; anything below would get its own steps.
  */
 export function alignedScales(
   rows: readonly EmissionsRow[],

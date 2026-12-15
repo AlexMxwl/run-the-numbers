@@ -60,7 +60,11 @@ describe("emissions chart rows", () => {
       "Gas and petrol",
       "Grid electricity",
     ]);
-    expect(rows.at(-1)!.systemItems.at(-1)!.label).toBe("Life left in devices, credited");
+    // No credit for the life left in devices: no year is below zero.
+    for (const row of rows) {
+      expect(row.system).toBeGreaterThanOrEqual(0);
+      expect(row.baseline).toBeGreaterThanOrEqual(0);
+    }
   });
 
   it("marks the year the setup's running total falls below the baseline's for good", () => {

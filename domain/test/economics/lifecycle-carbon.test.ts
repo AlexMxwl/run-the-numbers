@@ -42,10 +42,10 @@ const COSTS: LifetimeCostParams = {
 describe("lifecycleCarbon", () => {
   it("counts the baseline's own boiler and petrol car replacements", () => {
     // Boiler due at year 5 (15 − 10), lasting 15: worn out just as the period ends.
-    // Petrol car due at year 5, then 15, each kept 10: 5 of 10 left at year 20.
+    // Petrol car due at year 5, then 15, each kept 10: both count in full, though 5 of 10 years are left at year 20.
     const result = lifecycleCarbon(CARBON, COSTS, NONE, SIZES, 4_000, 4_000, true);
     const boiler = 300;
-    const cars = 2 * 7_000 - 7_000 / 2;
+    const cars = 2 * 7_000;
     expect(result.upfrontKg).toBe(0);
     expect(result.baselineLifetimeKg).toBeCloseTo(boiler + cars + 80_000);
     expect(result.lifetimeKg).toBeCloseTo(result.baselineLifetimeKg);
@@ -70,10 +70,9 @@ describe("lifecycleCarbon", () => {
       false,
     );
     expect(result.upfrontKg).toBe(4 * 1_000 + 10 * 100);
-    // The battery is made again at year 10 and is worn out at year 20; the panels have 5 of 25 years left.
+    // The battery is made again at year 10. The panels have 5 of 25 years left, but no credit is given for them.
     expect(result.breakdown.battery).toBe(2_000);
-    expect(result.breakdown.leftOver).toBeCloseTo(-(4_000 * 5) / 25);
-    expect(result.embodiedKg).toBeCloseTo(4_000 + 2_000 + 300 - 800);
+    expect(result.embodiedKg).toBeCloseTo(4_000 + 2_000 + 300);
   });
 
   it("replaces the inverter between panels, but not with new panels", () => {
@@ -120,8 +119,8 @@ describe("lifecycleCarbon", () => {
     const none = lifecycleCarbon(CARBON, COSTS, NONE, SIZES, 4_000, 4_000, true);
     expect(solar.breakdown.boiler).toBe(none.breakdown.boiler);
     expect(solar.breakdown.petrolCar).toBe(none.breakdown.petrolCar);
-    // Only the panels and the carbon saved in use differ: 4,000 kg made, 800 credited, 10,000 saved.
-    expect(solar.reductionKg).toBeCloseTo(10_000 - 3_200);
+    // Only the panels and the carbon saved in use differ: 4,000 kg made, 10,000 saved.
+    expect(solar.reductionKg).toBeCloseTo(10_000 - 4_000);
   });
 
   it("pays back the carbon of making the devices from the carbon saved in use", () => {
@@ -308,10 +307,12 @@ describe("lifecycleCarbon's emissions year by year", () => {
     expect(result.yearlyEmissions[20]!.baseline.gasAndPetrol).toBe(3_500);
   });
 
-  it("credits the life left in the setup's devices in the last year", () => {
-    // Panels last 25 years: 5 of 25 left at the end. The petrol car the setup
-    // still drives, bought at year 15 and kept 10, has half its life left.
-    expect(result.yearlyEmissions[20]!.system.leftOver).toBeCloseTo(-(4_000 * 5) / 25 - 7_000 / 2);
+  it("never goes below zero, with no credit for the life left in devices", () => {
+    for (const year of result.yearlyEmissions) {
+      for (const kg of [...Object.values(year.system), ...Object.values(year.baseline)]) {
+        expect(kg).toBeGreaterThanOrEqual(0);
+      }
+    }
   });
 
   it("counts energy as a whole when the grid's part is not known", () => {
