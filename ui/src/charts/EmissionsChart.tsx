@@ -346,7 +346,7 @@ export function EmissionsChart({ lifecycle, periodYears }: EmissionsChartProps) 
               stroke="var(--text-secondary)"
               strokeDasharray="4 3"
               label={{
-                value: `Below the baseline from ${crossing.toLowerCase()}`,
+                value: "Carbon payback",
                 position: "insideTopLeft",
                 fill: "var(--text-secondary)",
                 fontSize: 12,
