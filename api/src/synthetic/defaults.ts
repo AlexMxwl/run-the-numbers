@@ -1,5 +1,10 @@
 import type { CarbonParams } from "./carbon.ts";
-import type { DynamicTariffParams, FlatTariffParams, TimeOfUseTariffParams } from "./tariffs.ts";
+import type {
+  BandedExportTariffParams,
+  DynamicTariffParams,
+  FlatTariffParams,
+  TimeOfUseTariffParams,
+} from "./tariffs.ts";
 import type { WeatherParams } from "./weather.ts";
 
 /*
@@ -108,20 +113,37 @@ export const DEFAULT_CARBON: CarbonParams = {
  * @rtn/domain uses the same cap period, so the two fuels are compared on
  * prices from the same quarter.
  *
- * The time-of-use tariff follows the shape of Cosy Octopus, a tariff for
+ * The Economy 7 tariff has a cheap night rate for seven hours, here 00:00 to
+ * 07:00, the most common window (each meter's own window is set by its
+ * region and supplier), and a day rate the rest of the time. Flexible
+ * Octopus Economy 7 in London (13.99 and 33.11 p/kWh, checked 17 November
+ * 2026; Energy Made Easy) was 0.532 and 1.258 times the London cap of 26.32
+ * p/kWh; the same multiples of the January 2027 cap give the rates below.
+ *
+ * The heat pump tariff follows the shape of Cosy Octopus, a tariff for
  * heat pumps: cheap 04:00 to 07:00, 13:00 to 16:00 and 22:00 to midnight,
  * dear 16:00 to 19:00, and a day rate the rest of the time. Its rates for
  * April to June 2026 (Birmingham: 13.93, 32.05 and 49.83 p/kWh, Sunsave)
  * were 0.57, 1.31 and 2.03 times that quarter's cap of 24.50 p/kWh; the same
  * multiples of the January 2027 cap give the rates below.
  *
- * The EV time-of-use tariff follows the shape of Intelligent Octopus Go, a
- * tariff for homes with an EV: cheap for the whole home 23:30 to 05:30, and a
- * day rate the rest of the time. Its rates from 5 November 2026 (London:
- * 9.90 and 34.16 p/kWh) were 0.376 and 1.298 times the London cap of 26.32
- * p/kWh; the same multiples of the January 2027 cap give the rates below.
- * Octopus can add extra cheap slots when it schedules the car's charging;
- * those are left out.
+ * The EV tariff follows the shape of Intelligent Octopus Go, a tariff for
+ * homes with an EV: cheap for the whole home 23:30 to 05:30, and a day rate
+ * the rest of the time. Its rates from 5 November 2026 (London: 9.90 and
+ * 34.16 p/kWh) were 0.376 and 1.298 times the London cap of 26.32 p/kWh; the
+ * same multiples of the January 2027 cap give the rates below. Octopus can
+ * add extra cheap slots when it schedules the car's charging; those are left
+ * out.
+ *
+ * The solar tariff follows Octopus Flux, a tariff for homes with solar
+ * panels: import and export are both cheap 02:00 to 05:00, dear 16:00 to
+ * 19:00, and at a day rate the rest of the time. Its London rates from 19
+ * October 2026 (import 16.17, 26.78 and 37.38 p/kWh; export 4.72, 11.11 and
+ * 30.31 p/kWh; Battery Storage Quotes, from Octopus's published rates) were
+ * 0.614, 1.017 and 1.420 times the London cap of 26.32 p/kWh for import, and
+ * 0.179, 0.422 and 1.152 times it for export. Octopus moves Flux's export
+ * rates with its import rates, so the same multiples of the January 2027 cap
+ * give both sets of rates below.
  *
  * The dynamic tariff averages the flat tariff's price over the year. Agile
  * Octopus has averaged well below the cap at times (17.66 p/kWh in London,
@@ -129,7 +151,7 @@ export const DEFAULT_CARBON: CarbonParams = {
  * 26.32 p/kWh cap, 1 to 23 November 2026; Selectra), so neither way is
  * assumed: it saves only by moving use away from the peak.
  *
- * Export rates remain illustrative placeholders.
+ * Export rates other than the solar tariff's remain illustrative placeholders.
  */
 export const ELECTRICITY_STANDING_CHARGE_PENCE_PER_DAY = 54.77;
 
@@ -139,7 +161,16 @@ export const DEFAULT_FLAT_TARIFF: FlatTariffParams = {
   standingChargePencePerDay: ELECTRICITY_STANDING_CHARGE_PENCE_PER_DAY,
 };
 
-export const DEFAULT_TIME_OF_USE_TARIFF: TimeOfUseTariffParams = {
+export const DEFAULT_ECONOMY_7_TARIFF: TimeOfUseTariffParams = {
+  bands: [
+    { start: "00:00", pencePerKWh: 17.4 },
+    { start: "07:00", pencePerKWh: 41.1 },
+  ],
+  exportPencePerKWh: 15,
+  standingChargePencePerDay: ELECTRICITY_STANDING_CHARGE_PENCE_PER_DAY,
+};
+
+export const DEFAULT_HEAT_PUMP_TARIFF: TimeOfUseTariffParams = {
   bands: [
     { start: "00:00", pencePerKWh: 42.8 },
     { start: "04:00", pencePerKWh: 18.6 },
@@ -153,13 +184,31 @@ export const DEFAULT_TIME_OF_USE_TARIFF: TimeOfUseTariffParams = {
   standingChargePencePerDay: ELECTRICITY_STANDING_CHARGE_PENCE_PER_DAY,
 };
 
-export const DEFAULT_EV_TIME_OF_USE_TARIFF: TimeOfUseTariffParams = {
+export const DEFAULT_EV_TARIFF: TimeOfUseTariffParams = {
   bands: [
     { start: "00:00", pencePerKWh: 12.3 },
     { start: "05:30", pencePerKWh: 42.4 },
     { start: "23:30", pencePerKWh: 12.3 },
   ],
   exportPencePerKWh: 15,
+  standingChargePencePerDay: ELECTRICITY_STANDING_CHARGE_PENCE_PER_DAY,
+};
+
+export const DEFAULT_SOLAR_TARIFF: BandedExportTariffParams = {
+  bands: [
+    { start: "00:00", pencePerKWh: 33.3 },
+    { start: "02:00", pencePerKWh: 20.1 },
+    { start: "05:00", pencePerKWh: 33.3 },
+    { start: "16:00", pencePerKWh: 46.4 },
+    { start: "19:00", pencePerKWh: 33.3 },
+  ],
+  exportBands: [
+    { start: "00:00", pencePerKWh: 13.8 },
+    { start: "02:00", pencePerKWh: 5.9 },
+    { start: "05:00", pencePerKWh: 13.8 },
+    { start: "16:00", pencePerKWh: 37.6 },
+    { start: "19:00", pencePerKWh: 13.8 },
+  ],
   standingChargePencePerDay: ELECTRICITY_STANDING_CHARGE_PENCE_PER_DAY,
 };
 

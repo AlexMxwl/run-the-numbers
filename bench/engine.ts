@@ -14,7 +14,7 @@ import {
   simulate,
 } from "../domain/src/index.ts";
 
-const TARIFFS: TariffKind[] = ["flat", "time-of-use", "dynamic"];
+const TARIFFS: TariffKind[] = ["flat", "heat-pump", "dynamic"];
 const ALL_DEVICES = { solar: true, battery: true, heatPump: true, ev: true };
 const REPEATS = 50;
 
@@ -53,7 +53,7 @@ for (let i = 0; i <= REPEATS; i++) {
 const [coldLoop, ...warmLoop] = loopMs;
 const [coldAccounting, ...warmAccounting] = accountingMs;
 
-// A batch like a real "which system is best for me" question: 15 device combinations × 3 tariffs × 2 strategies.
+// A batch like a real "which system is best for me" question: 15 device combinations × 3 tariffs (flat, heat pump, dynamic) × 2 strategies.
 const strategies: (() => ControlStrategy)[] = [
   () => new SelfConsumptionStrategy(),
   () => new TimeOfUseStrategy(),

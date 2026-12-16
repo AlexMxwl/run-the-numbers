@@ -8,7 +8,7 @@ import { ScenarioRunner } from "@rtn/worker";
 import { describe, expect, it } from "vite-plus/test";
 import { defaultInputs, toScenario } from "#src/inputs/inputs.ts";
 
-const TARIFFS: TariffKind[] = ["flat", "time-of-use", "dynamic"];
+const TARIFFS: TariffKind[] = ["flat", "heat-pump", "dynamic"];
 
 describe("default inputs through the scenario runner", () => {
   it("matches running the default household directly", () => {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
+import { TARIFF_KINDS, TARIFF_REQUIRES, canTakeTariff } from "#src/provider.ts";
 import { dailyRates, slotOfTime, timeOfUseTariff } from "#src/synthetic/tariffs.ts";
 
 describe("time-of-use tariffs", () => {
@@ -68,5 +69,48 @@ describe("time-of-use tariffs", () => {
     });
     expect(tariff.importPencePerKWh[364 * 48 + 23]).toBe(10);
     expect(tariff.importPencePerKWh[364 * 48 + 24]).toBe(20);
+  });
+
+  it("prices export by its own bands when the tariff has them", () => {
+    const tariff = timeOfUseTariff(96, {
+      bands: [
+        { start: "00:00", pencePerKWh: 10 },
+        { start: "16:00", pencePerKWh: 30 },
+      ],
+      exportBands: [
+        { start: "00:00", pencePerKWh: 5 },
+        { start: "16:00", pencePerKWh: 25 },
+      ],
+      standingChargePencePerDay: 55,
+    });
+    expect(tariff.exportPencePerKWh[48 + 31]).toBe(5);
+    expect(tariff.exportPencePerKWh[48 + 32]).toBe(25);
+    expect(tariff.importPencePerKWh[48 + 32]).toBe(30);
+  });
+});
+
+describe("which homes can take each tariff", () => {
+  const none = { solar: false, battery: false, heatPump: false, ev: false };
+
+  it("offers the flat and Economy 7 tariffs to any home", () => {
+    for (const tariff of ["flat", "economy-7"] as const) {
+      expect(canTakeTariff(tariff, none)).toBe(true);
+    }
+  });
+
+  it.each([
+    ["dynamic", "battery"],
+    ["ev", "ev"],
+    ["heat-pump", "heatPump"],
+    ["solar", "solar"],
+  ] as const)("offers the %s tariff only to homes with a %s", (tariff, device) => {
+    expect(canTakeTariff(tariff, none)).toBe(false);
+    expect(canTakeTariff(tariff, { ...none, [device]: true })).toBe(true);
+    // Any other device alone is not enough.
+    for (const other of TARIFF_KINDS) {
+      const otherDevice = TARIFF_REQUIRES[other];
+      if (otherDevice === null || otherDevice === device) continue;
+      expect(canTakeTariff(tariff, { ...none, [otherDevice]: true })).toBe(false);
+    }
   });
 });

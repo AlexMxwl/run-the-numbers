@@ -19,7 +19,7 @@ function scenario(overrides: Partial<Scenario> = {}): Scenario {
     id: "a",
     household: defaultHousehold(ALL_DEVICES),
     strategy: "time-of-use",
-    conditions: { ...DEFAULT_REQUEST, tariff: "time-of-use" },
+    conditions: { ...DEFAULT_REQUEST, tariff: "heat-pump" },
     synthetic: { seed: 1 },
     ...overrides,
   };
@@ -30,7 +30,7 @@ describe("scenario runner", () => {
     const runner = new ScenarioRunner(() => performance.now());
     const { result } = runner.run(scenario());
     const conditions = generateSyntheticConditions(
-      { ...DEFAULT_REQUEST, tariff: "time-of-use" },
+      { ...DEFAULT_REQUEST, tariff: "heat-pump" },
       { seed: 1 },
     );
     const direct = runScenario(defaultHousehold(ALL_DEVICES), conditions, new TimeOfUseStrategy());
@@ -53,7 +53,7 @@ describe("scenario runner", () => {
 
   it("generates each year's weather once for all its tariffs, with the same results", () => {
     const runner = new ScenarioRunner(() => performance.now());
-    for (const tariff of ["flat", "time-of-use", "dynamic"] as const) {
+    for (const tariff of ["flat", "heat-pump", "dynamic"] as const) {
       const conditions = { ...DEFAULT_REQUEST, tariff };
       const { result } = runner.run(scenario({ conditions }));
       const direct = runScenario(

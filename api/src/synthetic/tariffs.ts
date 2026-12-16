@@ -37,6 +37,17 @@ export interface TimeOfUseTariffParams {
   readonly standingChargePencePerDay: number;
 }
 
+/**
+ * A time-of-use tariff that also pays a different export price by time of
+ * day, as Octopus Flux does. The export bands work like the import bands,
+ * with the export price in each band's `pencePerKWh`.
+ */
+export interface BandedExportTariffParams {
+  readonly bands: readonly TimeOfUseBand[];
+  readonly exportBands: readonly TimeOfUseBand[];
+  readonly standingChargePencePerDay: number;
+}
+
 export interface DynamicTariffParams {
   /** Annual mean import price, pence/kWh. */
   readonly meanImportPencePerKWh: number;
@@ -98,19 +109,29 @@ export function dailyRates(bands: readonly TimeOfUseBand[]): Float32Array {
   return rates;
 }
 
-/** The same daily pattern of rates every day, with any number of bands. */
+/** A day's 48 rates repeated over every step of the year. */
+function repeatDaily(steps: number, rates: Float32Array): Float32Array {
+  const series = new Float32Array(steps);
+  for (let step = 0; step < steps; step++) series[step] = rates[step % STEPS_PER_DAY]!;
+  return series;
+}
+
+/**
+ * The same daily pattern of rates every day, with any number of bands.
+ * Export is paid at one price, or by its own bands when the tariff has them.
+ */
 export function timeOfUseTariff(
   steps: number,
-  params: TimeOfUseTariffParams,
+  params: TimeOfUseTariffParams | BandedExportTariffParams,
   name = "Time of use",
 ): Tariff {
-  const rates = dailyRates(params.bands);
-  const importPencePerKWh = new Float32Array(steps);
-  for (let step = 0; step < steps; step++) importPencePerKWh[step] = rates[step % STEPS_PER_DAY]!;
   return {
     name,
-    importPencePerKWh,
-    exportPencePerKWh: new Float32Array(steps).fill(params.exportPencePerKWh),
+    importPencePerKWh: repeatDaily(steps, dailyRates(params.bands)),
+    exportPencePerKWh:
+      "exportBands" in params
+        ? repeatDaily(steps, dailyRates(params.exportBands))
+        : new Float32Array(steps).fill(params.exportPencePerKWh),
     standingChargePencePerDay: params.standingChargePencePerDay,
   };
 }

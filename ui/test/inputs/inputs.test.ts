@@ -55,6 +55,15 @@ describe("problems", () => {
       expect(problems(inputs).length).toBe(needsSolar ? 1 : 0);
     }
   });
+
+  it("flags a tariff the home cannot take", () => {
+    const inputs = defaultInputs();
+    const noHeatPump = { ...inputs, devices: { ...inputs.devices, heatPump: false } };
+    expect(problems({ ...noHeatPump, tariff: "heat-pump" })).toEqual([
+      "The Heat Pump Tariff is only for homes with a heat pump.",
+    ]);
+    expect(problems({ ...noHeatPump, tariff: "economy-7" })).toEqual([]);
+  });
 });
 
 describe("inputs to scenario", () => {

@@ -11,7 +11,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { BASELINE_NAME, SYSTEM_NAME, carbonBySetup, costBySetup } from "#src/charts/comparison.ts";
 import { penceToPounds } from "#src/format.ts";
 
-const TARIFFS: TariffKind[] = ["flat", "time-of-use", "dynamic"];
+const TARIFFS: TariffKind[] = ["flat", "heat-pump", "dynamic"];
 const baseline = {
   building: DEFAULT_HEATING.building,
   hotWater: DEFAULT_HEATING.hotWater,

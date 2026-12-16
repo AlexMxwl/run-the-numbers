@@ -6,7 +6,7 @@ import { carbonByMonth, costByMonth, energyByMonth } from "#src/charts/monthly.t
 import { penceToPounds } from "#src/format.ts";
 import { defaultInputs, toScenario } from "#src/inputs/inputs.ts";
 
-const TARIFFS: TariffKind[] = ["flat", "time-of-use", "dynamic"];
+const TARIFFS: TariffKind[] = ["flat", "heat-pump", "dynamic"];
 const TOLERANCE_DIGITS = 6;
 
 /** Accounts from a spread of real runs: every device combination on every tariff. */

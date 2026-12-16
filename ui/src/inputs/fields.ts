@@ -8,6 +8,7 @@
  */
 import type {
   CarbonParams,
+  BandedExportTariffParams,
   DynamicTariffParams,
   FlatTariffParams,
   TimeOfUseTariffParams,
@@ -219,6 +220,11 @@ export const FLAT_TARIFF_FIELDS: FieldSpecs<FlatTariffParams> = {
 /** The rate bands are edited separately, one price per band. */
 export const TIME_OF_USE_TARIFF_FIELDS: FieldSpecs<TimeOfUseTariffParams> = {
   exportPencePerKWh: numeric("Export price", "p/kWh", 0, 200),
+  standingChargePencePerDay: numeric("Standing charge", "p/day", 0, 200),
+};
+
+/** Both import and export are edited by band, one price per band. */
+export const BANDED_EXPORT_TARIFF_FIELDS: FieldSpecs<BandedExportTariffParams> = {
   standingChargePencePerDay: numeric("Standing charge", "p/day", 0, 200),
 };
 

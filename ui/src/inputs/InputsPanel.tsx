@@ -1,5 +1,5 @@
 import { type ReactNode, useId } from "react";
-import type { TimeOfUseTariffParams } from "@rtn/api";
+import type { BandedExportTariffParams, TimeOfUseBand, TimeOfUseTariffParams } from "@rtn/api";
 import {
   TYPICAL_GAS_KWH_PER_YEAR,
   VAT_RATES,
@@ -42,6 +42,7 @@ import {
   SOLAR_COST_FIELDS,
   BUILDING_FIELDS,
   CARBON_FIELDS,
+  BANDED_EXPORT_TARIFF_FIELDS,
   DYNAMIC_TARIFF_FIELDS,
   EV_SPEC_FIELDS,
   VEHICLE_USE_FIELDS,
@@ -456,20 +457,37 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
             onChange={set("flatTariff")}
           />
         </Group>
-        <Group title="Time of Use Tariff">
+        <Group title="Economy 7 Tariff">
           <TimeOfUseBands
-            tariff={inputs.timeOfUseTariff}
-            onChange={(timeOfUseTariff) => onChange({ ...inputs, timeOfUseTariff })}
+            tariff={inputs.economy7Tariff}
+            onChange={(economy7Tariff) => onChange({ ...inputs, economy7Tariff })}
           />
         </Group>
-        <Group title="EV Time of Use Tariff">
+        <Group title="Heat Pump Tariff">
+          <p className="unit">For homes with a heat pump only.</p>
+          <TimeOfUseBands
+            tariff={inputs.heatPumpTariff}
+            onChange={(heatPumpTariff) => onChange({ ...inputs, heatPumpTariff })}
+          />
+        </Group>
+        <Group title="EV Tariff">
           <p className="unit">For homes with an EV only.</p>
           <TimeOfUseBands
-            tariff={inputs.evTimeOfUseTariff}
-            onChange={(evTimeOfUseTariff) => onChange({ ...inputs, evTimeOfUseTariff })}
+            tariff={inputs.evTariff}
+            onChange={(evTariff) => onChange({ ...inputs, evTariff })}
+          />
+        </Group>
+        <Group title="Solar Tariff">
+          <p className="unit">
+            For homes with solar panels only. Export is paid by time of day too.
+          </p>
+          <BandedExportBands
+            tariff={inputs.solarTariff}
+            onChange={(solarTariff) => onChange({ ...inputs, solarTariff })}
           />
         </Group>
         <Group title="Dynamic Tariff">
+          <p className="unit">For homes with a battery only.</p>
           <ParamFields
             values={inputs.dynamicTariff}
             specs={DYNAMIC_TARIFF_FIELDS}
@@ -571,7 +589,75 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
   );
 }
 
-/** One import price per rate band; the band start times stay as they are for now. */
+/** One price per rate band; the band start times stay as they are for now. */
+function BandPrices({
+  bands,
+  label,
+  min,
+  onChange,
+}: {
+  readonly bands: readonly TimeOfUseBand[];
+  /** "Import" or "Export". */
+  readonly label: string;
+  readonly min: number;
+  readonly onChange: (bands: readonly TimeOfUseBand[]) => void;
+}) {
+  return bands.map((band, bandIndex) => (
+    <ParamFields
+      key={band.start}
+      values={{ pencePerKWh: band.pencePerKWh }}
+      specs={{
+        pencePerKWh: {
+          kind: "number",
+          label: `${label} price from ${band.start}`,
+          unit: "p/kWh",
+          min,
+          max: 200,
+        },
+      }}
+      onChange={({ pencePerKWh }) =>
+        onChange(
+          bands.map((other, otherIndex) =>
+            otherIndex === bandIndex ? { ...other, pencePerKWh } : other,
+          ),
+        )
+      }
+    />
+  ));
+}
+
+/** A time-of-use tariff whose export is priced by time of day as well. */
+function BandedExportBands({
+  tariff,
+  onChange,
+}: {
+  readonly tariff: BandedExportTariffParams;
+  readonly onChange: (tariff: BandedExportTariffParams) => void;
+}) {
+  return (
+    <>
+      <BandPrices
+        bands={tariff.bands}
+        label="Import"
+        min={-50}
+        onChange={(bands) => onChange({ ...tariff, bands })}
+      />
+      <BandPrices
+        bands={tariff.exportBands}
+        label="Export"
+        min={0}
+        onChange={(exportBands) => onChange({ ...tariff, exportBands })}
+      />
+      <ParamFields
+        values={tariff}
+        specs={BANDED_EXPORT_TARIFF_FIELDS}
+        onChange={(values) => onChange({ ...tariff, ...values })}
+      />
+    </>
+  );
+}
+
+/** One import price per rate band, then the export price and standing charge. */
 function TimeOfUseBands({
   tariff,
   onChange,
@@ -581,29 +667,12 @@ function TimeOfUseBands({
 }) {
   return (
     <>
-      {tariff.bands.map((band, bandIndex) => (
-        <ParamFields
-          key={band.start}
-          values={{ pencePerKWh: band.pencePerKWh }}
-          specs={{
-            pencePerKWh: {
-              kind: "number",
-              label: `Import price from ${band.start}`,
-              unit: "p/kWh",
-              min: -50,
-              max: 200,
-            },
-          }}
-          onChange={({ pencePerKWh }) =>
-            onChange({
-              ...tariff,
-              bands: tariff.bands.map((other, otherIndex) =>
-                otherIndex === bandIndex ? { ...other, pencePerKWh } : other,
-              ),
-            })
-          }
-        />
-      ))}
+      <BandPrices
+        bands={tariff.bands}
+        label="Import"
+        min={-50}
+        onChange={(bands) => onChange({ ...tariff, bands })}
+      />
       <ParamFields
         values={tariff}
         specs={TIME_OF_USE_TARIFF_FIELDS}
