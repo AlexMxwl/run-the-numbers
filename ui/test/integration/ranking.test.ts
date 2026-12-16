@@ -141,7 +141,9 @@ describe("ranking every setup for the default household", () => {
       expect(row.totalCostPence).toBeCloseTo(expected[index]!.totalCostPence, 6);
       expect(row.savingPence).toBeCloseTo(expected[index]!.savingPence, 6);
     });
-  });
+    // It simulates every setup twice more, which takes about 3 s on a CI runner and over 5 s
+    // when the runner is busy, so give it more than the default 5 s.
+  }, 20_000);
 
   describe("ranking without an EV on offer", () => {
     const runner = new ScenarioRunner(() => performance.now());
