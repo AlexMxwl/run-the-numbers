@@ -163,6 +163,11 @@ export function simulate(
     batteryMaxChargeFromSolarKWh: 0,
     batteryMaxChargeFromGridKWh: 0,
     batteryMaxDischargeKWh: 0,
+    batteryAvailableKWh: 0,
+    batteryRoundTripEfficiency: household.battery
+      ? household.battery.roundTripEfficiency *
+        (dcBattery ? inverterEfficiency * rectifierEfficiency : 1)
+      : 1,
     evMaxChargeKWh: 0,
     evChargerStepKWh: ev ? ev.maxStepKWh : 0,
     evNeededKWh: 0,
@@ -262,7 +267,9 @@ export function simulate(
         batteryAvailable * inverterEfficiency,
         inverterStepKWh,
       );
+      input.batteryAvailableKWh = battery ? battery.availableKWh() * inverterEfficiency : 0;
     } else {
+      input.batteryAvailableKWh = battery ? battery.availableKWh() : 0;
       input.batteryMaxChargeFromSolarKWh = batteryRoom;
       input.batteryMaxChargeFromGridKWh = batteryRoom;
       input.batteryMaxDischargeKWh = batteryAvailable;

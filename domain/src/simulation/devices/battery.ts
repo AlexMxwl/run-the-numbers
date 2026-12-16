@@ -71,6 +71,14 @@ export class Battery {
   }
 
   /**
+   * All the energy the battery could deliver at its terminals before it reaches its reserve,
+   * however many steps that takes, kWh.
+   */
+  availableKWh(): number {
+    return Math.max(0, (this.stateOfChargeKWh - this.minKWh) * this.oneWayEfficiency);
+  }
+
+  /**
    * Apply this step's flows at the terminals, and return the energy lost
    * inside the battery doing so, kWh: whatever went in or was taken out that
    * neither reached the cells nor left at the terminals. Callers keep within
