@@ -93,7 +93,18 @@ describe("monthly chart rows", () => {
 describe("monthly costs for a home that still burns gas", () => {
   const inputs = defaultInputs();
   const result = new ScenarioRunner(() => performance.now()).run(
-    toScenario({ ...inputs, devices: { ...inputs.devices, heatPump: false } }, "gas"),
+    toScenario(
+      {
+        ...inputs,
+        devices: { ...inputs.devices, heatPump: false },
+        // Kept, so there is a gas standing charge to show.
+        fossil: {
+          ...inputs.fossil,
+          prices: { ...inputs.fossil.prices, scrapGasStandingCharge: false },
+        },
+      },
+      "gas",
+    ),
   ).result;
   const home = result.comparison!.system;
   const rows = costByMonth(result.accounts, home);

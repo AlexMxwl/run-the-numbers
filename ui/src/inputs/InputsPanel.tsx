@@ -1,10 +1,13 @@
 import { type ReactNode, useId } from "react";
 import type { BandedExportTariffParams, TimeOfUseBand, TimeOfUseTariffParams } from "@rtn/api";
 import {
+  TYPICAL_GAS_KWH_PER_YEAR,
   VAT_RATES,
   evPremium,
+  gasUnitPrices,
   type CarBought,
   type ElectricVehicleCosts,
+  type FuelPrices,
   type LifetimeCostParams,
   type VatRate,
   GRID_PATHWAYS,
@@ -134,6 +137,15 @@ function premiumNote(ev: ElectricVehicleCosts): string {
       ? `${formatWholePounds(left)} of it is left when the EV is sold`
       : "its faster depreciation wears that down to nothing by the time it is sold";
   return `Bought this way, the EV costs ${formatWholePounds(premiumPounds)} more than the petrol car, and ${sold}.${grant}`;
+}
+
+/** What scrapping the gas standing charge works out to, at the prices set. */
+function gasStandingChargeNote(prices: FuelPrices): string {
+  if (!prices.scrapGasStandingCharge)
+    return "The standing charge is paid by any home with a gas supply, a heat pump home that keeps one included.";
+  const yearlyPence = prices.gasStandingChargePencePerDay * 365;
+  const risePence = gasUnitPrices(prices).pencePerKWh - prices.gasPencePerKWh;
+  return `The government plans to scrap the standing charge and move its cost onto the unit rate. Spread over a typical home's ${TYPICAL_GAS_KWH_PER_YEAR.toLocaleString("en-GB")} kWh, ${formatWholePounds(yearlyPence / 100)} a year adds ${risePence.toFixed(2)}p to each kWh. A heat pump home that keeps its gas supply then pays nothing for it.`;
 }
 
 function VatChoice({
@@ -298,6 +310,7 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
               set("fossil")({ ...inputs.fossil, prices: { ...inputs.fossil.prices, ...gas } })
             }
           />
+          <p className="unit">{gasStandingChargeNote(inputs.fossil.prices)}</p>
           <ParamFields
             values={inputs.fossil.carbon}
             specs={GAS_CARBON_FIELDS}

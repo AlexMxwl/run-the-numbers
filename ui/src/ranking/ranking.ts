@@ -6,6 +6,7 @@ import {
   type BaselineComparison,
   type DeviceSizes,
   type EmbodiedCarbonParams,
+  type FuelPrices,
   type LifecycleCarbon,
   type LifetimeCostParams,
   type LifetimeCosts,
@@ -16,7 +17,7 @@ import {
   selfSuppliedKWh,
 } from "@rtn/domain";
 import type { Variant } from "./permutations.ts";
-import type { YearFigures } from "./years.ts";
+import { type YearFigures, type YearsResult, repriceYears } from "./years.ts";
 
 /** A figure for the year split between the home and driving; the two add up to its total. */
 export interface Parts {
@@ -155,6 +156,28 @@ export function toRow(variant: Variant, result: YearFigures): RankedRow {
     selfSufficiency: used > 0 ? selfSupplied / used : null,
     lifetime: null,
     lifecycle: null,
+  };
+}
+
+/**
+ * A ranking's rows and results with gas and petrol priced at `prices`, from
+ * the fuel each run burned, so changing a fuel price needs no new run. The
+ * rows are measured against the baseline again, as after a run.
+ */
+export function withFuelPrices(
+  rows: readonly RankedRow[],
+  results: ReadonlyMap<string, YearsResult>,
+  prices: FuelPrices,
+): { rows: RankedRow[]; results: Map<string, YearsResult> } {
+  const priced = new Map([...results].map(([id, result]) => [id, repriceYears(result, prices)]));
+  return {
+    rows: againstBaseline(
+      rows.map((row) => {
+        const result = priced.get(row.variant.id);
+        return result === undefined ? row : toRow(row.variant, result);
+      }),
+    ),
+    results: priced,
   };
 }
 

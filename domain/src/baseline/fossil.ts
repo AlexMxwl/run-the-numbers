@@ -35,7 +35,48 @@ export interface FuelPrices {
   readonly gasPencePerKWh: number;
   /** Paid every day the home has a gas supply, pence. */
   readonly gasStandingChargePencePerDay: number;
+  /**
+   * Scrap the gas standing charge and move its cost onto the unit rate, as
+   * the government plans to: see gasUnitPrices.
+   */
+  readonly scrapGasStandingCharge: boolean;
   readonly petrolPencePerLitre: number;
+}
+
+/**
+ * A typical home's gas use in a year, kWh: Ofgem's typical domestic
+ * consumption value for a medium user.
+ */
+export const TYPICAL_GAS_KWH_PER_YEAR = 11_500;
+
+/** What gas actually costs: per kWh burned, and per day of supply. */
+export interface GasUnitPrices {
+  readonly pencePerKWh: number;
+  readonly standingChargePencePerDay: number;
+}
+
+/**
+ * The gas prices a home pays. With the standing charge scrapped, a year of
+ * it is spread over a typical home's gas use and added to every kWh instead:
+ * today's 29.65p a day, about £108 a year, adds about 0.94p/kWh. A home that
+ * burns less than a typical one then pays less, one that burns more pays
+ * more, and a supply kept for cooking alone costs nothing.
+ *
+ * Gas standing charges are to be scrapped "in 2027 or as soon as possible
+ * after" (HM Treasury, Budget 2026); Ofgem has not yet set the new unit rate.
+ */
+export function gasUnitPrices(prices: FuelPrices): GasUnitPrices {
+  if (!prices.scrapGasStandingCharge)
+    return {
+      pencePerKWh: prices.gasPencePerKWh,
+      standingChargePencePerDay: prices.gasStandingChargePencePerDay,
+    };
+  return {
+    pencePerKWh:
+      prices.gasPencePerKWh +
+      (prices.gasStandingChargePencePerDay * 365) / TYPICAL_GAS_KWH_PER_YEAR,
+    standingChargePencePerDay: 0,
+  };
 }
 
 export interface FuelCarbon {
@@ -58,7 +99,8 @@ export interface FossilParams {
  * sourced; the boiler and car are typical placeholders.
  *
  * - Gas: Ofgem price cap, 1 January to 31 March 2027, direct debit, GB
- *   average including VAT: 10.96 p/kWh and 29.65 p/day.
+ *   average including VAT: 10.96 p/kWh and 29.65 p/day. The standing
+ *   charge is kept by default, as it has not been scrapped yet: see gasUnitPrices.
  * - Petrol: UK average E10 pump price, November 2026: about 164 p/litre.
  * - Carbon: natural gas 0.18231 kgCO2e/kWh (gross calorific value); petrol
  *   with the average biofuel blend 2.075 kgCO2e/litre.
@@ -66,7 +108,12 @@ export interface FossilParams {
 export const DEFAULT_FOSSIL: FossilParams = {
   boiler: { efficiency: 0.85, maxOutputKW: 24 },
   car: { litresPer100Km: 6.5 }, // about 43 miles per UK gallon
-  prices: { gasPencePerKWh: 10.96, gasStandingChargePencePerDay: 29.65, petrolPencePerLitre: 164 },
+  prices: {
+    gasPencePerKWh: 10.96,
+    gasStandingChargePencePerDay: 29.65,
+    scrapGasStandingCharge: false,
+    petrolPencePerLitre: 164,
+  },
   carbon: { gasKgPerKWh: 0.18231, petrolKgPerLitre: 2.075 },
 };
 
@@ -74,6 +121,12 @@ export const DEFAULT_FOSSIL: FossilParams = {
 export interface FuelUse {
   /** kWh of gas, or litres of petrol. */
   readonly amount: number;
+  /**
+   * The same amount month by month, January first: twelve entries that add up
+   * to amount. Kept so the cost can be worked out again at other prices
+   * without a new run: see priceGas and pricePetrol.
+   */
+  readonly monthlyAmount: readonly number[];
   readonly costPence: number;
   readonly carbonKg: number;
   /** The same carbon month by month, January first: twelve entries that add up to carbonKg. */
@@ -85,8 +138,42 @@ export interface FuelUse {
 /** Heat delivered by a gas boiler, and the gas it burned to do it. */
 export interface GasHeating extends FuelUse {
   readonly heatDeliveredKWh: number;
+  /** Days in each month the home had a gas supply, so paid any standing charge. */
+  readonly monthlyDays: readonly number[];
   /** The part of monthlyCostPence that is the standing charge, month by month. */
   readonly monthlyStandingChargePence: readonly number[];
+}
+
+/** What gas costs: kWh burned and days of supply, month by month, at these prices. */
+export function priceGas(
+  monthlyKWh: readonly number[],
+  monthlyDays: readonly number[],
+  fuelPrices: FuelPrices,
+): Pick<GasHeating, "costPence" | "monthlyCostPence" | "monthlyStandingChargePence"> {
+  const prices = gasUnitPrices(fuelPrices);
+  const monthlyStandingChargePence = monthlyDays.map(
+    (days) => days * prices.standingChargePencePerDay,
+  );
+  const monthlyCostPence = monthlyKWh.map(
+    (kWh, month) => kWh * prices.pencePerKWh + monthlyStandingChargePence[month]!,
+  );
+  return {
+    costPence: monthlyCostPence.reduce((total, pence) => total + pence, 0),
+    monthlyCostPence,
+    monthlyStandingChargePence,
+  };
+}
+
+/** What petrol costs: litres burned month by month, at these prices. */
+export function pricePetrol(
+  monthlyLitres: readonly number[],
+  prices: FuelPrices,
+): Pick<FuelUse, "costPence" | "monthlyCostPence"> {
+  const monthlyCostPence = monthlyLitres.map((litres) => litres * prices.petrolPencePerLitre);
+  return {
+    costPence: monthlyCostPence.reduce((total, pence) => total + pence, 0),
+    monthlyCostPence,
+  };
 }
 
 /**
@@ -101,7 +188,7 @@ export function gasHeating(
   fossil: FossilParams,
   conditions: Conditions,
 ): GasHeating {
-  const { boiler, prices, carbon } = fossil;
+  const { boiler, carbon } = fossil;
   const home = new Building(building);
   // A boiler can store water hot enough to keep bacteria down, so its cylinder needs no
   // separate legionella cycle and the immersion heater stays off.
@@ -133,24 +220,16 @@ export function gasHeating(
     if (++slot === STEPS_PER_DAY) slot = 0;
   }
 
+  const monthlyGasKWh = monthlyHeatKWh.map((heatKWh) => heatKWh / boiler.efficiency);
   const gasKWh = heatDeliveredKWh / boiler.efficiency;
-  const days = conditions.steps / STEPS_PER_DAY;
   return {
     heatDeliveredKWh,
     amount: gasKWh,
-    costPence: gasKWh * prices.gasPencePerKWh + days * prices.gasStandingChargePencePerDay,
+    monthlyAmount: monthlyGasKWh,
+    monthlyDays,
     carbonKg: gasKWh * carbon.gasKgPerKWh,
-    monthlyCarbonKg: monthlyHeatKWh.map(
-      (heatKWh) => (heatKWh / boiler.efficiency) * carbon.gasKgPerKWh,
-    ),
-    monthlyCostPence: monthlyHeatKWh.map(
-      (heatKWh, month) =>
-        (heatKWh / boiler.efficiency) * prices.gasPencePerKWh +
-        monthlyDays[month]! * prices.gasStandingChargePencePerDay,
-    ),
-    monthlyStandingChargePence: monthlyDays.map(
-      (days) => days * prices.gasStandingChargePencePerDay,
-    ),
+    monthlyCarbonKg: monthlyGasKWh.map((kWh) => kWh * carbon.gasKgPerKWh),
+    ...priceGas(monthlyGasKWh, monthlyDays, fossil.prices),
   };
 }
 
@@ -171,15 +250,12 @@ export function petrolDriving(
   }
   const litresPerDay = (weekdayKm * fossil.car.litresPer100Km) / 100;
   const litres = weekdays * litresPerDay;
+  const monthlyLitres = monthlyWeekdays.map((count) => count * litresPerDay);
   return {
     amount: litres,
-    costPence: litres * fossil.prices.petrolPencePerLitre,
+    monthlyAmount: monthlyLitres,
     carbonKg: litres * fossil.carbon.petrolKgPerLitre,
-    monthlyCarbonKg: monthlyWeekdays.map(
-      (count) => count * litresPerDay * fossil.carbon.petrolKgPerLitre,
-    ),
-    monthlyCostPence: monthlyWeekdays.map(
-      (count) => count * litresPerDay * fossil.prices.petrolPencePerLitre,
-    ),
+    monthlyCarbonKg: monthlyLitres.map((amount) => amount * fossil.carbon.petrolKgPerLitre),
+    ...pricePetrol(monthlyLitres, fossil.prices),
   };
 }

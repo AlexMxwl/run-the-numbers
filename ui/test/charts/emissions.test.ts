@@ -1,0 +1,117 @@
+import { describe, expect, it } from "vite-plus/test";
+import {
+  DEFAULT_EMBODIED_CARBON,
+  DEFAULT_LIFETIME_COSTS,
+  gridCarbonFactors,
+  lifecycleCarbon,
+} from "@rtn/domain";
+import { alignedScales, crossingYear, emissionsRows } from "#src/charts/EmissionsChart.tsx";
+
+const ALL = { solar: true, battery: true, heatPump: true, ev: true };
+const SIZES = { solarKWp: 4, batteryKWh: 10, evBatteryKWh: 60 };
+
+describe("emissions chart rows", () => {
+  const carbon = lifecycleCarbon(
+    DEFAULT_EMBODIED_CARBON,
+    DEFAULT_LIFETIME_COSTS,
+    ALL,
+    SIZES,
+    1_000,
+    4_500,
+    true,
+    {
+      gridKg: 1_000,
+      baselineGridKg: 600,
+      factors: gridCarbonFactors("holistic-transition", 2026, DEFAULT_LIFETIME_COSTS.periodYears),
+    },
+  );
+  const rows = emissionsRows(carbon);
+
+  it("runs each side's total up to its lifetime carbon", () => {
+    expect(rows).toHaveLength(DEFAULT_LIFETIME_COSTS.periodYears);
+    expect(rows[0]!.year).toBe("Year 1");
+    rows.forEach((row, index) => {
+      const before = index === 0 ? { systemTotal: 0, baselineTotal: 0 } : rows[index - 1]!;
+      expect(before.systemTotal + row.system).toBeCloseTo(row.systemTotal, 6);
+      expect(before.baselineTotal + row.baseline).toBeCloseTo(row.baselineTotal, 6);
+    });
+    expect(rows.at(-1)!.systemTotal).toBeCloseTo(carbon.lifetimeKg, 6);
+    expect(rows.at(-1)!.baselineTotal).toBeCloseTo(carbon.baselineLifetimeKg, 6);
+  });
+
+  it("lists what each year is made of, adding up to the year", () => {
+    for (const row of rows) {
+      const own = row.systemItems.reduce((sum, item) => sum + item.kg, 0);
+      expect(own).toBeCloseTo(row.system, 0);
+    }
+    // Year 1 holds the devices bought on day one, and the year's energy.
+    expect(rows[0]!.systemItems.map((item) => item.label)).toEqual(
+      expect.arrayContaining([
+        "Electric vehicle made",
+        "Solar panels made",
+        "Heat pump made",
+        "Battery made",
+        "Grid electricity",
+      ]),
+    );
+    // Every device electric: only grid electricity in use. The baseline burns gas and petrol too.
+    expect(rows[1]!.systemItems.map((item) => item.label)).toEqual(["Grid electricity"]);
+    expect(rows[1]!.baselineItems.map((item) => item.label)).toEqual([
+      "Gas and petrol",
+      "Grid electricity",
+    ]);
+    // No credit for the life left in devices: no year is below zero.
+    for (const row of rows) {
+      expect(row.system).toBeGreaterThanOrEqual(0);
+      expect(row.baseline).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  it("marks the year the setup's running total falls below the baseline's for good", () => {
+    const crossing = crossingYear(carbon)!;
+    const index = rows.findIndex((row) => row.year === crossing);
+    expect(rows[index]!.systemTotal).toBeLessThanOrEqual(rows[index]!.baselineTotal);
+    if (index > 0) {
+      expect(rows[index - 1]!.systemTotal).toBeGreaterThan(rows[index - 1]!.baselineTotal);
+    }
+  });
+
+  it("marks nothing when the setup never rises above the baseline", () => {
+    const none = { solar: false, battery: false, heatPump: false, ev: false };
+    const flat = lifecycleCarbon(
+      DEFAULT_EMBODIED_CARBON,
+      DEFAULT_LIFETIME_COSTS,
+      none,
+      SIZES,
+      4_500,
+      4_500,
+      true,
+    );
+    expect(crossingYear(flat)).toBeNull();
+  });
+});
+
+describe("alignedScales", () => {
+  const row = (system: number, systemTotal: number) => ({
+    year: "Year 1",
+    system,
+    baseline: 0,
+    systemTotal,
+    baselineTotal: 0,
+    systemItems: [],
+    baselineItems: [],
+  });
+
+  it("puts zero at the same tick on both axes, with round steps", () => {
+    const [bars, totals] = alignedScales([row(10_000, 10_000), row(-4_000, 95_000)]);
+    expect(bars.ticks).toEqual([-5_000, -2_500, 0, 2_500, 5_000, 7_500, 10_000]);
+    expect(totals.ticks).toEqual([-50_000, -25_000, 0, 25_000, 50_000, 75_000, 100_000]);
+    expect(bars.ticks.indexOf(0)).toBe(totals.ticks.indexOf(0));
+  });
+
+  it("starts both axes at zero when nothing is below it", () => {
+    const [bars, totals] = alignedScales([row(3_000, 3_000), row(2_000, 5_000)]);
+    expect(bars.domain[0]).toBe(0);
+    expect(totals.domain[0]).toBe(0);
+  });
+});
