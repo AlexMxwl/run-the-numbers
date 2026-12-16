@@ -26,6 +26,7 @@ import {
   sortRows,
   isBaseline,
   withLifecycleCarbon,
+  withFuelPrices,
   withLifetimeCosts,
 } from "./ranking.ts";
 import type { Ranking } from "./use-ranking.ts";
@@ -398,8 +399,8 @@ function viewFor(
         ],
         sort: { key: "lifetimeReductionKg", direction: "descending" },
         note: transportShown
-          ? `Carbon per year is from electricity, gas and petrol, for the home and for driving. Upfront carbon is the carbon of making the setup's new devices, on day one. The lifetime reduction over ${periodYears} years is the carbon a setup avoids against the baseline. It is the carbon saved per year, less the carbon of making the new devices and their replacements, with credit for the life left in each at the end. Boilers and petrol cars count on both sides: those a setup still buys as today's wear out count against it, and those the baseline would buy count in its favour. Carbon payback is when the carbon saved in use has made up for the extra carbon of making the devices, for good.`
-          : `Carbon per year is from electricity and gas; driving is left out, as no EV is being considered. Upfront carbon is the carbon of making the setup's new devices, on day one. The lifetime reduction over ${periodYears} years is the carbon a setup avoids against the baseline. It is the carbon saved per year, less the carbon of making the new devices and their replacements, with credit for the life left in each at the end. Boilers count on both sides: those a setup still buys as today's wears out count against it, and those the baseline would buy count in its favour. Carbon payback is when the carbon saved in use has made up for the extra carbon of making the devices, for good.`,
+          ? `Carbon per year is from electricity, gas and petrol, for the home and for driving. Upfront carbon is the carbon of making the setup's new devices, on day one. The lifetime reduction over ${periodYears} years is the carbon a setup avoids against the baseline. It is the carbon saved per year, less the carbon of making the new devices and their replacements. No credit is given for the life left in a device at the end: a longer or shorter period shows what it is worth. Boilers and petrol cars count on both sides: those a setup still buys as today's wear out count against it, and those the baseline would buy count in its favour. Carbon payback is when the carbon saved in use has made up for the extra carbon of making the devices, for good.`
+          : `Carbon per year is from electricity and gas; driving is left out, as no EV is being considered. Upfront carbon is the carbon of making the setup's new devices, on day one. The lifetime reduction over ${periodYears} years is the carbon a setup avoids against the baseline. It is the carbon saved per year, less the carbon of making the new devices and their replacements. No credit is given for the life left in a device at the end: a longer or shorter period shows what it is worth. Boilers count on both sides: those a setup still buys as today's wears out count against it, and those the baseline would buy count in its favour. Carbon payback is when the carbon saved in use has made up for the extra carbon of making the devices, for good.`,
       };
     case "self-sufficiency":
       return {
@@ -462,13 +463,17 @@ interface RankingPanelProps {
  * column. A row opens to show that setup's charts; several can be open.
  */
 export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
-  const { results, rankedKey, running, done, total, error, setSteps } = ranking;
-  // Costs are worked out here, from the costs as they are now, so changing a price needs no new run.
-  // Device sets with an EV are only run when it is on offer; without one, driving is left out.
-  const transportShown = ranking.rows.some((row) => row.variant.deviceSet.devices.ev);
+  const { rankedKey, running, done, total, error, setSteps } = ranking;
+  // Gas and petrol are priced here, from the fuel each run burned and the prices as they are now,
+  // so changing a fuel price needs no new run.
+  const priced = withFuelPrices(ranking.rows, ranking.results, inputs.fossil.prices);
+  const { results } = priced;
+  // Costs are worked out here too, from the costs as they are now, so changing a price needs no new
+  // run. Device sets with an EV are only run when it is on offer; without one, driving is left out.
+  const transportShown = priced.rows.some((row) => row.variant.deviceSet.devices.ev);
   // Embodied carbon too: it is counted over the same years as the costs.
   const rows = withLifecycleCarbon(
-    withLifetimeCosts(ranking.rows, inputs.costs, inputs.ev.weekdayKm * WEEKDAYS_PER_YEAR),
+    withLifetimeCosts(priced.rows, inputs.costs, inputs.ev.weekdayKm * WEEKDAYS_PER_YEAR),
     inputs.embodied,
     inputs.costs,
     deviceSizes(inputs),
@@ -490,9 +495,9 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   const [show, setShow] = useState<Show>("all");
   const narrow = useNarrow();
   // A new ranking closes every row.
-  const [shownResults, setShownResults] = useState(results);
-  if (shownResults !== results) {
-    setShownResults(results);
+  const [shownResults, setShownResults] = useState(ranking.results);
+  if (shownResults !== ranking.results) {
+    setShownResults(ranking.results);
     setOpen(new Map());
   }
 

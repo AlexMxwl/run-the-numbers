@@ -217,6 +217,19 @@ describe("ranking key", () => {
     }
   });
 
+  it("ignores gas and petrol prices, which are priced again without a run", () => {
+    const inputs = defaultInputs();
+    const prices = { ...inputs.fossil.prices, gasPencePerKWh: 5, scrapGasStandingCharge: false };
+    expect(rankingKey({ ...inputs, fossil: { ...inputs.fossil, prices } })).toBe(
+      rankingKey(inputs),
+    );
+    // The boiler changes the gas burned, so it still needs a run.
+    const boiler = { ...inputs.fossil.boiler, efficiency: 0.7 };
+    expect(rankingKey({ ...inputs, fossil: { ...inputs.fossil, boiler } })).not.toBe(
+      rankingKey(inputs),
+    );
+  });
+
   it("changes with the devices on offer", () => {
     const inputs = defaultInputs();
     const fewer = { ...inputs, devices: { ...inputs.devices, ev: false } };

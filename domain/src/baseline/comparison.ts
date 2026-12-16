@@ -13,10 +13,13 @@ import { simulate } from "#src/simulation/engine.ts";
 import type { HouseholdConfig } from "#src/simulation/household.ts";
 import {
   type FossilParams,
+  type FuelPrices,
   type FuelUse,
   type GasHeating,
   gasHeating,
   petrolDriving,
+  priceGas,
+  pricePetrol,
 } from "./fossil.ts";
 
 /** What the baseline needs beyond the household: the home and driving it serves, and the fuels. */
@@ -66,6 +69,7 @@ export interface BaselineComparison {
 function electricity({ annual, monthly }: Accounts): FuelUse {
   return {
     amount: annual.gridImportKWh,
+    monthlyAmount: monthly.map((month) => month.gridImportKWh),
     costPence: annual.netCostPence,
     carbonKg: annual.carbonKg,
     monthlyCarbonKg: monthly.map((month) => month.carbonKg),
@@ -78,7 +82,9 @@ function standingChargeOnly(gas: GasHeating): GasHeating {
   const none = gas.monthlyCarbonKg.map(() => 0);
   return {
     amount: 0,
+    monthlyAmount: none,
     heatDeliveredKWh: 0,
+    monthlyDays: gas.monthlyDays,
     costPence: gas.monthlyStandingChargePence.reduce((total, pence) => total + pence, 0),
     carbonKg: 0,
     monthlyCarbonKg: none,
@@ -183,6 +189,40 @@ export function compareWithBaseline(
     household.heating === null ? gas : config.disconnectGas ? null : standingChargeOnly(gas),
     household.ev === null ? petrol : null,
   );
+  return {
+    baseline,
+    system,
+    savingPence: baseline.totalCostPence - system.totalCostPence,
+    carbonSavedKg: baseline.totalCarbonKg - system.totalCarbonKg,
+  };
+}
+
+/**
+ * The same totals with gas and petrol priced again at `prices`, from the
+ * energy each month burned. Fuel prices do not change what any device does,
+ * so a run's results can be priced again without running it again.
+ * Electricity is left as it is: its tariff does change what the battery and
+ * heat pump do.
+ */
+export function repriceFuels<T extends WholeHomeTotals>(totals: T, prices: FuelPrices): T {
+  const gas =
+    totals.gas === null
+      ? null
+      : { ...totals.gas, ...priceGas(totals.gas.monthlyAmount, totals.gas.monthlyDays, prices) };
+  const petrol =
+    totals.petrol === null
+      ? null
+      : { ...totals.petrol, ...pricePetrol(totals.petrol.monthlyAmount, prices) };
+  return { ...totals, ...wholeHome(totals.electricity, gas, petrol), gas };
+}
+
+/** A comparison with both sides' gas and petrol priced again at `prices`: see repriceFuels. */
+export function repriceComparison(
+  comparison: BaselineComparison,
+  prices: FuelPrices,
+): BaselineComparison {
+  const baseline = repriceFuels(comparison.baseline, prices);
+  const system = repriceFuels(comparison.system, prices);
   return {
     baseline,
     system,

@@ -13,7 +13,8 @@ import { ComparisonChart } from "./ComparisonChart.tsx";
 import { BASELINE_NAME, SYSTEM_NAME } from "./comparison.ts";
 import { CostChart } from "./CostChart.tsx";
 import { EnergyChart } from "./EnergyChart.tsx";
-import { CarbonPaybackChart, PaybackChart } from "./PaybackChart.tsx";
+import { EmissionsChart } from "./EmissionsChart.tsx";
+import { PaybackChart } from "./PaybackChart.tsx";
 import { ElectricityRangeNote, SetupRangeNote } from "./RangeNote.tsx";
 import { carbonSpread, costSpread, generationSpread, useSpread } from "./spread.ts";
 import { YearToYearChart } from "./YearToYearChart.tsx";
@@ -148,10 +149,7 @@ export function Charts({
               />
             )}
             {lifecycle !== undefined && (
-              <CarbonPaybackChart
-                lifecycle={lifecycle.carbon}
-                periodYears={lifecycle.periodYears}
-              />
+              <EmissionsChart lifecycle={lifecycle.carbon} periodYears={lifecycle.periodYears} />
             )}
           </>
         )}

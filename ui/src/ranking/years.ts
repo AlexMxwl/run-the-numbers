@@ -3,7 +3,12 @@
  * table and the charts show the average year; the years themselves are kept
  * so their spread can be shown too.
  */
-import type { Accounts, BaselineComparison } from "@rtn/domain";
+import {
+  type Accounts,
+  type BaselineComparison,
+  type FuelPrices,
+  repriceComparison,
+} from "@rtn/domain";
 import type { ScenarioResult } from "@rtn/worker";
 import type { RankingRun } from "./permutations.ts";
 
@@ -84,4 +89,19 @@ export function byVariant(
     grouped.set(run.variant.id, years);
   });
   return new Map([...grouped].map(([id, years]) => [id, averageYears(years)]));
+}
+
+/**
+ * A setup's years with gas and petrol priced again at `prices`, its average
+ * year included. Pricing is linear in the fuel burned, so the average of the
+ * priced years is the priced average.
+ */
+export function repriceYears(result: YearsResult, prices: FuelPrices): YearsResult {
+  return {
+    ...result,
+    ...(result.comparison && { comparison: repriceComparison(result.comparison, prices) }),
+    years: result.years.map((year) =>
+      year.comparison ? { ...year, comparison: repriceComparison(year.comparison, prices) } : year,
+    ),
+  };
 }

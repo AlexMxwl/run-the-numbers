@@ -126,6 +126,7 @@ describe("measuring an opened row's charts like its row", () => {
   it("rebases a comparison on the baseline", () => {
     const fuel = {
       amount: 0,
+      monthlyAmount: [],
       costPence: 0,
       carbonKg: 0,
       monthlyCarbonKg: [],
