@@ -345,14 +345,16 @@ function LoadsOf({
 }) {
   if (loads === undefined || loads.length < 2) return <span>{withKWh(total)}</span>;
   return (
-    <span className="split">
+    <span className="split labelled">
       {loads.map((load) => (
-        <span key={load} className="split-part">
-          <span className="split-name">{LOAD_NAMES[load]}</span> {withKWh(parts[load])}
+        <span key={load} className="split-part labelled-line">
+          <span className="split-name">{LOAD_NAMES[load]}</span>
+          <span>{withKWh(parts[load])}</span>
         </span>
       ))}
-      <span className="split-total">
-        <span className="split-name">Total</span> {withKWh(total)}
+      <span className="split-total labelled-line">
+        <span className="split-name">Total</span>
+        <span>{withKWh(total)}</span>
       </span>
     </span>
   );
@@ -368,20 +370,20 @@ const shareOf = (use: EnergyUse) =>
 function EndUseFigure({ endUse }: { readonly endUse: EndUse | null }) {
   if (endUse === null) return <span>—</span>;
   const kinds: (readonly [string, EnergyUse])[] = [
-    ["Electricity", endUse.electricity],
+    ["Appliances", endUse.appliances],
     ["Heating", endUse.heating],
   ];
   if (endUse.transport !== null) kinds.push(["Transport", endUse.transport]);
   return (
-    <span className="split end-use">
+    <span className="split labelled end-use">
       {kinds.map(([name, use]) => (
-        <span key={name} className="split-part end-use-line">
+        <span key={name} className="split-part labelled-line">
           <span className="split-name">{name}</span>
           <span>{withKWh(use.usedKWh)}</span>
           <span className="end-use-share">{shareOf(use)}</span>
         </span>
       ))}
-      <span className="split-total end-use-line">
+      <span className="split-total labelled-line">
         <span className="split-name">Overall</span>
         <span>{withKWh(endUse.total.usedKWh)}</span>
         <span className="end-use-share">{shareOf(endUse.total)}</span>
@@ -407,13 +409,7 @@ const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
     number: true,
     cell: (row) => formatEnergy(row.gridImportKWh),
     render: (row) => (
-      <SplitFigure
-        parts={row.gridImportParts}
-        total={row.gridImportKWh}
-        format={formatWhole}
-        unit="kWh"
-        split={row.variant.deviceSet.devices.ev}
-      />
+      <LoadsOf parts={row.gridImportParts} total={row.gridImportKWh} loads={loadsOf(row)} />
     ),
   },
   {

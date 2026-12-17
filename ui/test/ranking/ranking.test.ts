@@ -26,7 +26,7 @@ function row(variant: Variant, cost: number, carbon: number, intensity: number |
     baselineGridCarbonKg: 250,
     electricityCostPence: cost,
     gridImportKWh: 1,
-    gridImportParts: { home: 1, transport: 0 },
+    gridImportParts: { appliances: 1, heating: 0, transport: 0 },
     gridIntensityGPerKWh: intensity,
     gridExportKWh: 0,
     gridExportParts: { home: 0, transport: 0 },

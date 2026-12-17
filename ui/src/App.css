@@ -622,22 +622,27 @@ thead th {
   font-weight: 400;
 }
 
-/* Energy used: each kind's name, kWh and self-supplied share in three aligned columns. */
-.end-use {
-  grid-template-columns: auto auto auto;
-  column-gap: 8px;
+/* Names on the left and figures on the right, in aligned columns: a third for Energy used's shares. */
+.labelled {
+  grid-template-columns: auto auto;
+  column-gap: 4px;
 }
 
-.end-use-line {
+.labelled.end-use {
+  grid-template-columns: auto auto auto;
+  column-gap: 6px;
+}
+
+.labelled-line {
   display: contents;
 }
 
-.end-use-line > span {
-  text-align: end;
+.labelled-line > span {
+  justify-self: end;
 }
 
-.end-use-line > .split-name {
-  text-align: start;
+.labelled-line > .split-name {
+  justify-self: start;
 }
 
 .end-use-share {
@@ -646,10 +651,17 @@ thead th {
   color: var(--text-primary);
 }
 
-.split-total.end-use-line > span {
+.split-total.labelled-line > span {
+  /* Full width, so the rule runs unbroken across the columns. */
+  justify-self: stretch;
+  text-align: end;
   border-top: 1px solid var(--border);
   margin-top: 2px;
   padding-top: 2px;
+}
+
+.split-total.labelled-line > .split-name {
+  text-align: start;
 }
 
 /* Every heading shows it can be sorted; the faint mark becomes an arrow on the sorted column. */

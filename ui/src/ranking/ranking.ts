@@ -51,7 +51,7 @@ export interface EnergyUse {
  * devices, so setups are compared on the same footing.
  */
 export interface EndUse {
-  readonly electricity: EnergyUse;
+  readonly appliances: EnergyUse;
   /** Heat delivered for space heating and hot water, by the heat pump or the gas boiler. */
   readonly heating: EnergyUse;
   /** Kilometres driven times the EV's kWh per km, by EV or petrol car. Null when driving is left out. */
@@ -88,8 +88,8 @@ export interface RankedRow {
   /** Electricity alone: imports less export payments, pence a year. */
   readonly electricityCostPence: number;
   readonly gridImportKWh: number;
-  /** The EV's share of the imports, as for cost and carbon. */
-  readonly gridImportParts: Parts;
+  /** What the imports were used for, as for self-consumption: see gridParts. */
+  readonly gridImportParts: LoadParts;
   /**
    * Average carbon intensity of the electricity the home imports, gCO2e/kWh.
    * Lower when a strategy shifts imports to cleaner hours. Null with no imports.
@@ -176,10 +176,7 @@ export function toRow(variant: Variant, result: YearFigures): RankedRow {
     baselineGridCarbonKg: comparison.baseline.electricity.carbonKg,
     electricityCostPence: annual.netCostPence,
     gridImportKWh: annual.gridImportKWh,
-    gridImportParts: {
-      home: annual.gridImportKWh * (1 - share),
-      transport: annual.gridImportKWh * share,
-    },
+    gridImportParts: gridParts(annual),
     gridIntensityGPerKWh:
       annual.gridImportKWh > 0 ? (annual.carbonKg * 1000) / annual.gridImportKWh : null,
     gridExportKWh: annual.gridExportKWh,
@@ -227,6 +224,21 @@ export function withFuelPrices(
     ),
     results: priced,
   };
+}
+
+/**
+ * Grid import split as consumption is: each use's electricity that the grid
+ * supplied, step by step. Imports that went into the battery and did not come
+ * back out to a use, so went to its losses or export, are shared among the
+ * uses in proportion, so the three add up to the imports.
+ */
+function gridParts(annual: YearFigures["accounts"]["annual"]): LoadParts {
+  const appliances = annual.applianceLoadKWh - annual.applianceSelfSuppliedKWh;
+  const heating = heatingElectricityKWh(annual) - annual.heatingSelfSuppliedKWh;
+  const transport = annual.evKWh - annual.evSelfSuppliedKWh;
+  const used = appliances + heating + transport;
+  const scale = used > 0 ? annual.gridImportKWh / used : 0;
+  return { appliances: appliances * scale, heating: heating * scale, transport: transport * scale };
 }
 
 /**
@@ -283,7 +295,7 @@ const use = (usedKWh: number, selfSuppliedKWh: number): EnergyUse => ({
  */
 export function withEndUse(rows: readonly RankedRow[], drivingKWh: number | null): RankedRow[] {
   return rows.map((row) => {
-    const electricity = use(row.consumptionParts.appliances, row.selfConsumedParts.appliances);
+    const appliances = use(row.consumptionParts.appliances, row.selfConsumedParts.appliances);
     const heating = use(row.heatDeliveredKWh, row.heatSelfSuppliedKWh);
     const evCharged = row.consumptionParts.transport;
     const transport =
@@ -295,14 +307,14 @@ export function withEndUse(rows: readonly RankedRow[], drivingKWh: number | null
               ? (drivingKWh * row.selfConsumedParts.transport) / evCharged
               : 0,
           );
-    const parts = [electricity, heating, ...(transport === null ? [] : [transport])];
+    const parts = [appliances, heating, ...(transport === null ? [] : [transport])];
     const total = use(
       parts.reduce((sum, part) => sum + part.usedKWh, 0),
       parts.reduce((sum, part) => sum + part.selfSuppliedKWh, 0),
     );
     return {
       ...row,
-      endUse: { electricity, heating, transport, total },
+      endUse: { appliances, heating, transport, total },
       selfSufficiency: total.usedKWh > 0 ? total.selfSuppliedKWh / total.usedKWh : null,
     };
   });

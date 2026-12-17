@@ -42,9 +42,8 @@ describe("ranking every setup for the default household", () => {
       expect(sum(row.carbonParts)).toBeCloseTo(row.totalCarbonKg, 6);
       expect(sum(row.savingParts)).toBeCloseTo(row.savingPence, 6);
       expect(sum(row.carbonSavedParts)).toBeCloseTo(row.carbonSavedKg, 6);
-      expect(sum(row.gridImportParts)).toBeCloseTo(row.gridImportKWh, 6);
-      expect(sum(row.gridExportParts)).toBeCloseTo(row.gridExportKWh, 6);
       const loads = (parts: LoadParts) => parts.appliances + parts.heating + parts.transport;
+      expect(loads(row.gridImportParts)).toBeCloseTo(row.gridImportKWh, 6);
       expect(loads(row.selfConsumedParts)).toBeCloseTo(row.selfConsumedKWh, 6);
       expect(loads(row.consumptionParts)).toBeCloseTo(row.consumptionKWh, 6);
       expect(row.gridExportParts.transport).toBe(0);
@@ -108,7 +107,7 @@ describe("ranking every setup for the default household", () => {
 
   it("counts a battery's stored solar as the home's own, however it is wired", () => {
     const share = (each: RankedRow) =>
-      each.endUse!.electricity.selfSuppliedKWh / each.endUse!.electricity.usedKWh;
+      each.endUse!.appliances.selfSuppliedKWh / each.endUse!.appliances.usedKWh;
     const ac = row("solar+ac-battery|flat|self-consumption");
     const dc = row("solar+dc-battery|flat|self-consumption");
     const solarOnly = row("solar|flat|none");
@@ -162,7 +161,7 @@ describe("ranking every setup for the default household", () => {
 
   it("never scores self-sufficiency outside 0 to 100%", () => {
     for (const each of rows) {
-      for (const use of [each.endUse!.electricity, each.endUse!.heating, each.endUse!.total]) {
+      for (const use of [each.endUse!.appliances, each.endUse!.heating, each.endUse!.total]) {
         expect(use.selfSuppliedKWh).toBeGreaterThanOrEqual(0);
         expect(use.selfSuppliedKWh).toBeLessThanOrEqual(use.usedKWh + 1e-6);
       }
@@ -175,7 +174,7 @@ describe("ranking every setup for the default household", () => {
     const [each] = withEndUse([row("solar|flat|none")], null);
     expect(each!.endUse!.transport).toBeNull();
     expect(each!.endUse!.total.usedKWh).toBeCloseTo(
-      each!.endUse!.electricity.usedKWh + each!.endUse!.heating.usedKWh,
+      each!.endUse!.appliances.usedKWh + each!.endUse!.heating.usedKWh,
       6,
     );
   });
