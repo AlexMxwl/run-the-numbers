@@ -428,7 +428,12 @@ const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
     number: true,
     cell: (row) => formatEnergy(row.selfConsumedKWh),
     render: (row) => (
-      <LoadsOf parts={row.selfConsumedParts} total={row.selfConsumedKWh} loads={loadsOf(row)} />
+      <LoadsOf
+        parts={row.selfConsumedParts}
+        total={row.selfConsumedKWh}
+        // Without solar panels none of the electricity is the home's own, so there is nothing to split.
+        loads={row.variant.deviceSet.devices.solar ? loadsOf(row) : undefined}
+      />
     ),
   },
   {
