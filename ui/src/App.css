@@ -622,6 +622,48 @@ thead th {
   font-weight: 400;
 }
 
+/* Names on the left and figures on the right, in aligned columns: a third for Energy used's shares. */
+.labelled {
+  grid-template-columns: auto auto;
+  column-gap: 4px;
+}
+
+.labelled.end-use {
+  grid-template-columns: auto auto auto;
+  column-gap: 6px;
+}
+
+.labelled-line {
+  display: contents;
+}
+
+.labelled-line > span {
+  justify-self: end;
+}
+
+.labelled-line > .split-name {
+  justify-self: start;
+}
+
+.end-use-share {
+  min-width: 3.5em;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.split-total.labelled-line > span {
+  /* Full width, so the rule runs unbroken across the columns. */
+  justify-self: stretch;
+  text-align: end;
+  border-top: 1px solid var(--border);
+  margin-top: 2px;
+  padding-top: 2px;
+}
+
+.split-total.labelled-line > .split-name {
+  text-align: start;
+}
+
 /* Every heading shows it can be sorted; the faint mark becomes an arrow on the sorted column. */
 .ranking-table .sort-mark {
   color: var(--text-secondary);
@@ -1052,6 +1094,10 @@ button.card-head[aria-expanded="true"] .expand-icon {
 
 .card-figures .figure {
   min-width: 0;
+}
+
+.card-figures .figure.wide {
+  grid-column: 1 / -1;
 }
 
 .card-figures dt {

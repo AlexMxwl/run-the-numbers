@@ -14,6 +14,9 @@ import { STRATEGY_NAMES, TARIFF_NAMES } from "#src/inputs/names.ts";
 import { rankingKey } from "./permutations.ts";
 import { recordDrawn, startStep } from "./render-cost.ts";
 import {
+  type EndUse,
+  type EnergyUse,
+  type LoadParts,
   type Objective,
   type Parts,
   type RankedRow,
@@ -25,6 +28,7 @@ import {
   rebaseComparison,
   sortRows,
   isBaseline,
+  withEndUse,
   withLifecycleCarbon,
   withFuelPrices,
   withLifetimeCosts,
@@ -46,6 +50,10 @@ interface Column {
   readonly sortable?: boolean;
   /** For a saving: whether this row's value is a gain or a loss. */
   readonly tone?: (row: RankedRow) => number;
+  /** What the sort menu calls it, when that is not the heading. */
+  readonly sortName?: string;
+  /** True for a figure too wide to share a line on a card. */
+  readonly wide?: boolean;
 }
 
 /**
@@ -299,18 +307,101 @@ function emissionsColumns(periodYears: number): Column[] {
   ];
 }
 
+/** The electricity uses a setup has: heating with a heat pump, transport with an EV. */
+function loadsOf(row: RankedRow): (keyof LoadParts)[] {
+  const { heatPump, ev } = row.variant.deviceSet.devices;
+  return [
+    "appliances",
+    ...(heatPump ? (["heating"] as const) : []),
+    ...(ev ? (["transport"] as const) : []),
+  ];
+}
+
+const LOAD_NAMES: Record<keyof LoadParts, string> = {
+  appliances: "Appliances",
+  heating: "Heating",
+  transport: "Transport",
+};
+
+const withKWh = (kWh: number) => (
+  <>
+    {formatWhole(kWh)}
+    <span className="split-unit"> kWh</span>
+  </>
+);
+
 /**
- * Electricity is only split for a setup with an EV: without one, transport's
- * share of the electricity is always nothing, so the split says nothing.
+ * Electricity by what it was used for, then the total. Only split when some
+ * goes to heating or the EV: otherwise it is all appliances, and the split says nothing.
  */
-const hasEv = (row: RankedRow) => row.variant.deviceSet.devices.ev;
+function LoadsOf({
+  parts,
+  total,
+  loads,
+}: {
+  readonly parts: LoadParts;
+  readonly total: number;
+  readonly loads?: readonly (keyof LoadParts)[];
+}) {
+  if (loads === undefined || loads.length < 2) return <span>{withKWh(total)}</span>;
+  return (
+    <span className="split labelled">
+      {loads.map((load) => (
+        <span key={load} className="split-part labelled-line">
+          <span className="split-name">{LOAD_NAMES[load]}</span>
+          <span>{withKWh(parts[load])}</span>
+        </span>
+      ))}
+      <span className="split-total labelled-line">
+        <span className="split-name">Total</span>
+        <span>{withKWh(total)}</span>
+      </span>
+    </span>
+  );
+}
+
+const shareOf = (use: EnergyUse) =>
+  use.usedKWh > 0 ? formatPercent(use.selfSuppliedKWh / use.usedKWh) : "—";
+
+/**
+ * Useful energy by kind, each with the share the home's own solar supplied,
+ * then the overall self-sufficiency below a rule.
+ */
+function EndUseFigure({ endUse }: { readonly endUse: EndUse | null }) {
+  if (endUse === null) return <span>—</span>;
+  const kinds: (readonly [string, EnergyUse])[] = [
+    ["Appliances", endUse.appliances],
+    ["Heating", endUse.heating],
+  ];
+  if (endUse.transport !== null) kinds.push(["Transport", endUse.transport]);
+  return (
+    <span className="split labelled end-use">
+      {kinds.map(([name, use]) => (
+        <span key={name} className="split-part labelled-line">
+          <span className="split-name">{name}</span>
+          <span>{withKWh(use.usedKWh)}</span>
+          <span className="end-use-share">{shareOf(use)}</span>
+        </span>
+      ))}
+      <span className="split-total labelled-line">
+        <span className="split-name">Overall</span>
+        <span>{withKWh(endUse.total.usedKWh)}</span>
+        <span className="end-use-share">{shareOf(endUse.total)}</span>
+      </span>
+    </span>
+  );
+}
 
 const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
   {
     key: "selfSufficiency",
-    label: "Self-sufficiency",
+    label: "Energy used",
+    // The rows sort by the overall share: every setup of the home uses the same energy.
+    sortName: "self-sufficiency",
+    wide: true,
     number: true,
     cell: (row) => (row.selfSufficiency === null ? "—" : formatPercent(row.selfSufficiency)),
+    render: (row) => <EndUseFigure endUse={row.endUse} />,
   },
   {
     key: "gridImportKWh",
@@ -318,13 +409,7 @@ const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
     number: true,
     cell: (row) => formatEnergy(row.gridImportKWh),
     render: (row) => (
-      <SplitFigure
-        parts={row.gridImportParts}
-        total={row.gridImportKWh}
-        format={formatWhole}
-        unit="kWh"
-        split={hasEv(row)}
-      />
+      <LoadsOf parts={row.gridImportParts} total={row.gridImportKWh} loads={loadsOf(row)} />
     ),
   },
   {
@@ -332,15 +417,6 @@ const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
     label: "Grid export",
     number: true,
     cell: (row) => formatEnergy(row.gridExportKWh),
-    render: (row) => (
-      <SplitFigure
-        parts={row.gridExportParts}
-        total={row.gridExportKWh}
-        format={formatWhole}
-        unit="kWh"
-        split={hasEv(row)}
-      />
-    ),
   },
   {
     key: "selfConsumedKWh",
@@ -348,12 +424,11 @@ const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
     number: true,
     cell: (row) => formatEnergy(row.selfConsumedKWh),
     render: (row) => (
-      <SplitFigure
+      <LoadsOf
         parts={row.selfConsumedParts}
         total={row.selfConsumedKWh}
-        format={formatWhole}
-        unit="kWh"
-        split={hasEv(row)}
+        // Without solar panels none of the electricity is the home's own, so there is nothing to split.
+        loads={row.variant.deviceSet.devices.solar ? loadsOf(row) : undefined}
       />
     ),
   },
@@ -363,13 +438,7 @@ const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
     number: true,
     cell: (row) => formatEnergy(row.consumptionKWh),
     render: (row) => (
-      <SplitFigure
-        parts={row.consumptionParts}
-        total={row.consumptionKWh}
-        format={formatWhole}
-        unit="kWh"
-        split={hasEv(row)}
-      />
+      <LoadsOf parts={row.consumptionParts} total={row.consumptionKWh} loads={loadsOf(row)} />
     ),
   },
 ];
@@ -420,9 +489,7 @@ function viewFor(
         columns: SELF_SUFFICIENCY_COLUMNS,
         keyFigures: ["selfSufficiency", "gridImportKWh", "gridExportKWh", "selfConsumedKWh"],
         sort: { key: "selfSufficiency", direction: "descending" },
-        note: transportShown
-          ? "Electricity only. Self-consumption is the electricity used that the home's own solar supplied, directly or through the battery, rather than the grid; self-sufficiency is its share of all the electricity the home and EV use. For a setup with an EV, transport is the EV's share of imports and self-consumption, as for costs. The EV only charges, so none of the export is transport's."
-          : "Electricity only. Self-consumption is the electricity used that the home's own solar supplied, directly or through the battery, rather than the grid; self-sufficiency is its share of all the electricity the home uses.",
+        note: `Energy used is counted where it is used, so every setup of the home needs the same: electricity for appliances, heat for heating and hot water${transportShown ? ", and driving as the kilometres times the EV's energy per km, whichever car is driven" : ""}. Each share is the part the home's own solar supplied, directly or through the battery, and the overall share is the setup's self-sufficiency. A heat pump's heat${transportShown ? " and an EV's driving count" : " counts"} in the same share as the electricity behind ${transportShown ? "them" : "it"}, step by step. ${transportShown ? "Gas and petrol count" : "Gas counts"} as none of the home's own, and so does battery charge from the grid.`,
       };
   }
 }
@@ -450,6 +517,7 @@ function directionLabel(column: Column, direction: SortDirection): string {
 
 /** A column's name in the sort menu: lower case, like the Show menu, with the 2 in CO₂ set small. */
 function sortLabel(column: Column): string {
+  if (column.sortName !== undefined) return column.sortName;
   return (column.label[0].toLowerCase() + column.label.slice(1)).replace("CO2", "CO₂");
 }
 
@@ -485,8 +553,14 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   // run. Device sets with an EV are only run when it is on offer; without one, driving is left out.
   const transportShown = priced.rows.some((row) => row.variant.deviceSet.devices.ev);
   // Embodied carbon too: it is counted over the same years as the costs.
+  const drivingKm = inputs.ev.weekdayKm * WEEKDAYS_PER_YEAR;
+  // Useful energy too: driving at the EV's energy per km, whichever car does it.
   const rows = withLifecycleCarbon(
-    withLifetimeCosts(priced.rows, inputs.costs, inputs.ev.weekdayKm * WEEKDAYS_PER_YEAR),
+    withLifetimeCosts(
+      withEndUse(priced.rows, transportShown ? drivingKm * inputs.ev.kWhPerKm : null),
+      inputs.costs,
+      drivingKm,
+    ),
     inputs.embodied,
     inputs.costs,
     deviceSizes(inputs),
@@ -876,7 +950,7 @@ function Figures({
       {keys.map((key) => {
         const column = columnFor(key);
         return (
-          <div key={key} className="figure">
+          <div key={key} className={column.wide ? "figure wide" : "figure"}>
             <dt>
               <Subscripted text={column.label} />
             </dt>

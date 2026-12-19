@@ -23,6 +23,21 @@ export interface PeriodTotals {
   /** Immersion heater electricity for legionella cycles. */
   legionellaKWh: number;
   evKWh: number;
+  /**
+   * The part of each load's electricity the home's own solar supplied,
+   * directly or through the battery: see solarShareOfLoads. Appliances,
+   * the heat pump and immersion heater, and the EV's charging.
+   */
+  applianceSelfSuppliedKWh: number;
+  heatingSelfSuppliedKWh: number;
+  evSelfSuppliedKWh: number;
+  /** Heat the heat pump delivered, space heating plus hot water. */
+  heatDeliveredKWh: number;
+  /**
+   * The part of that heat the home's own solar supplied: each step's heat in
+   * the same share as the electricity that drove it, ambient heat included.
+   */
+  heatSelfSuppliedKWh: number;
   importCostPence: number;
   exportCreditPence: number;
   standingChargePence: number;
@@ -49,14 +64,17 @@ export function consumptionKWh(totals: PeriodTotals): number {
   );
 }
 
+/** Electricity for heating: the heat pump, and the immersion heater's legionella cycles. */
+export function heatingElectricityKWh(totals: PeriodTotals): number {
+  return totals.heatingKWh + totals.hotWaterKWh + totals.legionellaKWh;
+}
+
 /**
  * Electricity used that did not come from the grid: what the home's own
- * solar supplied, directly or through a battery however it is wired. Zero
- * when imports cover all of the use, as with a battery's losses or one
- * filled from the grid.
+ * solar supplied, directly or through a battery however it is wired.
  */
 export function selfSuppliedKWh(totals: PeriodTotals): number {
-  return Math.max(0, consumptionKWh(totals) - totals.gridImportKWh);
+  return totals.applianceSelfSuppliedKWh + totals.heatingSelfSuppliedKWh + totals.evSelfSuppliedKWh;
 }
 
 function emptyTotals(): PeriodTotals {
@@ -72,6 +90,11 @@ function emptyTotals(): PeriodTotals {
     hotWaterKWh: 0,
     legionellaKWh: 0,
     evKWh: 0,
+    applianceSelfSuppliedKWh: 0,
+    heatingSelfSuppliedKWh: 0,
+    evSelfSuppliedKWh: 0,
+    heatDeliveredKWh: 0,
+    heatSelfSuppliedKWh: 0,
     importCostPence: 0,
     exportCreditPence: 0,
     standingChargePence: 0,
@@ -92,6 +115,7 @@ export function account(record: SimulationRecord, conditions: Conditions): Accou
   const importPrice = conditions.importPencePerKWh;
   const exportPrice = conditions.exportPencePerKWh;
   const carbon = conditions.carbonGPerKWh;
+  const solarShare = solarShareOfLoads(record, conditions.steps);
 
   for (let step = 0; step < conditions.steps; step++) {
     const month = monthly[months[step]!]!;
@@ -109,6 +133,13 @@ export function account(record: SimulationRecord, conditions: Conditions): Accou
     month.hotWaterKWh += record.hotWaterKWh[step]!;
     month.legionellaKWh += record.legionellaKWh[step]!;
     month.evKWh += record.evChargeKWh[step]!;
+    const share = solarShare[step]!;
+    month.applianceSelfSuppliedKWh += record.applianceLoadKWh[step]! * share;
+    month.heatingSelfSuppliedKWh +=
+      (record.heatingKWh[step]! + record.hotWaterKWh[step]! + record.legionellaKWh[step]!) * share;
+    month.evSelfSuppliedKWh += record.evChargeKWh[step]! * share;
+    month.heatDeliveredKWh += record.heatDeliveredKWh[step]!;
+    month.heatSelfSuppliedKWh += record.heatDeliveredKWh[step]! * share;
     month.importCostPence += imported * importPrice[step]!;
     month.exportCreditPence += exported * exportPrice[step]!;
     month.carbonKg += (imported * carbon[step]!) / 1000;
@@ -123,4 +154,56 @@ export function account(record: SimulationRecord, conditions: Conditions): Accou
     for (const key of KEYS) annual[key] += month[key];
   }
   return { monthly, annual };
+}
+
+/**
+ * The share of each step's load that the home's own solar supplied, 0 to 1.
+ * Every load in a step gets the same share. Solar serves the loads first,
+ * then the battery's discharge, then the grid; solar left over charges the
+ * battery before any grid charging does, and the rest is exported.
+ *
+ * The battery's charge carries the solar share it went in with, so energy
+ * stored from the grid, at night on a cheap rate say, does not count as the
+ * home's own when it comes back out. The share is tracked from the charge
+ * flows and the stored energy at the end of each step, above the least the
+ * battery holds all year: its reserve, which never comes out, so it does not
+ * dilute the share. Whatever is stored when the year starts counts as the grid's.
+ */
+export function solarShareOfLoads(record: SimulationRecord, steps: number): Float32Array {
+  const shares = new Float32Array(steps);
+  let reserve = Number.POSITIVE_INFINITY;
+  for (let step = 0; step < steps; step++)
+    reserve = Math.min(reserve, record.batteryStoredKWh[step]!);
+  if (!Number.isFinite(reserve)) reserve = 0;
+  let stored = 0;
+  // The solar share of the energy now in the battery.
+  let batterySolar = 0;
+  for (let step = 0; step < steps; step++) {
+    const load =
+      record.applianceLoadKWh[step]! +
+      record.heatingKWh[step]! +
+      record.hotWaterKWh[step]! +
+      record.legionellaKWh[step]! +
+      record.evChargeKWh[step]!;
+    const solar = record.solarKWh[step]!;
+    const solarToLoad = Math.min(solar, load);
+    const dischargeToLoad = Math.min(record.batteryDischargeKWh[step]!, load - solarToLoad);
+    shares[step] = load > 0 ? (solarToLoad + dischargeToLoad * batterySolar) / load : 0;
+
+    // Charging: an AC charge takes spare solar first, and a DC battery takes solar straight from the panels.
+    const acCharge = record.batteryChargeKWh[step]!;
+    const dcSolar = record.solarToBatteryKWh[step]!;
+    const chargeIn = acCharge + dcSolar;
+    const now = record.batteryStoredKWh[step]! - reserve;
+    if (chargeIn > 0 && now > 0) {
+      const solarIn = Math.min(acCharge, solar - solarToLoad) + dcSolar;
+      const added = Math.max(0, now - stored);
+      batterySolar = Math.min(
+        1,
+        Math.max(0, (batterySolar * (now - added) + added * (solarIn / chargeIn)) / now),
+      );
+    }
+    stored = now;
+  }
+  return shares;
 }
