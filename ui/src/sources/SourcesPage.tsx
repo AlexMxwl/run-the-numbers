@@ -181,7 +181,7 @@ export function SourcesPage({ dataset }: SourcesPageProps) {
                             <th scope="col">Value</th>
                             <th scope="col">Default</th>
                             <th scope="col">Basis</th>
-                            <th scope="col">How it was arrived at</th>
+                            <th scope="col">Notes</th>
                           </tr>
                         </thead>
                         <tbody>
