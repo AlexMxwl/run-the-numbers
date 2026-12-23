@@ -268,7 +268,7 @@ export function SourcesPage({ dataset }: SourcesPageProps) {
                         )}
                         {assumption.appliesTo && (
                           <div>
-                            <dt>Bears on</dt>
+                            <dt>Applies to</dt>
                             <dd>
                               <KeyLinks keys={assumption.appliesTo} index={index} />
                             </dd>
@@ -462,7 +462,7 @@ function CitedNote({
 }
 
 /**
- * The assumptions a group or value bears on most: one in the line, or two
+ * The assumptions that apply most to a group or value: one in the line, or two
  * or more as a list, in the order of their numbers.
  */
 function AssumptionLinks({

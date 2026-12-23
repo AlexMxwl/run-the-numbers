@@ -85,7 +85,7 @@ describe("indexDataset", () => {
     }
   });
 
-  it("finds every key an assumption bears on", () => {
+  it("finds every key an assumption applies to", () => {
     for (const assumption of dataset.assumptions)
       for (const key of assumption.appliesTo ?? []) {
         expect(index.keys.has(key)).toBe(true);

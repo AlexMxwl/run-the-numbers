@@ -81,7 +81,7 @@ export interface Assumption {
   readonly statement: string;
   readonly why?: string;
   readonly effect?: string;
-  /** Keys of the groups or values it bears on most. */
+  /** Keys of the groups or values it applies to most. */
   readonly appliesTo?: readonly string[];
 }
 
