@@ -119,9 +119,9 @@
       "nominalCellTemperatureC": {
         "label": "Nominal cell temperature",
         "unit": "°C",
-        "value": 45,
+        "value": 49,
         "basis": "sourced",
-        "note": "Found by test: the temperature a panel's cells settle at in 800 W/m² of sun, 20 °C air and a 1 m/s wind, on an open rack {pveducation-noct}. Each half-hour, cell temperature = air temperature + (nominal − 20) ÷ 800 × sunshine in W/m². At 45 °C, cells in full sun (1,000 W/m²) and 20 °C air reach about 51 °C, and make about 10% less than their rating. Changes in the wind are left out. PVWatts takes 45 °C for open racks and 49 °C for panels fixed to a roof, which are cooled less {sam-pvwatts}, so 45 °C may be a little low.",
+        "note": "Found by test: the temperature a panel's cells settle at in 800 W/m² of sun, 20 °C air and a 1 m/s wind, on an open rack {pveducation-noct}. Each half-hour, cell temperature = air temperature + (nominal − 20) ÷ 800 × sunshine in W/m². At 49 °C, cells in full sun (1,000 W/m²) and 20 °C air reach about 56 °C, and make about 12.5% less than their rating. Changes in the wind are left out. PVWatts takes 49 °C for panels fixed to a roof, which are cooled less, and 45 °C for open racks {sam-pvwatts}. The roof figure is used here because it is the more cautious: panels on the ground run cooler, so they would make slightly more.",
         "sources": [{ "source": "pveducation-noct" }, { "source": "sam-pvwatts" }]
       }
     }
