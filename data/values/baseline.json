@@ -106,7 +106,7 @@
         "value": 9500,
         "basis": "sourced",
         "note": "Ofgem's typical value for a medium user, in use since 1 July 2026 {ofgem-tdcv}. It was 11,500 kWh before. Only used when the gas standing charge is scrapped.",
-        "sources": [{ "source": "ofgem-tdcv", "locator": "table 1, p. 7" }]
+        "sources": [{ "source": "ofgem-tdcv", "locator": "Table 1, p. 7" }]
       }
     }
   }
