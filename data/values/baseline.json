@@ -105,7 +105,7 @@
         "value": 9500,
         "basis": "sourced",
         "note": "The typical domestic consumption value for a medium user, in use since 1 July 2026. It was 11,500 kWh before. Only used when the gas standing charge is scrapped.",
-        "sources": [{ "source": "ofgem-tdcv", "locator": "page 7" }]
+        "sources": [{ "source": "ofgem-tdcv", "locator": "table 1, page 7" }]
       }
     }
   }

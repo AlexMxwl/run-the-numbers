@@ -142,7 +142,7 @@ describe("SourcesPage", () => {
     const solarPrice = html.slice(html.indexOf('id="value-costs.solar.pricePounds"'));
     expect(solarPrice).toMatch(/<span class="value">£6,800<\/span>/);
     expect(html).not.toMatch(/<span class="unit"> £<\/span>/);
-    expect(html).toMatch(/<span class="value">2,700<span class="unit"> kWh<\/span><\/span>/);
+    expect(html).toMatch(/<span class="value">2,500<span class="unit"> kWh<\/span><\/span>/);
   });
 
   it("runs a value's citations on from the end of its note", () => {

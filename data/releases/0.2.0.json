@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.2.0",
-    "contentHash": "b719bf58c768942f7456f61ca7a1bca9a97fea32018863fcbd475774584765eb"
+    "contentHash": "b1e57e821cb8df59262d4dfbb889ff0f7419e27a05b34f4f1f9364d7c5e41384"
   },
   "scope": {
     "region": "GB"
@@ -395,14 +395,20 @@
       "key": "applianceLoad",
       "title": "Lights and appliances",
       "usedFor": "Sets the electricity used by everything that is not heating, hot water or the car, in every half-hour of the year.",
-      "note": "Illustrative figures for a typical UK home, chosen for the first prototype without a source, to be replaced by profiles from measured data.",
+      "note": "The shape of the day and the year is illustrative, chosen for the first prototype without a source, to be replaced by profiles from measured data.",
       "values": {
         "annualKWh": {
           "label": "Annual use",
           "unit": "kWh",
-          "value": 2700,
-          "basis": "placeholder",
-          "note": "A typical home without electric heating or an EV. No source was recorded; it equals the medium figure in Ofgem's 2023 typical consumption values, which Ofgem cut to 2,500 kWh from July 2026."
+          "value": 2500,
+          "basis": "sourced",
+          "note": "The typical domestic consumption value for a medium user on a single-rate meter, in use since 1 July 2026. It was 2,700 kWh before. It suits a home without electric heating or an EV, as those are counted separately.",
+          "sources": [
+            {
+              "source": "ofgem-tdcv",
+              "locator": "table 1, page 7"
+            }
+          ]
         },
         "seasonalSwing": {
           "label": "Winter rise and summer fall",
@@ -500,7 +506,7 @@
           "unit": "kWh",
           "value": 10,
           "basis": "placeholder",
-          "note": "A mid-sized home battery, and a little more than a day of the default home's lights and appliances. Usable capacity, which can be less than the headline figure."
+          "note": "A mid-sized home battery, and about a day and a half of the default home's lights and appliances. Usable capacity, which can be less than the headline figure."
         },
         "powerKW": {
           "label": "Charge and discharge power",
@@ -1716,7 +1722,7 @@
           "sources": [
             {
               "source": "ofgem-tdcv",
-              "locator": "page 7"
+              "locator": "table 1, page 7"
             }
           ]
         }
