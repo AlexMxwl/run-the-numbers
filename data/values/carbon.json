@@ -42,7 +42,7 @@
         "unit": "kgCO2e",
         "value": 65,
         "basis": "sourced",
-        "note": "Cradle to grave, for a Wallbox Pulsar Plus with a 10-year life, leaving out the electricity it passes to the car: 65.4 kgCO2e, rounded {wallbox-lca}.",
+        "note": "Cradle to grave, for a Wallbox Pulsar Plus with a 10-year life, leaving out the electricity it passes to the vehicle: 65.4 kgCO2e, rounded {wallbox-lca}.",
         "sources": [{ "source": "wallbox-lca", "locator": "annex" }]
       },
       "evKg": {
@@ -73,7 +73,7 @@
         ]
       },
       "petrolCarKg": {
-        "label": "Petrol car",
+        "label": "Petrol vehicle",
         "unit": "kgCO2e",
         "value": 7200,
         "basis": "sourced",
@@ -81,19 +81,19 @@
         "sources": [{ "source": "icct-2025", "locator": "table 1, p. 4" }]
       },
       "carWorkingLifeYears": {
-        "label": "Working life of a car, all owners",
+        "label": "Working life of a vehicle, all owners",
         "unit": "years",
         "value": 16,
         "basis": "sourced",
-        "note": "Rounded down from 16.6 years, the average age of cars scrapped in the UK in 2025, across 461,991 cars that one scrap service was asked about or collected {car-co-uk-scrap}. ICCT assumes 20 years for the EU {icct-2025}.",
+        "note": "Rounded down from 16.6 years, the average age of cars scrapped in the UK in 2025, across 461,991 cars that one scrap service was asked about or collected {vehicle-co-uk-scrap}. ICCT assumes 20 years for the EU {icct-2025}.",
         "sources": [{ "source": "car-co-uk-scrap" }, { "source": "icct-2025", "locator": "p. 6" }]
       },
       "todaysCarAgeYears": {
-        "label": "Age of today's petrol car",
+        "label": "Age of today's petrol vehicle",
         "unit": "years",
         "value": 6,
         "basis": "estimate",
-        "note": "Halfway through the 12 years a car is kept, as today's boiler is 8 years into its 15."
+        "note": "Halfway through the 12 years a vehicle is kept, as today's boiler is 8 years into its 15."
       }
     }
   },

@@ -39,7 +39,7 @@ export interface RankedRow {
   readonly totalCostPence: number;
   readonly costParts: Parts;
   /**
-   * Against the baseline, today's home (gas boiler, petrol car, no devices)
+   * Against the baseline, today's home (gas boiler, petrol vehicle, no devices)
    * on the flat tariff: positive is cheaper. See againstBaseline.
    */
   readonly savingPence: number;
@@ -98,7 +98,7 @@ export interface RankedRow {
 
 /**
  * The EV's share of the electricity the home uses. The bill and the grid's
- * carbon are one account, so the EV is given this share of each: a car that
+ * carbon are one account, so the EV is given this share of each: a vehicle that
  * takes a third of the kWh carries a third of the net cost (standing charge
  * and export credit included) and of the import carbon.
  */

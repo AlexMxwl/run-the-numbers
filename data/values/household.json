@@ -24,7 +24,7 @@
   {
     "key": "applianceLoad",
     "title": "Lights and appliances",
-    "usedFor": "Sets the electricity used by everything that is not heating, hot water or the car, in every half-hour of the year.",
+    "usedFor": "Sets the electricity used by everything that is not heating, hot water or the vehicle, in every half-hour of the year.",
     "note": "The shape of the day and the year is illustrative, chosen for the first prototype without a source, to be replaced by profiles from measured data.",
     "values": {
       "annualKWh": {
@@ -345,8 +345,8 @@
   {
     "key": "ev",
     "title": "Electric vehicle",
-    "usedFor": "Takes each weekday trip's energy off the car's battery and charges it at home while it is plugged in. The petrol car baseline drives the same trips.",
-    "note": "Illustrative figures for a mid-size electric car used for a daily commute. No source was recorded for them, other than the distance.",
+    "usedFor": "Takes each weekday trip's energy off the vehicle's battery and charges it at home while it is plugged in. The petrol vehicle baseline drives the same trips.",
+    "note": "Illustrative figures for a mid-size electric vehicle used for a daily commute. No source was recorded for them, other than the distance.",
     "values": {
       "batteryKWh": {
         "label": "Usable battery",
@@ -367,7 +367,7 @@
         "unit": "share",
         "value": 0.9,
         "basis": "placeholder",
-        "note": "The share of the electricity drawn at the charger that reaches the car's battery. The rest is lost as heat in the car's charger and cables."
+        "note": "The share of the electricity drawn at the charger that reaches the vehicle's battery. The rest is lost as heat in the vehicle's charger and cables."
       },
       "kWhPerKm": {
         "label": "Energy per km",
@@ -389,7 +389,7 @@
         "unit": "half-hour slot",
         "value": 16,
         "basis": "placeholder",
-        "note": "08:00, for a daily commute. The car cannot charge at home until it returns."
+        "note": "08:00, for a daily commute. The vehicle cannot charge at home until it returns."
       },
       "returnSlot": {
         "label": "Returns on weekdays",
@@ -403,7 +403,7 @@
         "unit": "share",
         "value": 0.8,
         "basis": "placeholder",
-        "note": "The charge the car should have by the time it leaves, the everyday limit many carmakers suggest to look after the battery. 48 kWh of the default 60 kWh, several days of driving."
+        "note": "The charge the vehicle should have by the time it leaves, the everyday limit many manufacturers suggest to look after the battery. 48 kWh of the default 60 kWh, several days of driving."
       }
     }
   }

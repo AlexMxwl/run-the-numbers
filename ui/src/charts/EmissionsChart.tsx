@@ -32,7 +32,7 @@ const LINE_LABELS: Record<EmissionLine, string> = {
   charger: "EV charger made",
   ev: "Electric vehicle made",
   boiler: "Gas boiler made",
-  petrolCar: "Petrol car made",
+  petrolCar: "Petrol vehicle made",
   electricity: "Grid electricity",
   gasAndPetrol: "Gas and petrol",
   inUse: "Energy in use",

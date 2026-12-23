@@ -85,7 +85,7 @@ export const ALL_DEVICES: DeviceSelection = {
 /**
  * Every device set made from the devices on offer, including none. With all
  * four on offer that is 5 power choices × heat pump or not × EV or not = 20.
- * The empty set is today's home (gas boiler, petrol car) and is always
+ * The empty set is today's home (gas boiler, petrol vehicle) and is always
  * included, as the baseline the rest are measured from. Solar with a DC
  * battery needs both solar and a battery on offer.
  */
@@ -125,7 +125,7 @@ export function hasFlexibleDevice(devices: DeviceSelection): boolean {
  * - Solar on the flat tariff without an EV: time of use finds no cheap
  *   half-hours and behaves exactly like self-consumption, so only
  *   self-consumption. With an EV the two still differ: time of use charges
- *   the car from spare solar and leaves the rest as late as it can.
+ *   the vehicle from spare solar and leaves the rest as late as it can.
  */
 export function strategiesFor(
   devices: DeviceSelection,

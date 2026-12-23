@@ -99,7 +99,7 @@
     "key": "tariffs.ev",
     "title": "EV tariff",
     "usedFor": "Prices each half-hour on the EV tariff, offered only to homes with an EV.",
-    "note": "Follows the shape of Intelligent Octopus Go: cheap for the whole home 23:30 to 05:30, and a day rate the rest of the time. Octopus can add extra cheap slots when it schedules the car's charging; those are left out. Each rate is the observed rate as a multiple of the cap it was observed under, times today's cap, to the nearest 0.1p.",
+    "note": "Follows the shape of Intelligent Octopus Go: cheap for the whole home 23:30 to 05:30, and a day rate the rest of the time. Octopus can add extra cheap slots when it schedules the vehicle's charging; those are left out. Each rate is the observed rate as a multiple of the cap it was observed under, times today's cap, to the nearest 0.1p.",
     "values": {
       "observedBands": {
         "label": "Rates observed: Intelligent Octopus Go, London, from 5 November 2026",
@@ -186,14 +186,14 @@
         "unit": "half-hour slot",
         "value": 32,
         "basis": "placeholder",
-        "note": "16:00, when Agile Octopus's dearer hours start. The day is counted in 48 half-hours from midnight."
+        "note": "16:00, when Agile Octopus's more expensive hours start. The day is counted in 48 half-hours from midnight."
       },
       "peakEndSlot": {
         "label": "Peak ends",
         "unit": "half-hour slot",
         "value": 38,
         "basis": "placeholder",
-        "note": "19:00, when Agile Octopus's dearer hours end."
+        "note": "19:00, when Agile Octopus's more expensive hours end."
       },
       "minImportPencePerKWh": {
         "label": "Lowest import price",

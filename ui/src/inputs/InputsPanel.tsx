@@ -92,7 +92,7 @@ function Section({
 }
 
 const EV_PREMIUM_OFF =
-  "The EV's extra cost over a petrol car is left out. Turn on Include the extra cost of an EV, under Payback and Lifetime Savings, to count it.";
+  "The EV's extra cost over a petrol vehicle is left out. Turn on Include the extra cost of an EV, under Payback and Lifetime Savings, to count it.";
 
 /** A small heading over a device's costs, below its own settings. */
 function Costs({ children }: { readonly children: ReactNode }) {
@@ -124,18 +124,18 @@ const BOUGHT_OPTIONS: readonly { value: CarBought; label: string }[] = [
   { value: "used", label: "Used" },
 ];
 
-/** What the EV's settings work out to, over the equivalent petrol car. */
+/** What the EV's settings work out to, over the equivalent petrol vehicle. */
 function premiumNote(ev: ElectricVehicleCosts): string {
   const { premiumPounds, extraValueLostPounds } = evPremium(ev);
-  const grant = ev.bought === "used" ? " No grant applies to a used car." : "";
+  const grant = ev.bought === "used" ? " No grant applies to a used vehicle." : "";
   if (premiumPounds === 0)
-    return `Bought this way, the EV costs the same as the petrol car: its faster depreciation has closed the gap.${grant}`;
+    return `Bought this way, the EV costs the same as the petrol vehicle: its faster depreciation has closed the gap.${grant}`;
   const left = -extraValueLostPounds;
   const sold =
     left > 0
       ? `${formatWholePounds(left)} of it is left when the EV is sold`
       : "its faster depreciation wears that down to nothing by the time it is sold";
-  return `Bought this way, the EV costs ${formatWholePounds(premiumPounds)} more than the petrol car, and ${sold}.${grant}`;
+  return `Bought this way, the EV costs ${formatWholePounds(premiumPounds)} more than the petrol vehicle, and ${sold}.${grant}`;
 }
 
 /** What scrapping the gas standing charge works out to, at the prices set. */
@@ -355,7 +355,8 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
           <Embodied>
             <p className="unit">
               Unlike its costs, the carbon of making the whole EV is counted, against the whole
-              petrol cars it replaces. The battery&apos;s size is its usable capacity, set above.
+              petrol vehicles it replaces. The battery&apos;s size is its usable capacity, set
+              above.
             </p>
             <ParamFields values={embodied} specs={EV_EMBODIED_FIELDS} onChange={setEmbodied} />
           </Embodied>
@@ -381,7 +382,7 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
             }
           />
           <Embodied>
-            <p className="unit">A comparable car. Not bought by a home with an EV.</p>
+            <p className="unit">A comparable vehicle. Not bought by a home with an EV.</p>
             <ParamFields
               values={embodied}
               specs={PETROL_CAR_EMBODIED_FIELDS}
@@ -397,10 +398,10 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
           />
           <Embodied>
             <p className="unit">
-              A car&apos;s carbon is shared between its owners: the household carries the share of
-              its working life it uses, from the age it is bought at for the years it is kept (both
-              under Relative Ownership Costs). Today&apos;s petrol car is replaced once it has been
-              kept that long.
+              A vehicle&apos;s carbon is shared between its owners: the household carries the share
+              of its working life it uses, from the age it is bought at for the years it is kept
+              (both under Relative Ownership Costs). Today&apos;s petrol vehicle is replaced once it
+              has been kept that long.
             </p>
             <ParamFields
               values={embodied}
@@ -413,8 +414,8 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
           {costs.includeEvPremium ? (
             <>
               <p className="unit">
-                What the EV adds over the equivalent petrol car, bought when the household next
-                replaces its car.
+                What the EV adds over the equivalent petrol vehicle, bought when the household next
+                replaces its vehicle.
               </p>
               <Choice
                 label="Bought"
@@ -517,10 +518,10 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
             onChange={(toggle) => set("costs")({ ...costs, ...toggle })}
           />
           <p className="unit">
-            The EV's price premium over the equivalent petrol car, less any grant, and the extra
-            value it loses. The cars themselves, their finance, servicing and insurance are left to
-            car cost calculators. Off, an EV setup counts only its charger and the energy it saves,
-            petrol and any mileage charge included.
+            The EV's price premium over the equivalent petrol vehicle, less any grant, and the extra
+            value it loses. The vehicles themselves, their finance, servicing and insurance are left
+            to vehicle cost calculators. Off, an EV setup counts only its charger and the energy it
+            saves, petrol and any mileage charge included.
           </p>
         </div>
         <p className="note">
