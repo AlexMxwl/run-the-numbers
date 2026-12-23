@@ -50,8 +50,11 @@
         "unit": "kgCO2e",
         "value": 6500,
         "basis": "sourced",
-        "note": "Vehicle production and recycling, without the battery, for a medium-segment battery electric car in the EU, 2025 {icct-2025}. ICCT takes it from Hill et al. (2020).",
-        "sources": [{ "source": "icct-2025", "locator": "Table 1, p. 4" }]
+        "note": "Vehicle production and recycling, without the battery, for a medium-segment battery electric car in the EU, 2025 {icct-2025}. ICCT takes it from a study by Ricardo and others for the European Commission {hill-2020}.",
+        "sources": [
+          { "source": "icct-2025", "locator": "Table 1, p. 4" },
+          { "source": "hill-2020" }
+        ]
       },
       "evBatteryKgPerKWh": {
         "label": "EV battery, per kWh of capacity",
@@ -77,8 +80,11 @@
         "unit": "kgCO2e",
         "value": 7200,
         "basis": "sourced",
-        "note": "Vehicle production and recycling for a medium-segment petrol car in the EU, 2025 {icct-2025}. ICCT takes it from Hill et al. (2020).",
-        "sources": [{ "source": "icct-2025", "locator": "Table 1, p. 4" }]
+        "note": "Vehicle production and recycling for a medium-segment petrol car in the EU, 2025 {icct-2025}. ICCT takes it from a study by Ricardo and others for the European Commission {hill-2020}.",
+        "sources": [
+          { "source": "icct-2025", "locator": "Table 1, p. 4" },
+          { "source": "hill-2020" }
+        ]
       },
       "carWorkingLifeYears": {
         "label": "Working life of a vehicle, all owners",

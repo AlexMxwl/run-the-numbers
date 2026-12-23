@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.5.0",
-    "contentHash": "8bab3cc2b61536e0550f3a3a8f223c2c45be1edda7acf792e510552eaa6a6fc0"
+    "contentHash": "ffe0c7186073b598ea756f2eb6cb4b694d42d555570dd85bcc13bd0c23dc155c"
   },
   "scope": {
     "region": "GB"
@@ -348,6 +348,13 @@
       "publisher": "ICCT",
       "url": "https://theicct.org/publication/electric-cars-life-cycle-analysis-emissions-europe-jul25/",
       "published": "2025-07-08",
+      "accessed": "2026-12-23"
+    },
+    "hill-2020": {
+      "title": "Determining the environmental impacts of conventional and alternatively fuelled vehicles through LCA",
+      "publisher": "Hill et al., Ricardo Energy & Environment, for the European Commission",
+      "url": "https://climate.ec.europa.eu/document/download/799b37ba-7d91-484a-97e2-f0cb36dd57f0_en",
+      "published": "2020-07-13",
       "accessed": "2026-12-23"
     },
     "car-co-uk-scrap": {
@@ -2979,11 +2986,14 @@
           "unit": "kgCO2e",
           "value": 6500,
           "basis": "sourced",
-          "note": "Vehicle production and recycling, without the battery, for a medium-segment battery electric car in the EU, 2025 {icct-2025}. ICCT takes it from Hill et al. (2020).",
+          "note": "Vehicle production and recycling, without the battery, for a medium-segment battery electric car in the EU, 2025 {icct-2025}. ICCT takes it from a study by Ricardo and others for the European Commission {hill-2020}.",
           "sources": [
             {
               "source": "icct-2025",
               "locator": "Table 1, p. 4"
+            },
+            {
+              "source": "hill-2020"
             }
           ]
         },
@@ -3021,11 +3031,14 @@
           "unit": "kgCO2e",
           "value": 7200,
           "basis": "sourced",
-          "note": "Vehicle production and recycling for a medium-segment petrol car in the EU, 2025 {icct-2025}. ICCT takes it from Hill et al. (2020).",
+          "note": "Vehicle production and recycling for a medium-segment petrol car in the EU, 2025 {icct-2025}. ICCT takes it from a study by Ricardo and others for the European Commission {hill-2020}.",
           "sources": [
             {
               "source": "icct-2025",
               "locator": "Table 1, p. 4"
+            },
+            {
+              "source": "hill-2020"
             }
           ]
         },
