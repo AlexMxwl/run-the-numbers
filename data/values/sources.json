@@ -424,5 +424,18 @@
     "url": "https://assets.publishing.service.gov.uk/media/61b734ead3bf7f0555071d71/residential-charging-infrastructure-provision-final-impact-assessment.pdf",
     "published": "2021-09-24",
     "accessed": "2026-12-23"
+  },
+  "octopus-outgoing": {
+    "title": "Why did Outgoing Octopus export prices fall in March 2026?",
+    "publisher": "Octopus Energy",
+    "url": "https://octopus.energy/help-and-faqs/articles/why-did-outgoing-octopus-export-prices-change-on-march-1st-2026-/",
+    "accessed": "2026-12-23"
+  },
+  "sunsave-export-rates": {
+    "title": "What are the best SEG rates?",
+    "publisher": "Sunsave",
+    "url": "https://www.sunsave.energy/solar-panels-advice/exporting-to-the-grid/best-seg-rates",
+    "published": "2026-12-15",
+    "accessed": "2026-12-23"
   }
 }

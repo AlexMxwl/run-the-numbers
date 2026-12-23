@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.5.0",
-    "contentHash": "3e31db35a4303a79da3a1c5f7fafe4575158c4bc583bb3a51ad6a8958f64097e"
+    "contentHash": "6bcbd70d97a3bb6dc1bfbb85cb0747b686e7402fa74164c54e1c3418d3f9406f"
   },
   "scope": {
     "region": "GB"
@@ -432,6 +432,19 @@
       "publisher": "Department for Transport",
       "url": "https://assets.publishing.service.gov.uk/media/61b734ead3bf7f0555071d71/residential-charging-infrastructure-provision-final-impact-assessment.pdf",
       "published": "2021-09-24",
+      "accessed": "2026-12-23"
+    },
+    "octopus-outgoing": {
+      "title": "Why did Outgoing Octopus export prices fall in March 2026?",
+      "publisher": "Octopus Energy",
+      "url": "https://octopus.energy/help-and-faqs/articles/why-did-outgoing-octopus-export-prices-change-on-march-1st-2026-/",
+      "accessed": "2026-12-23"
+    },
+    "sunsave-export-rates": {
+      "title": "What are the best SEG rates?",
+      "publisher": "Sunsave",
+      "url": "https://www.sunsave.energy/solar-panels-advice/exporting-to-the-grid/best-seg-rates",
+      "published": "2026-12-15",
       "accessed": "2026-12-23"
     }
   },
@@ -1406,9 +1419,17 @@
         "pencePerKWh": {
           "label": "Export price",
           "unit": "p/kWh",
-          "value": 15,
-          "basis": "placeholder",
-          "note": "A round figure for a fixed export tariff. No particular tariff or source was recorded. Export rates vary widely between suppliers, so check the one on offer."
+          "value": 12,
+          "basis": "sourced",
+          "note": "Outgoing Octopus, a flat rate, has paid 12p since 1 March 2026, down from 15p {octopus-outgoing}. Several other suppliers pay the same to homes that also buy their electricity from them, and a few pay 13p {sunsave-export-rates}. Tariffs open to anyone mostly pay 2p to 6p, and some suppliers pay up to 25p for the first year to homes that buy their panels or battery from them, so check the one on offer.",
+          "sources": [
+            {
+              "source": "octopus-outgoing"
+            },
+            {
+              "source": "sunsave-export-rates"
+            }
+          ]
         }
       }
     },

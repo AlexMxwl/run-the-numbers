@@ -30,9 +30,10 @@
       "pencePerKWh": {
         "label": "Export price",
         "unit": "p/kWh",
-        "value": 15,
-        "basis": "placeholder",
-        "note": "A round figure for a fixed export tariff. No particular tariff or source was recorded. Export rates vary widely between suppliers, so check the one on offer."
+        "value": 12,
+        "basis": "sourced",
+        "note": "Outgoing Octopus, a flat rate, has paid 12p since 1 March 2026, down from 15p {octopus-outgoing}. Several other suppliers pay the same to homes that also buy their electricity from them, and a few pay 13p {sunsave-export-rates}. Tariffs open to anyone mostly pay 2p to 6p, and some suppliers pay up to 25p for the first year to homes that buy their panels or battery from them, so check the one on offer.",
+        "sources": [{ "source": "octopus-outgoing" }, { "source": "sunsave-export-rates" }]
       }
     }
   },
