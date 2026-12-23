@@ -1,0 +1,110 @@
+[
+  {
+    "key": "fossil.boiler",
+    "title": "Gas boiler",
+    "usedFor": "Works out the gas today's home burns to heat the same building and hot water cylinder as the heat pump would.",
+    "values": {
+      "efficiency": {
+        "label": "Seasonal efficiency",
+        "unit": "share",
+        "value": 0.85,
+        "basis": "placeholder",
+        "note": "Condensing boilers are rated near 90%, but often run hotter than they need to in real homes and achieve less."
+      },
+      "maxOutputKW": {
+        "label": "Maximum heat output",
+        "unit": "kW",
+        "value": 24,
+        "basis": "placeholder"
+      }
+    }
+  },
+  {
+    "key": "fossil.car",
+    "title": "Petrol car",
+    "usedFor": "Works out the petrol today's car burns on the same weekday trips the EV would drive.",
+    "values": {
+      "litresPer100Km": {
+        "label": "Fuel use",
+        "unit": "L/100 km",
+        "value": 6.5,
+        "basis": "placeholder",
+        "note": "About 43 miles per UK gallon."
+      }
+    }
+  },
+  {
+    "key": "fossil.prices",
+    "title": "Gas and petrol prices",
+    "usedFor": "Prices the gas and petrol today's home uses, which every setup's savings are measured against.",
+    "values": {
+      "gasPencePerKWh": {
+        "label": "Gas price",
+        "unit": "p/kWh",
+        "value": 10.96,
+        "basis": "sourced",
+        "note": "Direct debit, GB average, VAT included.",
+        "sources": [{ "source": "ofgem-cap-2027-q1" }]
+      },
+      "gasStandingChargePencePerDay": {
+        "label": "Gas standing charge",
+        "unit": "p/day",
+        "value": 29.65,
+        "basis": "sourced",
+        "note": "Direct debit, GB average, VAT included.",
+        "sources": [{ "source": "ofgem-cap-2027-q1" }]
+      },
+      "scrapGasStandingCharge": {
+        "label": "Scrap the standing charge",
+        "value": false,
+        "basis": "choice",
+        "note": "Kept by default, as it has not been scrapped yet. Gas standing charges are to be scrapped \"in 2027 or as soon as possible after\"; Ofgem has not yet set the new unit rate.",
+        "sources": [{ "source": "hmt-budget-2026" }]
+      },
+      "petrolPencePerLitre": {
+        "label": "Petrol price",
+        "unit": "p/litre",
+        "value": 164,
+        "basis": "estimate",
+        "note": "About the UK average E10 pump price in November 2026. The source of this figure has not been recorded yet."
+      }
+    }
+  },
+  {
+    "key": "fossil.carbon",
+    "title": "Gas and petrol emissions",
+    "usedFor": "Works out the carbon emitted by the gas and petrol today's home burns.",
+    "sources": [{ "source": "desnz-ghg-2026" }],
+    "values": {
+      "gasKgPerKWh": {
+        "label": "Natural gas",
+        "unit": "kgCO2e/kWh",
+        "value": 0.18231,
+        "basis": "sourced",
+        "note": "Gross calorific value."
+      },
+      "petrolKgPerLitre": {
+        "label": "Petrol",
+        "unit": "kgCO2e/litre",
+        "value": 2.075,
+        "basis": "sourced",
+        "note": "With the average biofuel blend."
+      }
+    }
+  },
+  {
+    "key": "fossil.typical",
+    "title": "Typical gas use",
+    "usedFor": "With the gas standing charge scrapped, spreads a year of it over a typical home's gas use, as a rise in the unit rate.",
+    "values": {
+      "gasKWhPerYear": {
+        "label": "Gas used by a typical home",
+        "unit": "kWh/year",
+        "value": 11500,
+        "basis": "sourced",
+        "note": "The typical domestic consumption value for a medium user.",
+        "sources": [{ "source": "ofgem-tdcv" }]
+      }
+    }
+  }
+]

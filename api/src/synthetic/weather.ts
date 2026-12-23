@@ -1,3 +1,4 @@
+import { data } from "@rtn/data";
 import { STEP_HOURS, STEPS_PER_DAY, stepsInYear } from "@rtn/domain";
 import { clearSkyHorizontal, planeOfArray, sunPosition, type PlaneOrientation } from "./solar.ts";
 import { ar1, deriveSeed, mulberry32, normal, persistenceFor } from "./random.ts";
@@ -64,12 +65,11 @@ const WARMEST_HOUR = 15;
 const SUNNIEST_DAY = 172;
 /**
  * Bounds on the half-hourly temperature: the UK's highest temperature on
- * record (40.3 °C, Coningsby, 19 July 2022) and the Midlands' lowest in
- * recent decades (−19.6 °C, Shawbury, 20 December 2010). The generator stays
+ * record and the Midlands' lowest in recent decades. The generator stays
  * inside them almost always; these catch the rare seed that would not.
  */
-const RECORD_HIGH_C = 40.3;
-const RECORD_LOW_C = -19.6;
+const RECORD_HIGH_C = data.number("weather.records.highC");
+const RECORD_LOW_C = data.number("weather.records.lowC");
 /** How strongly a heat wave or cold snap clears the skies (anticyclonic weather), on the clearSkyBias scale. */
 const HEAT_WAVE_CLEARING = 2;
 const COLD_SNAP_CLEARING = 0.5;

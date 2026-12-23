@@ -1,0 +1,239 @@
+/**
+ * The format of a dataset: every default value the simulation starts from,
+ * where each one comes from, and the simplifying assumptions made in using
+ * them. The same format is published as a read-only JSON release, so a page
+ * of sources can be built from it, and a live API can later return one
+ * tailored to a household in the same shape.
+ */
+
+/** How a value was arrived at. */
+export type Basis =
+  /** Taken from a published source, named in its citations. */
+  | "sourced"
+  /** Worked out from sourced figures, as its note explains. */
+  | "derived"
+  /** A judgement where no published figure was found, as its note explains. */
+  | "estimate"
+  /** Illustrative only, to be replaced by real data. */
+  | "placeholder"
+  /** A default setting the user is expected to choose for themselves. */
+  | "choice";
+
+export const BASES: readonly Basis[] = ["sourced", "derived", "estimate", "placeholder", "choice"];
+
+export type JsonValue = number | boolean | string | readonly JsonValue[] | JsonObject;
+export interface JsonObject {
+  readonly [key: string]: JsonValue;
+}
+
+/** A publication, data table or web page that values are taken from. */
+export interface Source {
+  readonly title: string;
+  readonly publisher: string;
+  readonly url?: string;
+  /** When it was published, as precisely as known: "2025", "2025-07" or "2025-07-14". */
+  readonly published?: string;
+  /** When it was last checked, "YYYY-MM-DD". */
+  readonly accessed?: string;
+}
+
+/** Where in a source a value comes from. */
+export interface Citation {
+  /** The key of a source in the dataset's sources. */
+  readonly source: string;
+  /** The table, section or page within it. */
+  readonly locator?: string;
+  /** The figure as the source gives it, when the value is not simply a copy of it. */
+  readonly figure?: string;
+}
+
+export interface Value {
+  readonly label: string;
+  readonly unit?: string;
+  readonly value: JsonValue;
+  readonly basis: Basis;
+  /** How the value was chosen or worked out, beyond what its citations say. */
+  readonly note?: string;
+  readonly sources?: readonly Citation[];
+}
+
+/** Values that describe one thing, such as a device or a tariff, and what the simulation uses them for. */
+export interface Group {
+  /** Prefix of every value's key in the group, such as "costs.heatPump". */
+  readonly key: string;
+  readonly title: string;
+  /** What the simulation does with these values. */
+  readonly usedFor: string;
+  /** Applies to every value in the group. */
+  readonly note?: string;
+  readonly sources?: readonly Citation[];
+  readonly values: Readonly<Record<string, Value>>;
+}
+
+/** A simplification the model makes, on purpose, and what it is likely to do to the results. */
+export interface Assumption {
+  readonly id: string;
+  /** The part of the model it belongs to, such as "Lifetime costs". */
+  readonly area: string;
+  readonly statement: string;
+  readonly why?: string;
+  readonly effect?: string;
+  /** Keys of the groups or values it bears on most. */
+  readonly appliesTo?: readonly string[];
+}
+
+/** Who a dataset was put together for. A tailored dataset narrows these. */
+export interface Scope {
+  /** "GB" for Great Britain. */
+  readonly region: string;
+}
+
+export interface Release {
+  /** Goes up by one each time any value, source or assumption changes. */
+  readonly version: number;
+  /** SHA-256 of the dataset's content (everything but the release), hex. */
+  readonly contentHash: string;
+}
+
+export const SCHEMA_VERSION = 1;
+
+export interface Dataset {
+  readonly schemaVersion: typeof SCHEMA_VERSION;
+  readonly release: Release;
+  readonly scope: Scope;
+  readonly sources: Readonly<Record<string, Source>>;
+  readonly groups: readonly Group[];
+  readonly assumptions: readonly Assumption[];
+}
+
+/** The part of a dataset its content hash covers, in a fixed order. */
+export function datasetContent(dataset: Omit<Dataset, "release">): string {
+  const { schemaVersion, scope, sources, groups, assumptions } = dataset;
+  return JSON.stringify({ schemaVersion, scope, sources, groups, assumptions });
+}
+
+/** The full key of every value: its group's key, a dot, and its own name. */
+export function valueKey(group: Group, name: string): string {
+  return `${group.key}.${name}`;
+}
+
+class DatasetError extends Error {
+  override name = "DatasetError";
+}
+
+const isObject = (x: unknown): x is Record<string, unknown> =>
+  typeof x === "object" && x !== null && !Array.isArray(x);
+
+function isJsonValue(x: unknown): x is JsonValue {
+  if (typeof x === "number") return Number.isFinite(x);
+  if (typeof x === "boolean" || typeof x === "string") return true;
+  if (Array.isArray(x)) return x.every(isJsonValue);
+  return isObject(x) && Object.values(x).every(isJsonValue);
+}
+
+function expectString(x: unknown, where: string, optional = false): void {
+  if (x === undefined && optional) return;
+  if (typeof x !== "string" || x.length === 0)
+    throw new DatasetError(`${where} should be a non-empty string`);
+}
+
+function checkCitations(x: unknown, where: string, sources: Record<string, unknown>): void {
+  if (x === undefined) return;
+  if (!Array.isArray(x)) throw new DatasetError(`${where} should be a list of citations`);
+  x.forEach((citation: unknown, i) => {
+    const at = `${where}[${i}]`;
+    if (!isObject(citation)) throw new DatasetError(`${at} should be an object`);
+    expectString(citation.source, `${at}.source`);
+    if (!Object.hasOwn(sources, citation.source as string))
+      throw new DatasetError(`${at} cites "${String(citation.source)}", which is not a source`);
+    expectString(citation.locator, `${at}.locator`, true);
+    expectString(citation.figure, `${at}.figure`, true);
+  });
+}
+
+/**
+ * Check that something read from a file or an API is a dataset, and return
+ * it as one. Throws a DatasetError saying what is wrong otherwise.
+ */
+export function parseDataset(x: unknown): Dataset {
+  if (!isObject(x)) throw new DatasetError("A dataset should be an object");
+  if (x.schemaVersion !== SCHEMA_VERSION)
+    throw new DatasetError(
+      `Expected schema version ${SCHEMA_VERSION}, got ${String(x.schemaVersion)}`,
+    );
+
+  const { release, scope, sources, groups, assumptions } = x;
+  if (!isObject(release) || !Number.isInteger(release.version))
+    throw new DatasetError("release.version should be a whole number");
+  expectString(release.contentHash, "release.contentHash");
+  if (!isObject(scope)) throw new DatasetError("scope should be an object");
+  expectString(scope.region, "scope.region");
+
+  if (!isObject(sources)) throw new DatasetError("sources should be an object");
+  for (const [key, source] of Object.entries(sources)) {
+    if (!isObject(source)) throw new DatasetError(`sources.${key} should be an object`);
+    expectString(source.title, `sources.${key}.title`);
+    expectString(source.publisher, `sources.${key}.publisher`);
+    expectString(source.url, `sources.${key}.url`, true);
+    expectString(source.published, `sources.${key}.published`, true);
+    expectString(source.accessed, `sources.${key}.accessed`, true);
+  }
+
+  if (!Array.isArray(groups)) throw new DatasetError("groups should be a list");
+  const keys = new Set<string>();
+  for (const group of groups as unknown[]) {
+    if (!isObject(group)) throw new DatasetError("Every group should be an object");
+    expectString(group.key, "A group's key");
+    const at = `Group "${String(group.key)}"`;
+    expectString(group.title, `${at} title`);
+    expectString(group.usedFor, `${at} usedFor`);
+    expectString(group.note, `${at} note`, true);
+    checkCitations(group.sources, `${at} sources`, sources);
+    if (!isObject(group.values)) throw new DatasetError(`${at} values should be an object`);
+    for (const [name, value] of Object.entries(group.values)) {
+      const key = `${String(group.key)}.${name}`;
+      if (keys.has(key)) throw new DatasetError(`${key} is defined twice`);
+      keys.add(key);
+      if (!isObject(value)) throw new DatasetError(`${key} should be an object`);
+      expectString(value.label, `${key} label`);
+      expectString(value.unit, `${key} unit`, true);
+      expectString(value.note, `${key} note`, true);
+      if (!isJsonValue(value.value))
+        throw new DatasetError(`${key} has no value, or not a plain one`);
+      if (!BASES.includes(value.basis as Basis))
+        throw new DatasetError(`${key} basis should be one of ${BASES.join(", ")}`);
+      checkCitations(value.sources, `${key} sources`, sources);
+      if (value.basis === "sourced" && value.sources === undefined && group.sources === undefined)
+        throw new DatasetError(`${key} is sourced but cites no source`);
+    }
+  }
+
+  if (!Array.isArray(assumptions)) throw new DatasetError("assumptions should be a list");
+  const ids = new Set<string>();
+  for (const assumption of assumptions as unknown[]) {
+    if (!isObject(assumption)) throw new DatasetError("Every assumption should be an object");
+    expectString(assumption.id, "An assumption's id");
+    const at = `Assumption "${String(assumption.id)}"`;
+    if (ids.has(assumption.id as string)) throw new DatasetError(`${at} is defined twice`);
+    ids.add(assumption.id as string);
+    expectString(assumption.area, `${at} area`);
+    expectString(assumption.statement, `${at} statement`);
+    expectString(assumption.why, `${at} why`, true);
+    expectString(assumption.effect, `${at} effect`, true);
+    const appliesTo = assumption.appliesTo;
+    if (appliesTo !== undefined) {
+      if (!Array.isArray(appliesTo)) throw new DatasetError(`${at} appliesTo should be a list`);
+      for (const key of appliesTo as unknown[]) {
+        const known =
+          typeof key === "string" &&
+          (keys.has(key) || (groups as { key: string }[]).some((group) => group.key === key));
+        if (!known)
+          throw new DatasetError(
+            `${at} applies to "${String(key)}", which is not a group or value`,
+          );
+      }
+    }
+  }
+
+  return x as unknown as Dataset;
+}

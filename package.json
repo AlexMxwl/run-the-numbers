@@ -3,7 +3,8 @@
   "type": "module",
   "scripts": {
     "prepare": "vp config",
-    "bench": "vpx bench/engine.ts"
+    "bench": "vpx bench/engine.ts",
+    "data:release": "vpx data/scripts/release.ts"
   },
   "devDependencies": {
     "vite-plus": "catalog:"

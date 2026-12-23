@@ -1,0 +1,14 @@
+{
+  "name": "@rtn/data",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The default values the simulation starts from, their sources and assumptions, in the format of the published JSON release.",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "imports": {
+    "#src/*": "./src/*"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

@@ -26,17 +26,29 @@ importers:
 
   api:
     dependencies:
+      '@rtn/data':
+        specifier: workspace:*
+        version: link:../data
       '@rtn/domain':
         specifier: workspace:*
         version: link:../domain
 
-  domain: {}
+  data: {}
+
+  domain:
+    dependencies:
+      '@rtn/data':
+        specifier: workspace:*
+        version: link:../data
 
   ui:
     dependencies:
       '@rtn/api':
         specifier: workspace:*
         version: link:../api
+      '@rtn/data':
+        specifier: workspace:*
+        version: link:../data
       '@rtn/domain':
         specifier: workspace:*
         version: link:../domain

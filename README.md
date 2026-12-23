@@ -20,12 +20,13 @@ The project is built using TypeScript and predominantly runs in the browser, wit
 
 The repository is a pnpm workspace managed with [Vite+](https://viteplus.dev/) (`vp`):
 
-| Package       | Folder                | Purpose                                                                         |
-| ------------- | --------------------- | ------------------------------------------------------------------------------- |
-| `@rtn/api`    | [`api/`](/api/)       | Provides external conditions, such as weather, carbon intensity and tariffs     |
-| `@rtn/domain` | [`domain/`](/domain/) | Pure simulation core: shared units and time, simulation, control and accounting |
-| `ui`          | [`ui/`](/ui/)         | React app                                                                       |
-| `@rtn/worker` | [`worker/`](/worker/) | Web worker scenario runner, message protocol and worker pool                    |
+| Package       | Folder                | Purpose                                                                          |
+| ------------- | --------------------- | -------------------------------------------------------------------------------- |
+| `@rtn/api`    | [`api/`](/api/)       | Provides external conditions, such as weather, carbon intensity and tariffs      |
+| `@rtn/data`   | [`data/`](/data/)     | Default input values, their sources and assumptions, published as a JSON release |
+| `@rtn/domain` | [`domain/`](/domain/) | Pure simulation core: shared units and time, simulation, control and accounting  |
+| `ui`          | [`ui/`](/ui/)         | React app                                                                        |
+| `@rtn/worker` | [`worker/`](/worker/) | Web worker scenario runner, message protocol and worker pool                     |
 
 Packages import each other from source (`workspace:*`), so there is no build step between them.
 
@@ -40,6 +41,7 @@ vp test         # run unit and integration tests
 vp dev ui       # start the UI dev server
 vp build ui     # production build of the UI
 vp run bench    # time the simulation engine in Node
+vp run data:release --bump  # record a new data release after changing data/values
 ```
 
 ## Licence

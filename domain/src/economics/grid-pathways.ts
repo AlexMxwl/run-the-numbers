@@ -31,6 +31,7 @@
  *   only, not CO2e, and leaves out losses in the networks; the factor is a
  *   ratio, so both matter less than they would for an absolute figure.
  */
+import { data } from "@rtn/data";
 
 /** A pathway the grid's carbon intensity may follow. */
 export type GridPathway =
@@ -52,33 +53,20 @@ export const GRID_PATHWAYS: readonly GridPathway[] = [
 export const DEFAULT_GRID_PATHWAY: GridPathway = "holistic-transition";
 
 /** The first year in the pathway data. */
-export const GRID_PATHWAY_FIRST_YEAR = 2024;
+export const GRID_PATHWAY_FIRST_YEAR = data.number("gridPathways.firstYear");
 
 /**
  * Average carbon intensity of generation excluding bioenergy with carbon
  * capture (BECCS), gCO2/kWh, for each year from GRID_PATHWAY_FIRST_YEAR to
- * 2050, rounded to 0.1. NESO FES 2025, ES1 v006, "CO2 Intensity of Generation
- * excluding BECCS (gCO2/kWh)".
+ * 2050, from the dataset in @rtn/data (data/values/carbon.json).
  */
 export const GRID_PATHWAY_INTENSITY: Readonly<
   Record<Exclude<GridPathway, "today">, readonly number[]>
 > = {
-  "holistic-transition": [
-    117.9, 51.1, 40.6, 31.6, 37.7, 27.7, 14.3, 11.2, 6.9, 6.5, 6.2, 5.6, 5.1, 4.2, 4.3, 3.6, 2.0,
-    1.9, 1.8, 1.9, 1.9, 1.6, 1.5, 1.4, 1.4, 1.2, 1.2,
-  ],
-  "electric-engagement": [
-    117.9, 52.8, 42.5, 31.9, 33.4, 27.0, 15.6, 10.5, 9.3, 11.2, 12.3, 9.9, 7.3, 5.3, 4.3, 3.5, 2.1,
-    2.0, 1.8, 2.0, 1.7, 1.8, 1.9, 1.6, 1.6, 1.5, 1.5,
-  ],
-  "hydrogen-evolution": [
-    117.9, 54.1, 46.7, 37.8, 42.5, 36.6, 24.0, 14.4, 9.2, 8.0, 7.0, 5.2, 3.7, 3.5, 3.4, 3.0, 2.6,
-    2.9, 2.9, 3.6, 3.9, 3.4, 3.1, 4.1, 3.7, 4.4, 4.3,
-  ],
-  "falling-behind": [
-    117.9, 71.1, 71.2, 80.1, 86.1, 79.6, 79.9, 54.4, 42.7, 33.1, 31.7, 31.0, 33.0, 30.4, 34.9, 35.7,
-    31.4, 34.9, 35.9, 33.1, 29.8, 38.8, 38.2, 40.2, 35.7, 34.5, 30.9,
-  ],
+  "holistic-transition": data.numbers("gridPathways.holistic-transition"),
+  "electric-engagement": data.numbers("gridPathways.electric-engagement"),
+  "hydrogen-evolution": data.numbers("gridPathways.hydrogen-evolution"),
+  "falling-behind": data.numbers("gridPathways.falling-behind"),
 };
 
 /** A pathway's intensity in a year, gCO2/kWh. Years outside the data keep the nearest year's. */

@@ -33,6 +33,7 @@
  * - Refrigerant leaking from a heat pump in use, and recycling at the end of
  *   a device's life, are left out.
  */
+import { data } from "@rtn/data";
 import {
   MONTHS_PER_YEAR,
   type LifetimeCostParams,
@@ -70,55 +71,24 @@ export interface EmbodiedCarbonParams {
   readonly todaysCarAgeYears: number;
 }
 
-/*
+/**
  * Default figures, from published life-cycle assessments. Each is uncertain
- * by tens of percent; a figure for the exact product replaces it.
- *
- * - Solar: 35.8 gCO2e/kWh for a mono-Si rooftop system in Europe, over 30
- *   years at 976 kWh/kWp a year, inverter replacement included (IEA PVPS
- *   Task 12, LCA fact sheet, 2023 update). That is about 1,050 kgCO2e/kWp;
- *   1,000 is taken for the system with its first inverter.
- * - Inverter: no study separating a home inverter was found. 150 kgCO2e is an
- *   estimate, within the share of the IEA PVPS figure that is not the panels
- *   (15.6 of the 35.8 g/kWh, about 460 kgCO2e/kWp over 30 years).
- * - Battery: LFP cells, median 62 kgCO2e/kWh (Peiseler et al., 2024, "Carbon
- *   footprint distributions of lithium-ion batteries and their materials",
- *   Nature Communications 15, 10301), plus an allowance for the pack, its
- *   electronics and enclosure: 80 kgCO2e/kWh.
- * - Heat pump: about 1,500 kgCO2e for a 7 kW air source heat pump (CIBSE
- *   TM65 method, a little over 200 kgCO2e/kW), and 1,563 kgCO2e in a
- *   peer-reviewed study cited by Carbon Brief ("Factcheck: 18 misleading
- *   myths about heat pumps", 2023): 1,600 for the default 8 kW.
- * - Charger: 65 kgCO2e from cradle to grave for a 7.4 kW Wallbox Pulsar Plus
- *   (Wallbox life-cycle assessment).
- * - EV and petrol car: medium-segment cars in the EU, 2025 (ICCT, "Life-cycle
- *   greenhouse gas emissions from passenger cars in the European Union",
- *   July 2025). Vehicle production and recycling without the battery is 6.5
- *   tCO2e for a battery electric car and 7.2 tCO2e for a petrol car. EU
- *   NMC622 batteries come to 72.8 kgCO2e/kWh, so 73. The EV's battery size
- *   is the one set for the EV: 4.4 tCO2e for the default 60 kWh.
- * - Car working life: 16 years. Cars scrapped in the UK in 2025 averaged
- *   16.6 years old (Car.co.uk scrap car report, 461,991 cars); ICCT assumes
- *   20 for the EU.
- * - Today's car: 6 years into the 12 a car is kept, halfway, as today's
- *   boiler is 8 years into its 15.
- * - Boiler: about 9 kgCO2e per kg of product across UK heating products
- *   (CIBSE research behind TM65.1, 2021), so about 300 kgCO2e for a 30 to 35
- *   kg wall-hung combi. A heavier 79 kg floor-standing boiler's EPD gives 417
- *   kgCO2e to the factory gate (Groupe Atlantic, PEP SCGA-00267).
+ * by tens of percent; a figure for the exact product replaces it. Read from
+ * the dataset in @rtn/data, where each figure's source is recorded
+ * (data/values/carbon.json).
  */
 export const DEFAULT_EMBODIED_CARBON: EmbodiedCarbonParams = {
-  solarKgPerKWp: 1_000,
-  inverterKg: 150,
-  batteryKgPerKWh: 80,
-  heatPumpKg: 1_600,
-  chargerKg: 65,
-  evKg: 6_500,
-  evBatteryKgPerKWh: 73,
-  boilerKg: 300,
-  petrolCarKg: 7_200,
-  carWorkingLifeYears: 16,
-  todaysCarAgeYears: 6,
+  solarKgPerKWp: data.number("embodied.solarKgPerKWp"),
+  inverterKg: data.number("embodied.inverterKg"),
+  batteryKgPerKWh: data.number("embodied.batteryKgPerKWh"),
+  heatPumpKg: data.number("embodied.heatPumpKg"),
+  chargerKg: data.number("embodied.chargerKg"),
+  evKg: data.number("embodied.evKg"),
+  evBatteryKgPerKWh: data.number("embodied.evBatteryKgPerKWh"),
+  boilerKg: data.number("embodied.boilerKg"),
+  petrolCarKg: data.number("embodied.petrolCarKg"),
+  carWorkingLifeYears: data.number("embodied.carWorkingLifeYears"),
+  todaysCarAgeYears: data.number("embodied.todaysCarAgeYears"),
 };
 
 /** How old each car is when the household buys it, new or used, as the costs say: both cars alike. */

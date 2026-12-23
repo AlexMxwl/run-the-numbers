@@ -1,3 +1,4 @@
+import { data } from "@rtn/data";
 import { STEP_HOURS, STEPS_PER_DAY, isWeekend } from "#src/shared/time.ts";
 
 export interface ApplianceLoadParams {
@@ -7,16 +8,13 @@ export interface ApplianceLoadParams {
   readonly seasonalSwing: number;
 }
 
-/** Relative power in each hour of a weekday: low overnight, a morning peak and a larger evening peak. */
-const WEEKDAY_HOURLY = [
-  0.5, 0.45, 0.42, 0.4, 0.4, 0.45, 0.7, 1.2, 1.1, 0.8, 0.7, 0.7, 0.8, 0.75, 0.7, 0.75, 0.95, 1.4,
-  1.7, 1.6, 1.4, 1.2, 0.9, 0.65,
-];
-/** Weekends start later and use more during the day. */
-const WEEKEND_HOURLY = [
-  0.55, 0.45, 0.42, 0.4, 0.4, 0.42, 0.5, 0.7, 1.0, 1.2, 1.2, 1.2, 1.3, 1.2, 1.1, 1.0, 1.1, 1.4, 1.6,
-  1.5, 1.35, 1.2, 1.0, 0.7,
-];
+/**
+ * Relative power in each hour of a weekday and of a weekend day, from 00:00:
+ * low overnight, a morning peak and a larger evening peak. Weekends start
+ * later and use more during the day.
+ */
+const WEEKDAY_HOURLY = data.numbers("applianceLoad.weekdayHourly");
+const WEEKEND_HOURLY = data.numbers("applianceLoad.weekendHourly");
 
 /**
  * Everything electrical that is not heating, hot water or the car: a fixed

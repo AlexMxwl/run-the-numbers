@@ -1,0 +1,182 @@
+{
+  "ofgem-cap-2027-q1": {
+    "title": "Energy price cap, 1 January to 31 March 2027",
+    "publisher": "Ofgem",
+    "published": "2026"
+  },
+  "ofgem-cap-2026-q4": {
+    "title": "Energy price cap, 1 October to 31 December 2026",
+    "publisher": "Ofgem",
+    "published": "2026"
+  },
+  "ofgem-cap-2026-q2": {
+    "title": "Energy price cap, 1 April to 30 June 2026",
+    "publisher": "Ofgem",
+    "published": "2026"
+  },
+  "ofgem-tdcv": {
+    "title": "Typical domestic consumption values",
+    "publisher": "Ofgem"
+  },
+  "ena-g98": {
+    "title": "Engineering Recommendation G98",
+    "publisher": "Energy Networks Association"
+  },
+  "energy-made-easy": {
+    "title": "Flexible Octopus Economy 7, London rates",
+    "publisher": "Energy Made Easy",
+    "accessed": "2026-11-17"
+  },
+  "sunsave-cosy": {
+    "title": "Cosy Octopus rates, April to June 2026",
+    "publisher": "Sunsave",
+    "published": "2026"
+  },
+  "octopus-intelligent-go": {
+    "title": "Intelligent Octopus Go rates from 5 November 2026",
+    "publisher": "Octopus Energy",
+    "published": "2026-11"
+  },
+  "bsq-flux": {
+    "title": "Octopus Flux rates from 19 October 2026, from Octopus's published rates",
+    "publisher": "Battery Storage Quotes",
+    "published": "2026-10"
+  },
+  "selectra-agile": {
+    "title": "Agile Octopus average prices",
+    "publisher": "Selectra",
+    "published": "2026-11"
+  },
+  "hmt-budget-2026": {
+    "title": "Budget 2026",
+    "publisher": "HM Treasury",
+    "published": "2026"
+  },
+  "desnz-ghg-2026": {
+    "title": "Greenhouse gas reporting: conversion factors 2026",
+    "publisher": "Department for Energy Security and Net Zero",
+    "published": "2026"
+  },
+  "met-office-records": {
+    "title": "UK climate records and climate averages, 1991 to 2020",
+    "publisher": "Met Office"
+  },
+  "esc-eoh": {
+    "title": "Electrification of Heat demonstration project",
+    "publisher": "Energy Systems Catapult",
+    "published": "2023"
+  },
+  "dft-nts0901": {
+    "title": "National Travel Survey, table NTS0901: annual mileage of cars",
+    "publisher": "Department for Transport",
+    "published": "2026"
+  },
+  "est-solar": {
+    "title": "Solar panels: costs and savings",
+    "publisher": "Energy Saving Trust"
+  },
+  "selectra-battery": {
+    "title": "Home battery storage costs",
+    "publisher": "Selectra",
+    "published": "2026-12"
+  },
+  "nesta-bus": {
+    "title": "Installed costs of heat pumps under the Boiler Upgrade Scheme, 2025-26",
+    "publisher": "Nesta",
+    "published": "2026"
+  },
+  "gov-bus": {
+    "title": "Boiler Upgrade Scheme",
+    "publisher": "UK Government"
+  },
+  "hbr-heat-pump-replacement": {
+    "title": "Replacing a heat pump",
+    "publisher": "Homebuilding & Renovating"
+  },
+  "selectra-charger": {
+    "title": "Home EV charger installation costs",
+    "publisher": "Selectra",
+    "published": "2026"
+  },
+  "autotrader-prices": {
+    "title": "New and used car prices, April to August 2026",
+    "publisher": "Auto Trader",
+    "published": "2026"
+  },
+  "depreciation-forecasts": {
+    "title": "Residual value forecasts for petrol and electric cars",
+    "publisher": "Cox Automotive and What Car?",
+    "published": "2026"
+  },
+  "hmt-eved": {
+    "title": "Electric Vehicle Excise Duty: consultation response",
+    "publisher": "HM Treasury",
+    "published": "2026-07"
+  },
+  "gov-ecg": {
+    "title": "Electric Car Grant",
+    "publisher": "UK Government"
+  },
+  "hmt-green-book": {
+    "title": "The Green Book, after the 2026 discount rate review",
+    "publisher": "HM Treasury",
+    "published": "2026"
+  },
+  "hoc-energy-prices": {
+    "title": "Domestic energy prices",
+    "publisher": "House of Commons Library"
+  },
+  "desnz-qep": {
+    "title": "Quarterly Energy Prices",
+    "publisher": "Department for Energy Security and Net Zero",
+    "published": "2026"
+  },
+  "hmrc-708-6": {
+    "title": "VAT Notice 708/6: energy-saving materials and heating equipment",
+    "publisher": "HM Revenue & Customs"
+  },
+  "iea-pvps-t12": {
+    "title": "Life cycle assessment fact sheet, 2023 update",
+    "publisher": "IEA PVPS Task 12",
+    "published": "2023"
+  },
+  "peiseler-2024": {
+    "title": "Carbon footprint distributions of lithium-ion batteries and their materials (Nature Communications 15, 10301)",
+    "publisher": "Peiseler et al.",
+    "published": "2024"
+  },
+  "cibse-tm65": {
+    "title": "TM65: Embodied carbon in building services, and the research behind TM65.1",
+    "publisher": "CIBSE",
+    "published": "2021"
+  },
+  "carbon-brief-heat-pumps": {
+    "title": "Factcheck: 18 misleading myths about heat pumps",
+    "publisher": "Carbon Brief",
+    "published": "2023"
+  },
+  "wallbox-lca": {
+    "title": "Pulsar Plus life-cycle assessment",
+    "publisher": "Wallbox"
+  },
+  "icct-2025": {
+    "title": "Life-cycle greenhouse gas emissions from passenger cars in the European Union",
+    "publisher": "ICCT",
+    "published": "2025-07"
+  },
+  "car-co-uk-scrap": {
+    "title": "Scrap car report 2025",
+    "publisher": "Car.co.uk",
+    "published": "2026"
+  },
+  "atlantic-pep": {
+    "title": "Product environmental profile SCGA-00267",
+    "publisher": "Groupe Atlantic"
+  },
+  "neso-fes-2025": {
+    "title": "Future Energy Scenarios 2025: Electricity Supply data table ES1, v006",
+    "publisher": "NESO",
+    "url": "https://www.neso.energy/data-portal/future-energy-scenario-electricity-supply-data-table-es1",
+    "published": "2025"
+  }
+}

@@ -8,6 +8,7 @@
  * conversion efficiency, its price and its carbon differ. The car drives the
  * same weekday trips the electric vehicle would.
  */
+import { data } from "@rtn/data";
 import type { Conditions } from "#src/shared/conditions.ts";
 import { STEP_HOURS, STEPS_PER_DAY, isWeekend, monthOfStep } from "#src/shared/time.ts";
 import { ApplianceLoad, type ApplianceLoadParams } from "#src/simulation/devices/appliance-load.ts";
@@ -43,11 +44,8 @@ export interface FuelPrices {
   readonly petrolPencePerLitre: number;
 }
 
-/**
- * A typical home's gas use in a year, kWh: Ofgem's typical domestic
- * consumption value for a medium user.
- */
-export const TYPICAL_GAS_KWH_PER_YEAR = 11_500;
+/** A typical home's gas use in a year, kWh. */
+export const TYPICAL_GAS_KWH_PER_YEAR = data.number("fossil.typical.gasKWhPerYear");
 
 /** What gas actually costs: per kWh burned, and per day of supply. */
 export interface GasUnitPrices {
@@ -61,9 +59,6 @@ export interface GasUnitPrices {
  * today's 29.65p a day, about £108 a year, adds about 0.94p/kWh. A home that
  * burns less than a typical one then pays less, one that burns more pays
  * more, and a supply kept for cooking alone costs nothing.
- *
- * Gas standing charges are to be scrapped "in 2027 or as soon as possible
- * after" (HM Treasury, Budget 2026); Ofgem has not yet set the new unit rate.
  */
 export function gasUnitPrices(prices: FuelPrices): GasUnitPrices {
   if (!prices.scrapGasStandingCharge)
@@ -93,28 +88,23 @@ export interface FossilParams {
   readonly carbon: FuelCarbon;
 }
 
-/*
- * Default figures. Prices are UK figures for winter 2026-27 and the carbon
- * factors are the UK government's 2026 reporting factors, so they are
- * sourced; the boiler and car are typical placeholders.
- *
- * - Gas: Ofgem price cap, 1 January to 31 March 2027, direct debit, GB
- *   average including VAT: 10.96 p/kWh and 29.65 p/day. The standing
- *   charge is kept by default, as it has not been scrapped yet: see gasUnitPrices.
- * - Petrol: UK average E10 pump price, November 2026: about 164 p/litre.
- * - Carbon: natural gas 0.18231 kgCO2e/kWh (gross calorific value); petrol
- *   with the average biofuel blend 2.075 kgCO2e/litre.
- */
+/** Default figures, read from the dataset in @rtn/data (data/values/baseline.json). */
 export const DEFAULT_FOSSIL: FossilParams = {
-  boiler: { efficiency: 0.85, maxOutputKW: 24 },
-  car: { litresPer100Km: 6.5 }, // about 43 miles per UK gallon
-  prices: {
-    gasPencePerKWh: 10.96,
-    gasStandingChargePencePerDay: 29.65,
-    scrapGasStandingCharge: false,
-    petrolPencePerLitre: 164,
+  boiler: {
+    efficiency: data.number("fossil.boiler.efficiency"),
+    maxOutputKW: data.number("fossil.boiler.maxOutputKW"),
   },
-  carbon: { gasKgPerKWh: 0.18231, petrolKgPerLitre: 2.075 },
+  car: { litresPer100Km: data.number("fossil.car.litresPer100Km") },
+  prices: {
+    gasPencePerKWh: data.number("fossil.prices.gasPencePerKWh"),
+    gasStandingChargePencePerDay: data.number("fossil.prices.gasStandingChargePencePerDay"),
+    scrapGasStandingCharge: data.boolean("fossil.prices.scrapGasStandingCharge"),
+    petrolPencePerLitre: data.number("fossil.prices.petrolPencePerLitre"),
+  },
+  carbon: {
+    gasKgPerKWh: data.number("fossil.carbon.gasKgPerKWh"),
+    petrolKgPerLitre: data.number("fossil.carbon.petrolKgPerLitre"),
+  },
 };
 
 /** A year of gas or petrol use, cost in pence and carbon in kgCO2e. */

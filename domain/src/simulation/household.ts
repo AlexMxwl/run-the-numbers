@@ -1,3 +1,4 @@
+import { data } from "@rtn/data";
 import type { ApplianceLoadParams } from "./devices/appliance-load.ts";
 import type { BatteryCoupling, BatteryParams } from "./devices/battery.ts";
 import type { BuildingParams } from "./devices/building.ts";
@@ -41,39 +42,37 @@ export interface HouseholdConfig {
 }
 
 /*
- * Default device parameters. Every figure is an illustrative placeholder for
- * a typical UK home, not a sourced value. They live in one place so they are
- * easy to see and change.
+ * Default device parameters, read from the dataset in @rtn/data, where each
+ * value's source or reasoning is recorded (data/values/household.json).
  */
 
-/** An 80 A single-phase supply (80 A × 230 V) with the G98 export limit (16 A × 230 V). */
 export const DEFAULT_GRID_CONNECTION: GridConnectionParams = {
-  importKW: 18.4,
-  exportKW: 3.68,
+  importKW: data.number("grid.importKW"),
+  exportKW: data.number("grid.exportKW"),
 };
 
 export const DEFAULT_APPLIANCE_LOAD: ApplianceLoadParams = {
-  annualKWh: 2_700,
-  seasonalSwing: 0.15,
+  annualKWh: data.number("applianceLoad.annualKWh"),
+  seasonalSwing: data.number("applianceLoad.seasonalSwing"),
 };
 
 export const DEFAULT_SOLAR: SolarParams = {
-  peakKW: 4,
-  inverterKW: 4,
-  inverterEfficiency: 0.96,
-  rectifierEfficiency: 0.96,
-  storesClippedSolar: true,
-  temperatureCoefficientPerC: -0.004,
-  nominalCellTemperatureC: 45,
+  peakKW: data.number("solar.peakKW"),
+  inverterKW: data.number("solar.inverterKW"),
+  inverterEfficiency: data.number("solar.inverterEfficiency"),
+  rectifierEfficiency: data.number("solar.rectifierEfficiency"),
+  storesClippedSolar: data.boolean("solar.storesClippedSolar"),
+  temperatureCoefficientPerC: data.number("solar.temperatureCoefficientPerC"),
+  nominalCellTemperatureC: data.number("solar.nominalCellTemperatureC"),
 };
 
-/** An AC-coupled battery: 90% round trip, including its own inverter. */
+/** An AC-coupled battery, whose round trip includes its own inverter. */
 export const DEFAULT_BATTERY: BatteryParams = {
   coupling: "ac",
-  capacityKWh: 10,
-  powerKW: 5,
-  roundTripEfficiency: 0.9,
-  reserveFraction: 0.1,
+  capacityKWh: data.number("battery.capacityKWh"),
+  powerKW: data.number("battery.powerKW"),
+  roundTripEfficiency: data.number("battery.roundTripEfficiency"),
+  reserveFraction: data.number("battery.reserveFraction"),
 };
 
 /**
@@ -82,8 +81,8 @@ export const DEFAULT_BATTERY: BatteryParams = {
  * round trip loses exactly the same: AC to DC on the way in, DC to AC on the
  * way out, either way. Here those conversions happen in the shared inverter
  * and are counted there, so the battery's own round trip covers the cells
- * alone: the AC figure with the two conversions divided back out,
- * 0.9 / (0.96 × 0.96) ≈ 0.977.
+ * alone: the AC figure with the two conversions divided back out (with the
+ * default figures, 0.9 / (0.96 × 0.96) ≈ 0.977).
  */
 export const DEFAULT_DC_BATTERY: BatteryParams = {
   ...DEFAULT_BATTERY,
@@ -95,50 +94,45 @@ export const DEFAULT_DC_BATTERY: BatteryParams = {
 
 export const DEFAULT_HEATING: HeatingParams = {
   heatPump: {
-    maxThermalKW: 8,
-    spaceFlowTemperatureC: 45,
-    hotWaterFlowTemperatureC: 55,
-    // Chosen so the default home's seasonal COP, including the immersion heater's legionella
-    // cycles, is about 2.8 on the default synthetic year: the median for air-source heat pumps
-    // in the UK Electrification of Heat trial (Energy Systems Catapult, 2023). 0.45 gave about 3.6.
-    carnotFraction: 0.35,
-    minCop: 1.5,
-    maxCop: 5,
+    maxThermalKW: data.number("heatPump.maxThermalKW"),
+    spaceFlowTemperatureC: data.number("heatPump.spaceFlowTemperatureC"),
+    hotWaterFlowTemperatureC: data.number("heatPump.hotWaterFlowTemperatureC"),
+    carnotFraction: data.number("heatPump.carnotFraction"),
+    minCop: data.number("heatPump.minCop"),
+    maxCop: data.number("heatPump.maxCop"),
   },
   building: {
-    heatLossWPerK: 180,
-    thermalMassKWhPerK: 20,
-    daySetpointC: 20,
-    nightSetpointC: 17,
-    dayStartSlot: 14, // 07:00
-    dayEndSlot: 44, // 22:00
-    otherGainsKW: 0.25,
-    maxPreHeatC: 1,
+    heatLossWPerK: data.number("building.heatLossWPerK"),
+    thermalMassKWhPerK: data.number("building.thermalMassKWhPerK"),
+    daySetpointC: data.number("building.daySetpointC"),
+    nightSetpointC: data.number("building.nightSetpointC"),
+    dayStartSlot: data.number("building.dayStartSlot"),
+    dayEndSlot: data.number("building.dayEndSlot"),
+    otherGainsKW: data.number("building.otherGainsKW"),
+    maxPreHeatC: data.number("building.maxPreHeatC"),
   },
   hotWater: {
-    volumeLitres: 200,
-    setpointC: 50,
-    coldWaterC: 10,
-    dailyUseKWh: 4, // about 2.4 people
-    standingLossKWhPerDay: 1.5,
-    reheatBelowFraction: 0.6,
-    legionellaTemperatureC: 60,
-    legionellaIntervalDays: 7,
-    immersionKW: 3,
+    volumeLitres: data.number("hotWater.volumeLitres"),
+    setpointC: data.number("hotWater.setpointC"),
+    coldWaterC: data.number("hotWater.coldWaterC"),
+    dailyUseKWh: data.number("hotWater.dailyUseKWh"),
+    standingLossKWhPerDay: data.number("hotWater.standingLossKWhPerDay"),
+    reheatBelowFraction: data.number("hotWater.reheatBelowFraction"),
+    legionellaTemperatureC: data.number("hotWater.legionellaTemperatureC"),
+    legionellaIntervalDays: data.number("hotWater.legionellaIntervalDays"),
+    immersionKW: data.number("hotWater.immersionKW"),
   },
 };
 
 export const DEFAULT_EV: ElectricVehicleParams = {
-  batteryKWh: 60,
-  chargerKW: 7,
-  chargingEfficiency: 0.9,
-  kWhPerKm: 0.19,
-  // All of a year's driving falls on weekdays. An average car in England was driven about
-  // 7,100 miles in 2025 (DfT National Travel Survey, NTS0901): 11,400 km over 261 weekdays.
-  weekdayKm: 44,
-  departureSlot: 16, // 08:00
-  returnSlot: 36, // 18:00
-  targetFraction: 0.8,
+  batteryKWh: data.number("ev.batteryKWh"),
+  chargerKW: data.number("ev.chargerKW"),
+  chargingEfficiency: data.number("ev.chargingEfficiency"),
+  kWhPerKm: data.number("ev.kWhPerKm"),
+  weekdayKm: data.number("ev.weekdayKm"),
+  departureSlot: data.number("ev.departureSlot"),
+  returnSlot: data.number("ev.returnSlot"),
+  targetFraction: data.number("ev.targetFraction"),
 };
 
 /** Which of the optional devices a household has. */
