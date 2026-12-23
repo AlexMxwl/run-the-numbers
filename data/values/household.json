@@ -12,7 +12,7 @@
         "note": "80 A × 230 V on a single phase. National Grid Electricity Distribution, which runs the network in the Midlands, South West and South Wales, has standardised on 80 A fuses for homes {nged-80a}. Other homes differ: UK Power Networks fits 100 A to new supplies {ukpn-eds-08-2101}, and older homes can have 60 A. The rating is usually marked on the fuse.",
         "sources": [
           { "source": "nged-80a" },
-          { "source": "ukpn-eds-08-2101", "locator": "sec. 5.5" }
+          { "source": "ukpn-eds-08-2101", "locator": "Section 5.5" }
         ]
       },
       "exportKW": {
@@ -21,7 +21,7 @@
         "value": 3.68,
         "basis": "sourced",
         "note": "16 A × 230 V on a single phase, the most that one home can connect by telling the network operator afterwards, within 28 days {ena-g98}. Exporting more needs its approval first.",
-        "sources": [{ "source": "ena-g98", "locator": "secs. 2 and 4, cl. 8.3.1" }]
+        "sources": [{ "source": "ena-g98", "locator": "Sections 2 and 4, Clause 8.3.1" }]
       }
     }
   },
@@ -37,7 +37,7 @@
         "value": 2500,
         "basis": "sourced",
         "note": "Ofgem's typical value for a medium user on a single-rate meter, in use since 1 July 2026 {ofgem-tdcv}. It was 2,700 kWh before. It suits a home without electric heating or an EV, as those are counted separately.",
-        "sources": [{ "source": "ofgem-tdcv", "locator": "table 1, p. 7" }]
+        "sources": [{ "source": "ofgem-tdcv", "locator": "Table 1, p. 7" }]
       },
       "seasonalSwing": {
         "label": "Winter rise and summer fall",
@@ -385,7 +385,7 @@
         "unit": "km",
         "value": 44,
         "basis": "derived",
-        "note": "An average car in England was driven 7,100 miles in 2025, by the Department for Transport's figures (National Travel Survey table NTS0901) as the RAC Foundation reports them {rac-foundation-mobility}. All of it is taken to fall on weekdays: about 11,400 km over 261 weekdays.",
+        "note": "An average car in England was driven 7,100 miles in 2025, by the Department for Transport's figures (National Travel Survey Table NTS0901) as the RAC Foundation reports them {rac-foundation-mobility}. All of it is taken to fall on weekdays: about 11,400 km over 261 weekdays.",
         "sources": [{ "source": "rac-foundation-mobility" }]
       },
       "departureSlot": {

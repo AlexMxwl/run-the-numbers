@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.5.0",
-    "contentHash": "445f4dd7f407af7c7cf6ec6fa8c4280be5f1b63fc73a429518c4c116dec6bb4c"
+    "contentHash": "4021bc485646d01b606eaf66a9b6bc66561ec4f18649a62f7a9a60f871193ab2"
   },
   "scope": {
     "region": "GB"
@@ -412,7 +412,7 @@
             },
             {
               "source": "ukpn-eds-08-2101",
-              "locator": "sec. 5.5"
+              "locator": "Section 5.5"
             }
           ]
         },
@@ -425,7 +425,7 @@
           "sources": [
             {
               "source": "ena-g98",
-              "locator": "secs. 2 and 4, cl. 8.3.1"
+              "locator": "Sections 2 and 4, Clause 8.3.1"
             }
           ]
         }
@@ -446,7 +446,7 @@
           "sources": [
             {
               "source": "ofgem-tdcv",
-              "locator": "table 1, p. 7"
+              "locator": "Table 1, p. 7"
             }
           ]
         },
@@ -814,7 +814,7 @@
           "unit": "km",
           "value": 44,
           "basis": "derived",
-          "note": "An average car in England was driven 7,100 miles in 2025, by the Department for Transport's figures (National Travel Survey table NTS0901) as the RAC Foundation reports them {rac-foundation-mobility}. All of it is taken to fall on weekdays: about 11,400 km over 261 weekdays.",
+          "note": "An average car in England was driven 7,100 miles in 2025, by the Department for Transport's figures (National Travel Survey Table NTS0901) as the RAC Foundation reports them {rac-foundation-mobility}. All of it is taken to fall on weekdays: about 11,400 km over 261 weekdays.",
           "sources": [
             {
               "source": "rac-foundation-mobility"
@@ -1754,7 +1754,7 @@
           "sources": [
             {
               "source": "ofgem-tdcv",
-              "locator": "table 1, p. 7"
+              "locator": "Table 1, p. 7"
             }
           ]
         }
@@ -1781,7 +1781,7 @@
           "sources": [
             {
               "source": "hoc-energy-prices",
-              "locator": "sec. 2, p. 12"
+              "locator": "Section 2, p. 12"
             },
             {
               "source": "desnz-qep",
@@ -1836,7 +1836,7 @@
           "sources": [
             {
               "source": "hmrc-708-6",
-              "locator": "secs. 2.1, 2.3 and 2.11"
+              "locator": "Sections 2.1, 2.3 and 2.11"
             }
           ]
         },
@@ -1904,7 +1904,7 @@
           "sources": [
             {
               "source": "hmrc-708-6",
-              "locator": "secs. 2.1 and 2.19"
+              "locator": "Sections 2.1 and 2.19"
             }
           ]
         },
@@ -1955,7 +1955,7 @@
           "sources": [
             {
               "source": "hmrc-708-6",
-              "locator": "secs. 2.1 and 2.15"
+              "locator": "Sections 2.1 and 2.15"
             }
           ]
         },
@@ -2184,7 +2184,7 @@
           "sources": [
             {
               "source": "iea-pvps-t12",
-              "locator": "slides 4, 7 and 10"
+              "locator": "Slides 4, 7 and 10"
             }
           ]
         },
@@ -2197,7 +2197,7 @@
           "sources": [
             {
               "source": "iea-pvps-t12",
-              "locator": "slide 10"
+              "locator": "Slide 10"
             }
           ]
         },
@@ -2210,7 +2210,7 @@
           "sources": [
             {
               "source": "peiseler-2024",
-              "locator": "abstract"
+              "locator": "Abstract"
             }
           ]
         },
@@ -2238,7 +2238,7 @@
           "sources": [
             {
               "source": "wallbox-lca",
-              "locator": "annex"
+              "locator": "Annex"
             }
           ]
         },
@@ -2251,7 +2251,7 @@
           "sources": [
             {
               "source": "icct-2025",
-              "locator": "table 1, p. 4"
+              "locator": "Table 1, p. 4"
             }
           ]
         },
@@ -2280,7 +2280,7 @@
             },
             {
               "source": "atlantic-pep",
-              "locator": "stages A1 to A3"
+              "locator": "Stages A1 to A3"
             }
           ]
         },
@@ -2293,7 +2293,7 @@
           "sources": [
             {
               "source": "icct-2025",
-              "locator": "table 1, p. 4"
+              "locator": "Table 1, p. 4"
             }
           ]
         },
