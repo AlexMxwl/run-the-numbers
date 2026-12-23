@@ -11,7 +11,7 @@ import { testHousehold } from "../test-household.ts";
  * test year. A model change that moves these should be deliberate: update
  * the numbers in the same change and say why.
  *
- * Last changed when time of use learned to hold the battery for dearer
+ * Last changed when time of use learned to hold the battery for more expensive
  * half-hours and to sell what the home will not need when the export price
  * beats the next cheap import price after losses. On the smooth year it now
  * sells at 15 p/kWh what it bought at 7 p/kWh: its cost fell by 16%, its

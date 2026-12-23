@@ -147,7 +147,7 @@ describe("synthetic conditions", () => {
       const day = 100 * STEPS_PER_DAY;
       const imports = (slot: number) => solar.importPencePerKWh[day + slot]!;
       const exports = (slot: number) => solar.exportPencePerKWh[day + slot]!;
-      // Cheap 02:00 to 05:00, dear 16:00 to 19:00, the day rate otherwise.
+      // Cheap 02:00 to 05:00, expensive 16:00 to 19:00, the day rate otherwise.
       for (const slot of [4, 9]) {
         expect(imports(slot)).toBeCloseTo(19.9, 4);
         expect(exports(slot)).toBeCloseTo(5.8, 4);
@@ -168,7 +168,7 @@ describe("synthetic conditions", () => {
       const at = (slot: number) => tou.importPencePerKWh[day + slot]!;
       // Cheap 04:00 to 07:00, 13:00 to 16:00 and 22:00 to midnight.
       for (const slot of [8, 13, 26, 31, 44, 47]) expect(at(slot)).toBeCloseTo(18.5, 4);
-      // Dear 16:00 to 19:00.
+      // Expensive 16:00 to 19:00.
       for (const slot of [32, 37]) expect(at(slot)).toBeCloseTo(66.1, 4);
       // The day rate the rest of the time.
       for (const slot of [0, 7, 14, 25, 38, 43]) expect(at(slot)).toBeCloseTo(42.5, 4);

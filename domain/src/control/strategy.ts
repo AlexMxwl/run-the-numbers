@@ -51,7 +51,7 @@ export interface DispatchInput {
   /**
    * Most electricity the heat pump can use this step to pre-heat the home: to warm it above
    * what the thermostat needs, up to the top of its comfort band, so it can coast through
-   * dearer hours. 0 without a heat pump, outside the heating season, when the home is
+   * more expensive hours. 0 without a heat pump, outside the heating season, when the home is
    * already at the top of the band, or when the heat pump has no capacity left. It shares
    * that spare capacity with an early hot water top-up, which the engine serves first.
    */

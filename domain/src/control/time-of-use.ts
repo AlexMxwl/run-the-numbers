@@ -10,14 +10,14 @@ const CHEAP_QUANTILE = 0.25;
  * How fast the estimate of the home's demand in each half-hour of the day follows what it
  * has just seen: each day moves it this share of the way to that day's value. It rises
  * faster than it falls, so it leans towards the busier days: running short means buying
- * back at a dear rate, which costs more than holding a little too much.
+ * back at an expensive rate, which costs more than holding a little too much.
  */
 const DEMAND_RISE = 0.5;
 const DEMAND_FALL = 0.1;
 
 /**
  * Shift grid use into the cheapest half-hours, and keep the battery for the
- * dearest ones.
+ * most expensive ones.
  *
  * At the start of each day it ranks that day's import prices. The cheapest
  * quarter counts as cheap. A tariff whose cheap rate lasts less than a
@@ -28,13 +28,13 @@ const DEMAND_FALL = 0.1;
  * In cheap half-hours the battery fills from the grid, the EV charges at full
  * power, the hot water tank is topped up, the home is pre-heated up to the
  * top of its comfort band, and a due legionella cycle runs. The home then
- * coasts through the dearer hours that follow, needing no heat until it cools
+ * coasts through the more expensive hours that follow, needing no heat until it cools
  * back to its setpoint.
  *
  * Otherwise it behaves like self-consumption, with three differences:
  * - The EV only takes spare solar unless it must charge now to reach its
  *   target by departure.
- * - The battery holds back enough charge for the home's demand in dearer
+ * - The battery holds back enough charge for the home's demand in more expensive
  *   half-hours still to come before it can next refill, and only covers the
  *   home now from what is left over.
  * - When the export price now is the best of the day ahead and beats the
@@ -135,7 +135,7 @@ export class TimeOfUseStrategy implements ControlStrategy {
     const cheapest = this.window[0]!;
     const low = this.window[Math.floor(CHEAP_QUANTILE * STEPS_PER_DAY) - 1]!;
     const high = this.window[Math.floor((1 - CHEAP_QUANTILE) * STEPS_PER_DAY)]!;
-    // The cheapest quarter, if it stands apart from the dearest. If it does not, a cheap
+    // The cheapest quarter, if it stands apart from the most expensive. If it does not, a cheap
     // rate shorter than a quarter of the day can still stand below the rest, so take the
     // cheapest rate alone. With no spread at all (a flat price), nothing counts as cheap.
     const threshold = low < high ? low : cheapest < high ? cheapest : -Infinity;

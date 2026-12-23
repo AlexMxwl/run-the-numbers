@@ -16,7 +16,7 @@ export interface BuildingParams {
   readonly otherGainsKW: number;
   /**
    * Most the home may be heated above the thermostat setting to store heat in
-   * its fabric ahead of dearer hours, °C. 0 turns pre-heating off.
+   * its fabric ahead of more expensive hours, °C. 0 turns pre-heating off.
    */
   readonly maxPreHeatC: number;
 }
@@ -35,7 +35,7 @@ export const PRE_HEAT_LOOKAHEAD_STEPS = 6;
  * and outdoor temperature.
  *
  * The same thermal mass lets the home store heat: warmed a little above the
- * setpoint in cheap hours, it coasts through dearer ones, asking for no heat
+ * setpoint in cheap hours, it coasts through more expensive ones, asking for no heat
  * until it cools back to the setpoint. Running warmer loses more heat, and
  * the model counts that, since loss follows the indoor temperature.
  */

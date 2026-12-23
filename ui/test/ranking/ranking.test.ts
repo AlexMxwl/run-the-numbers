@@ -48,8 +48,8 @@ describe("sorting", () => {
   it("sorts by cost either way", () => {
     const cheapest = sortRows(rows, { key: "totalCostPence", direction: "ascending" });
     expect(cheapest.map((r) => r.totalCostPence)).toEqual([100, 200, 300]);
-    const dearest = sortRows(rows, { key: "totalCostPence", direction: "descending" });
-    expect(dearest.map((r) => r.totalCostPence)).toEqual([300, 200, 100]);
+    const mostExpensive = sortRows(rows, { key: "totalCostPence", direction: "descending" });
+    expect(mostExpensive.map((r) => r.totalCostPence)).toEqual([300, 200, 100]);
   });
 
   it("puts missing values last in both directions", () => {
