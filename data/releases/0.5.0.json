@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.5.0",
-    "contentHash": "0aacf288fddc34177c6fdced70a9993e43136bc0976b85a801c121823d91aa00"
+    "contentHash": "a9f43523ab029b5a07617277beb31cda6887fc238bdf692bd8ea65f2f52701fc"
   },
   "scope": {
     "region": "GB"
@@ -460,6 +460,20 @@
       "url": "https://assets.publishing.service.gov.uk/media/6930595d4bedc0e762303ffa/2024-25_EHS_Headline_Report.pdf",
       "published": "2025-12",
       "accessed": "2026-12-23"
+    },
+    "which-immersion": {
+      "title": "Immersion heaters explained",
+      "publisher": "Which?",
+      "url": "https://www.which.co.uk/reviews/home-heating-systems/article/home-heating-systems/immersion-heaters-a9Jd38H0aHNq",
+      "published": "2026-11-24",
+      "accessed": "2026-12-23"
+    },
+    "iet-immersion": {
+      "title": "Can a 3 kW immersion heater be connected to a 13 A fused connection unit to BS 1363-4?",
+      "publisher": "Institution of Engineering and Technology, Wiring Matters, 107",
+      "url": "https://electrical.theiet.org/wiring-matters/years/2025/107-september-2025/can-a-3-kw-immersion-heater-be-connected-to-a-13-a-fused-connection-unit-to-bs-1363-4/",
+      "published": "2025-09",
+      "accessed": "2026-12-23"
     }
   },
   "groups": [
@@ -817,7 +831,7 @@
       "key": "hotWater",
       "title": "Hot water cylinder",
       "usedFor": "Tracks the heat stored in the cylinder each half-hour as hot water is used and heat leaks away, and when it must be reheated or given a legionella cycle. The gas boiler baseline heats the same cylinder.",
-      "note": "Illustrative figures for a typical UK home, chosen for the first prototype. No source was recorded for them.",
+      "note": "Illustrative figures for a typical UK home, chosen for the first prototype. No source was recorded for them, other than for the immersion heater.",
       "values": {
         "volumeLitres": {
           "label": "Cylinder volume",
@@ -879,8 +893,16 @@
           "label": "Immersion heater power",
           "unit": "kW",
           "value": 3,
-          "basis": "choice",
-          "note": "The usual size of immersion heater in a UK cylinder. It only runs for the legionella cycle, for a little under an hour."
+          "basis": "sourced",
+          "note": "Immersion heaters are typically 3 kW {which-immersion}. Most are rated at 240 V {iet-immersion}, so they give slightly less, about 2.8 kW, at the UK's nominal 230 V. It only runs for the legionella cycle, for a little under an hour.",
+          "sources": [
+            {
+              "source": "which-immersion"
+            },
+            {
+              "source": "iet-immersion"
+            }
+          ]
         }
       }
     },

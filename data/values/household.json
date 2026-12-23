@@ -293,7 +293,7 @@
     "key": "hotWater",
     "title": "Hot water cylinder",
     "usedFor": "Tracks the heat stored in the cylinder each half-hour as hot water is used and heat leaks away, and when it must be reheated or given a legionella cycle. The gas boiler baseline heats the same cylinder.",
-    "note": "Illustrative figures for a typical UK home, chosen for the first prototype. No source was recorded for them.",
+    "note": "Illustrative figures for a typical UK home, chosen for the first prototype. No source was recorded for them, other than for the immersion heater.",
     "values": {
       "volumeLitres": {
         "label": "Cylinder volume",
@@ -355,8 +355,9 @@
         "label": "Immersion heater power",
         "unit": "kW",
         "value": 3,
-        "basis": "choice",
-        "note": "The usual size of immersion heater in a UK cylinder. It only runs for the legionella cycle, for a little under an hour."
+        "basis": "sourced",
+        "note": "Immersion heaters are typically 3 kW {which-immersion}. Most are rated at 240 V {iet-immersion}, so they give slightly less, about 2.8 kW, at the UK's nominal 230 V. It only runs for the legionella cycle, for a little under an hour.",
+        "sources": [{ "source": "which-immersion" }, { "source": "iet-immersion" }]
       }
     }
   },

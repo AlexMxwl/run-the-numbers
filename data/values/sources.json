@@ -451,5 +451,19 @@
     "url": "https://assets.publishing.service.gov.uk/media/6930595d4bedc0e762303ffa/2024-25_EHS_Headline_Report.pdf",
     "published": "2025-12",
     "accessed": "2026-12-23"
+  },
+  "which-immersion": {
+    "title": "Immersion heaters explained",
+    "publisher": "Which?",
+    "url": "https://www.which.co.uk/reviews/home-heating-systems/article/home-heating-systems/immersion-heaters-a9Jd38H0aHNq",
+    "published": "2026-11-24",
+    "accessed": "2026-12-23"
+  },
+  "iet-immersion": {
+    "title": "Can a 3 kW immersion heater be connected to a 13 A fused connection unit to BS 1363-4?",
+    "publisher": "Institution of Engineering and Technology, Wiring Matters, 107",
+    "url": "https://electrical.theiet.org/wiring-matters/years/2025/107-september-2025/can-a-3-kw-immersion-heater-be-connected-to-a-13-a-fused-connection-unit-to-bs-1363-4/",
+    "published": "2025-09",
+    "accessed": "2026-12-23"
   }
 }
