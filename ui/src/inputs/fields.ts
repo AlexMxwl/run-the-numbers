@@ -249,7 +249,7 @@ export const PETROL_CAR_FIELDS: FieldSpecs<PetrolCarParams> = {
   litresPer100Km: numeric("Fuel use", "L/100 km", 2, 20),
 };
 
-/* Fuel prices and emissions, split by fuel so the gas boiler and petrol car can have a group each. */
+/* Fuel prices and emissions, split by fuel so the gas boiler and petrol vehicle can have a group each. */
 export const GAS_PRICE_FIELDS: FieldSpecs<
   Pick<
     FuelPrices,
@@ -324,7 +324,7 @@ export const CHARGER_COST_FIELDS: FieldSpecs<ChargerCosts> = {
   lifetimeYears: years("Charger lifetime"),
 };
 
-/* What choosing an EV adds over the equivalent petrol car: both list prices new, and how fast each loses value. */
+/* What choosing an EV adds over the equivalent petrol vehicle: both list prices new, and how fast each loses value. */
 export const EV_PRICE_FIELDS: FieldSpecs<
   Pick<
     ElectricVehicleCosts,
@@ -332,9 +332,9 @@ export const EV_PRICE_FIELDS: FieldSpecs<
   >
 > = {
   pricePounds: pounds("EV list price new, VAT included", 200_000),
-  petrolPricePounds: pounds("Equivalent petrol car list price new, VAT included", 200_000),
+  petrolPricePounds: pounds("Equivalent petrol vehicle list price new, VAT included", 200_000),
   depreciationRate: percent("EV value lost each year"),
-  petrolDepreciationRate: percent("Petrol car value lost each year"),
+  petrolDepreciationRate: percent("Petrol vehicle value lost each year"),
 };
 
 export const EV_USED_FIELDS: FieldSpecs<Pick<ElectricVehicleCosts, "ageWhenBoughtYears">> = {
@@ -421,14 +421,14 @@ export const BOILER_EMBODIED_FIELDS: FieldSpecs<Pick<EmbodiedCarbonParams, "boil
 };
 
 export const PETROL_CAR_EMBODIED_FIELDS: FieldSpecs<Pick<EmbodiedCarbonParams, "petrolCarKg">> = {
-  petrolCarKg: kgCO2e("Petrol car"),
+  petrolCarKg: kgCO2e("Petrol vehicle"),
 };
 
 export const CAR_LIFE_EMBODIED_FIELDS: FieldSpecs<
   Pick<EmbodiedCarbonParams, "carWorkingLifeYears" | "todaysCarAgeYears">
 > = {
-  carWorkingLifeYears: years("Working life of a car, all owners"),
-  todaysCarAgeYears: years("Age of today's petrol car", 0),
+  carWorkingLifeYears: years("Working life of a vehicle, all owners"),
+  todaysCarAgeYears: years("Age of today's petrol vehicle", 0),
 };
 
 /** "07:00" for slot 14. */

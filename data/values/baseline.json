@@ -22,15 +22,15 @@
   },
   {
     "key": "fossil.car",
-    "title": "Petrol car",
-    "usedFor": "Works out the petrol today's car burns on the same weekday trips the EV would drive.",
+    "title": "Petrol vehicle",
+    "usedFor": "Works out the petrol today's vehicle burns on the same weekday trips the EV would drive.",
     "values": {
       "litresPer100Km": {
         "label": "Fuel use",
         "unit": "L/100 km",
         "value": 6.5,
         "basis": "placeholder",
-        "note": "About 43 miles per UK gallon, typical of a mid-size petrol car in everyday driving. No published average for cars on the road was found."
+        "note": "About 43 miles per UK gallon, typical of a mid-size petrol vehicle in everyday driving. No published average for vehicles on the road was found."
       }
     }
   },

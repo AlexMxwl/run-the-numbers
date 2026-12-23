@@ -40,7 +40,7 @@
         "label": "Include the extra cost of an EV",
         "value": true,
         "basis": "choice",
-        "note": "On, as the dearer car is part of what choosing an EV costs. Turn it off to compare running costs for an EV that would be bought anyway."
+        "note": "On, as the more expensive vehicle is part of what choosing an EV costs. Turn it off to compare running costs for an EV that would be bought anyway."
       }
     }
   },
@@ -205,36 +205,36 @@
   {
     "key": "costs.ev",
     "title": "EV costs",
-    "usedFor": "What choosing an EV adds over the equivalent petrol car, bought when the household next replaces its car: the price premium, the extra value lost, any grant, and the mileage charge.",
+    "usedFor": "What choosing an EV adds over the equivalent petrol vehicle, bought when the household next replaces its vehicle: the price premium, the extra value lost, any grant, and the mileage charge.",
     "values": {
       "pricePounds": {
         "label": "EV list price new, VAT included",
         "unit": "£",
         "value": 38500,
         "basis": "estimate",
-        "note": "10% dearer than the petrol car at list price, a judgement. After the Electric Car Grant and dealer discounts, which averaged 11.7% on EVs in mid April 2026, the average new EV costs about the same as the average new petrol car: £455 cheaper in April 2026, £40 dearer in July. List prices are used: lower the EV's price to enter a dealer discount.",
+        "note": "10% more expensive than the petrol vehicle at list price, a judgement. After the Electric Car Grant and dealer discounts, which averaged 11.7% on EVs in mid April 2026, the average new EV costs about the same as the average new petrol car: £455 cheaper in April 2026, £40 more expensive in July. List prices are used: lower the EV's price to enter a dealer discount.",
         "sources": [
           {
             "source": "autotrader-april-2026",
             "figure": "£42,841 for an EV and £43,296 for a petrol car in April"
           },
           { "source": "fleet-news-ev-prices", "figure": "an average discount of 11.7%" },
-          { "source": "prolific-north-ev-prices", "figure": "an EV £40 dearer in July" }
+          { "source": "prolific-north-ev-prices", "figure": "an EV £40 more expensive in July" }
         ]
       },
       "petrolPricePounds": {
-        "label": "Equivalent petrol car list price new, VAT included",
+        "label": "Equivalent petrol vehicle list price new, VAT included",
         "unit": "£",
         "value": 35000,
         "basis": "estimate",
-        "note": "A round figure for a mid-size petrol car, chosen as a judgement. It is below the average new petrol car, about £43,000 on Auto Trader in April 2026, which larger and dearer models pull up."
+        "note": "A round figure for a mid-size petrol vehicle, chosen as a judgement. It is below the average new petrol car, about £43,000 on Auto Trader in April 2026, which larger and more expensive models pull up."
       },
       "depreciationRate": {
         "label": "EV value lost each year",
         "unit": "share a year",
         "value": 0.16,
         "basis": "derived",
-        "note": "At this rate an EV loses about 41% of its value in three years, within the range the source gives. With the petrol car's rate, that wears the premium down to nothing in about eight years.",
+        "note": "At this rate an EV loses about 41% of its value in three years, within the range the source gives. With the petrol vehicle's rate, that wears the premium down to nothing in about eight years.",
         "sources": [
           {
             "source": "cie-depreciation",
@@ -244,11 +244,11 @@
         ]
       },
       "petrolDepreciationRate": {
-        "label": "Petrol car value lost each year",
+        "label": "Petrol vehicle value lost each year",
         "unit": "share a year",
         "value": 0.15,
         "basis": "derived",
-        "note": "At this rate a petrol car keeps about 60% of its value after three years.",
+        "note": "At this rate a petrol vehicle keeps about 60% of its value after three years.",
         "sources": [
           {
             "source": "cie-depreciation",
@@ -268,7 +268,7 @@
         "unit": "years",
         "value": 3,
         "basis": "estimate",
-        "note": "At the default prices and rates, a 3-year-old EV costs about £1,300 more than a petrol car of the same age, and gets no grant. Used EV prices have been rising, up 9.4% in a year for 3 to 5-year-old EVs in August 2026, while used petrol prices have fallen, so an EV is never taken to be the cheaper of the two.",
+        "note": "At the default prices and rates, a 3-year-old EV costs about £1,300 more than a petrol vehicle of the same age, and gets no grant. Used EV prices have been rising, up 9.4% in a year for 3 to 5-year-old EVs in August 2026, while used petrol prices have fallen, so an EV is never taken to be the cheaper of the two.",
         "sources": [
           {
             "source": "ecs-used-ev-prices",
@@ -285,20 +285,20 @@
         "unit": "years",
         "value": 12,
         "basis": "estimate",
-        "note": "How long the household keeps the car, not how long the car lasts. A judgement; keeping it longer spreads the premium over more years."
+        "note": "How long the household keeps the vehicle, not how long the vehicle lasts. A judgement; keeping it longer spreads the premium over more years."
       },
       "grantApplied": {
         "label": "Apply a government grant",
         "value": true,
         "basis": "choice",
-        "note": "On, as many new EVs up to £37,000 qualify. Turn it off for a dearer car or one that is not on the list."
+        "note": "On, as many new EVs up to £37,000 qualify. Turn it off for a more expensive vehicle or one that is not on the list."
       },
       "grantPounds": {
         "label": "Grant (Electric Car Grant)",
         "unit": "£",
         "value": 1500,
         "basis": "sourced",
-        "note": "Up to £3,750 for the most sustainably made EVs (band 1) or £1,500 (band 2), for cars from £37,000 or less, funded to 2030. Most eligible models are in band 2. The default £38,500 is a list price: dearer versions of a car that starts within the limit can qualify, up to £42,000.",
+        "note": "Up to £3,750 for the most sustainably made EVs (band 1) or £1,500 (band 2), for cars from £37,000 or less, funded to 2030. Most eligible models are in band 2. The default £38,500 is a list price: more expensive versions of a car that starts within the limit can qualify, up to £42,000.",
         "sources": [
           { "source": "gov-ecg", "figure": "£3,750 or £1,500" },
           {

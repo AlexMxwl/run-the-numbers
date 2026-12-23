@@ -49,7 +49,7 @@ const netCost: Series<CostRow> = {
 
 interface CostChartProps {
   readonly accounts: Accounts;
-  /** Every fuel the home uses, so a gas boiler and a petrol car are paid for with the electricity. */
+  /** Every fuel the home uses, so a gas boiler and a petrol vehicle are paid for with the electricity. */
   readonly home: WholeHomeTotals | undefined;
 }
 

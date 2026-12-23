@@ -32,7 +32,7 @@
   {
     "id": "no-ev-tariff-extra-slots",
     "area": "Tariffs",
-    "statement": "The EV tariff's extra cheap slots, which the supplier can add when it schedules the car's charging, are left out.",
+    "statement": "The EV tariff's extra cheap slots, which the supplier can add when it schedules the vehicle's charging, are left out.",
     "effect": "The EV tariff may be a little cheaper in practice.",
     "appliesTo": ["tariffs.ev"]
   },
@@ -79,14 +79,14 @@
   {
     "id": "ev-premium-only",
     "area": "Lifetime costs",
-    "statement": "An EV is counted by what it adds over the equivalent petrol car the household would otherwise buy when it next replaces its car: its price premium, and the extra value it loses by the time it is sold.",
-    "why": "The cars themselves, their finance, servicing and insurance are outside the comparison; specialised car cost calculators cover those.",
+    "statement": "An EV is counted by what it adds over the equivalent petrol vehicle the household would otherwise buy when it next replaces its vehicle: its price premium, and the extra value it loses by the time it is sold.",
+    "why": "The vehicles themselves, their finance, servicing and insurance are outside the comparison; specialised calculators cover those.",
     "appliesTo": ["costs.ev"]
   },
   {
     "id": "ev-no-cheaper-than-petrol",
     "area": "Lifetime costs",
-    "statement": "An EV is taken to be worth no less than the equivalent petrol car, however old it is.",
+    "statement": "An EV is taken to be worth no less than the equivalent petrol vehicle, however old it is.",
     "appliesTo": ["costs.ev.depreciationRate", "costs.ev.ageWhenBoughtYears"]
   },
   {
@@ -116,7 +116,7 @@
   {
     "id": "car-share-by-life",
     "area": "Lifetime carbon",
-    "statement": "A car's embodied carbon is shared between its owners by the share of its working life each uses, new and used cars alike.",
+    "statement": "A vehicle's embodied carbon is shared between its owners by the share of its working life each uses, new and used vehicles alike.",
     "why": "There is no single consensus in life-cycle assessment on second-hand goods.",
     "appliesTo": ["embodied.carWorkingLifeYears", "embodied.todaysCarAgeYears"]
   },

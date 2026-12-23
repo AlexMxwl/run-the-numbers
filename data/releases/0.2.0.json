@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.2.0",
-    "contentHash": "4f206036dcf046f4991aece416a488c01bab579175ca90ed51b9af09ecca7249"
+    "contentHash": "1d9d2931892233ee039da1337666d3465db6b9ea4a250469292467cf1cdd6555"
   },
   "scope": {
     "region": "GB"
@@ -413,7 +413,7 @@
     {
       "key": "applianceLoad",
       "title": "Lights and appliances",
-      "usedFor": "Sets the electricity used by everything that is not heating, hot water or the car, in every half-hour of the year.",
+      "usedFor": "Sets the electricity used by everything that is not heating, hot water or the vehicle, in every half-hour of the year.",
       "note": "The shape of the day and the year is illustrative, chosen for the first prototype without a source, to be replaced by profiles from measured data.",
       "values": {
         "annualKWh": {
@@ -765,8 +765,8 @@
     {
       "key": "ev",
       "title": "Electric vehicle",
-      "usedFor": "Takes each weekday trip's energy off the car's battery and charges it at home while it is plugged in. The petrol car baseline drives the same trips.",
-      "note": "Illustrative figures for a mid-size electric car used for a daily commute. No source was recorded for them, other than the distance.",
+      "usedFor": "Takes each weekday trip's energy off the vehicle's battery and charges it at home while it is plugged in. The petrol vehicle baseline drives the same trips.",
+      "note": "Illustrative figures for a mid-size electric vehicle used for a daily commute. No source was recorded for them, other than the distance.",
       "values": {
         "batteryKWh": {
           "label": "Usable battery",
@@ -787,7 +787,7 @@
           "unit": "share",
           "value": 0.9,
           "basis": "placeholder",
-          "note": "The share of the electricity drawn at the charger that reaches the car's battery. The rest is lost as heat in the car's charger and cables."
+          "note": "The share of the electricity drawn at the charger that reaches the vehicle's battery. The rest is lost as heat in the vehicle's charger and cables."
         },
         "kWhPerKm": {
           "label": "Energy per km",
@@ -814,7 +814,7 @@
           "unit": "half-hour slot",
           "value": 16,
           "basis": "placeholder",
-          "note": "08:00, for a daily commute. The car cannot charge at home until it returns."
+          "note": "08:00, for a daily commute. The vehicle cannot charge at home until it returns."
         },
         "returnSlot": {
           "label": "Returns on weekdays",
@@ -828,7 +828,7 @@
           "unit": "share",
           "value": 0.8,
           "basis": "placeholder",
-          "note": "The charge the car should have by the time it leaves, the everyday limit many carmakers suggest to look after the battery. 48 kWh of the default 60 kWh, several days of driving."
+          "note": "The charge the vehicle should have by the time it leaves, the everyday limit many manufacturers suggest to look after the battery. 48 kWh of the default 60 kWh, several days of driving."
         }
       }
     },
@@ -1448,7 +1448,7 @@
       "key": "tariffs.ev",
       "title": "EV tariff",
       "usedFor": "Prices each half-hour on the EV tariff, offered only to homes with an EV.",
-      "note": "Follows the shape of Intelligent Octopus Go: cheap for the whole home 23:30 to 05:30, and a day rate the rest of the time. Octopus can add extra cheap slots when it schedules the car's charging; those are left out. Each rate is the observed rate as a multiple of the cap it was observed under, times today's cap, to the nearest 0.1p.",
+      "note": "Follows the shape of Intelligent Octopus Go: cheap for the whole home 23:30 to 05:30, and a day rate the rest of the time. Octopus can add extra cheap slots when it schedules the vehicle's charging; those are left out. Each rate is the observed rate as a multiple of the cap it was observed under, times today's cap, to the nearest 0.1p.",
       "values": {
         "observedBands": {
           "label": "Rates observed: Intelligent Octopus Go, London, from 5 November 2026",
@@ -1608,14 +1608,14 @@
           "unit": "half-hour slot",
           "value": 32,
           "basis": "placeholder",
-          "note": "16:00, when Agile Octopus's dearer hours start. The day is counted in 48 half-hours from midnight."
+          "note": "16:00, when Agile Octopus's more expensive hours start. The day is counted in 48 half-hours from midnight."
         },
         "peakEndSlot": {
           "label": "Peak ends",
           "unit": "half-hour slot",
           "value": 38,
           "basis": "placeholder",
-          "note": "19:00, when Agile Octopus's dearer hours end."
+          "note": "19:00, when Agile Octopus's more expensive hours end."
         },
         "minImportPencePerKWh": {
           "label": "Lowest import price",
@@ -1656,15 +1656,15 @@
     },
     {
       "key": "fossil.car",
-      "title": "Petrol car",
-      "usedFor": "Works out the petrol today's car burns on the same weekday trips the EV would drive.",
+      "title": "Petrol vehicle",
+      "usedFor": "Works out the petrol today's vehicle burns on the same weekday trips the EV would drive.",
       "values": {
         "litresPer100Km": {
           "label": "Fuel use",
           "unit": "L/100 km",
           "value": 6.5,
           "basis": "placeholder",
-          "note": "About 43 miles per UK gallon, typical of a mid-size petrol car in everyday driving. No published average for cars on the road was found."
+          "note": "About 43 miles per UK gallon, typical of a mid-size petrol vehicle in everyday driving. No published average for vehicles on the road was found."
         }
       }
     },
@@ -1816,7 +1816,7 @@
           "label": "Include the extra cost of an EV",
           "value": true,
           "basis": "choice",
-          "note": "On, as the dearer car is part of what choosing an EV costs. Turn it off to compare running costs for an EV that would be bought anyway."
+          "note": "On, as the more expensive vehicle is part of what choosing an EV costs. Turn it off to compare running costs for an EV that would be bought anyway."
         }
       }
     },
@@ -2013,14 +2013,14 @@
     {
       "key": "costs.ev",
       "title": "EV costs",
-      "usedFor": "What choosing an EV adds over the equivalent petrol car, bought when the household next replaces its car: the price premium, the extra value lost, any grant, and the mileage charge.",
+      "usedFor": "What choosing an EV adds over the equivalent petrol vehicle, bought when the household next replaces its vehicle: the price premium, the extra value lost, any grant, and the mileage charge.",
       "values": {
         "pricePounds": {
           "label": "EV list price new, VAT included",
           "unit": "£",
           "value": 38500,
           "basis": "estimate",
-          "note": "10% dearer than the petrol car at list price, a judgement. After the Electric Car Grant and dealer discounts, which averaged 11.7% on EVs in mid April 2026, the average new EV costs about the same as the average new petrol car: £455 cheaper in April 2026, £40 dearer in July. List prices are used: lower the EV's price to enter a dealer discount.",
+          "note": "10% more expensive than the petrol vehicle at list price, a judgement. After the Electric Car Grant and dealer discounts, which averaged 11.7% on EVs in mid April 2026, the average new EV costs about the same as the average new petrol car: £455 cheaper in April 2026, £40 more expensive in July. List prices are used: lower the EV's price to enter a dealer discount.",
           "sources": [
             {
               "source": "autotrader-april-2026",
@@ -2032,23 +2032,23 @@
             },
             {
               "source": "prolific-north-ev-prices",
-              "figure": "an EV £40 dearer in July"
+              "figure": "an EV £40 more expensive in July"
             }
           ]
         },
         "petrolPricePounds": {
-          "label": "Equivalent petrol car list price new, VAT included",
+          "label": "Equivalent petrol vehicle list price new, VAT included",
           "unit": "£",
           "value": 35000,
           "basis": "estimate",
-          "note": "A round figure for a mid-size petrol car, chosen as a judgement. It is below the average new petrol car, about £43,000 on Auto Trader in April 2026, which larger and dearer models pull up."
+          "note": "A round figure for a mid-size petrol vehicle, chosen as a judgement. It is below the average new petrol car, about £43,000 on Auto Trader in April 2026, which larger and more expensive models pull up."
         },
         "depreciationRate": {
           "label": "EV value lost each year",
           "unit": "share a year",
           "value": 0.16,
           "basis": "derived",
-          "note": "At this rate an EV loses about 41% of its value in three years, within the range the source gives. With the petrol car's rate, that wears the premium down to nothing in about eight years.",
+          "note": "At this rate an EV loses about 41% of its value in three years, within the range the source gives. With the petrol vehicle's rate, that wears the premium down to nothing in about eight years.",
           "sources": [
             {
               "source": "cie-depreciation",
@@ -2058,11 +2058,11 @@
           ]
         },
         "petrolDepreciationRate": {
-          "label": "Petrol car value lost each year",
+          "label": "Petrol vehicle value lost each year",
           "unit": "share a year",
           "value": 0.15,
           "basis": "derived",
-          "note": "At this rate a petrol car keeps about 60% of its value after three years.",
+          "note": "At this rate a petrol vehicle keeps about 60% of its value after three years.",
           "sources": [
             {
               "source": "cie-depreciation",
@@ -2082,7 +2082,7 @@
           "unit": "years",
           "value": 3,
           "basis": "estimate",
-          "note": "At the default prices and rates, a 3-year-old EV costs about £1,300 more than a petrol car of the same age, and gets no grant. Used EV prices have been rising, up 9.4% in a year for 3 to 5-year-old EVs in August 2026, while used petrol prices have fallen, so an EV is never taken to be the cheaper of the two.",
+          "note": "At the default prices and rates, a 3-year-old EV costs about £1,300 more than a petrol vehicle of the same age, and gets no grant. Used EV prices have been rising, up 9.4% in a year for 3 to 5-year-old EVs in August 2026, while used petrol prices have fallen, so an EV is never taken to be the cheaper of the two.",
           "sources": [
             {
               "source": "ecs-used-ev-prices",
@@ -2099,20 +2099,20 @@
           "unit": "years",
           "value": 12,
           "basis": "estimate",
-          "note": "How long the household keeps the car, not how long the car lasts. A judgement; keeping it longer spreads the premium over more years."
+          "note": "How long the household keeps the vehicle, not how long the vehicle lasts. A judgement; keeping it longer spreads the premium over more years."
         },
         "grantApplied": {
           "label": "Apply a government grant",
           "value": true,
           "basis": "choice",
-          "note": "On, as many new EVs up to £37,000 qualify. Turn it off for a dearer car or one that is not on the list."
+          "note": "On, as many new EVs up to £37,000 qualify. Turn it off for a more expensive vehicle or one that is not on the list."
         },
         "grantPounds": {
           "label": "Grant (Electric Car Grant)",
           "unit": "£",
           "value": 1500,
           "basis": "sourced",
-          "note": "Up to £3,750 for the most sustainably made EVs (band 1) or £1,500 (band 2), for cars from £37,000 or less, funded to 2030. Most eligible models are in band 2. The default £38,500 is a list price: dearer versions of a car that starts within the limit can qualify, up to £42,000.",
+          "note": "Up to £3,750 for the most sustainably made EVs (band 1) or £1,500 (band 2), for cars from £37,000 or less, funded to 2030. Most eligible models are in band 2. The default £38,500 is a list price: more expensive versions of a car that starts within the limit can qualify, up to £42,000.",
           "sources": [
             {
               "source": "gov-ecg",
@@ -2249,7 +2249,7 @@
           "unit": "kgCO2e",
           "value": 65,
           "basis": "sourced",
-          "note": "Cradle to grave, for a Wallbox Pulsar Plus with a 10-year life, leaving out the electricity it passes to the car.",
+          "note": "Cradle to grave, for a Wallbox Pulsar Plus with a 10-year life, leaving out the electricity it passes to the vehicle.",
           "sources": [
             {
               "source": "wallbox-lca",
@@ -2304,7 +2304,7 @@
           ]
         },
         "petrolCarKg": {
-          "label": "Petrol car",
+          "label": "Petrol vehicle",
           "unit": "kgCO2e",
           "value": 7200,
           "basis": "sourced",
@@ -2317,7 +2317,7 @@
           ]
         },
         "carWorkingLifeYears": {
-          "label": "Working life of a car, all owners",
+          "label": "Working life of a vehicle, all owners",
           "unit": "years",
           "value": 16,
           "basis": "sourced",
@@ -2335,11 +2335,11 @@
           ]
         },
         "todaysCarAgeYears": {
-          "label": "Age of today's petrol car",
+          "label": "Age of today's petrol vehicle",
           "unit": "years",
           "value": 6,
           "basis": "estimate",
-          "note": "Halfway through the 12 years a car is kept, as today's boiler is 8 years into its 15."
+          "note": "Halfway through the 12 years a vehicle is kept, as today's boiler is 8 years into its 15."
         }
       }
     },
@@ -2438,7 +2438,7 @@
     {
       "id": "no-ev-tariff-extra-slots",
       "area": "Tariffs",
-      "statement": "The EV tariff's extra cheap slots, which the supplier can add when it schedules the car's charging, are left out.",
+      "statement": "The EV tariff's extra cheap slots, which the supplier can add when it schedules the vehicle's charging, are left out.",
       "effect": "The EV tariff may be a little cheaper in practice.",
       "appliesTo": ["tariffs.ev"]
     },
@@ -2485,14 +2485,14 @@
     {
       "id": "ev-premium-only",
       "area": "Lifetime costs",
-      "statement": "An EV is counted by what it adds over the equivalent petrol car the household would otherwise buy when it next replaces its car: its price premium, and the extra value it loses by the time it is sold.",
-      "why": "The cars themselves, their finance, servicing and insurance are outside the comparison; specialised car cost calculators cover those.",
+      "statement": "An EV is counted by what it adds over the equivalent petrol vehicle the household would otherwise buy when it next replaces its vehicle: its price premium, and the extra value it loses by the time it is sold.",
+      "why": "The vehicles themselves, their finance, servicing and insurance are outside the comparison; specialised calculators cover those.",
       "appliesTo": ["costs.ev"]
     },
     {
       "id": "ev-no-cheaper-than-petrol",
       "area": "Lifetime costs",
-      "statement": "An EV is taken to be worth no less than the equivalent petrol car, however old it is.",
+      "statement": "An EV is taken to be worth no less than the equivalent petrol vehicle, however old it is.",
       "appliesTo": ["costs.ev.depreciationRate", "costs.ev.ageWhenBoughtYears"]
     },
     {
@@ -2522,7 +2522,7 @@
     {
       "id": "car-share-by-life",
       "area": "Lifetime carbon",
-      "statement": "A car's embodied carbon is shared between its owners by the share of its working life each uses, new and used cars alike.",
+      "statement": "A vehicle's embodied carbon is shared between its owners by the share of its working life each uses, new and used vehicles alike.",
       "why": "There is no single consensus in life-cycle assessment on second-hand goods.",
       "appliesTo": ["embodied.carWorkingLifeYears", "embodied.todaysCarAgeYears"]
     },

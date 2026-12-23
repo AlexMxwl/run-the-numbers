@@ -78,7 +78,7 @@ export interface Inputs {
   /** Only run for setups with a battery. */
   readonly dynamicTariff: DynamicTariffParams;
   readonly strategy: StrategyName;
-  /** The gas boiler and petrol car each run is compared against. */
+  /** The gas boiler and petrol vehicle each run is compared against. */
   readonly fossil: FossilParams;
   /** A home with a heat pump has its gas supply cut off, saving the standing charge. */
   readonly disconnectGas: boolean;
@@ -210,7 +210,7 @@ export function toHousehold(inputs: Inputs): HouseholdConfig {
 /**
  * The scenario the worker pool runs for these inputs. `drives` says whether
  * the household's driving is counted at all: by default only when the EV is
- * ticked, as a household not considering an EV is not comparing cars.
+ * ticked, as a household not considering an EV is not comparing vehicles.
  */
 export function toScenario(inputs: Inputs, id: string, drives = inputs.devices.ev): Scenario {
   const { year, latitudeDeg, longitudeDeg, tiltDeg, azimuthDeg, albedo } = inputs.site;

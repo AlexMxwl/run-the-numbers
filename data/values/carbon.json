@@ -66,7 +66,7 @@
         "unit": "kgCO2e",
         "value": 65,
         "basis": "sourced",
-        "note": "Cradle to grave, for a Wallbox Pulsar Plus with a 10-year life, leaving out the electricity it passes to the car.",
+        "note": "Cradle to grave, for a Wallbox Pulsar Plus with a 10-year life, leaving out the electricity it passes to the vehicle.",
         "sources": [
           {
             "source": "wallbox-lca",
@@ -105,7 +105,7 @@
         ]
       },
       "petrolCarKg": {
-        "label": "Petrol car",
+        "label": "Petrol vehicle",
         "unit": "kgCO2e",
         "value": 7200,
         "basis": "sourced",
@@ -113,7 +113,7 @@
         "sources": [{ "source": "icct-2025", "locator": "full report, table 1, page 4" }]
       },
       "carWorkingLifeYears": {
-        "label": "Working life of a car, all owners",
+        "label": "Working life of a vehicle, all owners",
         "unit": "years",
         "value": 16,
         "basis": "sourced",
@@ -124,11 +124,11 @@
         ]
       },
       "todaysCarAgeYears": {
-        "label": "Age of today's petrol car",
+        "label": "Age of today's petrol vehicle",
         "unit": "years",
         "value": 6,
         "basis": "estimate",
-        "note": "Halfway through the 12 years a car is kept, as today's boiler is 8 years into its 15."
+        "note": "Halfway through the 12 years a vehicle is kept, as today's boiler is 8 years into its 15."
       }
     }
   },
