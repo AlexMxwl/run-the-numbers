@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.5.0",
-    "contentHash": "4f3db8d0928657f328595f07e1182fbf6b59d70eca88e39313b095f242edec1c"
+    "contentHash": "30d9d6399426fc89bcb0a6db78ef341ec382dd9b87bc7945a0f4d560d946bcc0"
   },
   "scope": {
     "region": "GB"
@@ -110,6 +110,19 @@
       "publisher": "Department for Energy Security and Net Zero",
       "url": "https://www.gov.uk/government/statistics/weekly-road-fuel-prices",
       "published": "2026-12-22",
+      "accessed": "2026-12-23"
+    },
+    "dft-e10": {
+      "title": "E10 petrol explained",
+      "publisher": "Department for Transport",
+      "url": "https://www.gov.uk/guidance/e10-petrol-explained",
+      "published": "2022-11-02",
+      "accessed": "2026-12-23"
+    },
+    "beis-road-fuel-method": {
+      "title": "Road fuel price statistics: data sources and methodologies",
+      "publisher": "Department for Business, Energy and Industrial Strategy",
+      "url": "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/680770/petrol_price_methodology.pdf",
       "accessed": "2026-12-23"
     },
     "desnz-ghg-2026": {
@@ -2320,10 +2333,17 @@
           "unit": "p/litre",
           "value": 148.3,
           "basis": "sourced",
-          "note": "The UK average pump price of unleaded petrol in the week of 21 December 2026, duty and VAT included {desnz-road-fuel}. Pump prices move quickly: this is down from 175.28p in mid October 2026.",
+          "note": "The UK average pump price of standard unleaded petrol in the week of 21 December 2026, duty and VAT included {desnz-road-fuel}. That is the grade sold as E10 {dft-e10}; super unleaded, sold as E5, is recorded separately {beis-road-fuel-method} and usually costs more. Pump prices move quickly: this is down from 175.28p in mid October 2026.",
           "sources": [
             {
               "source": "desnz-road-fuel"
+            },
+            {
+              "source": "dft-e10"
+            },
+            {
+              "source": "beis-road-fuel-method",
+              "locator": "Section 3"
             }
           ]
         }
@@ -2359,11 +2379,14 @@
           "unit": "kgCO2e/litre",
           "value": 2.075,
           "basis": "sourced",
-          "note": "From the exhaust, for pump petrol with the average biofuel blend {desnz-ghg-2026}. Petrol without biofuel gives 2.354 kgCO2e/litre, as the carbon a biofuel's crop took from the air is not counted when it burns.",
+          "note": "From the exhaust, for the average blend of petrol and biofuel sold at the pumps {desnz-ghg-2026}. The standard grade is E10, with up to 10% ethanol, a biofuel; super unleaded is E5, with up to 5% {dft-e10}. Petrol with no biofuel gives 2.354 kgCO2e/litre, so E5 comes out higher than E10. That is because the carbon the biofuel's crop took from the air is not counted when it burns.",
           "sources": [
             {
               "source": "desnz-ghg-2026",
               "locator": "Rows 283 and 299"
+            },
+            {
+              "source": "dft-e10"
             }
           ]
         }

@@ -73,8 +73,12 @@
         "unit": "p/litre",
         "value": 148.3,
         "basis": "sourced",
-        "note": "The UK average pump price of unleaded petrol in the week of 21 December 2026, duty and VAT included {desnz-road-fuel}. Pump prices move quickly: this is down from 175.28p in mid October 2026.",
-        "sources": [{ "source": "desnz-road-fuel" }]
+        "note": "The UK average pump price of standard unleaded petrol in the week of 21 December 2026, duty and VAT included {desnz-road-fuel}. That is the grade sold as E10 {dft-e10}; super unleaded, sold as E5, is recorded separately {beis-road-fuel-method} and usually costs more. Pump prices move quickly: this is down from 175.28p in mid October 2026.",
+        "sources": [
+          { "source": "desnz-road-fuel" },
+          { "source": "dft-e10" },
+          { "source": "beis-road-fuel-method", "locator": "Section 3" }
+        ]
       }
     }
   },
@@ -98,8 +102,11 @@
         "unit": "kgCO2e/litre",
         "value": 2.075,
         "basis": "sourced",
-        "note": "From the exhaust, for pump petrol with the average biofuel blend {desnz-ghg-2026}. Petrol without biofuel gives 2.354 kgCO2e/litre, as the carbon a biofuel's crop took from the air is not counted when it burns.",
-        "sources": [{ "source": "desnz-ghg-2026", "locator": "Rows 283 and 299" }]
+        "note": "From the exhaust, for the average blend of petrol and biofuel sold at the pumps {desnz-ghg-2026}. The standard grade is E10, with up to 10% ethanol, a biofuel; super unleaded is E5, with up to 5% {dft-e10}. Petrol with no biofuel gives 2.354 kgCO2e/litre, so E5 comes out higher than E10. That is because the carbon the biofuel's crop took from the air is not counted when it burns.",
+        "sources": [
+          { "source": "desnz-ghg-2026", "locator": "Rows 283 and 299" },
+          { "source": "dft-e10" }
+        ]
       }
     }
   },

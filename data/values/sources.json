@@ -103,6 +103,19 @@
     "published": "2026-12-22",
     "accessed": "2026-12-23"
   },
+  "dft-e10": {
+    "title": "E10 petrol explained",
+    "publisher": "Department for Transport",
+    "url": "https://www.gov.uk/guidance/e10-petrol-explained",
+    "published": "2022-11-02",
+    "accessed": "2026-12-23"
+  },
+  "beis-road-fuel-method": {
+    "title": "Road fuel price statistics: data sources and methodologies",
+    "publisher": "Department for Business, Energy and Industrial Strategy",
+    "url": "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/680770/petrol_price_methodology.pdf",
+    "accessed": "2026-12-23"
+  },
   "desnz-ghg-2026": {
     "title": "Greenhouse gas reporting: conversion factors 2026, flat file (revised), sheet Factors by Category",
     "publisher": "Department for Energy Security and Net Zero",
