@@ -184,8 +184,12 @@
         "label": "Charger lifetime",
         "unit": "years",
         "value": 10,
-        "basis": "estimate",
-        "note": "A round figure chosen as a judgement; no published average was found. Wallbox assumes the same life in its own life-cycle assessment, cited under embodied carbon."
+        "basis": "sourced",
+        "note": "The Department for Transport takes 10 years for a charging outlet at a home with off-street parking, after feedback from its consultation {dft-residential-chargepoints}. Wallbox assumes the same for its own charger {wallbox-lca}.",
+        "sources": [
+          { "source": "dft-residential-chargepoints", "locator": "Table 8, pp. 23 to 24" },
+          { "source": "wallbox-lca" }
+        ]
       }
     }
   },
