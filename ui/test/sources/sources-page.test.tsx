@@ -1,4 +1,6 @@
+import { releaseArchive } from "@rtn/api";
 import { BUNDLED_DATASET, valueKey } from "@rtn/data";
+import { readRelease, releaseVersions } from "@rtn/data/releases";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vite-plus/test";
@@ -6,10 +8,12 @@ import { SourcesPage } from "#src/sources/SourcesPage.tsx";
 import { SECTIONS, sectionAnchor } from "#src/sources/sections.ts";
 import { assumptionAnchor, keyAnchor, sourceAnchor } from "#src/sources/sources.ts";
 
+const releases = releaseArchive("/data/", () => Promise.reject(new Error("No network")));
+
 const render = (path = "/data-sources", dataset = BUNDLED_DATASET) =>
   renderToStaticMarkup(
     <MemoryRouter initialEntries={[path]}>
-      <SourcesPage dataset={dataset} />
+      <SourcesPage current={dataset} releases={releases} />
     </MemoryRouter>,
   );
 
@@ -57,6 +61,15 @@ describe("SourcesPage", () => {
     const links = hrefs(html);
     expect(links.length).toBeGreaterThan(100);
     for (const link of links) expect(anchors).toContain(link);
+  });
+
+  it("can show every release kept, with every link landing on the page", () => {
+    for (const version of releaseVersions()) {
+      const page = render("/data-sources", readRelease(version));
+      const places = ids(page);
+      for (const link of hrefs(page)) expect(places, version).toContain(link);
+      expect(page).toContain(`href="/data/v${version}.json"`);
+    }
   });
 
   it("is named apart from the site's source code", () => {

@@ -1,12 +1,16 @@
 import { BUNDLED_DATASET } from "@rtn/data";
-import { BUNDLED_DEFAULTS } from "@rtn/api";
+import { BUNDLED_DEFAULTS, releaseArchive } from "@rtn/api";
 import { matchRoutes } from "react-router";
 import { describe, expect, it } from "vite-plus/test";
 import { scrollKey } from "#src/Layout.tsx";
 import { PAGE_PATHS } from "#src/pages.ts";
 import { appRoutes } from "#src/routes.tsx";
 
-const routes = appRoutes(BUNDLED_DATASET, BUNDLED_DEFAULTS);
+const routes = appRoutes(
+  BUNDLED_DATASET,
+  BUNDLED_DEFAULTS,
+  releaseArchive("/data/", () => Promise.reject(new Error("No network"))),
+);
 const leaf = (path: string) => matchRoutes(routes, path)?.at(-1)?.route;
 
 describe("appRoutes", () => {

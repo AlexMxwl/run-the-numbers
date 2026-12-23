@@ -1380,6 +1380,24 @@ button.menu-button {
   max-width: none;
 }
 
+/* The release chosen, and beside it whether it is the one the simulation uses. */
+.release-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 12px 0 4px;
+}
+
+.release-picker select {
+  width: auto;
+}
+
+.release-picker p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
 .basis-filter {
   display: grid;
   gap: 8px;

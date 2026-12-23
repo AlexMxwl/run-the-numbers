@@ -11,7 +11,9 @@ import {
   isVersion,
   type LatestRelease,
   parseDataset,
+  type PublishedVersions,
   SCHEMA_VERSION,
+  type Version,
 } from "@rtn/data";
 
 export interface DatasetProvider {
@@ -43,15 +45,20 @@ async function getJson(fetch: Fetch, url: string): Promise<unknown> {
   return response.json();
 }
 
-function parseLatest(x: unknown, url: string): LatestRelease {
-  const latest = x as Partial<Record<keyof LatestRelease, unknown>> | null;
-  if (typeof latest !== "object" || latest === null)
-    throw new ReleaseError(`${url} should be an object`);
+/** A file's fields, not yet checked, once it is known to be for the schema this app reads. */
+function readable<T extends object>(x: unknown, url: string): Partial<Record<keyof T, unknown>> {
+  if (typeof x !== "object" || x === null) throw new ReleaseError(`${url} should be an object`);
   // Checked first: under another schema, nothing else in the file can be relied on.
-  if (latest.schemaVersion !== SCHEMA_VERSION)
+  const { schemaVersion } = x as { schemaVersion?: unknown };
+  if (schemaVersion !== SCHEMA_VERSION)
     throw new ReleaseError(
-      `${url} is for schema version ${String(latest.schemaVersion)}, but this app reads version ${SCHEMA_VERSION}`,
+      `${url} is for schema version ${String(schemaVersion)}, but this app reads version ${SCHEMA_VERSION}`,
     );
+  return x;
+}
+
+function parseLatest(x: unknown, url: string): LatestRelease {
+  const latest = readable<LatestRelease>(x, url);
   if (!isVersion(latest.version) || typeof latest.path !== "string")
     throw new ReleaseError(`${url} should give a version and a path`);
   return latest as LatestRelease;
@@ -88,6 +95,49 @@ export function releaseDatasetProvider(latestUrl: string, fetch: Fetch): Dataset
         throw error;
       });
       return dataset;
+    },
+  };
+}
+
+/** Every published release, to look back at any of them. */
+export interface ReleaseArchive {
+  /** The versions published, newest first. */
+  getVersions(): Promise<readonly Version[]>;
+  getRelease(version: Version): Promise<Dataset>;
+}
+
+/**
+ * The releases published in a folder (data/ in the site's build), whose URL
+ * ends in a slash: versions.json lists them and each is in v<version>.json.
+ * A release never changes once published, so each is fetched once and kept.
+ */
+export function releaseArchive(folderUrl: string, fetch: Fetch): ReleaseArchive {
+  const releases = new Map<Version, Promise<Dataset>>();
+  const load = async (version: Version) => {
+    const url = `${folderUrl}v${version}.json`;
+    const found = parseDataset(await getJson(fetch, url));
+    if (found.release.version !== version)
+      throw new ReleaseError(`${url} is release ${found.release.version}`);
+    return found;
+  };
+  return {
+    async getVersions() {
+      const url = `${folderUrl}versions.json`;
+      const { versions } = readable<PublishedVersions>(await getJson(fetch, url), url);
+      if (!Array.isArray(versions) || !versions.every(isVersion))
+        throw new ReleaseError(`${url} should list versions`);
+      return versions;
+    },
+    getRelease(version) {
+      const kept = releases.get(version);
+      if (kept) return kept;
+      const release = load(version).catch((error: unknown) => {
+        // Let a later call try again after a failure.
+        releases.delete(version);
+        throw error;
+      });
+      releases.set(version, release);
+      return release;
     },
   };
 }

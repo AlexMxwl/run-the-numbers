@@ -5,18 +5,23 @@ import {
   type Citation,
   type Dataset,
   type Source,
+  type Version,
+  isVersion,
   noteParts,
   sourcesInNote,
   valueKey,
 } from "@rtn/data";
+import type { ReleaseArchive } from "@rtn/api";
 import { Fragment, useMemo } from "react";
 import { useSearchParams } from "react-router";
 import { Subscripted } from "../Subscripted.tsx";
 import { Choice } from "../inputs/Choice.tsx";
 import { PageOutline } from "./PageOutline.tsx";
+import { ReleasePicker } from "./ReleasePicker.tsx";
 import { areaAnchor, outline } from "./outline.ts";
 import { inSections, sectionAnchor } from "./sections.ts";
 import { usePageTitle } from "../use-page-title.ts";
+import { usePublishedVersions, useRelease } from "./use-release.ts";
 import {
   BASIS_DESCRIPTIONS,
   BASIS_NAMES,
@@ -43,7 +48,9 @@ import {
 } from "./sources.ts";
 
 interface SourcesPageProps {
-  readonly dataset: Dataset;
+  /** The release the simulation uses, shown unless another is chosen. */
+  readonly current: Dataset;
+  readonly releases: ReleaseArchive;
 }
 
 const ALL = "all";
@@ -55,20 +62,40 @@ const isBasis = (value: string | null): value is Basis =>
 /**
  * Every value the simulation starts from, how it was arrived at and where it
  * comes from, then the simplifications the model makes and the sources
- * themselves. Each links to the others, both ways.
+ * themselves. Each links to the others, both ways. An earlier release of the
+ * dataset can be chosen instead of the current one, to see what it said.
  */
-export function SourcesPage({ dataset }: SourcesPageProps) {
+export function SourcesPage({ current, releases }: SourcesPageProps) {
   usePageTitle("Data Sources and Assumptions");
+
+  // The release and the basis shown are kept in the address, so what is shown can be linked to.
+  const [params, setParams] = useSearchParams();
+  const setParam = (name: string, value: string | undefined) =>
+    setParams(
+      (before) => {
+        const after = new URLSearchParams(before);
+        if (value === undefined) after.delete(name);
+        else after.set(name, value);
+        return after;
+      },
+      { replace: true, preventScrollReset: true },
+    );
+
+  const currentVersion = current.release.version;
+  const askedVersion = params.get("release");
+  const version = isVersion(askedVersion) ? askedVersion : currentVersion;
+  const setVersion = (next: Version) =>
+    setParam("release", next === currentVersion ? undefined : next);
+  const { dataset, status } = useRelease(current, version, releases);
+  const published = usePublishedVersions(releases);
+
   const index = useMemo(() => indexDataset(dataset), [dataset]);
   const counts = useMemo(() => basisCounts(dataset), [dataset]);
   const total = valueCount(dataset);
 
-  // The basis shown is kept in the address, so a filtered list can be linked to.
-  const [params, setParams] = useSearchParams();
   const asked = params.get("basis");
   const basis = isBasis(asked) ? asked : undefined;
-  const setBasis = (next: BasisFilter) =>
-    setParams(next === ALL ? {} : { basis: next }, { replace: true, preventScrollReset: true });
+  const setBasis = (next: BasisFilter) => setParam("basis", next === ALL ? undefined : next);
   // The groups with a value to show, under the home page's sections.
   const sections = inSections(groupsWithBasis(dataset.groups, basis), ({ group }) => group);
   // Sources numbered in the order the values cite them, all the values whatever is shown, so a
@@ -85,8 +112,6 @@ export function SourcesPage({ dataset }: SourcesPageProps) {
     areas.map(([area]) => area),
     { values: total, assumptions: dataset.assumptions.length, sources: sources.length },
   );
-  const { version } = dataset.release;
-
   return (
     <main className="sources-page">
       <header className="docs-header">
@@ -97,10 +122,18 @@ export function SourcesPage({ dataset }: SourcesPageProps) {
           there. After the values come the simplifications the model makes on purpose, and the
           publications the values are taken from.
         </p>
+        <ReleasePicker
+          current={currentVersion}
+          asked={version}
+          shown={dataset.release.version}
+          status={status}
+          published={published}
+          onChange={setVersion}
+        />
         <p className="note">
-          Dataset release {version}, for Great Britain ({dataset.scope.region}).{" "}
+          Release {dataset.release.version} is for Great Britain ({dataset.scope.region}).{" "}
           <a
-            href={`${import.meta.env.BASE_URL}data/v${version}.json`}
+            href={`${import.meta.env.BASE_URL}data/v${dataset.release.version}.json`}
             target="_blank"
             rel="noopener noreferrer"
           >
