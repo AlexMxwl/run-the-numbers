@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { BUNDLED_DATASET } from "#src/bundled.ts";
-import { type Dataset, parseDataset, SCHEMA_VERSION } from "#src/dataset.ts";
+import { type Dataset, parseDataset, SCHEMA_VERSION, valueKey } from "#src/dataset.ts";
 import { readDataset } from "#src/reader.ts";
 import { currentVersion, readRelease } from "../scripts/releases.ts";
 import { contentHash } from "../scripts/hash.ts";
@@ -78,6 +78,22 @@ describe("the bundled dataset", () => {
         .map((citation) => citation.source),
     );
     expect(Object.keys(BUNDLED_DATASET.sources).filter((key) => !cited.has(key))).toEqual([]);
+  });
+
+  it("explains every value with a note", () => {
+    const unexplained = BUNDLED_DATASET.groups.flatMap((group) =>
+      Object.entries(group.values)
+        .filter(([, value]) => !value.note)
+        .map(([name]) => valueKey(group, name)),
+    );
+    expect(unexplained).toEqual([]);
+  });
+
+  it("links to every source, and says when it was last checked", () => {
+    const incomplete = Object.entries(BUNDLED_DATASET.sources)
+      .filter(([, source]) => !source.url || !source.accessed)
+      .map(([key]) => key);
+    expect(incomplete).toEqual([]);
   });
 });
 

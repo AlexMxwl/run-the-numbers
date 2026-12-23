@@ -26,7 +26,7 @@
     "area": "Tariffs",
     "statement": "Each time-of-use tariff keeps the ratio of its rates to the price cap it was observed under, and is scaled to today's cap.",
     "why": "Tariffs are observed in different regions and quarters; scaling to one cap compares them on prices from the same quarter.",
-    "effect": "A supplier that changes its rates by more or less than the cap moves away from these figures.",
+    "effect": "A supplier that changes its rates by more or less than the cap moves away from these figures. The caps used are averages for Great Britain while the rates are for one region, which puts them out by a percent or so.",
     "appliesTo": ["tariffs.economySeven", "tariffs.heatPump", "tariffs.ev", "tariffs.solar"]
   },
   {

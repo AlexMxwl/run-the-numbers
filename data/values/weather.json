@@ -3,33 +3,48 @@
     "key": "site",
     "title": "Site",
     "usedFor": "Places the sun in the sky for every half-hour of the simulated year, and turns its light into irradiance on the panels.",
-    "note": "A typical site in central England, with south-facing panels.",
+    "note": "A typical site in central England, with south-facing panels, chosen for the first prototype to look like an average UK roof. No source was needed: these are places and angles, not measurements.",
     "values": {
-      "year": { "label": "Simulated year", "value": 2025, "basis": "choice" },
-      "latitudeDeg": { "label": "Latitude", "unit": "° N", "value": 52.5, "basis": "placeholder" },
+      "year": {
+        "label": "Simulated year",
+        "value": 2025,
+        "basis": "choice",
+        "note": "Sets the calendar: which days are weekends, and that there are 365 days. The weather is generated, not that of 2025."
+      },
+      "latitudeDeg": {
+        "label": "Latitude",
+        "unit": "° N",
+        "value": 52.5,
+        "basis": "placeholder",
+        "note": "About that of Birmingham and Coventry. Further north has shorter winter days and a lower sun."
+      },
       "longitudeDeg": {
         "label": "Longitude",
         "unit": "° E",
         "value": -1.5,
-        "basis": "placeholder"
+        "basis": "placeholder",
+        "note": "1.5° west, near Coventry. It sets the time of solar noon, about six minutes after 12:00 UTC on average."
       },
       "tiltDeg": {
         "label": "Panel tilt from flat",
         "unit": "°",
         "value": 35,
-        "basis": "placeholder"
+        "basis": "placeholder",
+        "note": "A common pitch for a UK roof, and close to the angle that catches the most sun in a year."
       },
       "azimuthDeg": {
         "label": "Panel direction from south (west +)",
         "unit": "°",
         "value": 0,
-        "basis": "placeholder"
+        "basis": "placeholder",
+        "note": "Due south, the direction that catches the most sun in a year. East or west-facing panels give less, spread more over the morning or evening."
       },
       "albedo": {
         "label": "Ground reflectance",
         "unit": "share",
         "value": 0.2,
-        "basis": "placeholder"
+        "basis": "placeholder",
+        "note": "The share of sunlight the ground reflects, some of it onto the panels. 0.2 is the figure usually taken for grass and mixed ground. It matters little at this tilt."
       }
     }
   },
@@ -37,72 +52,88 @@
     "key": "weather",
     "title": "Synthetic weather",
     "usedFor": "Generates a year of half-hourly outdoor temperature and sunshine from a seed: a seasonal and a daily pattern, with spells of warmer, colder, sunnier and duller weather.",
-    "note": "Chosen to look like a typical year in central England. The month-to-month and sunny-or-dull variation is tuned by hand, not fitted, so that several hundred seeds vary from year to year about as the Midlands has since 1991: annual mean temperature by about ±0.5 °C, heating degree days by about ±7%, and annual sunshine by about ±5%. Real weather years will replace the generator.",
-    "sources": [{ "source": "met-office-records" }],
+    "note": "Chosen to look like a typical year in central England. The month-to-month and sunny-or-dull variation is tuned by hand, not fitted, so that several hundred seeds vary from year to year about as the Midlands has since 1991: annual mean temperature by about ±0.5 °C, heating degree days by about ±7%, and annual sunshine by about ±5%. The Met Office averages it was compared with were not recorded page by page. Real weather years will replace the generator.",
+    "sources": [
+      {
+        "source": "met-office-2025",
+        "figure": "a UK mean of 10.09 °C and 118% of average sunshine in 2025, the warmest and sunniest year on record"
+      }
+    ],
     "values": {
       "meanTemperatureC": {
         "label": "Annual mean temperature",
         "unit": "°C",
         "value": 10,
-        "basis": "placeholder"
+        "basis": "placeholder",
+        "note": "About the average of recent years in central England, to the nearest degree."
       },
       "annualSwingC": {
         "label": "Seasonal swing, half of range",
         "unit": "°C",
         "value": 6.5,
-        "basis": "placeholder"
+        "basis": "placeholder",
+        "note": "The daily average runs from about 3.5 °C in mid-January to 16.5 °C in mid-July, before day-to-day variation."
       },
       "dailySwingC": {
         "label": "Day-night swing, half of range",
         "unit": "°C",
         "value": 4,
-        "basis": "placeholder"
+        "basis": "placeholder",
+        "note": "On an ordinary day, mid-afternoon is several degrees warmer than the early hours. The swing is larger on clear days and smaller under cloud."
       },
       "temperatureNoiseC": {
         "label": "Day-to-day variation",
         "unit": "°C",
         "value": 2,
-        "basis": "placeholder"
+        "basis": "placeholder",
+        "note": "The typical size of the rises and falls around the season's average as weather systems pass (a standard deviation)."
       },
       "spellDays": {
         "label": "Warm or cold spell length",
         "unit": "days",
         "value": 3,
-        "basis": "placeholder"
+        "basis": "placeholder",
+        "note": "How long a passing warm or cold spell typically lasts before fading, about the time a weather system takes to go through."
       },
       "cloudSpellDays": {
         "label": "Sunny or cloudy spell length",
         "unit": "days",
         "value": 2,
-        "basis": "placeholder"
+        "basis": "placeholder",
+        "note": "How long a run of sunny or cloudy days typically lasts. A little shorter than for temperature, as cloud changes faster."
       },
       "clearSkyBias": {
         "label": "Clearer (+) or cloudier (−) skies",
         "value": 0,
-        "basis": "placeholder"
+        "basis": "placeholder",
+        "note": "0 leaves the skies as set. A generated year then gives roughly 1,000 to 1,100 kWh/m² on the panels, as expected of a south-facing roof in the Midlands."
       },
       "monthlyAnomalyC": {
         "label": "Month-to-month variation",
         "unit": "°C",
         "value": 1.1,
-        "basis": "estimate"
+        "basis": "estimate",
+        "note": "Makes whole months milder or colder than usual, by half as much again in midwinter and half as much in midsummer. Without it, annual mean temperature varied by only ±0.27 °C from year to year, against about ±0.5 °C in reality."
       },
       "monthlyAnomalyDays": {
         "label": "Mild or cold month length",
         "unit": "days",
         "value": 25,
-        "basis": "estimate"
+        "basis": "estimate",
+        "note": "Close to a month, so that a whole month can stand out. Tuned with the size of the variation, against year-to-year differences."
       },
       "sunshineAnomaly": {
         "label": "Sunny or dull week variation",
         "value": 0.2,
-        "basis": "estimate"
+        "basis": "estimate",
+        "note": "On the same scale as clearer or cloudier skies. Tuned so that a year's sunshine varies by about ±5% between seeds; it was ±4% before."
       },
       "sunshineAnomalyDays": {
         "label": "Sunny or dull run length",
         "unit": "days",
         "value": 20,
-        "basis": "estimate"
+        "basis": "estimate",
+        "note": "Nearly three weeks, for the longer sunny or dull runs that make one summer better than another. Tuned with the size of the variation."
       }
     }
   },
@@ -110,41 +141,79 @@
     "key": "weather.extremes.heatWaves",
     "title": "Heat waves",
     "usedFor": "Adds heat waves to the synthetic weather, raising the daily mean temperature and clearing the skies.",
-    "note": "Tuned by hand so that heat waves (three or more days at or above 27 °C, the Met Office threshold for much of the Midlands) come in about two years in five. The hottest are short and peak in the mid to high 30s °C; the longest, like 1976's 16 days above 30 °C at Cardington, are less intense.",
-    "sources": [{ "source": "met-office-records" }],
+    "note": "Tuned by hand so that heat waves (three or more days at or above 27 °C, taken as the threshold for much of the Midlands) come in about two years in five. The hottest are short and peak in the mid to high 30s °C; the longest, like 1976's 16 days above 30 °C at Cardington, are less intense. The Met Office gives its thresholds by county on a map, which could not be checked when the sources were filled in.",
+    "sources": [
+      { "source": "met-office-heatwaves", "figure": "the 1976 heat wave" },
+      { "source": "met-office-heatwave-thresholds", "figure": "what counts as a heat wave" },
+      { "source": "met-office-july-2022", "figure": "the record heat of July 2022" }
+    ],
     "values": {
-      "perYear": { "label": "Heat waves a year", "value": 1.2, "basis": "estimate" },
+      "perYear": {
+        "label": "Heat waves a year",
+        "value": 1.2,
+        "basis": "estimate",
+        "note": "An average: some years get none and some two or three. Many are too weak, or too early or late, to reach 27 °C for three days, so they count as heat waves in only about two years in five."
+      },
       "season": {
         "label": "Season they start in",
         "unit": "first and last day of year",
         "value": [160, 235],
-        "basis": "estimate"
+        "basis": "estimate",
+        "note": "9 June to 23 August, when it is already warm enough for a hot spell to reach heat wave temperatures."
       },
-      "minDays": { "label": "Shortest", "unit": "days", "value": 3, "basis": "sourced" },
+      "minDays": {
+        "label": "Shortest",
+        "unit": "days",
+        "value": 3,
+        "basis": "sourced",
+        "note": "The Met Office counts a heat wave from three days in a row at or above the local threshold.",
+        "sources": [
+          {
+            "source": "met-office-heatwave-thresholds",
+            "figure": "at least three consecutive days"
+          }
+        ]
+      },
       "extraDays": {
         "label": "Typical extra length",
         "unit": "days",
         "value": 3,
-        "basis": "estimate"
+        "basis": "estimate",
+        "note": "On average a heat wave lasts this much longer than the shortest, about six days in all. Short ones are common and long ones rare."
       },
-      "maxDays": { "label": "Longest", "unit": "days", "value": 16, "basis": "sourced" },
+      "maxDays": {
+        "label": "Longest",
+        "unit": "days",
+        "value": 16,
+        "basis": "sourced",
+        "note": "As long as the longest on record, in the summer of 1976.",
+        "sources": [
+          {
+            "source": "met-office-heatwaves",
+            "figure": "16 consecutive days above 30 °C at Cardington and Heathrow, 23 June to 8 July 1976"
+          }
+        ]
+      },
       "minPeak": {
         "label": "Weakest, at its height",
         "unit": "°C added",
         "value": 5,
-        "basis": "estimate"
+        "basis": "estimate",
+        "note": "Added to the day's average temperature, enough to turn an ordinary summer day into a warm one."
       },
       "maxPeak": {
         "label": "Strongest, at its height",
         "unit": "°C added",
         "value": 12,
-        "basis": "estimate"
+        "basis": "estimate",
+        "note": "Added to the day's average temperature. It takes the very hottest seeds to about 40 °C, near July 2022's record. Strong heat waves are rarer than weak ones."
       },
       "fullStrengthDays": {
         "label": "Longest at full strength",
         "unit": "days",
         "value": 6,
-        "basis": "estimate"
+        "basis": "estimate",
+        "note": "Heat waves longer than this are made weaker, as the most intense heat on record came in short bursts."
       }
     }
   },
@@ -152,41 +221,75 @@
     "key": "weather.extremes.coldSnaps",
     "title": "Cold snaps",
     "usedFor": "Adds cold snaps to the synthetic weather, lowering the daily mean temperature.",
-    "note": "Tuned by hand to days that barely rise above freezing and nights of −8 to −15 °C, as in February and March 2018, with about one year in ten below −10 °C. The longest run for about five weeks, like late November to the end of December 2010, the coldest UK December on record; the coldest synthetic months reach −1 to −2 °C, against −2.1 °C for January 1963 in the Central England series.",
-    "sources": [{ "source": "met-office-records" }],
+    "note": "Tuned by hand to days that barely rise above freezing and nights of −8 to −15 °C, as in February and March 2018, with about one year in ten below −10 °C. The longest run for about five weeks, like late November to the end of December 2010, the coldest UK December on record; the coldest synthetic months reach −1 to −2 °C, against −2.1 °C for January 1963 in the Central England series. The page used for 2018 gives −8 °C widely; no page was recorded for −15 °C or for the Central England figure.",
+    "sources": [
+      {
+        "source": "rmets-2018",
+        "figure": "night-time temperatures down to −8 °C quite widely, and some places barely above 0 °C by day"
+      },
+      { "source": "wikipedia-winter-2010" }
+    ],
     "values": {
-      "perYear": { "label": "Cold snaps a year", "value": 0.8, "basis": "estimate" },
+      "perYear": {
+        "label": "Cold snaps a year",
+        "value": 0.8,
+        "basis": "estimate",
+        "note": "An average: rather less than one a year, so some winters have none and a few have two or more."
+      },
       "season": {
         "label": "Season they start in",
         "unit": "first and last day of year",
         "value": [335, 60],
-        "basis": "estimate"
+        "basis": "estimate",
+        "note": "1 December to 1 March, across the new year. One that starts late in December is cut short at the end of the simulated year."
       },
-      "minDays": { "label": "Shortest", "unit": "days", "value": 4, "basis": "estimate" },
+      "minDays": {
+        "label": "Shortest",
+        "unit": "days",
+        "value": 4,
+        "basis": "estimate",
+        "note": "A shorter cold spell is already covered by the everyday variation in temperature."
+      },
       "extraDays": {
         "label": "Typical extra length",
         "unit": "days",
         "value": 6,
-        "basis": "estimate"
+        "basis": "estimate",
+        "note": "On average a cold snap lasts this much longer than the shortest, about ten days in all, like that of early 2018."
       },
-      "maxDays": { "label": "Longest", "unit": "days", "value": 35, "basis": "sourced" },
+      "maxDays": {
+        "label": "Longest",
+        "unit": "days",
+        "value": 35,
+        "basis": "sourced",
+        "note": "About five weeks, as from late November to the end of December 2010.",
+        "sources": [
+          {
+            "source": "wikipedia-winter-2010",
+            "figure": "cold weather arriving on 22 November 2010, and the coldest UK December since records began"
+          }
+        ]
+      },
       "minPeak": {
         "label": "Weakest, at its height",
         "unit": "°C added",
         "value": -4,
-        "basis": "estimate"
+        "basis": "estimate",
+        "note": "Taken off the day's average temperature, enough to bring frost to an ordinary winter day."
       },
       "maxPeak": {
         "label": "Strongest, at its height",
         "unit": "°C added",
         "value": -11,
-        "basis": "estimate"
+        "basis": "estimate",
+        "note": "Taken off the day's average temperature. In 300 seeds the coldest half-hour was −15.4 °C. Strong cold snaps are rarer than weak ones."
       },
       "fullStrengthDays": {
         "label": "Longest at full strength",
         "unit": "days",
         "value": 10,
-        "basis": "estimate"
+        "basis": "estimate",
+        "note": "Cold snaps longer than this are made weaker, as the longest cold spells on record were less intense than the sharpest."
       }
     }
   },
@@ -194,41 +297,62 @@
     "key": "weather.extremes.dullSpells",
     "title": "Dull spells",
     "usedFor": "Adds dull spells, such as anticyclonic gloom, to the synthetic weather, taking away part of each day's sunshine.",
-    "note": "Tuned by hand to spells that take a fifth to a half of the day's sunshine for one to three weeks.",
-    "sources": [{ "source": "met-office-records" }],
+    "note": "Tuned by hand to spells that take a fifth to a half of the day's sunshine for one to three weeks. None of the pages recorded for the weather gives figures for dull spells, so these are judgements.",
     "values": {
-      "perYear": { "label": "Dull spells a year", "value": 1, "basis": "estimate" },
+      "perYear": {
+        "label": "Dull spells a year",
+        "value": 1,
+        "basis": "estimate",
+        "note": "An average: some years have none and some two or three."
+      },
       "season": {
         "label": "Season they start in",
         "unit": "first and last day of year",
         "value": [1, 365],
-        "basis": "estimate"
+        "basis": "estimate",
+        "note": "Any day of the year. Dull spells in winter matter most to a home, but cost the panels most in summer."
       },
-      "minDays": { "label": "Shortest", "unit": "days", "value": 5, "basis": "estimate" },
+      "minDays": {
+        "label": "Shortest",
+        "unit": "days",
+        "value": 5,
+        "basis": "estimate",
+        "note": "A shorter run of cloud is already covered by the everyday variation in sunshine."
+      },
       "extraDays": {
         "label": "Typical extra length",
         "unit": "days",
         "value": 5,
-        "basis": "estimate"
+        "basis": "estimate",
+        "note": "On average a dull spell lasts this much longer than the shortest, about ten days in all."
       },
-      "maxDays": { "label": "Longest", "unit": "days", "value": 21, "basis": "estimate" },
+      "maxDays": {
+        "label": "Longest",
+        "unit": "days",
+        "value": 21,
+        "basis": "estimate",
+        "note": "Three weeks, about as long as a stuck area of high pressure keeps cloud in place."
+      },
       "minPeak": {
         "label": "Weakest, at its height",
         "unit": "share of sunshine taken",
         "value": 0.2,
-        "basis": "estimate"
+        "basis": "estimate",
+        "note": "The weakest spells take a fifth of the day's sunshine, hardly more than ordinary cloud."
       },
       "maxPeak": {
         "label": "Strongest, at its height",
         "unit": "share of sunshine taken",
         "value": 0.5,
-        "basis": "estimate"
+        "basis": "estimate",
+        "note": "The strongest take half of the day's sunshine, on top of ordinary cloud. Strong spells are rarer than weak ones."
       },
       "fullStrengthDays": {
         "label": "Longest at full strength",
         "unit": "days",
         "value": 21,
-        "basis": "estimate"
+        "basis": "estimate",
+        "note": "The same as the longest, so long dull spells are not weakened: cloud does not lift as a spell goes on."
       }
     }
   },
@@ -242,16 +366,18 @@
         "unit": "°C",
         "value": 40.3,
         "basis": "sourced",
-        "note": "The UK's highest on record: Coningsby, 19 July 2022.",
-        "sources": [{ "source": "met-office-records" }]
+        "note": "The UK's highest on record: Coningsby, Lincolnshire, 19 July 2022.",
+        "sources": [{ "source": "met-office-july-2022", "figure": "40.3 °C at Coningsby" }]
       },
       "lowC": {
         "label": "Lowest temperature",
         "unit": "°C",
         "value": -19.6,
         "basis": "sourced",
-        "note": "The Midlands' lowest in recent decades: Shawbury, 20 December 2010.",
-        "sources": [{ "source": "met-office-records" }]
+        "note": "The Midlands' lowest in recent decades: Shawbury, Shropshire, December 2010. It was colder still in the early 1980s.",
+        "sources": [
+          { "source": "wikipedia-winter-2010", "figure": "a minimum of −19.6 °C at Shawbury" }
+        ]
       }
     }
   },
@@ -259,50 +385,63 @@
     "key": "carbon",
     "title": "Synthetic grid carbon intensity",
     "usedFor": "Generates a year of half-hourly grid carbon intensity: higher in winter and at the evening peak, lower when it is sunny or windy. The dynamic tariff's prices follow it too.",
-    "note": "Illustrative figures, to be replaced by the Carbon Intensity API's regional history.",
+    "note": "Illustrative figures, chosen for the first prototype to give a plausible recent year on the British grid. No source was recorded for them. To be replaced by the Carbon Intensity API's regional history.",
     "values": {
       "meanGPerKWh": {
         "label": "Annual mean",
         "unit": "gCO2e/kWh",
         "value": 150,
-        "basis": "placeholder"
+        "basis": "placeholder",
+        "note": "A round figure for a recent year. The generated year is shifted to have this average. Every carbon saving from electricity scales with it."
       },
       "seasonalSwingGPerKWh": {
         "label": "Winter rise and summer fall",
         "unit": "gCO2e/kWh",
         "value": 40,
-        "basis": "placeholder"
+        "basis": "placeholder",
+        "note": "The grid is dirtier in winter, when demand is higher and there is less sun: up to this much above the average in mid-January, and as much below in mid-July."
       },
       "eveningPeakGPerKWh": {
         "label": "Extra at the evening peak",
         "unit": "gCO2e/kWh",
         "value": 40,
-        "basis": "placeholder"
+        "basis": "placeholder",
+        "note": "Gas power stations meet much of the early-evening peak. Highest at 18:00, fading over a few hours either side."
       },
       "solarReductionGPerKWh": {
         "label": "Cut per kW/m² of sunshine",
         "unit": "gCO2e/kWh",
         "value": 80,
-        "basis": "placeholder"
+        "basis": "placeholder",
+        "note": "Solar farms displace gas when it is sunny. This follows the same sunshine as the home's own panels, so the grid is cleanest when they produce most."
       },
       "windReductionGPerKWh": {
         "label": "Cut on the windiest days",
         "unit": "gCO2e/kWh",
         "value": 120,
-        "basis": "placeholder"
+        "basis": "placeholder",
+        "note": "Wind makes the largest difference from day to day, so it gets the largest cut. A calm day gets almost none of it."
       },
       "windSpellDays": {
         "label": "Windy or calm spell length",
         "unit": "days",
         "value": 1.5,
-        "basis": "placeholder"
+        "basis": "placeholder",
+        "note": "How long a windy or calm spell typically lasts, about as long as a weather system takes to pass."
       },
-      "minGPerKWh": { "label": "Lowest", "unit": "gCO2e/kWh", "value": 30, "basis": "placeholder" },
+      "minGPerKWh": {
+        "label": "Lowest",
+        "unit": "gCO2e/kWh",
+        "value": 30,
+        "basis": "placeholder",
+        "note": "A floor, as some gas and imports keep running even on the windiest, sunniest days."
+      },
       "maxGPerKWh": {
         "label": "Highest",
         "unit": "gCO2e/kWh",
         "value": 350,
-        "basis": "placeholder"
+        "basis": "placeholder",
+        "note": "A ceiling, for a calm, dark winter evening when gas does most of the work."
       }
     }
   }

@@ -4,27 +4,43 @@
     "title": "Comparing costs over the years",
     "usedFor": "Repeats the simulated year's saving over the years compared, against what the devices cost to buy and replace, in today's money.",
     "values": {
-      "periodYears": { "label": "Years compared", "unit": "years", "value": 20, "basis": "choice" },
+      "periodYears": {
+        "label": "Years compared",
+        "unit": "years",
+        "value": 20,
+        "basis": "choice",
+        "note": "Long enough for most devices to wear out and be replaced once, so that replacements are counted. Panels outlast it, and are credited for the life left."
+      },
       "energyPriceRise": {
         "label": "Energy prices rise above inflation each year by",
         "unit": "share a year",
         "value": 0.02,
         "basis": "estimate",
-        "note": "A judgement, not a forecast. Household electricity rose 36% in real terms from 2010 to 2021, about 2.8% a year, while gas fell from 2014; real prices then fell 8% in the year to mid 2026.",
-        "sources": [{ "source": "hoc-energy-prices" }, { "source": "desnz-qep" }]
+        "note": "A judgement, not a forecast. Household electricity rose 36% in real terms from 2010 to 2021, about 2.8% a year, while gas bills fell from 2014; real electricity prices then fell 8% in the year to mid 2026.",
+        "sources": [
+          { "source": "hoc-energy-prices", "locator": "section 2, page 12" },
+          {
+            "source": "desnz-qep",
+            "locator": "page 1",
+            "figure": "a fall of 8.2% in domestic electricity in real terms, April to June 2026 against a year before"
+          }
+        ]
       },
       "discountRate": {
         "label": "Discount rate",
         "unit": "share a year",
         "value": 0.03,
         "basis": "sourced",
-        "note": "The rate for the first 30 years of a proposal, in real terms, cut from 3.5% by the 2026 discount rate review.",
-        "sources": [{ "source": "hmt-green-book" }]
+        "note": "How much less money later on is worth than money today, before inflation. The government's own rate for the first 30 years of a proposal, in real terms, cut from 3.5% by the 2026 discount rate review. A household that borrows, or could invest, may prefer a higher one.",
+        "sources": [
+          { "source": "hmt-green-book", "locator": "section 1.3, page 6, and box 1.A, page 7" }
+        ]
       },
       "includeEvPremium": {
         "label": "Include the extra cost of an EV",
         "value": true,
-        "basis": "choice"
+        "basis": "choice",
+        "note": "On, as the dearer car is part of what choosing an EV costs. Turn it off to compare running costs for an EV that would be bought anyway."
       }
     }
   },
@@ -38,8 +54,13 @@
         "unit": "£",
         "value": 6800,
         "basis": "derived",
-        "note": "About £7,600 for 4.5 kWp, scaled to the default 4 kWp.",
-        "sources": [{ "source": "est-solar" }]
+        "note": "About £7,600 for 4.5 kWp, scaled to the default 4 kWp and rounded. The source does not say whether VAT is included, but it is 0% either way.",
+        "sources": [
+          {
+            "source": "est-solar",
+            "figure": "around £7,600 for an average system of about 4.5 kWp"
+          }
+        ]
       },
       "vatRate": {
         "label": "VAT",
@@ -47,25 +68,28 @@
         "value": 0,
         "basis": "sourced",
         "note": "Energy-saving materials fitted in Great Britain are zero-rated until 31 March 2027, then 5%. 20% applies to kit bought without fitting.",
-        "sources": [{ "source": "hmrc-708-6" }]
+        "sources": [{ "source": "hmrc-708-6", "locator": "sections 2.1, 2.3 and 2.11" }]
       },
       "lifetimeYears": {
         "label": "Panel lifetime",
         "unit": "years",
         "value": 25,
-        "basis": "estimate"
+        "basis": "estimate",
+        "note": "A common figure for how long panels keep working well, chosen as a judgement. The Energy Saving Trust's solar guide, checked since, says 25 years or more."
       },
       "inverterReplacementPounds": {
         "label": "Replacement inverter, fitted, before VAT",
         "unit": "£",
         "value": 1000,
-        "basis": "estimate"
+        "basis": "estimate",
+        "note": "A round figure chosen as a judgement. The Energy Saving Trust's solar guide, checked since, says around £800."
       },
       "inverterLifetimeYears": {
         "label": "Inverter lifetime",
         "unit": "years",
         "value": 12,
-        "basis": "estimate"
+        "basis": "estimate",
+        "note": "The middle of the 10 to 15 years usually given, chosen as a judgement. The Energy Saving Trust's solar guide, checked since, says around 12."
       }
     }
   },
@@ -79,8 +103,13 @@
         "unit": "£",
         "value": 6000,
         "basis": "sourced",
-        "note": "The middle of £4,000 to £8,000 fitted for 10 kWh.",
-        "sources": [{ "source": "selectra-battery" }]
+        "note": "The middle of £4,000 to £8,000 fitted for 10 kWh. It is for the default size only, so change it along with the capacity.",
+        "sources": [
+          {
+            "source": "selectra-battery",
+            "figure": "between £4,000 and £8,000 for a fitted 10 kWh system"
+          }
+        ]
       },
       "vatRate": {
         "label": "VAT",
@@ -88,9 +117,15 @@
         "value": 0,
         "basis": "sourced",
         "note": "Zero-rated as an energy-saving material until 31 March 2027, then 5%.",
-        "sources": [{ "source": "hmrc-708-6" }]
+        "sources": [{ "source": "hmrc-708-6", "locator": "sections 2.1 and 2.19" }]
       },
-      "lifetimeYears": { "label": "Lifetime", "unit": "years", "value": 12, "basis": "estimate" }
+      "lifetimeYears": {
+        "label": "Lifetime",
+        "unit": "years",
+        "value": 12,
+        "basis": "estimate",
+        "note": "The middle of the 10 to 15 years usually given, chosen as a judgement. Warranties are usually for 10 years. No published average was found."
+      }
     }
   },
   {
@@ -103,7 +138,7 @@
         "unit": "£",
         "value": 13000,
         "basis": "sourced",
-        "note": "Rounded from the median installed cost under the Boiler Upgrade Scheme, 2025-26.",
+        "note": "Rounded from the median cost of installing an air source heat pump under the Boiler Upgrade Scheme, 2025-26, before the grant.",
         "sources": [{ "source": "nesta-bus", "figure": "£13,041" }]
       },
       "replacementPounds": {
@@ -111,7 +146,7 @@
         "unit": "£",
         "value": 5000,
         "basis": "estimate",
-        "note": "Replacing a heat pump costs \"a lot less\" than the first installation, as only the unit and some control wiring change, and it gets no grant. No published figure was found: £5,000 is an estimate for an 8 kW outdoor unit and a day or two of fitting.",
+        "note": "Replacing a heat pump costs \"a lot less\" than the first installation, provided that was done well, as only the unit and some control wiring change, and it gets no grant. No published figure was found: £5,000 is an estimate for an 8 kW outdoor unit and a day or two of fitting.",
         "sources": [{ "source": "hbr-heat-pump-replacement" }]
       },
       "vatRate": {
@@ -120,17 +155,28 @@
         "value": 0,
         "basis": "sourced",
         "note": "Zero-rated as an energy-saving material until 31 March 2027, then 5%.",
-        "sources": [{ "source": "hmrc-708-6" }]
+        "sources": [{ "source": "hmrc-708-6", "locator": "sections 2.1 and 2.15" }]
       },
-      "lifetimeYears": { "label": "Lifetime", "unit": "years", "value": 18, "basis": "estimate" },
-      "grantApplied": { "label": "Apply a government grant", "value": true, "basis": "choice" },
+      "lifetimeYears": {
+        "label": "Lifetime",
+        "unit": "years",
+        "value": 18,
+        "basis": "estimate",
+        "note": "Towards the upper end of the 15 to 20 years usually given, chosen as a judgement. The article cited for the replacement price, read again since, says 20 to 25 years."
+      },
+      "grantApplied": {
+        "label": "Apply a government grant",
+        "value": true,
+        "basis": "choice",
+        "note": "On, as most homes in England and Wales that replace a gas boiler can get it. Turn it off for Scotland, which has its own scheme, or a home that does not qualify."
+      },
       "grantPounds": {
         "label": "Grant (Boiler Upgrade Scheme)",
         "unit": "£",
         "value": 7500,
         "basis": "sourced",
-        "note": "For an air source heat pump.",
-        "sources": [{ "source": "gov-bus" }]
+        "note": "For an air source heat pump in England or Wales. Homes off the gas grid get £9,000 from 21 July 2026 to 31 March 2027, but the comparison here is with a gas boiler.",
+        "sources": [{ "source": "est-bus" }]
       }
     }
   },
@@ -144,14 +190,15 @@
         "unit": "£",
         "value": 1000,
         "basis": "sourced",
-        "note": "£700 to £1,200 fitted for 7 kW, most £800 to £1,000.",
+        "note": "£700 to £1,200 fitted for 7 kW, most £800 to £1,000; the top of the usual range is taken.",
         "sources": [{ "source": "selectra-charger" }]
       },
       "lifetimeYears": {
         "label": "Charger lifetime",
         "unit": "years",
         "value": 10,
-        "basis": "estimate"
+        "basis": "estimate",
+        "note": "A round figure chosen as a judgement; no published average was found. Wallbox assumes the same life in its own life-cycle assessment, cited under embodied carbon."
       }
     }
   },
@@ -165,66 +212,107 @@
         "unit": "£",
         "value": 38500,
         "basis": "estimate",
-        "note": "10% dearer than the petrol car at list price. After the Electric Car Grant and dealer discounts, which averaged 11.7% on EVs in April 2026, the average new EV costs about the same as the average new petrol car: £455 cheaper in April 2026, £40 dearer in July. List prices are used: lower the EV's price to enter a dealer discount.",
-        "sources": [{ "source": "autotrader-prices" }]
+        "note": "10% dearer than the petrol car at list price, a judgement. After the Electric Car Grant and dealer discounts, which averaged 11.7% on EVs in mid April 2026, the average new EV costs about the same as the average new petrol car: £455 cheaper in April 2026, £40 dearer in July. List prices are used: lower the EV's price to enter a dealer discount.",
+        "sources": [
+          {
+            "source": "autotrader-april-2026",
+            "figure": "£42,841 for an EV and £43,296 for a petrol car in April"
+          },
+          { "source": "fleet-news-ev-prices", "figure": "an average discount of 11.7%" },
+          { "source": "prolific-north-ev-prices", "figure": "an EV £40 dearer in July" }
+        ]
       },
       "petrolPricePounds": {
         "label": "Equivalent petrol car list price new, VAT included",
         "unit": "£",
         "value": 35000,
         "basis": "estimate",
-        "note": "A mid-size petrol car."
+        "note": "A round figure for a mid-size petrol car, chosen as a judgement. It is below the average new petrol car, about £43,000 on Auto Trader in April 2026, which larger and dearer models pull up."
       },
       "depreciationRate": {
         "label": "EV value lost each year",
         "unit": "share a year",
         "value": 0.2,
         "basis": "derived",
-        "note": "EVs lose about half their value in three years. With the petrol car's rate, that wears the premium down to nothing in about a year and a half.",
-        "sources": [{ "source": "depreciation-forecasts" }]
+        "note": "Set so that an EV loses about half its value in three years. With the petrol car's rate, that wears the premium down to nothing in about a year and a half. The page has been updated since and now gives a smaller loss of 38% to 42%, or 15% to 17% a year, so this may be too fast.",
+        "sources": [
+          {
+            "source": "cie-depreciation",
+            "locator": "Cox Automotive figures, January to March 2026",
+            "figure": "a loss of 38% to 42% over three years"
+          }
+        ]
       },
       "petrolDepreciationRate": {
         "label": "Petrol car value lost each year",
         "unit": "share a year",
         "value": 0.15,
         "basis": "derived",
-        "note": "A petrol car keeps about 60% of its value after three years.",
-        "sources": [{ "source": "depreciation-forecasts" }]
+        "note": "At this rate a petrol car keeps about 60% of its value after three years.",
+        "sources": [
+          {
+            "source": "cie-depreciation",
+            "locator": "Cox Automotive figures, January to March 2026",
+            "figure": "a loss of 35% to 40% over three years"
+          }
+        ]
       },
       "bought": {
         "label": "Bought new or used",
         "value": "new",
-        "basis": "choice"
+        "basis": "choice",
+        "note": "New, as only a new EV gets the grant and costs more than its petrol equivalent. Choose used to see an EV that costs no more than the petrol car."
       },
       "ageWhenBoughtYears": {
         "label": "Age when bought used",
         "unit": "years",
         "value": 3,
         "basis": "estimate",
-        "note": "A 3-year-old EV has reached the petrol car's price, so it costs no premium, but gets no grant either. Used EV prices have been rising, up 9.4% in a year for 3 to 5-year-old EVs in August 2026 while petrol fell, so parity is a fair floor.",
-        "sources": [{ "source": "autotrader-prices" }]
+        "note": "A 3-year-old EV has reached the petrol car's price, so it costs no premium, but gets no grant either. Used EV prices have been rising, up 9.4% in a year for 3 to 5-year-old EVs in August 2026, while used petrol prices have fallen, so parity is a fair floor.",
+        "sources": [
+          {
+            "source": "ecs-used-ev-prices",
+            "figure": "a rise of 9.4% in a year, to £20,351, in August 2026"
+          },
+          {
+            "source": "car-dealer-used-prices",
+            "figure": "a fall of 1.9% in a year for used petrol cars, in October 2026"
+          }
+        ]
       },
       "lifetimeYears": {
         "label": "Years kept before replacing",
         "unit": "years",
         "value": 12,
-        "basis": "estimate"
+        "basis": "estimate",
+        "note": "How long the household keeps the car, not how long the car lasts. A judgement; keeping it longer spreads the premium over more years."
       },
-      "grantApplied": { "label": "Apply a government grant", "value": true, "basis": "choice" },
+      "grantApplied": {
+        "label": "Apply a government grant",
+        "value": true,
+        "basis": "choice",
+        "note": "On, as many new EVs up to £37,000 qualify. Turn it off for a dearer car or one that is not on the list."
+      },
       "grantPounds": {
         "label": "Grant (Electric Car Grant)",
         "unit": "£",
         "value": 1500,
         "basis": "sourced",
-        "note": "Up to £3,750 for the most sustainably made EVs (band 1) or £1,500 (band 2), for cars from £37,000 or less, funded to 2030. Most eligible models are in band 2.",
-        "sources": [{ "source": "gov-ecg" }]
+        "note": "Up to £3,750 for the most sustainably made EVs (band 1) or £1,500 (band 2), for cars from £37,000 or less, funded to 2030. Most eligible models are in band 2. The default £38,500 is a list price: dearer versions of a car that starts within the limit can qualify, up to £42,000.",
+        "sources": [
+          { "source": "gov-ecg", "figure": "£3,750 or £1,500" },
+          {
+            "source": "rac-ecg",
+            "figure": "the £37,000 limit, the end date and which models are in each band"
+          }
+        ]
       },
       "mileageChargePencePerMile": {
         "label": "Mileage charge (eVED)",
         "unit": "p/mile",
         "value": 3,
         "basis": "sourced",
-        "note": "For EVs from April 2028, raised with CPI, so flat in today's money.",
+        "note": "For EVs from April 2028, raised with CPI from 2029-30, so flat in today's money.",
         "sources": [{ "source": "hmt-eved" }]
       },
       "mileageChargeFromYears": {
@@ -232,7 +320,8 @@
         "unit": "years",
         "value": 1.25,
         "basis": "derived",
-        "note": "Day one is taken as January 2027, so April 2028 is 15 months in."
+        "note": "Day one is taken as January 2027, so April 2028 is 15 months in.",
+        "sources": [{ "source": "hmt-eved", "figure": "a start in April 2028" }]
       }
     }
   },
@@ -246,13 +335,14 @@
         "unit": "£",
         "value": 3000,
         "basis": "estimate",
-        "note": "A gas combi boiler fitted."
+        "note": "A gas combi boiler fitted, as a round figure. A judgement; no source was recorded."
       },
       "boilerLifetimeYears": {
         "label": "Boiler lifetime",
         "unit": "years",
         "value": 15,
-        "basis": "estimate"
+        "basis": "estimate",
+        "note": "A common rule of thumb for a gas boiler, chosen as a judgement; no source was recorded."
       },
       "boilerAgeYears": {
         "label": "Age of today's boiler",

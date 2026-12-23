@@ -3,20 +3,22 @@
     "key": "tariffs.priceCap",
     "title": "Electricity price cap",
     "usedFor": "Sets the Flat tariff's price, the Dynamic tariff's average, and the standing charge on every tariff. The time-of-use tariffs are scaled to it.",
-    "note": "Standard variable tariff, direct debit, GB average. Gas in the baseline uses the same quarter's cap, so the two fuels are compared on prices from the same quarter.",
+    "note": "Standard variable tariff, direct debit, GB average. Electricity carries no VAT from October 2026 to June 2027, so none is included. Gas in the baseline uses the same quarter's cap, so the two fuels are compared on prices from the same quarter.",
     "sources": [{ "source": "ofgem-cap-2027-q1" }],
     "values": {
       "importPencePerKWh": {
         "label": "Unit rate",
         "unit": "p/kWh",
         "value": 32.69,
-        "basis": "sourced"
+        "basis": "sourced",
+        "note": "The average across England, Scotland and Wales; each region's own rate is a little higher or lower. VAT at 5% would add about 1.6p."
       },
       "standingChargePencePerDay": {
         "label": "Standing charge",
         "unit": "p/day",
         "value": 54.77,
-        "basis": "sourced"
+        "basis": "sourced",
+        "note": "Paid every day however little is used, about £200 a year. It is the same for every setup, so it does not change which saves most. No VAT included."
       }
     }
   },
@@ -29,7 +31,8 @@
         "label": "Export price",
         "unit": "p/kWh",
         "value": 15,
-        "basis": "placeholder"
+        "basis": "placeholder",
+        "note": "A round figure for a fixed export tariff. No particular tariff or source was recorded. Export rates vary widely between suppliers, so check the one on offer."
       }
     }
   },
@@ -47,13 +50,15 @@
           { "start": "07:00", "pencePerKWh": 33.11 }
         ],
         "basis": "sourced",
-        "sources": [{ "source": "energy-made-easy" }]
+        "note": "Read from a comparison guide that lists Octopus's rates by region, checked by it on 17 November 2026. No VAT. The London rates are used, as for the EV and Solar tariffs.",
+        "sources": [{ "source": "energy-made-easy", "locator": "rates by region, London" }]
       },
       "observedCapPencePerKWh": {
-        "label": "Price cap when observed, London",
+        "label": "Price cap when observed, GB average",
         "unit": "p/kWh",
         "value": 26.32,
         "basis": "sourced",
+        "note": "The Great Britain average, not London's own rate, which is about 1% higher (26.60p, from a secondary source). The London rates above are divided by it, so today's come out about 1% high. No VAT, as with the rates.",
         "sources": [{ "source": "ofgem-cap-2026-q4" }]
       }
     }
@@ -77,14 +82,18 @@
           { "start": "22:00", "pencePerKWh": 13.93 }
         ],
         "basis": "sourced",
-        "sources": [{ "source": "sunsave-cosy" }]
+        "note": "Read from a guide to the tariff, for April to June 2026, with VAT included. Birmingham is the region the guide gives.",
+        "sources": [
+          { "source": "sunsave-cosy", "figure": "13.93p, 32.05p and 49.83p for Birmingham" }
+        ]
       },
       "observedCapPencePerKWh": {
         "label": "Price cap when observed",
         "unit": "p/kWh",
         "value": 24.5,
         "basis": "sourced",
-        "sources": [{ "source": "ofgem-cap-2026-q2" }]
+        "note": "Needs checking: Ofgem gives 24.67p as the Great Britain average for this quarter, with VAT, and how 24.5p was arrived at was not recorded. Using 24.67p would lower today's Heat Pump rates by about 0.7%.",
+        "sources": [{ "source": "ofgem-cap-2026-q2", "figure": "24.67p/kWh" }]
       }
     }
   },
@@ -103,13 +112,15 @@
           { "start": "23:30", "pencePerKWh": 9.9 }
         ],
         "basis": "sourced",
-        "sources": [{ "source": "octopus-intelligent-go" }]
+        "note": "Read from an independent site that compares Octopus's tariffs, not from Octopus itself. No VAT.",
+        "sources": [{ "source": "octopus-referral-iog", "figure": "9.90p and 34.16p for London" }]
       },
       "observedCapPencePerKWh": {
-        "label": "Price cap when observed, London",
+        "label": "Price cap when observed, GB average",
         "unit": "p/kWh",
         "value": 26.32,
         "basis": "sourced",
+        "note": "The Great Britain average, not London's own rate, which is about 1% higher (26.60p, from a secondary source). The London rates above are divided by it, so today's come out about 1% high. No VAT, as with the rates.",
         "sources": [{ "source": "ofgem-cap-2026-q4" }]
       }
     }
@@ -131,7 +142,8 @@
           { "start": "19:00", "pencePerKWh": 26.78 }
         ],
         "basis": "sourced",
-        "sources": [{ "source": "bsq-flux" }]
+        "note": "Read from a guide that lists Octopus's published rates by region, checked by it on 28 October 2026. No VAT.",
+        "sources": [{ "source": "bsq-flux", "locator": "rates by region, London" }]
       },
       "observedExportBands": {
         "label": "Export rates observed: Octopus Flux, London, from 19 October 2026",
@@ -144,13 +156,15 @@
           { "start": "19:00", "pencePerKWh": 11.11 }
         ],
         "basis": "sourced",
-        "sources": [{ "source": "bsq-flux" }]
+        "note": "From the same guide as the import rates. What the home is paid for each kWh, highest in the early evening when the grid needs it most.",
+        "sources": [{ "source": "bsq-flux", "locator": "rates by region, London" }]
       },
       "observedCapPencePerKWh": {
-        "label": "Price cap when observed, London",
+        "label": "Price cap when observed, GB average",
         "unit": "p/kWh",
         "value": 26.32,
         "basis": "sourced",
+        "note": "The Great Britain average, not London's own rate, which is about 1% higher (26.60p, from a secondary source). The London rates above are divided by it, so today's come out about 1% high. No VAT, as with the rates.",
         "sources": [{ "source": "ofgem-cap-2026-q4" }]
       }
     }
@@ -159,40 +173,43 @@
     "key": "tariffs.dynamic",
     "title": "Dynamic tariff",
     "usedFor": "Prices each half-hour on the Dynamic tariff, offered here only to homes with a battery: a price that rises and falls with grid carbon intensity, as a stand-in for wholesale prices, with an early-evening peak, scaled so its average is the price cap.",
-    "note": "Its average is the cap's unit rate. Agile Octopus has averaged well below the cap at times (17.66 p/kWh in London, 1 to 23 November 2025) and well above it at others (38.59 p/kWh against a 26.32 p/kWh cap, 1 to 23 November 2026), so neither is assumed: it saves only by moving use away from the peak.",
+    "note": "Its average is the cap's unit rate. Agile Octopus has averaged well below the cap at times (17.66 p/kWh in London with VAT, 1 to 23 November 2025) and well above it at others (38.59 p/kWh without VAT, against a 26.32 p/kWh cap, 1 to 23 November 2026), so neither is assumed: it saves only by moving use away from the peak. The shape of the day is illustrative, and no source was recorded for it.",
     "sources": [{ "source": "selectra-agile" }],
     "values": {
       "peakAdderPencePerKWh": {
         "label": "Extra in the peak",
         "unit": "p/kWh",
         "value": 12,
-        "basis": "placeholder"
+        "basis": "placeholder",
+        "note": "Added from 16:00 to 19:00, before the whole year is scaled to the cap, so the final difference is a little more or less. Agile Octopus adds a charge in the same hours."
       },
       "peakStartSlot": {
         "label": "Peak starts",
         "unit": "half-hour slot",
         "value": 32,
         "basis": "placeholder",
-        "note": "16:00"
+        "note": "16:00, when Agile Octopus's dearer hours start. The day is counted in 48 half-hours from midnight."
       },
       "peakEndSlot": {
         "label": "Peak ends",
         "unit": "half-hour slot",
         "value": 38,
         "basis": "placeholder",
-        "note": "19:00"
+        "note": "19:00, when Agile Octopus's dearer hours end."
       },
       "minImportPencePerKWh": {
         "label": "Lowest import price",
         "unit": "p/kWh",
         "value": -5,
-        "basis": "placeholder"
+        "basis": "placeholder",
+        "note": "Dynamic prices can go below zero when there is more wind and sun than the grid needs, so the home is paid to use electricity. This limits how far."
       },
       "exportShareOfImport": {
         "label": "Export price as share of import",
         "unit": "share",
         "value": 0.6,
-        "basis": "placeholder"
+        "basis": "placeholder",
+        "note": "Export is paid less than import costs, as import also covers networks and levies. It follows the import price through the day, and is never below zero."
       }
     }
   }
