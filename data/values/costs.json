@@ -18,7 +18,7 @@
         "basis": "estimate",
         "note": "A judgement, not a forecast. Household electricity rose 36% in real terms from 2010 to 2021, about 2.8% a year, while gas bills fell from 2014 {hoc-energy-prices}; real electricity prices then fell 8.2% in the year to mid 2026 {desnz-qep}.",
         "sources": [
-          { "source": "hoc-energy-prices", "locator": "sec. 2, p. 12" },
+          { "source": "hoc-energy-prices", "locator": "Section 2, p. 12" },
           { "source": "desnz-qep", "locator": "p. 1" }
         ]
       },
@@ -57,7 +57,7 @@
         "value": 0,
         "basis": "sourced",
         "note": "Energy-saving materials fitted in Great Britain are zero-rated until 31 March 2027, then 5%. 20% applies to kit bought without fitting {hmrc-708-6}.",
-        "sources": [{ "source": "hmrc-708-6", "locator": "secs. 2.1, 2.3 and 2.11" }]
+        "sources": [{ "source": "hmrc-708-6", "locator": "Sections 2.1, 2.3 and 2.11" }]
       },
       "lifetimeYears": {
         "label": "Panel lifetime",
@@ -101,7 +101,7 @@
         "value": 0,
         "basis": "sourced",
         "note": "Zero-rated as an energy-saving material until 31 March 2027, then 5% {hmrc-708-6}.",
-        "sources": [{ "source": "hmrc-708-6", "locator": "secs. 2.1 and 2.19" }]
+        "sources": [{ "source": "hmrc-708-6", "locator": "Sections 2.1 and 2.19" }]
       },
       "lifetimeYears": {
         "label": "Lifetime",
@@ -139,7 +139,7 @@
         "value": 0,
         "basis": "sourced",
         "note": "Zero-rated as an energy-saving material until 31 March 2027, then 5% {hmrc-708-6}.",
-        "sources": [{ "source": "hmrc-708-6", "locator": "secs. 2.1 and 2.15" }]
+        "sources": [{ "source": "hmrc-708-6", "locator": "Sections 2.1 and 2.15" }]
       },
       "lifetimeYears": {
         "label": "Lifetime",
