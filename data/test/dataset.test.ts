@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { BUNDLED_DATASET } from "#src/bundled.ts";
 import { type Dataset, parseDataset, SCHEMA_VERSION } from "#src/dataset.ts";
 import { readDataset } from "#src/reader.ts";
-import { readRelease } from "../scripts/releases.ts";
+import { currentVersion, readRelease } from "../scripts/releases.ts";
 import { contentHash } from "../scripts/hash.ts";
 
 /** A small dataset that parses, to break one way at a time. */
@@ -57,6 +57,10 @@ describe("the bundled dataset", () => {
   it("records the release of its current content", () => {
     // If this fails, the data changed: run `vp run data:release --bump` to record a new release.
     expect(BUNDLED_DATASET.release.contentHash).toBe(contentHash(BUNDLED_DATASET));
+  });
+
+  it("is the release data/values/release.json names, read from the file", () => {
+    expect(currentVersion()).toBe(BUNDLED_DATASET.release.version);
   });
 
   it("is kept in data/releases as it is", () => {

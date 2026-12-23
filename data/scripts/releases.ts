@@ -21,6 +21,19 @@ export function releaseVersions(): Version[] {
     .sort(compareVersions);
 }
 
+/**
+ * The version of the current release, as data/values/release.json gives it,
+ * read afresh each time, so a long-running process such as the dev server
+ * sees a new release without restarting.
+ */
+export function currentVersion(): Version {
+  const { version } = JSON.parse(
+    readFileSync(new URL("../values/release.json", import.meta.url), "utf8"),
+  ) as { version: unknown };
+  if (!isVersion(version)) throw new Error("data/values/release.json has no version");
+  return version;
+}
+
 /** A release as it was published, checked. */
 export function readRelease(version: Version): Dataset {
   const dataset = parseDataset(JSON.parse(readFileSync(fileOf(version), "utf8")));
