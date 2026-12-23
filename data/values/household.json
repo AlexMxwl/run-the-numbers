@@ -8,8 +8,12 @@
         "label": "Import limit (main fuse)",
         "unit": "kW",
         "value": 18.4,
-        "basis": "estimate",
-        "note": "An 80 A single-phase supply: 80 A × 230 V. 80 A is a judgement, as no source was recorded for it: main fuses are commonly 60 A to 100 A, marked on the fuse or known to the network operator."
+        "basis": "derived",
+        "note": "80 A × 230 V on a single phase. National Grid Electricity Distribution, which runs the network in the Midlands, South West and South Wales, has standardised on 80 A fuses for homes {nged-80a}. Other homes differ: UK Power Networks fits 100 A to new supplies {ukpn-eds-08-2101}, and older homes can have 60 A. The rating is usually marked on the fuse.",
+        "sources": [
+          { "source": "nged-80a" },
+          { "source": "ukpn-eds-08-2101", "locator": "sec. 5.5" }
+        ]
       },
       "exportKW": {
         "label": "Export limit",

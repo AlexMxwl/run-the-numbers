@@ -70,9 +70,9 @@
       "inverterReplacementPounds": {
         "label": "Replacement inverter, fitted, before VAT",
         "unit": "£",
-        "value": 1000,
-        "basis": "estimate",
-        "note": "A round figure chosen as a judgement. The Energy Saving Trust says around £800, depending on the size and make {est-solar}.",
+        "value": 800,
+        "basis": "sourced",
+        "note": "The Energy Saving Trust says to expect around £800, depending on the inverter's size and make {est-solar}.",
         "sources": [{ "source": "est-solar" }]
       },
       "inverterLifetimeYears": {
