@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vite-plus/test";
 import { STEPS_PER_DAY } from "#src/shared/time.ts";
 import { HotWaterTank, type HotWaterParams } from "#src/simulation/devices/hot-water.ts";
-import { DEFAULT_HEATING } from "#src/simulation/household.ts";
+import { TEST_HEATING } from "../../test-household.ts";
 
 /**
  * These tests check rules that must hold for any cylinder, rather than
  * expected values for the default one. Each rule runs over two weeks for
  * several parameter sets, and works out what to expect from the parameters.
  */
-const DEFAULT_TANK = DEFAULT_HEATING.hotWater;
+const DEFAULT_TANK = TEST_HEATING.hotWater;
 const CASES: Record<string, HotWaterParams> = {
   default: DEFAULT_TANK,
   "small cylinder, heavy use": { ...DEFAULT_TANK, volumeLitres: 120, dailyUseKWh: 8 },

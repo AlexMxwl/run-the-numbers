@@ -1,3 +1,4 @@
+import type { Defaults } from "@rtn/api";
 import { defaultPoolSize } from "@rtn/worker";
 import { type FormEvent, useEffect, useState } from "react";
 import { DevicePicker } from "./inputs/DevicePicker.tsx";
@@ -24,8 +25,13 @@ const SETTINGS_FORM = "settings";
 
 const workersFor = (preferences: Preferences) => preferences.workers ?? defaultPoolSize();
 
-export function App() {
-  const [inputs, setInputs] = useState(defaultInputs);
+interface AppProps {
+  /** The defaults of the dataset the page loaded, which the settings start from. */
+  readonly defaults: Defaults;
+}
+
+export function App({ defaults }: AppProps) {
+  const [inputs, setInputs] = useState(() => defaultInputs(defaults));
   const ranking = useRanking();
   const [preferences, setPreferences] = useState(loadPreferences);
   const workers = workersFor(preferences);
@@ -51,7 +57,7 @@ export function App() {
     <>
       <InputsPanel inputs={inputs} onChange={setInputs} />
       <div className="actions">
-        <button type="button" onClick={() => setInputs(defaultInputs())}>
+        <button type="button" onClick={() => setInputs(defaultInputs(defaults))}>
           Reset to defaults
         </button>
       </div>

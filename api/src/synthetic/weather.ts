@@ -1,4 +1,3 @@
-import { data } from "@rtn/data";
 import { STEP_HOURS, STEPS_PER_DAY, stepsInYear } from "@rtn/domain";
 import { clearSkyHorizontal, planeOfArray, sunPosition, type PlaneOrientation } from "./solar.ts";
 import { ar1, deriveSeed, mulberry32, normal, persistenceFor } from "./random.ts";
@@ -44,6 +43,13 @@ export interface WeatherParams {
   readonly sunshineAnomalyDays: number;
   /** Heat waves, cold snaps and dull spells. */
   readonly extremes: ExtremeParams;
+  /**
+   * Bounds on the half-hourly temperature, °C, such as the highest and
+   * lowest on record nearby. The generator stays inside them almost always;
+   * they catch the rare seed that would not.
+   */
+  readonly recordHighC: number;
+  readonly recordLowC: number;
 }
 
 export interface Weather {
@@ -63,13 +69,6 @@ const COLDEST_DAY = 15;
 const WARMEST_HOUR = 15;
 /** Sunniest day of the year (the summer solstice), as day of year. */
 const SUNNIEST_DAY = 172;
-/**
- * Bounds on the half-hourly temperature: the UK's highest temperature on
- * record and the Midlands' lowest in recent decades. The generator stays
- * inside them almost always; these catch the rare seed that would not.
- */
-const RECORD_HIGH_C = data.number("weather.records.highC");
-const RECORD_LOW_C = data.number("weather.records.lowC");
 /** How strongly a heat wave or cold snap clears the skies (anticyclonic weather), on the clearSkyBias scale. */
 const HEAT_WAVE_CLEARING = 2;
 const COLD_SNAP_CLEARING = 0.5;
@@ -185,7 +184,7 @@ export function generateWeather(year: number, seed: number, params: WeatherParam
         spellC +
         dailySwing * Math.cos((2 * Math.PI * (hourUtc - WARMEST_HOUR)) / 24) +
         temperatureNoise[step]!;
-      temperatureC[step] = Math.min(RECORD_HIGH_C, Math.max(RECORD_LOW_C, temperature));
+      temperatureC[step] = Math.min(params.recordHighC, Math.max(params.recordLowC, temperature));
 
       const sun = sunPosition(
         dayOfYear,

@@ -11,11 +11,12 @@ import {
 } from "#src/ranking/ranking.ts";
 import { averageYears } from "#src/ranking/years.ts";
 import { toScenario } from "#src/inputs/inputs.ts";
+import { BUNDLED_DEFAULTS } from "@rtn/api";
 
 describe("ranking every setup for the default household", () => {
   const runner = new ScenarioRunner(() => performance.now());
   // One year of weather, so each setup is one run and one row.
-  const batch = rankingBatch({ ...defaultInputs(), weatherYears: 1 });
+  const batch = rankingBatch({ ...defaultInputs(BUNDLED_DEFAULTS), weatherYears: 1 });
   const rows = batch.map(({ variant, scenario }) => toRow(variant, runner.run(scenario).result));
 
   it("runs every setup to a finite result", () => {
@@ -61,7 +62,10 @@ describe("ranking every setup for the default household", () => {
       const [first, second] = RANKED_STRATEGIES.map(
         (strategy) =>
           runner.run(
-            toScenario({ ...inputsFor(defaultInputs(), variant), strategy }, `${variant.id}-check`),
+            toScenario(
+              { ...inputsFor(defaultInputs(BUNDLED_DEFAULTS), variant), strategy },
+              `${variant.id}-check`,
+            ),
           ).result.accounts.annual,
       );
       expect(second).toEqual(first);
@@ -81,7 +85,10 @@ describe("ranking every setup for the default household", () => {
       const [first, second] = RANKED_STRATEGIES.map(
         (strategy) =>
           runner.run(
-            toScenario({ ...inputsFor(defaultInputs(), variant), strategy }, `${variant.id}-check`),
+            toScenario(
+              { ...inputsFor(defaultInputs(BUNDLED_DEFAULTS), variant), strategy },
+              `${variant.id}-check`,
+            ),
           ).result.accounts.annual,
       );
       expect(second).toEqual(first);
@@ -118,7 +125,7 @@ describe("ranking every setup for the default household", () => {
   });
 
   it("prices gas and petrol again without a run, as a run at those prices would", () => {
-    const inputs = { ...defaultInputs(), weatherYears: 1 };
+    const inputs = { ...defaultInputs(BUNDLED_DEFAULTS), weatherYears: 1 };
     const prices = {
       ...inputs.fossil.prices,
       gasPencePerKWh: 7,
@@ -147,7 +154,7 @@ describe("ranking every setup for the default household", () => {
 
   describe("ranking without an EV on offer", () => {
     const runner = new ScenarioRunner(() => performance.now());
-    const inputs = { ...defaultInputs(), weatherYears: 1 };
+    const inputs = { ...defaultInputs(BUNDLED_DEFAULTS), weatherYears: 1 };
     const batch = rankingBatch({ ...inputs, devices: { ...inputs.devices, ev: false } });
     const results = batch.map(({ scenario }) => runner.run(scenario).result);
 

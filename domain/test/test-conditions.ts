@@ -244,5 +244,5 @@ export function roughYear(year = 2028, seed = 1): Conditions {
   return conditions;
 }
 
-/** Every device switched on, for `defaultHousehold`. */
+/** Every device switched on, for `testHousehold`. */
 export const ALL_DEVICES = { solar: true, battery: true, heatPump: true, ev: true } as const;

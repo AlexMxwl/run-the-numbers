@@ -63,6 +63,22 @@ export interface DynamicTariffParams {
   readonly standingChargePencePerDay: number;
 }
 
+/**
+ * A tariff's rates as observed, each scaled by the ratio of a price cap to
+ * the cap they were observed under, to the nearest 0.1p. A tariff observed
+ * in another region or quarter is so compared on that cap's prices.
+ */
+export function scaleToCap(
+  observed: readonly TimeOfUseBand[],
+  observedCapPencePerKWh: number,
+  capPencePerKWh: number,
+): TimeOfUseBand[] {
+  return observed.map(({ start, pencePerKWh }) => ({
+    start,
+    pencePerKWh: Math.round((pencePerKWh / observedCapPencePerKWh) * capPencePerKWh * 10) / 10,
+  }));
+}
+
 /** One price all year round. */
 export function flatTariff(steps: number, params: FlatTariffParams): Tariff {
   return {

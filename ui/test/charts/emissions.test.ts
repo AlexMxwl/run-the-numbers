@@ -1,19 +1,15 @@
 import { describe, expect, it } from "vite-plus/test";
-import {
-  DEFAULT_EMBODIED_CARBON,
-  DEFAULT_LIFETIME_COSTS,
-  gridCarbonFactors,
-  lifecycleCarbon,
-} from "@rtn/domain";
+import { gridCarbonFactors, lifecycleCarbon } from "@rtn/domain";
 import { alignedScales, crossingYear, emissionsRows } from "#src/charts/EmissionsChart.tsx";
+import { BUNDLED_DEFAULTS } from "@rtn/api";
 
 const ALL = { solar: true, battery: true, heatPump: true, ev: true };
 const SIZES = { solarKWp: 4, batteryKWh: 10, evBatteryKWh: 60 };
 
 describe("emissions chart rows", () => {
   const carbon = lifecycleCarbon(
-    DEFAULT_EMBODIED_CARBON,
-    DEFAULT_LIFETIME_COSTS,
+    BUNDLED_DEFAULTS.embodiedCarbon,
+    BUNDLED_DEFAULTS.lifetimeCosts,
     ALL,
     SIZES,
     1_000,
@@ -22,13 +18,18 @@ describe("emissions chart rows", () => {
     {
       gridKg: 1_000,
       baselineGridKg: 600,
-      factors: gridCarbonFactors("holistic-transition", 2026, DEFAULT_LIFETIME_COSTS.periodYears),
+      factors: gridCarbonFactors(
+        BUNDLED_DEFAULTS.gridPathways,
+        "holistic-transition",
+        2026,
+        BUNDLED_DEFAULTS.lifetimeCosts.periodYears,
+      ),
     },
   );
   const rows = emissionsRows(carbon);
 
   it("runs each side's total up to its lifetime carbon", () => {
-    expect(rows).toHaveLength(DEFAULT_LIFETIME_COSTS.periodYears);
+    expect(rows).toHaveLength(BUNDLED_DEFAULTS.lifetimeCosts.periodYears);
     expect(rows[0]!.year).toBe("Year 1");
     rows.forEach((row, index) => {
       const before = index === 0 ? { systemTotal: 0, baselineTotal: 0 } : rows[index - 1]!;
@@ -79,8 +80,8 @@ describe("emissions chart rows", () => {
   it("marks nothing when the setup never rises above the baseline", () => {
     const none = { solar: false, battery: false, heatPump: false, ev: false };
     const flat = lifecycleCarbon(
-      DEFAULT_EMBODIED_CARBON,
-      DEFAULT_LIFETIME_COSTS,
+      BUNDLED_DEFAULTS.embodiedCarbon,
+      BUNDLED_DEFAULTS.lifetimeCosts,
       none,
       SIZES,
       4_500,

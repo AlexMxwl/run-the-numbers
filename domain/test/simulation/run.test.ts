@@ -2,9 +2,9 @@ import { describe, expect, it } from "vite-plus/test";
 import type { PeriodTotals } from "#src/accounting/accounts.ts";
 import { SelfConsumptionStrategy } from "#src/control/self-consumption.ts";
 import { TimeOfUseStrategy } from "#src/control/time-of-use.ts";
-import { defaultHousehold } from "#src/simulation/household.ts";
 import { runScenario } from "#src/simulation/run.ts";
 import { ALL_DEVICES, smoothYear } from "../test-conditions.ts";
+import { testHousehold } from "../test-household.ts";
 
 /**
  * Annual totals for the default household with every device, on the smooth
@@ -59,7 +59,7 @@ describe("runScenario: golden annual totals", () => {
   const conditions = smoothYear("time-of-use");
   for (const strategy of [new SelfConsumptionStrategy(), new TimeOfUseStrategy()]) {
     it(`matches for the default household under ${strategy.name}`, () => {
-      const { annual } = runScenario(defaultHousehold(ALL_DEVICES), conditions, strategy).accounts;
+      const { annual } = runScenario(testHousehold(ALL_DEVICES), conditions, strategy).accounts;
       for (const [key, expected] of Object.entries(GOLDEN[strategy.name]!)) {
         const actual = annual[key as keyof PeriodTotals];
         // Within 0.1%, allowing for small floating-point differences between machines.

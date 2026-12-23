@@ -198,6 +198,8 @@ export const WEATHER_FIELDS: FieldSpecs<WeatherInputs> = {
   monthlyAnomalyDays: numeric("Mild or cold month length", "days", 1, 120),
   sunshineAnomaly: numeric("Sunny or dull week variation", undefined, 0, 2),
   sunshineAnomalyDays: numeric("Sunny or dull run length", "days", 1, 120),
+  recordHighC: numeric("Highest temperature allowed", "°C", 0, 60),
+  recordLowC: numeric("Lowest temperature allowed", "°C", -60, 20),
 };
 
 export const CARBON_FIELDS: FieldSpecs<CarbonParams> = {
@@ -249,11 +251,23 @@ export const PETROL_CAR_FIELDS: FieldSpecs<PetrolCarParams> = {
 
 /* Fuel prices and emissions, split by fuel so the gas boiler and petrol car can have a group each. */
 export const GAS_PRICE_FIELDS: FieldSpecs<
-  Pick<FuelPrices, "gasPencePerKWh" | "gasStandingChargePencePerDay" | "scrapGasStandingCharge">
+  Pick<
+    FuelPrices,
+    | "gasPencePerKWh"
+    | "gasStandingChargePencePerDay"
+    | "scrapGasStandingCharge"
+    | "typicalGasKWhPerYear"
+  >
 > = {
   gasPencePerKWh: numeric("Gas price", "p/kWh", 0, 50),
   gasStandingChargePencePerDay: numeric("Gas standing charge", "p/day", 0, 200),
   scrapGasStandingCharge: toggle("Scrap the standing charge"),
+  typicalGasKWhPerYear: numeric(
+    "Typical home's gas use, to spread it over",
+    "kWh/year",
+    1_000,
+    50_000,
+  ),
 };
 
 export const PETROL_PRICE_FIELDS: FieldSpecs<Pick<FuelPrices, "petrolPencePerLitre">> = {

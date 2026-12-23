@@ -1,19 +1,19 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
-  DEFAULT_LIFETIME_COSTS,
   type ElectricVehicleCosts,
   type LifetimeCostParams,
   evPremium,
   lifetimeCosts,
 } from "#src/economics/lifetime-costs.ts";
 import type { DeviceSelection } from "#src/simulation/household.ts";
+import { TEST_LIFETIME_COSTS } from "../test-household.ts";
 
 const NONE: DeviceSelection = { solar: false, battery: false, heatPump: false, ev: false };
 const SOLAR: DeviceSelection = { ...NONE, solar: true };
 
 /** Simple round figures: solar £5,000 lasting 25 years, no inverter swap, over 20 years. */
 const SIMPLE: LifetimeCostParams = {
-  ...DEFAULT_LIFETIME_COSTS,
+  ...TEST_LIFETIME_COSTS,
   solar: {
     pricePounds: 5_000,
     vatRate: 0,
@@ -69,9 +69,9 @@ describe("lifetime costs", () => {
 
   it("keeps the breakdown and the net saving in step", () => {
     for (const devices of [SOLAR, { solar: true, battery: true, heatPump: true, ev: true }]) {
-      const costs = lifetimeCosts(DEFAULT_LIFETIME_COSTS, devices, 123_456);
+      const costs = lifetimeCosts(TEST_LIFETIME_COSTS, devices, 123_456);
       expect(-sum(costs.breakdown)).toBeCloseTo(costs.netSavingPounds, 6);
-      expect(costs.yearlyPositionPounds).toHaveLength(DEFAULT_LIFETIME_COSTS.periodYears + 1);
+      expect(costs.yearlyPositionPounds).toHaveLength(TEST_LIFETIME_COSTS.periodYears + 1);
       expect(costs.yearlyPositionPounds.at(-1)).toBeCloseTo(costs.netSavingPounds, 6);
       // Each year's lines move the running total by exactly that year's change.
       expect(costs.yearlyBreakdown).toHaveLength(costs.yearlyPositionPounds.length);
@@ -119,7 +119,7 @@ describe("lifetime costs", () => {
   });
 
   it("credits the boilers a heat pump home no longer buys, when they would have been bought", () => {
-    const params = { ...DEFAULT_LIFETIME_COSTS, discountRate: 0 };
+    const params = { ...TEST_LIFETIME_COSTS, discountRate: 0 };
     const { boilerPounds } = params.avoided;
     const heatPump = { ...NONE, heatPump: true };
     // A new boiler due today, and again at 15 years within 20.
@@ -305,7 +305,7 @@ describe("lifetime costs", () => {
   });
 
   describe("EV premium", () => {
-    const ev = DEFAULT_LIFETIME_COSTS.ev;
+    const ev = TEST_LIFETIME_COSTS.ev;
     const gap = (years: number) => 38_500 * 0.8 ** years - 35_000 * 0.85 ** years;
 
     it("prices a new EV at the gap in list prices", () => {

@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vite-plus/test";
-import { DEFAULT_EMBODIED_CARBON, DEFAULT_LIFETIME_COSTS } from "@rtn/domain";
 import { type Variant, variants } from "#src/ranking/permutations.ts";
 import {
   type RankedRow,
@@ -10,6 +9,7 @@ import {
   sortRows,
   withLifecycleCarbon,
 } from "#src/ranking/ranking.ts";
+import { BUNDLED_DEFAULTS } from "@rtn/api";
 
 function row(variant: Variant, cost: number, carbon: number, intensity: number | null = 100) {
   return {
@@ -164,8 +164,8 @@ describe("lifecycle carbon", () => {
     const rows = againstBaseline([row(baselineVariant, 1000, 500), row(a!, 300, 300)]);
     const [baseline, solar] = withLifecycleCarbon(
       rows,
-      DEFAULT_EMBODIED_CARBON,
-      DEFAULT_LIFETIME_COSTS,
+      BUNDLED_DEFAULTS.embodiedCarbon,
+      BUNDLED_DEFAULTS.lifetimeCosts,
       sizes,
       false,
       [1],
@@ -180,8 +180,8 @@ describe("lifecycle carbon", () => {
   it("sorts by lifetime reduction, best first", () => {
     const rows = withLifecycleCarbon(
       againstBaseline([row(baselineVariant, 1000, 2000), row(a!, 300, 1500), row(b!, 300, 1000)]),
-      DEFAULT_EMBODIED_CARBON,
-      DEFAULT_LIFETIME_COSTS,
+      BUNDLED_DEFAULTS.embodiedCarbon,
+      BUNDLED_DEFAULTS.lifetimeCosts,
       sizes,
       false,
       [1],

@@ -8,7 +8,6 @@
  * conversion efficiency, its price and its carbon differ. The car drives the
  * same weekday trips the electric vehicle would.
  */
-import { data } from "@rtn/data";
 import type { Conditions } from "#src/shared/conditions.ts";
 import { STEP_HOURS, STEPS_PER_DAY, isWeekend, monthOfStep } from "#src/shared/time.ts";
 import { ApplianceLoad, type ApplianceLoadParams } from "#src/simulation/devices/appliance-load.ts";
@@ -41,11 +40,13 @@ export interface FuelPrices {
    * the government plans to: see gasUnitPrices.
    */
   readonly scrapGasStandingCharge: boolean;
+  /**
+   * A typical home's gas use in a year, kWh: with the standing charge
+   * scrapped, a year of it is spread over this much gas.
+   */
+  readonly typicalGasKWhPerYear: number;
   readonly petrolPencePerLitre: number;
 }
-
-/** A typical home's gas use in a year, kWh. */
-export const TYPICAL_GAS_KWH_PER_YEAR = data.number("fossil.typical.gasKWhPerYear");
 
 /** What gas actually costs: per kWh burned, and per day of supply. */
 export interface GasUnitPrices {
@@ -69,7 +70,7 @@ export function gasUnitPrices(prices: FuelPrices): GasUnitPrices {
   return {
     pencePerKWh:
       prices.gasPencePerKWh +
-      (prices.gasStandingChargePencePerDay * 365) / TYPICAL_GAS_KWH_PER_YEAR,
+      (prices.gasStandingChargePencePerDay * 365) / prices.typicalGasKWhPerYear,
     standingChargePencePerDay: 0,
   };
 }
@@ -87,25 +88,6 @@ export interface FossilParams {
   readonly prices: FuelPrices;
   readonly carbon: FuelCarbon;
 }
-
-/** Default figures, read from the dataset in @rtn/data (data/values/baseline.json). */
-export const DEFAULT_FOSSIL: FossilParams = {
-  boiler: {
-    efficiency: data.number("fossil.boiler.efficiency"),
-    maxOutputKW: data.number("fossil.boiler.maxOutputKW"),
-  },
-  car: { litresPer100Km: data.number("fossil.car.litresPer100Km") },
-  prices: {
-    gasPencePerKWh: data.number("fossil.prices.gasPencePerKWh"),
-    gasStandingChargePencePerDay: data.number("fossil.prices.gasStandingChargePencePerDay"),
-    scrapGasStandingCharge: data.boolean("fossil.prices.scrapGasStandingCharge"),
-    petrolPencePerLitre: data.number("fossil.prices.petrolPencePerLitre"),
-  },
-  carbon: {
-    gasKgPerKWh: data.number("fossil.carbon.gasKgPerKWh"),
-    petrolKgPerLitre: data.number("fossil.carbon.petrolKgPerLitre"),
-  },
-};
 
 /** A year of gas or petrol use, cost in pence and carbon in kgCO2e. */
 export interface FuelUse {

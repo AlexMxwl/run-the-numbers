@@ -1,13 +1,10 @@
-import { DEFAULT_REQUEST, generateSyntheticConditions } from "@rtn/api";
 import {
-  CHANNELS,
-  DEFAULT_EV,
-  DEFAULT_FOSSIL,
-  DEFAULT_HEATING,
-  TimeOfUseStrategy,
+  DEFAULT_REQUEST,
+  generateSyntheticConditions,
+  BUNDLED_DEFAULTS,
   defaultHousehold,
-  runScenario,
-} from "@rtn/domain";
+} from "@rtn/api";
+import { CHANNELS, TimeOfUseStrategy, runScenario } from "@rtn/domain";
 import { describe, expect, it } from "vite-plus/test";
 import type { Scenario } from "#src/protocol.ts";
 import { CONDITIONS_CACHE_SIZE, ScenarioRunner } from "#src/runner.ts";
@@ -103,10 +100,10 @@ describe("scenario runner", () => {
     const runner = new ScenarioRunner(() => performance.now());
     expect(runner.run(scenario()).result.comparison).toBeUndefined();
     const baseline = {
-      building: DEFAULT_HEATING.building,
-      hotWater: DEFAULT_HEATING.hotWater,
-      weekdayKm: DEFAULT_EV.weekdayKm,
-      fossil: DEFAULT_FOSSIL,
+      building: BUNDLED_DEFAULTS.heating.building,
+      hotWater: BUNDLED_DEFAULTS.heating.hotWater,
+      weekdayKm: BUNDLED_DEFAULTS.ev.weekdayKm,
+      fossil: BUNDLED_DEFAULTS.fossil,
     };
     const { result } = runner.run(scenario({ baseline }));
     expect(result.comparison?.system.totalCostPence).toBeGreaterThan(0);
@@ -115,10 +112,10 @@ describe("scenario runner", () => {
 
   it("works out the baseline once per year of conditions, and the shared one gives the same comparison", () => {
     const baseline = {
-      building: DEFAULT_HEATING.building,
-      hotWater: DEFAULT_HEATING.hotWater,
-      weekdayKm: DEFAULT_EV.weekdayKm,
-      fossil: DEFAULT_FOSSIL,
+      building: BUNDLED_DEFAULTS.heating.building,
+      hotWater: BUNDLED_DEFAULTS.heating.hotWater,
+      weekdayKm: BUNDLED_DEFAULTS.ev.weekdayKm,
+      fossil: BUNDLED_DEFAULTS.fossil,
     };
     const none = defaultHousehold({ solar: false, battery: false, heatPump: false, ev: false });
     const runner = new ScenarioRunner(() => performance.now());

@@ -491,7 +491,12 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
     inputs.costs,
     deviceSizes(inputs),
     transportShown,
-    gridCarbonFactors(inputs.gridPathway, inputs.startYear, inputs.costs.periodYears),
+    gridCarbonFactors(
+      inputs.gridPathways,
+      inputs.gridPathway,
+      inputs.startYear,
+      inputs.costs.periodYears,
+    ),
   );
   const periodYears = Math.max(1, Math.round(inputs.costs.periodYears));
   const [priority, setPriority] = useState<Priority>("costs");
