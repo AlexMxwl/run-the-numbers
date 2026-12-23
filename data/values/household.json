@@ -16,14 +16,8 @@
         "unit": "kW",
         "value": 3.68,
         "basis": "sourced",
-        "note": "16 A × 230 V on a single phase, the most that one home can connect by telling the network operator afterwards, within 28 days. Exporting more needs its approval first.",
-        "sources": [
-          {
-            "source": "ena-g98",
-            "locator": "sections 2 and 4, clause 8.3.1",
-            "figure": "up to 16 A per phase, 3.68 kW on a single phase"
-          }
-        ]
+        "note": "16 A × 230 V on a single phase, the most that one home can connect by telling the network operator afterwards, within 28 days {ena-g98}. Exporting more needs its approval first.",
+        "sources": [{ "source": "ena-g98", "locator": "secs. 2 and 4, cl. 8.3.1" }]
       }
     }
   },
@@ -38,8 +32,8 @@
         "unit": "kWh",
         "value": 2500,
         "basis": "sourced",
-        "note": "The typical domestic consumption value for a medium user on a single-rate meter, in use since 1 July 2026. It was 2,700 kWh before. It suits a home without electric heating or an EV, as those are counted separately.",
-        "sources": [{ "source": "ofgem-tdcv", "locator": "table 1, page 7" }]
+        "note": "Ofgem's typical value for a medium user on a single-rate meter, in use since 1 July 2026 {ofgem-tdcv}. It was 2,700 kWh before. It suits a home without electric heating or an EV, as those are counted separately.",
+        "sources": [{ "source": "ofgem-tdcv", "locator": "table 1, p. 7" }]
       },
       "seasonalSwing": {
         "label": "Winter rise and summer fall",
@@ -115,36 +109,16 @@
         "unit": "per °C",
         "value": -0.004,
         "basis": "estimate",
-        "note": "Panels are rated with their cells at 25 °C. Silicon ones lose about 0.4% of that output for each °C hotter, and gain as much for each °C colder. A round figure, a little cautious for new panels, which lose less. A panel's datasheet gives its own, as the temperature coefficient of maximum power.",
-        "sources": [
-          {
-            "source": "sam-pvwatts",
-            "locator": "temperature coefficient of power",
-            "figure": "−0.37% per °C for standard and −0.35% for premium silicon panels"
-          },
-          {
-            "source": "fraunhofer-topcon",
-            "figure": "about −0.35% per °C for PERC panels and −0.31% for TOPCon"
-          }
-        ]
+        "note": "Panels are rated with their cells at 25 °C. Silicon ones lose about 0.4% of that output for each °C hotter, and gain as much for each °C colder. This is a round figure, a little cautious for new panels: PVWatts takes 0.37% for standard panels and 0.35% for premium ones {sam-pvwatts}, and tests give about 0.35% for PERC panels and 0.31% for TOPCon {fraunhofer-topcon}. A panel's datasheet gives its own, as the temperature coefficient of maximum power.",
+        "sources": [{ "source": "sam-pvwatts" }, { "source": "fraunhofer-topcon" }]
       },
       "nominalCellTemperatureC": {
         "label": "Nominal cell temperature",
         "unit": "°C",
         "value": 45,
         "basis": "sourced",
-        "note": "Found by test: the temperature a panel's cells settle at in 800 W/m² of sun, 20 °C air and a 1 m/s wind, on an open rack. Each half-hour, cell temperature = air temperature + (nominal − 20) ÷ 800 × sunshine in W/m². At 45 °C, cells in full sun (1,000 W/m²) and 20 °C air reach about 51 °C, and make about 10% less than their rating. Changes in the wind are left out. Panels fixed to a roof are cooled less than on a rack, so 45 °C may be a little low.",
-        "sources": [
-          {
-            "source": "pveducation-noct",
-            "figure": "the test conditions, and 48 °C for a typical panel"
-          },
-          {
-            "source": "sam-pvwatts",
-            "locator": "cell temperature, NOCT method",
-            "figure": "45 °C for open racks and 49 °C for fixed roof mounts"
-          }
-        ]
+        "note": "Found by test: the temperature a panel's cells settle at in 800 W/m² of sun, 20 °C air and a 1 m/s wind, on an open rack {pveducation-noct}. Each half-hour, cell temperature = air temperature + (nominal − 20) ÷ 800 × sunshine in W/m². At 45 °C, cells in full sun (1,000 W/m²) and 20 °C air reach about 51 °C, and make about 10% less than their rating. Changes in the wind are left out. PVWatts takes 45 °C for open racks and 49 °C for panels fixed to a roof, which are cooled less {sam-pvwatts}, so 45 °C may be a little low.",
+        "sources": [{ "source": "pveducation-noct" }, { "source": "sam-pvwatts" }]
       }
     }
   },
@@ -216,14 +190,8 @@
         "unit": "share",
         "value": 0.35,
         "basis": "derived",
-        "note": "Chosen so the default home's seasonal efficiency, including the immersion heater's legionella cycles, is about 2.8 on the default synthetic year. 0.45 gave about 3.6. Changing other defaults moves the seasonal efficiency away from 2.8.",
-        "sources": [
-          {
-            "source": "esc-eoh",
-            "locator": "interim results, 742 heat pumps",
-            "figure": "a median seasonal performance factor (SPFH4) of 2.80 for air source heat pumps"
-          }
-        ]
+        "note": "Chosen so the default home's seasonal efficiency, including the immersion heater's legionella cycles, is about 2.8 on the default synthetic year: the median found in a trial of 742 heat pumps in British homes {esc-eoh}. 0.45 gave about 3.6. Changing other defaults moves the seasonal efficiency away from 2.8.",
+        "sources": [{ "source": "esc-eoh" }]
       },
       "minCop": {
         "label": "Lowest efficiency (COP)",
@@ -413,13 +381,8 @@
         "unit": "km",
         "value": 44,
         "basis": "derived",
-        "note": "All of a year's driving falls on weekdays: about 11,400 km over 261 weekdays. The figure is the Department for Transport's, from National Travel Survey table NTS0901, as the RAC Foundation reports it.",
-        "sources": [
-          {
-            "source": "rac-foundation-mobility",
-            "figure": "7,100 miles for an average car in England in 2025"
-          }
-        ]
+        "note": "An average car in England was driven 7,100 miles in 2025, by the Department for Transport's figures (National Travel Survey table NTS0901) as the RAC Foundation reports them {rac-foundation-mobility}. All of it is taken to fall on weekdays: about 11,400 km over 261 weekdays.",
+        "sources": [{ "source": "rac-foundation-mobility" }]
       },
       "departureSlot": {
         "label": "Leaves on weekdays",

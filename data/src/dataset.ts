@@ -5,6 +5,7 @@
  * of sources can be built from it, and a live API can later return one
  * tailored to a household in the same shape.
  */
+import { noteParts } from "./notes.ts";
 import { isVersion, type Version } from "./version.ts";
 
 /** How a value was arrived at. */
@@ -44,8 +45,6 @@ export interface Citation {
   readonly source: string;
   /** The table, section or page within it. */
   readonly locator?: string;
-  /** The figure as the source gives it, when the value is not simply a copy of it. */
-  readonly figure?: string;
 }
 
 export interface Value {
@@ -53,7 +52,10 @@ export interface Value {
   readonly unit?: string;
   readonly value: JsonValue;
   readonly basis: Basis;
-  /** How the value was chosen or worked out, beyond what its citations say. */
+  /**
+   * What the value means, and how it was chosen or worked out, with the
+   * figures its sources give. Marks where each source belongs: see notes.ts.
+   */
   readonly note?: string;
   readonly sources?: readonly Citation[];
 }
@@ -65,7 +67,7 @@ export interface Group {
   readonly title: string;
   /** What the simulation does with these values. */
   readonly usedFor: string;
-  /** Applies to every value in the group. */
+  /** Applies to every value in the group. Marks its sources as a value's note does. */
   readonly note?: string;
   readonly sources?: readonly Citation[];
   readonly values: Readonly<Record<string, Value>>;
@@ -159,8 +161,21 @@ function checkCitations(x: unknown, where: string, sources: Record<string, unkno
     if (!Object.hasOwn(sources, citation.source as string))
       throw new DatasetError(`${at} cites "${String(citation.source)}", which is not a source`);
     expectString(citation.locator, `${at}.locator`, true);
-    expectString(citation.figure, `${at}.figure`, true);
   });
+}
+
+/** A note should be words, and mark only the sources cited beside it. */
+function checkNote(note: unknown, where: string, citations: unknown): void {
+  expectString(note, where, true);
+  if (note === undefined) return;
+  const cited = new Set(((citations ?? []) as Citation[]).map((citation) => citation.source));
+  for (const part of noteParts(note as string)) {
+    if ("source" in part) {
+      if (!cited.has(part.source))
+        throw new DatasetError(`${where} marks "${part.source}", which it does not cite`);
+    } else if (/[{}]/.test(part.text))
+      throw new DatasetError(`${where} has a brace that is not part of a source marker`);
+  }
 }
 
 /**
@@ -199,8 +214,8 @@ export function parseDataset(x: unknown): Dataset {
     const at = `Group "${String(group.key)}"`;
     expectString(group.title, `${at} title`);
     expectString(group.usedFor, `${at} usedFor`);
-    expectString(group.note, `${at} note`, true);
     checkCitations(group.sources, `${at} sources`, sources);
+    checkNote(group.note, `${at} note`, group.sources);
     if (!isObject(group.values)) throw new DatasetError(`${at} values should be an object`);
     for (const [name, value] of Object.entries(group.values)) {
       const key = `${String(group.key)}.${name}`;
@@ -209,12 +224,12 @@ export function parseDataset(x: unknown): Dataset {
       if (!isObject(value)) throw new DatasetError(`${key} should be an object`);
       expectString(value.label, `${key} label`);
       expectString(value.unit, `${key} unit`, true);
-      expectString(value.note, `${key} note`, true);
       if (!isJsonValue(value.value))
         throw new DatasetError(`${key} has no value, or not a plain one`);
       if (!BASES.includes(value.basis as Basis))
         throw new DatasetError(`${key} basis should be one of ${BASES.join(", ")}`);
       checkCitations(value.sources, `${key} sources`, sources);
+      checkNote(value.note, `${key} note`, value.sources);
       if (value.basis === "sourced" && value.sources === undefined && group.sources === undefined)
         throw new DatasetError(`${key} is sourced but cites no source`);
     }

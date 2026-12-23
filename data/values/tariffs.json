@@ -3,7 +3,7 @@
     "key": "tariffs.priceCap",
     "title": "Electricity price cap",
     "usedFor": "Sets the Flat tariff's price, the Dynamic tariff's average, and the standing charge on every tariff. The time-of-use tariffs are scaled to it.",
-    "note": "Standard variable tariff, direct debit, GB average. Electricity carries no VAT from October 2026 to June 2027, so none is included. Gas in the baseline uses the same quarter's cap, so the two fuels are compared on prices from the same quarter.",
+    "note": "Standard variable tariff, direct debit, GB average {ofgem-cap-2027-q1}. Electricity carries no VAT from October 2026 to June 2027, so none is included. Gas in the baseline uses the same quarter's cap, so the two fuels are compared on prices from the same quarter.",
     "sources": [{ "source": "ofgem-cap-2027-q1" }],
     "values": {
       "importPencePerKWh": {
@@ -50,18 +50,16 @@
           { "start": "07:00", "pencePerKWh": 33.11 }
         ],
         "basis": "sourced",
-        "note": "Read from a comparison guide that lists Octopus's rates by region, checked by it on 17 November 2026. No VAT. The London rates are used, as for the EV and Solar tariffs.",
-        "sources": [{ "source": "energy-made-easy", "locator": "rates by region, London" }]
+        "note": "From a comparison guide that lists Octopus's rates by region, checked by it on 17 November 2026 {energy-made-easy}. No VAT. The London rates are used, as for the EV and Solar tariffs.",
+        "sources": [{ "source": "energy-made-easy" }]
       },
       "observedCapPencePerKWh": {
         "label": "Price cap when observed, London",
         "unit": "p/kWh",
         "value": 26.6,
         "basis": "sourced",
-        "note": "London's own cap for October to December 2026, so that London rates are compared with a London cap. The average for Great Britain was 26.32p. No VAT, as with the rates.",
-        "sources": [
-          { "source": "mse-cap-rates", "locator": "London, direct debit", "figure": "26.60p/kWh" }
-        ]
+        "note": "London's own cap for October to December 2026 {mse-cap-rates}, so that London rates are compared with a London cap. The average for Great Britain was 26.32p. No VAT, as with the rates.",
+        "sources": [{ "source": "mse-cap-rates" }]
       }
     }
   },
@@ -84,17 +82,15 @@
           { "start": "22:00", "pencePerKWh": 13.93 }
         ],
         "basis": "sourced",
-        "note": "Read from a guide to the tariff, for April to June 2026, with VAT included. Birmingham is the region the guide gives.",
-        "sources": [
-          { "source": "sunsave-cosy", "figure": "13.93p, 32.05p and 49.83p for Birmingham" }
-        ]
+        "note": "From a guide to the tariff {sunsave-cosy}, for April to June 2026, with VAT included. Birmingham is the region the guide gives.",
+        "sources": [{ "source": "sunsave-cosy" }]
       },
       "observedCapPencePerKWh": {
         "label": "Price cap when observed",
         "unit": "p/kWh",
         "value": 24.67,
         "basis": "sourced",
-        "note": "The Great Britain average for April to June 2026, with VAT, as with the rates. The rates are for Birmingham, whose own cap for that quarter was not found and may differ by a few percent.",
+        "note": "The Great Britain average for April to June 2026, with VAT, as with the rates {ofgem-cap-2026-q2}. The rates are for Birmingham, whose own cap for that quarter was not found and may differ by a few percent.",
         "sources": [{ "source": "ofgem-cap-2026-q2" }]
       }
     }
@@ -114,18 +110,16 @@
           { "start": "23:30", "pencePerKWh": 9.9 }
         ],
         "basis": "sourced",
-        "note": "Read from an independent site that compares Octopus's tariffs, not from Octopus itself. No VAT.",
-        "sources": [{ "source": "octopus-referral-iog", "figure": "9.90p and 34.16p for London" }]
+        "note": "From an independent site that compares Octopus's tariffs {octopus-referral-iog}, not from Octopus itself. No VAT.",
+        "sources": [{ "source": "octopus-referral-iog" }]
       },
       "observedCapPencePerKWh": {
         "label": "Price cap when observed, London",
         "unit": "p/kWh",
         "value": 26.6,
         "basis": "sourced",
-        "note": "London's own cap for October to December 2026, so that London rates are compared with a London cap. The average for Great Britain was 26.32p. No VAT, as with the rates.",
-        "sources": [
-          { "source": "mse-cap-rates", "locator": "London, direct debit", "figure": "26.60p/kWh" }
-        ]
+        "note": "London's own cap for October to December 2026 {mse-cap-rates}, so that London rates are compared with a London cap. The average for Great Britain was 26.32p. No VAT, as with the rates.",
+        "sources": [{ "source": "mse-cap-rates" }]
       }
     }
   },
@@ -146,8 +140,8 @@
           { "start": "19:00", "pencePerKWh": 26.78 }
         ],
         "basis": "sourced",
-        "note": "Read from a guide that lists Octopus's published rates by region, checked by it on 28 October 2026. No VAT.",
-        "sources": [{ "source": "bsq-flux", "locator": "rates by region, London" }]
+        "note": "From a guide that lists Octopus's published rates by region, checked by it on 28 October 2026 {bsq-flux}. No VAT.",
+        "sources": [{ "source": "bsq-flux" }]
       },
       "observedExportBands": {
         "label": "Export rates observed: Octopus Flux, London, from 19 October 2026",
@@ -160,18 +154,16 @@
           { "start": "19:00", "pencePerKWh": 11.11 }
         ],
         "basis": "sourced",
-        "note": "From the same guide as the import rates. What the home is paid for each kWh, highest in the early evening when the grid needs it most.",
-        "sources": [{ "source": "bsq-flux", "locator": "rates by region, London" }]
+        "note": "From the same guide as the import rates {bsq-flux}. What the home is paid for each kWh, highest in the early evening when the grid needs it most.",
+        "sources": [{ "source": "bsq-flux" }]
       },
       "observedCapPencePerKWh": {
         "label": "Price cap when observed, London",
         "unit": "p/kWh",
         "value": 26.6,
         "basis": "sourced",
-        "note": "London's own cap for October to December 2026, so that London rates are compared with a London cap. The average for Great Britain was 26.32p. No VAT, as with the rates.",
-        "sources": [
-          { "source": "mse-cap-rates", "locator": "London, direct debit", "figure": "26.60p/kWh" }
-        ]
+        "note": "London's own cap for October to December 2026 {mse-cap-rates}, so that London rates are compared with a London cap. The average for Great Britain was 26.32p. No VAT, as with the rates.",
+        "sources": [{ "source": "mse-cap-rates" }]
       }
     }
   },
@@ -179,7 +171,7 @@
     "key": "tariffs.dynamic",
     "title": "Dynamic tariff",
     "usedFor": "Prices each half-hour on the Dynamic tariff, offered here only to homes with a battery: a price that rises and falls with grid carbon intensity, as a stand-in for wholesale prices, with an early-evening peak, scaled so its average is the price cap.",
-    "note": "Its average is the cap's unit rate. Agile Octopus has averaged well below the cap at times (17.66 p/kWh in London with VAT, 1 to 23 November 2025) and well above it at others (38.59 p/kWh without VAT, against a 26.32 p/kWh cap, 1 to 23 November 2026), so neither is assumed: it saves only by moving use away from the peak. The shape of the day is illustrative, and no source was recorded for it.",
+    "note": "Its average is the cap's unit rate. Agile Octopus has averaged well below the cap at times (17.66 p/kWh in London with VAT, 1 to 23 November 2025) and well above it at others (38.59 p/kWh without VAT, 1 to 23 November 2026 {selectra-agile}, against a cap of 26.32 p/kWh {ofgem-cap-2026-q4}), so neither is assumed: it saves only by moving use away from the peak. The shape of the day is illustrative, and no source was recorded for it.",
     "sources": [{ "source": "selectra-agile" }, { "source": "ofgem-cap-2026-q4" }],
     "values": {
       "peakAdderPencePerKWh": {

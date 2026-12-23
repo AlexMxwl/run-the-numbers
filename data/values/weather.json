@@ -52,13 +52,8 @@
     "key": "weather",
     "title": "Synthetic weather",
     "usedFor": "Generates a year of half-hourly outdoor temperature and sunshine from a seed: a seasonal and a daily pattern, with spells of warmer, colder, sunnier and duller weather.",
-    "note": "Chosen to look like a typical year in central England. The month-to-month and sunny-or-dull variation is tuned by hand, not fitted, so that several hundred seeds vary from year to year about as the Midlands has since 1991: annual mean temperature by about ±0.5 °C, heating degree days by about ±7%, and annual sunshine by about ±5%. The Met Office averages it was compared with were not recorded page by page. Real weather years will replace the generator.",
-    "sources": [
-      {
-        "source": "met-office-2025",
-        "figure": "a UK mean of 10.09 °C and 118% of average sunshine in 2025, the warmest and sunniest year on record"
-      }
-    ],
+    "note": "Chosen to look like a typical year in central England. The month-to-month and sunny-or-dull variation is tuned by hand, not fitted, so that several hundred seeds vary from year to year about as the Midlands has since 1991: annual mean temperature by about ±0.5 °C, heating degree days by about ±7%, and annual sunshine by about ±5%. The warmest and sunniest year on record, 2025, had a UK mean of 10.09 °C and 118% of average sunshine {met-office-2025}. The Met Office averages the weather was compared with were not recorded page by page. Real weather years will replace the generator.",
+    "sources": [{ "source": "met-office-2025" }],
     "values": {
       "meanTemperatureC": {
         "label": "Annual mean temperature",
@@ -141,11 +136,11 @@
     "key": "weather.extremes.heatWaves",
     "title": "Heat waves",
     "usedFor": "Adds heat waves to the synthetic weather, raising the daily mean temperature and clearing the skies.",
-    "note": "Tuned by hand so that heat waves (three or more days at or above 27 °C, taken as the threshold for much of the Midlands) come in about two years in five. The hottest are short and peak in the mid to high 30s °C; the longest, like 1976's 16 days above 30 °C at Cardington, are less intense. The Met Office gives its thresholds by county on a map, which could not be checked when the sources were filled in.",
+    "note": "Tuned by hand so that heat waves come in about two years in five, counting three or more days in a row at or above a local threshold {met-office-heatwave-thresholds}, taken as 27 °C for much of the Midlands. The hottest are short and peak in the mid to high 30s °C, short of July 2022's record {met-office-july-2022}; the longest, like 1976's 16 days above 30 °C at Cardington {met-office-heatwaves}, are less intense. The Met Office gives its thresholds by county on a map, which could not be checked when the sources were filled in.",
     "sources": [
-      { "source": "met-office-heatwaves", "figure": "the 1976 heat wave" },
-      { "source": "met-office-heatwave-thresholds", "figure": "what counts as a heat wave" },
-      { "source": "met-office-july-2022", "figure": "the record heat of July 2022" }
+      { "source": "met-office-heatwave-thresholds" },
+      { "source": "met-office-july-2022" },
+      { "source": "met-office-heatwaves" }
     ],
     "values": {
       "perYear": {
@@ -166,13 +161,8 @@
         "unit": "days",
         "value": 3,
         "basis": "sourced",
-        "note": "The Met Office counts a heat wave from three days in a row at or above the local threshold.",
-        "sources": [
-          {
-            "source": "met-office-heatwave-thresholds",
-            "figure": "at least three consecutive days"
-          }
-        ]
+        "note": "The Met Office counts a heat wave from three days in a row at or above the local threshold {met-office-heatwave-thresholds}.",
+        "sources": [{ "source": "met-office-heatwave-thresholds" }]
       },
       "extraDays": {
         "label": "Typical extra length",
@@ -186,13 +176,8 @@
         "unit": "days",
         "value": 16,
         "basis": "sourced",
-        "note": "As long as the longest on record, in the summer of 1976.",
-        "sources": [
-          {
-            "source": "met-office-heatwaves",
-            "figure": "16 consecutive days above 30 °C at Cardington and Heathrow, 23 June to 8 July 1976"
-          }
-        ]
+        "note": "As long as the longest on record: 16 days in a row above 30 °C at Cardington and Heathrow, from 23 June to 8 July 1976 {met-office-heatwaves}.",
+        "sources": [{ "source": "met-office-heatwaves" }]
       },
       "minPeak": {
         "label": "Weakest, at its height",
@@ -221,14 +206,8 @@
     "key": "weather.extremes.coldSnaps",
     "title": "Cold snaps",
     "usedFor": "Adds cold snaps to the synthetic weather, lowering the daily mean temperature.",
-    "note": "Tuned by hand to days that barely rise above freezing and nights of −8 to −15 °C, as in February and March 2018, with about one year in ten below −10 °C. The longest run for about five weeks, like late November to the end of December 2010, the coldest UK December on record; the coldest synthetic months reach −1 to −2 °C, against −2.1 °C for January 1963 in the Central England series. The page used for 2018 gives −8 °C widely; no page was recorded for −15 °C or for the Central England figure.",
-    "sources": [
-      {
-        "source": "rmets-2018",
-        "figure": "night-time temperatures down to −8 °C quite widely, and some places barely above 0 °C by day"
-      },
-      { "source": "wikipedia-winter-2010" }
-    ],
+    "note": "Tuned by hand to days that barely rise above freezing and nights of −8 to −15 °C, with about one year in ten below −10 °C. In February and March 2018 some places barely rose above 0 °C by day, and nights fell to −8 °C quite widely {rmets-2018}. The longest run for about five weeks, like late November to the end of December 2010, the coldest UK December on record {wikipedia-winter-2010}; the coldest synthetic months reach −1 to −2 °C, against −2.1 °C for January 1963 in the Central England series. No page was recorded for −15 °C or for the Central England figure.",
+    "sources": [{ "source": "rmets-2018" }, { "source": "wikipedia-winter-2010" }],
     "values": {
       "perYear": {
         "label": "Cold snaps a year",
@@ -262,13 +241,8 @@
         "unit": "days",
         "value": 35,
         "basis": "sourced",
-        "note": "About five weeks, as from late November to the end of December 2010.",
-        "sources": [
-          {
-            "source": "wikipedia-winter-2010",
-            "figure": "cold weather arriving on 22 November 2010, and the coldest UK December since records began"
-          }
-        ]
+        "note": "About five weeks, as from late November to the end of December 2010, when cold weather arrived on 22 November and lasted through the coldest UK December on record {wikipedia-winter-2010}.",
+        "sources": [{ "source": "wikipedia-winter-2010" }]
       },
       "minPeak": {
         "label": "Weakest, at its height",
@@ -366,18 +340,16 @@
         "unit": "°C",
         "value": 40.3,
         "basis": "sourced",
-        "note": "The UK's highest on record: Coningsby, Lincolnshire, 19 July 2022.",
-        "sources": [{ "source": "met-office-july-2022", "figure": "40.3 °C at Coningsby" }]
+        "note": "The UK's highest on record: Coningsby, Lincolnshire, 19 July 2022 {met-office-july-2022}.",
+        "sources": [{ "source": "met-office-july-2022" }]
       },
       "lowC": {
         "label": "Lowest temperature",
         "unit": "°C",
         "value": -19.6,
         "basis": "sourced",
-        "note": "The Midlands' lowest in recent decades: Shawbury, Shropshire, December 2010. It was colder still in the early 1980s.",
-        "sources": [
-          { "source": "wikipedia-winter-2010", "figure": "a minimum of −19.6 °C at Shawbury" }
-        ]
+        "note": "The Midlands' lowest in recent decades: Shawbury, Shropshire, December 2010 {wikipedia-winter-2010}. It was colder still in the early 1980s.",
+        "sources": [{ "source": "wikipedia-winter-2010" }]
       }
     }
   },

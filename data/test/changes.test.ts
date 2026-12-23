@@ -62,7 +62,10 @@ describe("datasetChanges", () => {
     ["a value's note", (d: any) => (solar(d).values.pricePounds.note = "Changed.")],
     ["a value's label", (d: any) => (solar(d).values.pricePounds.label = "Price")],
     ["a group's title", (d: any) => (solar(d).title = "Solar")],
-    ["what a source gives", (d: any) => (solar(d).values.pricePounds.sources[0].figure = "£1")],
+    [
+      "the place in a source",
+      (d: any) => (solar(d).values.pricePounds.sources[0].locator = "p. 1"),
+    ],
     ["a source's title", (d: any) => (Object.values(d.sources as object)[0].title = "New")],
     ["an assumption's statement", (d: any) => (d.assumptions[0].statement = "New.")],
     ["the order of the groups", (d: any) => d.groups.reverse()],

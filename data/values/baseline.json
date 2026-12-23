@@ -44,7 +44,7 @@
         "unit": "p/kWh",
         "value": 10.96,
         "basis": "sourced",
-        "note": "Direct debit, GB average, 5% VAT included. Unlike electricity, gas still carries VAT this quarter.",
+        "note": "Direct debit, GB average, 5% VAT included {ofgem-cap-2027-q1}. Unlike electricity, gas still carries VAT this quarter.",
         "sources": [{ "source": "ofgem-cap-2027-q1" }]
       },
       "gasStandingChargePencePerDay": {
@@ -52,14 +52,14 @@
         "unit": "p/day",
         "value": 29.65,
         "basis": "sourced",
-        "note": "Direct debit, GB average, 5% VAT included. About £108 a year, saved by a home that gives up gas altogether.",
+        "note": "Direct debit, GB average, 5% VAT included {ofgem-cap-2027-q1}. About £108 a year, saved by a home that gives up gas altogether.",
         "sources": [{ "source": "ofgem-cap-2027-q1" }]
       },
       "scrapGasStandingCharge": {
         "label": "Scrap the standing charge",
         "value": false,
         "basis": "choice",
-        "note": "Kept by default, as it has not been scrapped yet. Gas standing charges are to be scrapped \"in 2027 or as soon as possible after\"; Ofgem has not yet set the new unit rate.",
+        "note": "Kept by default, as it has not been scrapped yet. Gas standing charges are to be scrapped \"in 2027 or as soon as possible after\" {gov-gas-standing-charges}; Ofgem has not yet set the new unit rate.",
         "sources": [{ "source": "gov-gas-standing-charges" }]
       },
       "petrolPencePerLitre": {
@@ -67,8 +67,8 @@
         "unit": "p/litre",
         "value": 148.3,
         "basis": "sourced",
-        "note": "The UK average pump price of unleaded petrol in the week of 21 December 2026, duty and VAT included. Pump prices move quickly: this is down from 175.28p in mid October 2026.",
-        "sources": [{ "source": "desnz-road-fuel", "locator": "CSV file, 2018 to 2026" }]
+        "note": "The UK average pump price of unleaded petrol in the week of 21 December 2026, duty and VAT included {desnz-road-fuel}. Pump prices move quickly: this is down from 175.28p in mid October 2026.",
+        "sources": [{ "source": "desnz-road-fuel" }]
       }
     }
   },
@@ -76,6 +76,7 @@
     "key": "fossil.carbon",
     "title": "Gas and petrol emissions",
     "usedFor": "Works out the carbon emitted by the gas and petrol today's home burns.",
+    "note": "The government's 2026 factors for company reporting {desnz-ghg-2026}.",
     "sources": [{ "source": "desnz-ghg-2026" }],
     "values": {
       "gasKgPerKWh": {
@@ -104,8 +105,8 @@
         "unit": "kWh/year",
         "value": 9500,
         "basis": "sourced",
-        "note": "The typical domestic consumption value for a medium user, in use since 1 July 2026. It was 11,500 kWh before. Only used when the gas standing charge is scrapped.",
-        "sources": [{ "source": "ofgem-tdcv", "locator": "table 1, page 7" }]
+        "note": "Ofgem's typical value for a medium user, in use since 1 July 2026 {ofgem-tdcv}. It was 11,500 kWh before. Only used when the gas standing charge is scrapped.",
+        "sources": [{ "source": "ofgem-tdcv", "locator": "table 1, p. 7" }]
       }
     }
   }

@@ -28,7 +28,7 @@ function shape(value: JsonValue): string {
   return typeof value;
 }
 
-/** Citations: which sources is data; where in them and what they give is words. */
+/** Citations: which sources is data; where in them is words. */
 function citationChanges(
   at: string,
   before: readonly Citation[] = [],
