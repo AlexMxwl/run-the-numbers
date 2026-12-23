@@ -10,98 +10,66 @@
         "unit": "kgCO2e/kWp",
         "value": 1000,
         "basis": "derived",
-        "note": "35.8 gCO2e/kWh over 30 years at 976 kWh/kWp a year is about 1,050 kgCO2e/kWp, inverter replacement included; 1,000 is taken for the system with its first inverter.",
-        "sources": [
-          {
-            "source": "iea-pvps-t12",
-            "locator": "slides 4, 7 and 10",
-            "figure": "35.8 gCO2e/kWh for a mono-Si rooftop system in Europe"
-          }
-        ]
+        "note": "A mono-Si rooftop system in Europe emits 35.8 gCO2e/kWh over 30 years at 976 kWh/kWp a year {iea-pvps-t12}. That is about 1,050 kgCO2e/kWp, inverter replacement included; 1,000 is taken for the system with its first inverter.",
+        "sources": [{ "source": "iea-pvps-t12", "locator": "Slides 4, 7 and 10" }]
       },
       "inverterKg": {
         "label": "Each replacement inverter",
         "unit": "kgCO2e",
         "value": 150,
         "basis": "estimate",
-        "note": "No study separating a home inverter was found. 150 kgCO2e is within the share of the IEA PVPS figure that is not the panels: 15.6 of the 35.8 g/kWh, about 460 kgCO2e/kWp over 30 years.",
-        "sources": [
-          {
-            "source": "iea-pvps-t12",
-            "locator": "slide 10",
-            "figure": "20.2 of the 35.8 gCO2e/kWh for the panels"
-          }
-        ]
+        "note": "No study separating a home inverter was found. 150 kgCO2e is within the share of the solar system's figure that is not the panels: 15.6 of the 35.8 g/kWh {iea-pvps-t12}, about 460 kgCO2e/kWp over 30 years.",
+        "sources": [{ "source": "iea-pvps-t12", "locator": "Slide 10" }]
       },
       "batteryKgPerKWh": {
         "label": "Battery, per kWh of capacity",
         "unit": "kgCO2e/kWh",
         "value": 80,
         "basis": "derived",
-        "note": "LFP cells, plus an allowance of about 30%, a judgement, for the pack, its electronics and enclosure.",
-        "sources": [
-          {
-            "source": "peiseler-2024",
-            "locator": "abstract",
-            "figure": "a median of 62 kgCO2e/kWh for LFP cells"
-          }
-        ]
+        "note": "LFP cells have a median of 62 kgCO2e/kWh {peiseler-2024}. About 30% is added, a judgement, for the pack, its electronics and enclosure.",
+        "sources": [{ "source": "peiseler-2024", "locator": "Abstract" }]
       },
       "heatPumpKg": {
         "label": "Heat pump, first or replacement",
         "unit": "kgCO2e",
         "value": 1600,
         "basis": "derived",
-        "note": "For the default 8 kW heat pump: a little over 200 kgCO2e/kW from CIBSE's figure, which agrees with the study Carbon Brief cites. CIBSE's figure could not be checked again, as the document is not free to read.",
-        "sources": [
-          {
-            "source": "cibse-tm65",
-            "figure": "about 1,500 kgCO2e for a 7 kW air source heat pump"
-          },
-          { "source": "carbon-brief-heat-pumps", "figure": "1,563 kgCO2e in a peer-reviewed study" }
-        ]
+        "note": "For the default 8 kW heat pump, at a little over 200 kgCO2e/kW. CIBSE gives about 1,500 kgCO2e for a 7 kW unit {cibse-tm65}, and a peer-reviewed study 1,563 kgCO2e for a home heat pump {carbon-brief-heat-pumps}. CIBSE's figure could not be checked again, as the document is not free to read.",
+        "sources": [{ "source": "cibse-tm65" }, { "source": "carbon-brief-heat-pumps" }]
       },
       "chargerKg": {
         "label": "Charger",
         "unit": "kgCO2e",
         "value": 65,
         "basis": "sourced",
-        "note": "Cradle to grave, for a Wallbox Pulsar Plus with a 10-year life, leaving out the electricity it passes to the vehicle.",
-        "sources": [
-          {
-            "source": "wallbox-lca",
-            "locator": "annex, global warming potential",
-            "figure": "65.4 kgCO2e"
-          }
-        ]
+        "note": "Cradle to grave, for a Wallbox Pulsar Plus with a 10-year life, leaving out the electricity it passes to the vehicle: 65.4 kgCO2e, rounded {wallbox-lca}.",
+        "sources": [{ "source": "wallbox-lca", "locator": "Annex" }]
       },
       "evKg": {
         "label": "EV, without its battery",
         "unit": "kgCO2e",
         "value": 6500,
         "basis": "sourced",
-        "note": "Vehicle production and recycling, without the battery, for a medium-segment battery electric car in the EU, 2025. ICCT takes it from Hill et al. (2020).",
-        "sources": [{ "source": "icct-2025", "locator": "full report, table 1, page 4" }]
+        "note": "Vehicle production and recycling, without the battery, for a medium-segment battery electric car in the EU, 2025 {icct-2025}. ICCT takes it from Hill et al. (2020).",
+        "sources": [{ "source": "icct-2025", "locator": "Table 1, p. 4" }]
       },
       "evBatteryKgPerKWh": {
         "label": "EV battery, per kWh of capacity",
         "unit": "kgCO2e/kWh",
         "value": 73,
         "basis": "sourced",
-        "note": "For NMC622 batteries, one of the common chemistries, as used in the EU. With the default 60 kWh battery, 4.4 tCO2e. LFP batteries are lower.",
-        "sources": [
-          { "source": "icct-2025", "locator": "full report, page 5", "figure": "72.8 kgCO2e/kWh" }
-        ]
+        "note": "72.8 kgCO2e/kWh, rounded, for NMC622 batteries, one of the common chemistries, as used in the EU {icct-2025}. With the default 60 kWh battery, 4.4 tCO2e. LFP batteries are lower.",
+        "sources": [{ "source": "icct-2025", "locator": "p. 5" }]
       },
       "boilerKg": {
         "label": "Replacement boiler",
         "unit": "kgCO2e",
         "value": 300,
         "basis": "derived",
-        "note": "About 9 kgCO2e per kg of product across UK heating products, so about 300 kgCO2e for a 30 to 35 kg wall-hung combi. Products range from 3 to 21 kgCO2e per kg. A heavier 79 kg floor-standing boiler gives 417 kgCO2e to the factory gate.",
+        "note": "UK heating products average 9 kgCO2e per kg of product, and range from 3 to 21 {cibse-journal-tm65}, so about 300 kgCO2e for a 30 to 35 kg wall-hung combi. A heavier 79 kg floor-standing boiler gives 417 kgCO2e to the factory gate {atlantic-pep}.",
         "sources": [
-          { "source": "cibse-journal-tm65", "figure": "an average of 9 kgCO2e per kg of product" },
-          { "source": "atlantic-pep", "locator": "stages A1 to A3", "figure": "417 kgCO2e" }
+          { "source": "cibse-journal-tm65" },
+          { "source": "atlantic-pep", "locator": "Stages A1 to A3" }
         ]
       },
       "petrolCarKg": {
@@ -109,19 +77,16 @@
         "unit": "kgCO2e",
         "value": 7200,
         "basis": "sourced",
-        "note": "Vehicle production and recycling for a medium-segment petrol car in the EU, 2025. ICCT takes it from Hill et al. (2020).",
-        "sources": [{ "source": "icct-2025", "locator": "full report, table 1, page 4" }]
+        "note": "Vehicle production and recycling for a medium-segment petrol car in the EU, 2025 {icct-2025}. ICCT takes it from Hill et al. (2020).",
+        "sources": [{ "source": "icct-2025", "locator": "Table 1, p. 4" }]
       },
       "carWorkingLifeYears": {
         "label": "Working life of a vehicle, all owners",
         "unit": "years",
         "value": 16,
         "basis": "sourced",
-        "note": "Rounded down from the average age of cars scrapped in the UK in 2025, across 461,991 cars that one scrap service was asked about or collected; ICCT assumes 20 years for the EU.",
-        "sources": [
-          { "source": "car-co-uk-scrap", "figure": "an average age of 16.6 years" },
-          { "source": "icct-2025", "locator": "full report, page 6", "figure": "20 years" }
-        ]
+        "note": "Rounded down from 16.6 years, the average age of cars scrapped in the UK in 2025, across 461,991 cars that one scrap service was asked about or collected {car-co-uk-scrap}. ICCT assumes 20 years for the EU {icct-2025}.",
+        "sources": [{ "source": "car-co-uk-scrap" }, { "source": "icct-2025", "locator": "p. 6" }]
       },
       "todaysCarAgeYears": {
         "label": "Age of today's petrol vehicle",
@@ -136,12 +101,9 @@
     "key": "gridPathways",
     "title": "Grid decarbonisation pathways",
     "usedFor": "Scales the carbon of the electricity imported in each later year compared by the ratio of that year's grid carbon intensity to the first year's.",
-    "note": "Average carbon intensity of generation excluding bioenergy with carbon capture (BECCS), for each year from the first year to 2050, rounded to 0.1. Taken from the file fes2025_es1_v006.csv. Only how each year compares with the first is used, not the intensity itself.",
+    "note": "Average carbon intensity of generation excluding bioenergy with carbon capture (BECCS), for each year from the first year to 2050, rounded to 0.1. From the file fes2025_es1_v006.csv {neso-fes-2025}. Only how each year compares with the first is used, not the intensity itself.",
     "sources": [
-      {
-        "source": "neso-fes-2025",
-        "locator": "CO2 Intensity of Generation excluding BECCS (gCO2/kWh)"
-      }
+      { "source": "neso-fes-2025", "locator": "CO2 Intensity of Generation excluding BECCS" }
     ],
     "values": {
       "firstYear": {

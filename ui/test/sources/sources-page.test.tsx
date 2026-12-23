@@ -6,10 +6,10 @@ import { SourcesPage } from "#src/sources/SourcesPage.tsx";
 import { SECTIONS, sectionAnchor } from "#src/sources/sections.ts";
 import { assumptionAnchor, keyAnchor, sourceAnchor } from "#src/sources/sources.ts";
 
-const render = (path = "/data-sources") =>
+const render = (path = "/data-sources", dataset = BUNDLED_DATASET) =>
   renderToStaticMarkup(
     <MemoryRouter initialEntries={[path]}>
-      <SourcesPage dataset={BUNDLED_DATASET} />
+      <SourcesPage dataset={dataset} />
     </MemoryRouter>,
   );
 
@@ -106,15 +106,17 @@ describe("SourcesPage", () => {
     expect(listed).toHaveLength(Object.keys(BUNDLED_DATASET.sources).length);
     expect(listed.map((m) => Number(m[2]))).toEqual(listed.map((_, i) => i + 1));
     const numberOf = new Map(listed.map((m) => [m[1], m[2]]));
-    const cited = [...html.matchAll(/<a href="#source-([^"]+)" title="[^"]*">\[(\d+)\]<\/a>/g)];
+    const cited = [
+      ...html.matchAll(/<a href="#source-([^"]+)" title="[^"]*">\[(\d+)(?:, .*?)?\]<\/a>/g),
+    ];
     expect(cited.length).toBeGreaterThan(40);
     for (const m of cited) expect(m[2]).toBe(numberOf.get(m[1]!));
   });
 
   it("numbers the sources in the order the page first cites them", () => {
-    const cited = [...html.matchAll(/<a href="#source-[^"]+" title="[^"]*">\[(\d+)\]<\/a>/g)].map(
-      (m) => Number(m[1]),
-    );
+    const cited = [
+      ...html.matchAll(/<a href="#source-[^"]+" title="[^"]*">\[(\d+)(?:, .*?)?\]<\/a>/g),
+    ].map((m) => Number(m[1]));
     const firsts = [...new Set(cited)];
     expect(firsts).toEqual(firsts.map((_, i) => i + 1));
   });
@@ -155,17 +157,27 @@ describe("SourcesPage", () => {
     }
   });
 
-  it("runs a value's citations on from the end of its note", () => {
-    expect(html).toMatch(/same quarter\. From <a href="#source-/);
-    // A group's note, or a value's in the table, then its citations in a paragraph of their own.
-    expect(html).not.toMatch(/<p class="note">(?:(?!<\/p>).)*<\/p><p class="note">From /);
-    expect(html).not.toMatch(/<td><p>(?:(?!<\/p>).)*<\/p><p>From /);
+  it("cites a source where the note marks it", () => {
+    expect(html).toMatch(/for 4\.5 kWp <a href="#source-est-solar"[^>]*>\[\d+\]<\/a>, scaled here/);
+    expect(html).not.toMatch(/\{[a-z0-9-]+\}/);
   });
 
-  it("cites a source by its number alone", () => {
-    const marks = [...html.matchAll(/<a href="#source-[^"]+" title="[^"]*">([^<]*)<\/a>/g)];
+  it("cites sources a note does not mark after it", () => {
+    const [group] = BUNDLED_DATASET.groups;
+    const page = render("/data-sources", {
+      ...BUNDLED_DATASET,
+      groups: [
+        { ...group!, note: "All measured.", sources: [{ source: "ena-g98", locator: "p. 2" }] },
+        ...BUNDLED_DATASET.groups.slice(1),
+      ],
+    });
+    expect(page).toMatch(/All measured\. <a href="#source-ena-g98"[^>]*>\[\d+, p\. 2\]<\/a>/);
+  });
+
+  it("cites a source by its number, with any place in it", () => {
+    const marks = [...html.matchAll(/<a href="#source-[^"]+" title="[^"]*">(\[.*?\])<\/a>/g)];
     expect(marks.length).toBeGreaterThan(40);
-    for (const [, inside] of marks) expect(inside).toMatch(/^\[\d+\]$/);
+    for (const [, inside] of marks) expect(inside).toMatch(/^\[\d+(, .+)?\]$/);
   });
 
   it("sets the 2 of CO2 as a subscript wherever it is written", () => {
@@ -173,7 +185,7 @@ describe("SourcesPage", () => {
     const text = [...html.replaceAll("CO<sub>2</sub>", "CO₂").matchAll(/>([^<]+)</g)]
       .map(([, words]) => words)
       .join("");
-    expect(html).toContain("</a> (CO<sub>2</sub> Intensity of Generation");
+    expect(html).toContain(", CO<sub>2</sub> Intensity of Generation");
     expect(text).toContain("CO₂");
     expect(text).not.toMatch(/CO2/);
   });

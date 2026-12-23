@@ -1,0 +1,22 @@
+import { describe, expect, it } from "vite-plus/test";
+import { noteParts, sourcesInNote } from "#src/notes.ts";
+
+describe("noteParts", () => {
+  it("splits a note where it marks a source", () => {
+    expect(noteParts("About £7,600 {est-solar}, rounded.")).toEqual([
+      { text: "About £7,600 " },
+      { source: "est-solar" },
+      { text: ", rounded." },
+    ]);
+  });
+
+  it("leaves a note that marks none whole", () => {
+    expect(noteParts("A judgement.")).toEqual([{ text: "A judgement." }]);
+  });
+});
+
+describe("sourcesInNote", () => {
+  it("lists each source once, in the order the note first marks them", () => {
+    expect(sourcesInNote("One {b}, two {a} and three {b}.")).toEqual(["b", "a"]);
+  });
+});

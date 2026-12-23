@@ -8,7 +8,7 @@ import {
   groupsWithBasis,
   indexDataset,
   nameOf,
-  ieeeCitations,
+  ieeeCitation,
   ieeeDate,
   ieeeReference,
   sourceNumbers,
@@ -226,37 +226,13 @@ describe("assumptions and sources", () => {
   });
 });
 
-describe("ieeeCitations", () => {
-  const numbers = new Map([
-    ["a", 1],
-    ["b", 2],
-    ["c", 3],
-    ["d", 5],
-  ]);
-  const texts = (citations: { source: string; locator?: string; figure?: string }[]) =>
-    ieeeCitations(citations, numbers).map((mark) => mark.text);
+describe("ieeeCitation", () => {
+  const numbers = new Map([["a", 1]]);
 
-  it("cites by number in brackets, in number order, each source once", () => {
-    expect(texts([{ source: "d" }, { source: "a" }, { source: "d" }])).toEqual(["[1]", "[5]"]);
-  });
-
-  it("joins three or more numbers in a row into a range", () => {
-    expect(texts([{ source: "c" }, { source: "a" }, { source: "b" }, { source: "d" }])).toEqual([
-      "[1]\u2013[3]",
-      "[5]",
-    ]);
-    expect(texts([{ source: "a" }, { source: "b" }])).toEqual(["[1]", "[2]"]);
-  });
-
-  it("keeps the place in the source out of the brackets, which hold the number alone", () => {
-    expect(ieeeCitations([{ source: "b", locator: "Table ES1" }], numbers)).toEqual([
-      { sources: ["b"], text: "[2]", locator: "Table ES1" },
-    ]);
-  });
-
-  it("keeps what a source gives, outside the brackets", () => {
-    expect(ieeeCitations([{ source: "a", figure: "£13,041" }], numbers)).toEqual([
-      { sources: ["a"], text: "[1]", figure: "£13,041" },
-    ]);
+  it("cites by number in brackets, with the place in the source after it", () => {
+    expect(ieeeCitation({ source: "a" }, numbers)).toBe("[1]");
+    expect(ieeeCitation({ source: "a", locator: "table 1, p. 7" }, numbers)).toBe(
+      "[1, table 1, p. 7]",
+    );
   });
 });

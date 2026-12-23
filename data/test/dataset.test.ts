@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { BUNDLED_DATASET } from "#src/bundled.ts";
 import { type Dataset, parseDataset, SCHEMA_VERSION, valueKey } from "#src/dataset.ts";
+import { sourcesInNote } from "#src/notes.ts";
 import { readDataset } from "#src/reader.ts";
 import { currentVersion, readRelease } from "../scripts/releases.ts";
 import { contentHash } from "../scripts/hash.ts";
@@ -89,6 +90,15 @@ describe("the bundled dataset", () => {
     expect(unexplained).toEqual([]);
   });
 
+  it("marks in each note where its sources belong, in the order it cites them", () => {
+    for (const group of BUNDLED_DATASET.groups)
+      for (const [key, { note, sources }] of [
+        [group.key, group] as const,
+        ...Object.entries(group.values).map(([name, v]) => [valueKey(group, name), v] as const),
+      ])
+        expect(sourcesInNote(note ?? ""), key).toEqual((sources ?? []).map((c) => c.source));
+  });
+
   it("links to every source, and says when it was last checked", () => {
     const incomplete = Object.entries(BUNDLED_DATASET.sources)
       .filter(([, source]) => !source.url || !source.accessed)
@@ -112,6 +122,16 @@ describe("parseDataset", () => {
       "a sourced value without a source",
       (d: any) => delete d.groups[0].values.price.sources,
       /cites no source/,
+    ],
+    [
+      "a note that marks a source it does not cite",
+      (d: any) => (d.groups[0].values.on.note = "On by default {ofgem}."),
+      /marks "ofgem", which it does not cite/,
+    ],
+    [
+      "a note with a stray brace",
+      (d: any) => (d.groups[0].values.price.note = "The cap {Ofgem}."),
+      /brace that is not part of a source marker/,
     ],
     ["an unknown basis", (d: any) => (d.groups[0].values.on.basis = "guess"), /basis should be/],
     [

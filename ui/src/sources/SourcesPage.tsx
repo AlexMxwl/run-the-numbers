@@ -5,6 +5,8 @@ import {
   type Citation,
   type Dataset,
   type Source,
+  noteParts,
+  sourcesInNote,
   valueKey,
 } from "@rtn/data";
 import { Fragment, useMemo } from "react";
@@ -25,7 +27,7 @@ import {
   sourceNumbers,
   assumptionsByArea,
   basisCounts,
-  ieeeCitations,
+  ieeeCitation,
   ieeeReference,
   formatAmount,
   formatNumber,
@@ -162,7 +164,7 @@ export function SourcesPage({ dataset }: SourcesPageProps) {
                     </p>
                     {(group.note || group.sources) && (
                       <p className="note">
-                        <NoteFrom
+                        <CitedNote
                           note={group.note}
                           citations={group.sources}
                           dataset={dataset}
@@ -206,7 +208,7 @@ export function SourcesPage({ dataset }: SourcesPageProps) {
                                 <td>
                                   {(value.note || value.sources) && (
                                     <p>
-                                      <NoteFrom
+                                      <CitedNote
                                         note={value.note}
                                         citations={value.sources}
                                         dataset={dataset}
@@ -419,10 +421,14 @@ function Sparkline({ values }: { readonly values: readonly number[] }) {
   );
 }
 
-/** A note with the citations it rests on at its end, in the same paragraph: "… the cap. From [28]." */
-function NoteFrom({
-  note,
-  citations,
+/**
+ * A note with its citations in IEEE style where it marks them, "… for
+ * 4.5 kWp [2], scaled …", each linked to its reference. Any it does not
+ * mark follow at its end.
+ */
+function CitedNote({
+  note = "",
+  citations = [],
   dataset,
   numbers,
 }: {
@@ -431,63 +437,26 @@ function NoteFrom({
   readonly dataset: Dataset;
   readonly numbers: ReadonlyMap<string, number>;
 }) {
-  return (
-    <>
-      {note && <Subscripted text={note} />}
-      {note && citations && " "}
-      {citations && (
-        <>
-          From <Citations citations={citations} dataset={dataset} numbers={numbers} />.
-        </>
-      )}
-    </>
-  );
-}
-
-/** Citations in IEEE style: "[5]" or "[2]–[4]", each linked to its reference, any detail after. */
-function Citations({
-  citations,
-  dataset,
-  numbers,
-}: {
-  readonly citations: readonly Citation[];
-  readonly dataset: Dataset;
-  readonly numbers: ReadonlyMap<string, number>;
-}) {
-  const link = (source: string, text: string) => (
-    <a href={`#${sourceAnchor(source)}`} title={dataset.sources[source]?.title}>
-      <Subscripted text={text} />
+  const cite = (citation: Citation) => (
+    <a href={`#${sourceAnchor(citation.source)}`} title={dataset.sources[citation.source]?.title}>
+      <Subscripted text={ieeeCitation(citation, numbers)} />
     </a>
   );
+  const marked = new Set(sourcesInNote(note));
+  const unmarked = citations.filter((citation) => !marked.has(citation.source));
   return (
     <>
-      {ieeeCitations(citations, numbers).map((mark, i) => {
-        const [first, last] = mark.sources as [string, string?];
-        return (
-          <Fragment key={`${mark.text}-${i}`}>
-            {i > 0 && ", "}
-            {last === undefined ? (
-              link(first, mark.text)
-            ) : (
-              <>
-                {link(first, `[${numbers.get(first)}]`)}–{link(last, `[${numbers.get(last)}]`)}
-              </>
-            )}
-            {(mark.locator || mark.figure) && (
-              <>
-                {" "}
-                (
-                <Subscripted
-                  text={[mark.locator, mark.figure && `gives ${mark.figure}`]
-                    .filter(Boolean)
-                    .join(", ")}
-                />
-                )
-              </>
-            )}
-          </Fragment>
-        );
+      {noteParts(note).map((part, i) => {
+        if ("text" in part) return <Subscripted key={i} text={part.text} />;
+        const citation = citations.find(({ source }) => source === part.source);
+        return citation && <Fragment key={i}>{cite(citation)}</Fragment>;
       })}
+      {unmarked.map((citation, i) => (
+        <Fragment key={citation.source}>
+          {i > 0 ? ", " : note && " "}
+          {cite(citation)}
+        </Fragment>
+      ))}
     </>
   );
 }

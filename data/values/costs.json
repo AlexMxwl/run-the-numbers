@@ -16,14 +16,10 @@
         "unit": "share a year",
         "value": 0.02,
         "basis": "estimate",
-        "note": "A judgement, not a forecast. Household electricity rose 36% in real terms from 2010 to 2021, about 2.8% a year, while gas bills fell from 2014; real electricity prices then fell 8% in the year to mid 2026.",
+        "note": "A judgement, not a forecast. Household electricity rose 36% in real terms from 2010 to 2021, about 2.8% a year, while gas bills fell from 2014 {hoc-energy-prices}; real electricity prices then fell 8.2% in the year to mid 2026 {desnz-qep}.",
         "sources": [
-          { "source": "hoc-energy-prices", "locator": "section 2, page 12" },
-          {
-            "source": "desnz-qep",
-            "locator": "page 1",
-            "figure": "a fall of 8.2% in domestic electricity in real terms, April to June 2026 against a year before"
-          }
+          { "source": "hoc-energy-prices", "locator": "Section 2, p. 12" },
+          { "source": "desnz-qep", "locator": "p. 1" }
         ]
       },
       "discountRate": {
@@ -31,10 +27,8 @@
         "unit": "share a year",
         "value": 0.03,
         "basis": "sourced",
-        "note": "How much less money later on is worth than money today, before inflation. The government's own rate for the first 30 years of a proposal, in real terms, cut from 3.5% by the 2026 discount rate review. A household that borrows, or could invest, may prefer a higher one.",
-        "sources": [
-          { "source": "hmt-green-book", "locator": "section 1.3, page 6, and box 1.A, page 7" }
-        ]
+        "note": "How much less money later on is worth than money today, before inflation. This is the government's own rate for the first 30 years of a proposal, in real terms, cut from 3.5% by its 2026 review {hmt-green-book}. A household that borrows, or could invest, may prefer a higher one.",
+        "sources": [{ "source": "hmt-green-book", "locator": "pp. 6 to 7" }]
       },
       "includeEvPremium": {
         "label": "Include the extra cost of an EV",
@@ -54,21 +48,16 @@
         "unit": "£",
         "value": 6800,
         "basis": "derived",
-        "note": "About £7,600 for 4.5 kWp, scaled to the default 4 kWp and rounded. The source does not say whether VAT is included, but it is 0% either way.",
-        "sources": [
-          {
-            "source": "est-solar",
-            "figure": "around £7,600 for an average system of about 4.5 kWp"
-          }
-        ]
+        "note": "The average system costs about £7,600 for 4.5 kWp {est-solar}, scaled here to the default 4 kWp and rounded. The source does not say whether VAT is included, but it is 0% either way.",
+        "sources": [{ "source": "est-solar" }]
       },
       "vatRate": {
         "label": "VAT",
         "unit": "share",
         "value": 0,
         "basis": "sourced",
-        "note": "Energy-saving materials fitted in Great Britain are zero-rated until 31 March 2027, then 5%. 20% applies to kit bought without fitting.",
-        "sources": [{ "source": "hmrc-708-6", "locator": "sections 2.1, 2.3 and 2.11" }]
+        "note": "Energy-saving materials fitted in Great Britain are zero-rated until 31 March 2027, then 5%. 20% applies to kit bought without fitting {hmrc-708-6}.",
+        "sources": [{ "source": "hmrc-708-6", "locator": "Sections 2.1, 2.3 and 2.11" }]
       },
       "lifetimeYears": {
         "label": "Panel lifetime",
@@ -103,21 +92,16 @@
         "unit": "£",
         "value": 6000,
         "basis": "sourced",
-        "note": "The middle of £4,000 to £8,000 fitted for 10 kWh. It is for the default size only, so change it along with the capacity.",
-        "sources": [
-          {
-            "source": "selectra-battery",
-            "figure": "between £4,000 and £8,000 for a fitted 10 kWh system"
-          }
-        ]
+        "note": "The middle of £4,000 to £8,000 fitted for 10 kWh {selectra-battery}. It is for the default size only, so change it along with the capacity.",
+        "sources": [{ "source": "selectra-battery" }]
       },
       "vatRate": {
         "label": "VAT",
         "unit": "share",
         "value": 0,
         "basis": "sourced",
-        "note": "Zero-rated as an energy-saving material until 31 March 2027, then 5%.",
-        "sources": [{ "source": "hmrc-708-6", "locator": "sections 2.1 and 2.19" }]
+        "note": "Zero-rated as an energy-saving material until 31 March 2027, then 5% {hmrc-708-6}.",
+        "sources": [{ "source": "hmrc-708-6", "locator": "Sections 2.1 and 2.19" }]
       },
       "lifetimeYears": {
         "label": "Lifetime",
@@ -138,15 +122,15 @@
         "unit": "£",
         "value": 13000,
         "basis": "sourced",
-        "note": "Rounded from the median cost of installing an air source heat pump under the Boiler Upgrade Scheme, 2025-26, before the grant.",
-        "sources": [{ "source": "nesta-bus", "figure": "£13,041" }]
+        "note": "Rounded from £13,041, the median cost of installing an air source heat pump under the Boiler Upgrade Scheme in 2025-26, before the grant {nesta-bus}.",
+        "sources": [{ "source": "nesta-bus" }]
       },
       "replacementPounds": {
         "label": "Replacement unit when it wears out, fitted, before VAT",
         "unit": "£",
         "value": 5000,
         "basis": "estimate",
-        "note": "Replacing a heat pump costs \"a lot less\" than the first installation, provided that was done well, as only the unit and some control wiring change, and it gets no grant. No published figure was found: £5,000 is an estimate for an 8 kW outdoor unit and a day or two of fitting.",
+        "note": "Replacing a heat pump costs \"a lot less\" than the first installation, provided that was done well, as only the unit and some control wiring change {hbr-heat-pump-replacement}. It gets no grant. No published figure was found: £5,000 is an estimate for an 8 kW outdoor unit and a day or two of fitting.",
         "sources": [{ "source": "hbr-heat-pump-replacement" }]
       },
       "vatRate": {
@@ -154,8 +138,8 @@
         "unit": "share",
         "value": 0,
         "basis": "sourced",
-        "note": "Zero-rated as an energy-saving material until 31 March 2027, then 5%.",
-        "sources": [{ "source": "hmrc-708-6", "locator": "sections 2.1 and 2.15" }]
+        "note": "Zero-rated as an energy-saving material until 31 March 2027, then 5% {hmrc-708-6}.",
+        "sources": [{ "source": "hmrc-708-6", "locator": "Sections 2.1 and 2.15" }]
       },
       "lifetimeYears": {
         "label": "Lifetime",
@@ -175,7 +159,7 @@
         "unit": "£",
         "value": 7500,
         "basis": "sourced",
-        "note": "For an air source heat pump in England or Wales. Homes off the gas grid get £9,000 from 21 July 2026 to 31 March 2027, but the comparison here is with a gas boiler.",
+        "note": "For an air source heat pump in England or Wales. Homes off the gas grid get £9,000 from 21 July 2026 to 31 March 2027 {est-bus}, but the comparison here is with a gas boiler.",
         "sources": [{ "source": "est-bus" }]
       }
     }
@@ -190,7 +174,7 @@
         "unit": "£",
         "value": 1000,
         "basis": "sourced",
-        "note": "£700 to £1,200 fitted for 7 kW, most £800 to £1,000; the top of the usual range is taken.",
+        "note": "£700 to £1,200 fitted for 7 kW, most £800 to £1,000 {selectra-charger}; the top of the usual range is taken.",
         "sources": [{ "source": "selectra-charger" }]
       },
       "lifetimeYears": {
@@ -212,14 +196,11 @@
         "unit": "£",
         "value": 38500,
         "basis": "estimate",
-        "note": "10% more expensive than the petrol vehicle at list price, a judgement. After the Electric Car Grant and dealer discounts, which averaged 11.7% on EVs in mid April 2026, the average new EV costs about the same as the average new petrol car: £455 cheaper in April 2026, £40 more expensive in July. List prices are used: lower the EV's price to enter a dealer discount.",
+        "note": "10% more expensive than the petrol vehicle at list price, a judgement. After the Electric Car Grant and dealer discounts, the average new EV costs about the same as the average new petrol car: £42,841 against £43,296 in April 2026 {autotrader-april-2026}, when discounts on EVs averaged 11.7% {fleet-news-ev-prices}, and £40 more expensive in July {prolific-north-ev-prices}. List prices are used: lower the EV's price to enter a dealer discount.",
         "sources": [
-          {
-            "source": "autotrader-april-2026",
-            "figure": "£42,841 for an EV and £43,296 for a petrol car in April"
-          },
-          { "source": "fleet-news-ev-prices", "figure": "an average discount of 11.7%" },
-          { "source": "prolific-north-ev-prices", "figure": "an EV £40 more expensive in July" }
+          { "source": "autotrader-april-2026" },
+          { "source": "fleet-news-ev-prices" },
+          { "source": "prolific-north-ev-prices" }
         ]
       },
       "petrolPricePounds": {
@@ -234,28 +215,16 @@
         "unit": "share a year",
         "value": 0.16,
         "basis": "derived",
-        "note": "At this rate an EV loses about 41% of its value in three years, within the range the source gives. With the petrol vehicle's rate, that wears the premium down to nothing in about eight years.",
-        "sources": [
-          {
-            "source": "cie-depreciation",
-            "locator": "Cox Automotive figures, January to March 2026",
-            "figure": "a loss of 38% to 42% over three years"
-          }
-        ]
+        "note": "At this rate an EV loses about 41% of its value in three years, within the 38% to 42% that Cox Automotive found in early 2026 {cie-depreciation}. With the petrol vehicle's rate, that wears the premium down to nothing in about eight years.",
+        "sources": [{ "source": "cie-depreciation" }]
       },
       "petrolDepreciationRate": {
         "label": "Petrol vehicle value lost each year",
         "unit": "share a year",
         "value": 0.15,
         "basis": "derived",
-        "note": "At this rate a petrol vehicle keeps about 60% of its value after three years.",
-        "sources": [
-          {
-            "source": "cie-depreciation",
-            "locator": "Cox Automotive figures, January to March 2026",
-            "figure": "a loss of 35% to 40% over three years"
-          }
-        ]
+        "note": "At this rate a petrol vehicle loses about 39% of its value in three years, within the 35% to 40% that Cox Automotive found in early 2026 {cie-depreciation}.",
+        "sources": [{ "source": "cie-depreciation" }]
       },
       "bought": {
         "label": "Bought new or used",
@@ -268,17 +237,8 @@
         "unit": "years",
         "value": 3,
         "basis": "estimate",
-        "note": "At the default prices and rates, a 3-year-old EV costs about £1,300 more than a petrol vehicle of the same age, and gets no grant. Used EV prices have been rising, up 9.4% in a year for 3 to 5-year-old EVs in August 2026, while used petrol prices have fallen, so an EV is never taken to be the cheaper of the two.",
-        "sources": [
-          {
-            "source": "ecs-used-ev-prices",
-            "figure": "a rise of 9.4% in a year, to £20,351, in August 2026"
-          },
-          {
-            "source": "car-dealer-used-prices",
-            "figure": "a fall of 1.9% in a year for used petrol cars, in October 2026"
-          }
-        ]
+        "note": "At the default prices and rates, a 3-year-old EV costs about £1,300 more than a petrol vehicle of the same age, and gets no grant. Prices of 3 to 5-year-old EVs rose 9.4% in the year to August 2026 {ecs-used-ev-prices}, while used petrol cars fell 1.9% in the year to October {car-dealer-used-prices}, so an EV is never taken to be the cheaper of the two.",
+        "sources": [{ "source": "ecs-used-ev-prices" }, { "source": "car-dealer-used-prices" }]
       },
       "lifetimeYears": {
         "label": "Years kept before replacing",
@@ -298,21 +258,15 @@
         "unit": "£",
         "value": 1500,
         "basis": "sourced",
-        "note": "Up to £3,750 for the most sustainably made EVs (band 1) or £1,500 (band 2), for cars from £37,000 or less, funded to 2030. Most eligible models are in band 2. The default £38,500 is a list price: more expensive versions of a car that starts within the limit can qualify, up to £42,000.",
-        "sources": [
-          { "source": "gov-ecg", "figure": "£3,750 or £1,500" },
-          {
-            "source": "rac-ecg",
-            "figure": "the £37,000 limit, the end date and which models are in each band"
-          }
-        ]
+        "note": "Up to £3,750 for the most sustainably made EVs (band 1) or £1,500 (band 2) {gov-ecg}, for cars from £37,000 or less, funded to 2030. Most eligible models are in band 2. The default £38,500 is a list price: more expensive versions of a car that starts within the limit can qualify, up to £42,000 {rac-ecg}.",
+        "sources": [{ "source": "gov-ecg" }, { "source": "rac-ecg" }]
       },
       "mileageChargePencePerMile": {
         "label": "Mileage charge (eVED)",
         "unit": "p/mile",
         "value": 3,
         "basis": "sourced",
-        "note": "For EVs from April 2028, raised with CPI from 2029-30, so flat in today's money.",
+        "note": "For EVs from April 2028, raised with CPI from 2029-30, so flat in today's money {hmt-eved}.",
         "sources": [{ "source": "hmt-eved" }]
       },
       "mileageChargeFromYears": {
@@ -320,8 +274,8 @@
         "unit": "years",
         "value": 1.25,
         "basis": "derived",
-        "note": "Day one is taken as January 2027, so April 2028 is 15 months in.",
-        "sources": [{ "source": "hmt-eved", "figure": "a start in April 2028" }]
+        "note": "Day one is taken as January 2027, so the start in April 2028 {hmt-eved} is 15 months in.",
+        "sources": [{ "source": "hmt-eved" }]
       }
     }
   },

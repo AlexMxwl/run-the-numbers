@@ -290,64 +290,8 @@ export function ieeeReference(source: Source): { readonly text: string; readonly
     : { text: published + accessed };
 }
 
-/**
- * One mark of an IEEE citation: a number in brackets, "[11]", or a run of
- * three or more numbers cited plainly, "[2]\u2013[4]". The place in the source
- * and what it gives, when the value is not simply a copy of it, follow the
- * mark rather than sitting inside it.
- */
-export interface CitationMark {
-  /** The keys of the sources the mark names: one, or the first and last of a run. */
-  readonly sources: readonly string[];
-  readonly text: string;
-  readonly locator?: string;
-  readonly figure?: string;
-}
-
-/** Citations as IEEE marks, in the order of their numbers, each source once. */
-export function ieeeCitations(
-  citations: readonly Citation[],
-  numbers: ReadonlyMap<string, number>,
-): CitationMark[] {
-  const numberOf = (citation: Citation) => numbers.get(citation.source) ?? 0;
-  const seen = new Set<string>();
-  const sorted = [...citations]
-    .sort((a, b) => numberOf(a) - numberOf(b))
-    .filter((citation) => {
-      const key = `${citation.source}|${citation.locator ?? ""}|${citation.figure ?? ""}`;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-  const plain = (citation: Citation) => !citation.locator && !citation.figure;
-  const marks: CitationMark[] = [];
-  for (let i = 0; i < sorted.length;) {
-    // A run of plain citations with consecutive numbers.
-    let end = i;
-    while (
-      end + 1 < sorted.length &&
-      plain(sorted[end]!) &&
-      plain(sorted[end + 1]!) &&
-      numberOf(sorted[end + 1]!) === numberOf(sorted[end]!) + 1
-    )
-      end += 1;
-    if (end - i >= 2) {
-      const [first, last] = [sorted[i]!, sorted[end]!];
-      marks.push({
-        sources: [first.source, last.source],
-        text: `[${numberOf(first)}]\u2013[${numberOf(last)}]`,
-      });
-      i = end + 1;
-      continue;
-    }
-    const citation = sorted[i]!;
-    marks.push({
-      sources: [citation.source],
-      text: `[${numberOf(citation)}]`,
-      ...(citation.locator ? { locator: citation.locator } : {}),
-      ...(citation.figure ? { figure: citation.figure } : {}),
-    });
-    i += 1;
-  }
-  return marks;
+/** A citation as IEEE writes it, the place in the source inside the brackets: "[11]" or "[11, page 7]". */
+export function ieeeCitation(citation: Citation, numbers: ReadonlyMap<string, number>): string {
+  const number = String(numbers.get(citation.source));
+  return `[${citation.locator ? `${number}, ${citation.locator}` : number}]`;
 }
