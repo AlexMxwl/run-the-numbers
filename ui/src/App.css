@@ -380,8 +380,11 @@ thead th {
   gap: 24px;
 }
 
+/* Under every page, the same width and side padding as main. */
 .site-footer {
-  margin-top: 24px;
+  max-width: 2200px;
+  margin: 0 auto;
+  padding: 0 24px 24px;
   color: var(--text-secondary);
   font-size: 13px;
 }
@@ -1359,4 +1362,473 @@ button.menu-button {
 .ranking-table td {
   padding-left: 6px;
   padding-right: 6px;
+}
+
+/* Pages other than the planner, in the same frame as it: main's width and padding. */
+
+.page a,
+.sources-page a {
+  color: var(--accent);
+}
+
+.lead {
+  margin: 8px 0;
+}
+
+/* Explanations on this page fill the width they have, like the tables beside them. */
+.sources-page .note {
+  max-width: none;
+}
+
+.basis-filter {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.basis-filter .segmented {
+  flex-wrap: wrap;
+}
+
+/* The key as a table: the badges in one column, their meanings lined up in the next. */
+.basis-key {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 12px;
+  margin: 0;
+}
+
+.basis-key div {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+}
+
+.basis-key dt {
+  margin: 0;
+}
+
+.basis-key dd {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.basis {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.basis-sourced {
+  color: var(--gain);
+  border-color: currentColor;
+}
+
+.basis-derived {
+  color: var(--accent);
+  border-color: currentColor;
+}
+
+.basis-placeholder {
+  background: var(--notice-surface);
+  border-color: var(--notice-border);
+  color: var(--notice-text);
+}
+
+.source-group {
+  margin-top: 24px;
+  scroll-margin-top: 16px;
+}
+
+/* A home page section's heading over its groups, ruled off like the settings' sections. */
+.values-section {
+  margin-top: 32px;
+  scroll-margin-top: 16px;
+}
+
+.values-section > h3 {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+.values-section > .source-group:first-of-type {
+  margin-top: 12px;
+}
+
+.source-group h4 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+
+.used-for {
+  margin: 0 0 4px;
+}
+
+.source-group > .note {
+  margin: 0 0 4px;
+}
+
+/*
+ * Every group's table has the same columns at the same widths, set here
+ * rather than by what each one holds. Too narrow for them, as on a phone, the
+ * table scrolls sideways instead of squeezing them.
+ */
+.values-table {
+  margin-top: 8px;
+  width: 100%;
+  min-width: 640px;
+  table-layout: fixed;
+}
+
+.values-table th,
+.values-table td {
+  text-align: left;
+  vertical-align: top;
+}
+
+.values-table thead th:nth-child(1) {
+  width: 24%;
+}
+
+.values-table thead th:nth-child(2) {
+  width: 22%;
+}
+
+.values-table thead th:nth-child(3) {
+  width: 110px;
+}
+
+.values-table td,
+.values-table th {
+  overflow-wrap: anywhere;
+}
+
+.values-table tbody th {
+  font-weight: 400;
+}
+
+.values-table td p {
+  margin: 0 0 4px;
+}
+
+.values-table tr:target,
+.assumptions li:target,
+.sources li:target {
+  background: var(--baseline-surface);
+}
+
+.value-key {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+/* The shape on top, then how many values and their range, which opens the list of them. */
+.series summary {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  cursor: pointer;
+}
+
+.series summary span {
+  color: var(--accent);
+}
+
+.series summary .unit {
+  color: var(--text-secondary);
+}
+
+.series-values {
+  font-size: 12px;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.sparkline {
+  flex: none;
+}
+
+.sparkline polyline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.bands {
+  width: auto;
+}
+
+/* Each rate on one line: its start time, then the price. */
+.bands th,
+.bands td {
+  padding: 0 8px 0 0;
+  border: 0;
+  font-weight: 400;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.assumptions,
+.sources {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.assumptions li,
+.sources li {
+  padding: 8px;
+  border-radius: 6px;
+  scroll-margin-top: 16px;
+}
+
+.assumptions p,
+.sources p {
+  margin: 0 0 2px;
+}
+
+.statement,
+.source-title {
+  font-weight: 600;
+}
+
+/*
+ * An assumption's or a source's number, which the values refer to it by, hung
+ * out to the left so the lines of the text all start in line.
+ */
+.assumptions .statement {
+  padding-left: 1.85em;
+  text-indent: -1.85em;
+}
+
+/* An IEEE reference: its number in brackets, hung out to the left, wide enough for [38]. */
+.sources .reference {
+  padding-left: 2.6em;
+  text-indent: -2.6em;
+}
+
+.sources .reference .list-number {
+  width: 2.4em;
+}
+
+.sources .reference a {
+  overflow-wrap: anywhere;
+}
+
+.sources li > p:not(.reference) {
+  padding-left: 2.6em;
+}
+
+/* Several assumptions on a value: a list, numbered as the assumptions are. */
+.assumption-links p {
+  margin: 0;
+}
+
+.assumption-links ol {
+  list-style: none;
+  margin: 2px 0 4px;
+  padding: 0;
+}
+
+.assumption-links li {
+  padding-left: 1.85em;
+  text-indent: -1.85em;
+}
+
+.list-number {
+  display: inline-block;
+  width: 1.6em;
+  text-indent: 0;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Lined up with the statement, past its number. */
+.assumptions dl {
+  margin: 0;
+  padding-left: calc(1.6em + 0.25em);
+}
+
+.assumptions dl div {
+  display: flex;
+  gap: 8px;
+}
+
+.assumptions dt {
+  flex: none;
+  width: 5.5em;
+  color: var(--text-secondary);
+}
+
+.assumptions dd {
+  margin: 0;
+}
+
+/* Links within the page in the text's colour, so the links out to sources stand apart. */
+.sources-page .used-for-links a,
+.sources-page .assumption-links a {
+  color: inherit;
+}
+
+/*
+ * A long page with its outline beside it, as in software documentation: the
+ * sidebar stays in view and scrolls on its own. On a phone the outline is a
+ * menu that stays at the top instead.
+ */
+/*
+ * The home page's proportions: main gives its width and margins, and the
+ * outline below the introduction is as wide as the home page's settings.
+ */
+.docs-header {
+  margin-bottom: 24px;
+}
+
+.docs-header h1 {
+  margin-bottom: 8px;
+}
+
+.docs-layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.docs-content > .panel:first-child {
+  margin-top: 0;
+}
+
+.outline-sidebar {
+  position: sticky;
+  top: 24px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  font-size: 13px;
+}
+
+/*
+ * Three levels: the page's parts as small labels, the home page's sections
+ * (and the areas of assumptions) under them, and a section's groups, indented,
+ * while it is being read.
+ */
+.outline,
+.outline ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.outline > li + li {
+  margin-top: 16px;
+}
+
+.outline > li > a {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.outline a {
+  display: block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.outline a:hover {
+  background: var(--chart-hover);
+}
+
+.outline ul ul {
+  margin: 2px 0 6px 8px;
+  border-left: 1px solid var(--border);
+}
+
+.outline ul ul a {
+  margin-left: -1px;
+  padding-left: 12px;
+  border-left: 2px solid transparent;
+  border-radius: 0 4px 4px 0;
+  color: var(--text-secondary);
+}
+
+/* The heading being read, and the section it is in. */
+.outline a[aria-current="location"],
+.outline li.reading > a {
+  color: var(--accent);
+}
+
+.outline ul ul a[aria-current="location"] {
+  border-left-color: var(--accent);
+}
+
+.sources-page h3[id^="assumptions-"] {
+  scroll-margin-top: 16px;
+}
+
+@media (max-width: 900px) {
+  .docs-layout {
+    display: block;
+  }
+
+  /* Edge to edge, across the page's padding. */
+  .outline-menu {
+    margin: 0 -16px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--page);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .outline-menu summary {
+    padding: 10px 16px;
+    cursor: pointer;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .outline-reading {
+    color: var(--text-secondary);
+    font-weight: 400;
+  }
+
+  /* The open list floats over the page, so opening it moves nothing. */
+  .outline-scroll {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 0 16px 12px;
+    background: var(--page);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+  }
+
+  /* Headings land below the menu, not under it. */
+  .sources-page [id] {
+    scroll-margin-top: 56px;
+  }
 }

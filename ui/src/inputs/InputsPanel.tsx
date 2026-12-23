@@ -212,7 +212,7 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
       </p>
 
       <Section title="Household">
-        <Group title="Everyday Electricity Use">
+        <Group title="Lights and Appliances">
           <ParamFields
             values={inputs.applianceLoad}
             specs={APPLIANCE_LOAD_FIELDS}

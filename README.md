@@ -41,8 +41,17 @@ vp test         # run unit and integration tests
 vp dev ui       # start the UI dev server
 vp build ui     # production build of the UI
 vp run bench    # time the simulation engine in Node
-vp run data:release --bump  # record a new data release after changing data/values
+vp run data:release         # say what changed in data/values, and the next version
+vp run data:release --bump  # record that release
 ```
+
+Data releases have semantic versions, `MAJOR.MINOR.PATCH`, worked out by comparing `data/values` with the last release kept in `data/releases`:
+
+- **Major:** a breaking change, such as a value or group taken away, or a unit or the shape of a value changed.
+- **Minor:** something added, or a value, basis or citation changed.
+- **Patch:** words only, such as notes, labels, statements and the details of sources.
+
+While the data is a pre-release, at `0.x`, a breaking change goes up a minor step instead, so the version reaches `1.0.0` only when chosen, with `--bump=major`. `--bump=major` (or `minor`) raises the version at least that far, for a change the comparison cannot see, such as a value that now means something else. A release never changes once recorded, and the site serves every one at `data/v<version>.json`.
 
 ## Licence
 

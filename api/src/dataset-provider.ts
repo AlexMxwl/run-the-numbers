@@ -5,7 +5,14 @@
  * way the page gets a checked dataset, so the rest of the system does not
  * change when the source does.
  */
-import { BUNDLED_DATASET, type Dataset, parseDataset } from "@rtn/data";
+import {
+  BUNDLED_DATASET,
+  type Dataset,
+  isVersion,
+  type LatestRelease,
+  parseDataset,
+  SCHEMA_VERSION,
+} from "@rtn/data";
 
 export interface DatasetProvider {
   getDataset(): Promise<Dataset>;
@@ -26,12 +33,6 @@ export interface FetchResponse {
 /** Fetches a URL, such as the browser's fetch. */
 export type Fetch = (url: string) => Promise<FetchResponse>;
 
-/** What latest.json says: the current release and the file it is in, relative to latest.json. */
-interface Latest {
-  readonly version: number;
-  readonly path: string;
-}
-
 class ReleaseError extends Error {
   override name = "ReleaseError";
 }
@@ -42,16 +43,18 @@ async function getJson(fetch: Fetch, url: string): Promise<unknown> {
   return response.json();
 }
 
-function parseLatest(x: unknown, url: string): Latest {
-  const latest = x as Partial<Latest> | null;
-  if (
-    typeof latest !== "object" ||
-    latest === null ||
-    !Number.isInteger(latest.version) ||
-    typeof latest.path !== "string"
-  )
+function parseLatest(x: unknown, url: string): LatestRelease {
+  const latest = x as Partial<Record<keyof LatestRelease, unknown>> | null;
+  if (typeof latest !== "object" || latest === null)
+    throw new ReleaseError(`${url} should be an object`);
+  // Checked first: under another schema, nothing else in the file can be relied on.
+  if (latest.schemaVersion !== SCHEMA_VERSION)
+    throw new ReleaseError(
+      `${url} is for schema version ${String(latest.schemaVersion)}, but this app reads version ${SCHEMA_VERSION}`,
+    );
+  if (!isVersion(latest.version) || typeof latest.path !== "string")
     throw new ReleaseError(`${url} should give a version and a path`);
-  return latest as Latest;
+  return latest as LatestRelease;
 }
 
 /** A path relative to the folder a URL is in, unless it is absolute already. */

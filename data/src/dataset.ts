@@ -5,6 +5,7 @@
  * of sources can be built from it, and a live API can later return one
  * tailored to a household in the same shape.
  */
+import { isVersion, type Version } from "./version.ts";
 
 /** How a value was arrived at. */
 export type Basis =
@@ -89,13 +90,24 @@ export interface Scope {
 }
 
 export interface Release {
-  /** Goes up by one each time any value, source or assumption changes. */
-  readonly version: number;
+  /**
+   * The release's semantic version, MAJOR.MINOR.PATCH: it goes up by a major
+   * step for a breaking change, minor for something added or a value
+   * changed, and patch for words only. See version.ts.
+   */
+  readonly version: Version;
   /** SHA-256 of the dataset's content (everything but the release), hex. */
   readonly contentHash: string;
 }
 
-export const SCHEMA_VERSION = 1;
+/**
+ * The version of the format, the contract between whatever serves a dataset
+ * and the app that reads it. A whole number, raised by hand, with
+ * parseDataset, when the format changes in a way an older reader cannot
+ * handle; a new optional field needs none, as readers ignore fields they do
+ * not know. 0 until the first versioned release of the whole system.
+ */
+export const SCHEMA_VERSION = 0;
 
 export interface Dataset {
   readonly schemaVersion: typeof SCHEMA_VERSION;
@@ -163,8 +175,8 @@ export function parseDataset(x: unknown): Dataset {
     );
 
   const { release, scope, sources, groups, assumptions } = x;
-  if (!isObject(release) || !Number.isInteger(release.version))
-    throw new DatasetError("release.version should be a whole number");
+  if (!isObject(release) || !isVersion(release.version))
+    throw new DatasetError("release.version should be a version such as 1.2.3");
   expectString(release.contentHash, "release.contentHash");
   if (!isObject(scope)) throw new DatasetError("scope should be an object");
   expectString(scope.region, "scope.region");
