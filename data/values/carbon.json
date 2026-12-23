@@ -32,9 +32,9 @@
       "heatPumpKg": {
         "label": "Heat pump, first or replacement",
         "unit": "kgCO2e",
-        "value": 1300,
+        "value": 1600,
         "basis": "derived",
-        "note": "CIBSE gives about 1,500 kgCO2e for a 7 kW unit {cibse-tm65}, scaled here to the default 6 kW and rounded. For comparison, a peer-reviewed study gives 1,563 kgCO2e for a home heat pump {carbon-brief-heat-pumps}. CIBSE's figure could not be checked again, as the document is not free to read.",
+        "note": "For the default 8 kW heat pump, at a little over 200 kgCO2e/kW. CIBSE gives about 1,500 kgCO2e for a 7 kW unit {cibse-tm65}, and a peer-reviewed study 1,563 kgCO2e for a home heat pump {carbon-brief-heat-pumps}. CIBSE's figure could not be checked again, as the document is not free to read.",
         "sources": [{ "source": "cibse-tm65" }, { "source": "carbon-brief-heat-pumps" }]
       },
       "chargerKg": {
