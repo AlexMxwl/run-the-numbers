@@ -132,7 +132,7 @@ export interface Index {
   readonly keys: ReadonlyMap<string, Named>;
   /** For each source, every group and value that cites it, in the dataset's order. */
   readonly uses: ReadonlyMap<string, readonly Use[]>;
-  /** For each group or value key, the assumptions that bear on it. */
+  /** For each group or value key, the assumptions that apply to it. */
   readonly assumptions: ReadonlyMap<string, readonly Assumption[]>;
 }
 
