@@ -1,0 +1,35 @@
+/**
+ * Every release of the dataset, kept in data/releases as it was published,
+ * one file per version. A release never changes once it is published: the
+ * site serves them all, and the next release's version is worked out by
+ * comparing the data with the last one. Reads files, so for Node only: the
+ * build and scripts, not the browser.
+ */
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { type Dataset, parseDataset } from "../src/dataset.ts";
+import { compareVersions, isVersion, type Version } from "../src/version.ts";
+
+const FOLDER = new URL("../releases/", import.meta.url);
+
+const fileOf = (version: Version) => new URL(`${version}.json`, FOLDER);
+
+/** The versions kept, oldest first. */
+export function releaseVersions(): Version[] {
+  return readdirSync(FOLDER)
+    .map((name) => name.replace(/\.json$/, ""))
+    .filter(isVersion)
+    .sort(compareVersions);
+}
+
+/** A release as it was published, checked. */
+export function readRelease(version: Version): Dataset {
+  const dataset = parseDataset(JSON.parse(readFileSync(fileOf(version), "utf8")));
+  if (dataset.release.version !== version)
+    throw new Error(`data/releases/${version}.json is release ${dataset.release.version}`);
+  return dataset;
+}
+
+/** Keep a new release. */
+export function writeRelease(dataset: Dataset): void {
+  writeFileSync(fileOf(dataset.release.version), `${JSON.stringify(dataset, null, 2)}\n`);
+}

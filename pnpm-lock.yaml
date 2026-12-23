@@ -33,7 +33,11 @@ importers:
         specifier: workspace:*
         version: link:../domain
 
-  data: {}
+  data:
+    devDependencies:
+      '@types/node':
+        specifier: ^24.19.4
+        version: 24.19.4
 
   domain: {}
 

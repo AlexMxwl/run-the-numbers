@@ -4,5 +4,8 @@
  * published as a read-only JSON release.
  */
 export * from "./bundled.ts";
+export * from "./changes.ts";
 export * from "./dataset.ts";
+export * from "./latest.ts";
 export * from "./reader.ts";
+export * from "./version.ts";

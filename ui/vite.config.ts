@@ -1,20 +1,28 @@
 import { defineConfig, type Plugin } from "vite-plus";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import babel from "@rolldown/plugin-babel";
-import { BUNDLED_DATASET } from "@rtn/data";
+import { BUNDLED_DATASET, latestRelease } from "@rtn/data";
+import { readRelease, releaseVersions } from "@rtn/data/releases";
 import { PAGE_PATHS } from "./src/pages.ts";
 
 /**
- * Publish the dataset the app was built with as a read-only JSON release:
- * data/v<version>.json never changes once published, and data/latest.json
- * says which version is current. A live API can later serve the same format.
- * The dev server serves both too, so the sources page's JSON link works.
+ * Publish every release of the dataset as read-only JSON: data/v<version>.json
+ * for each one kept in data/releases, which never changes once published, and
+ * data/latest.json saying which is current, the one the app was built with. A
+ * live API can later serve the same format. The dev server serves them too,
+ * so the sources page's JSON link works.
  */
 function datasetRelease(): Plugin {
   const { version } = BUNDLED_DATASET.release;
+  if (!releaseVersions().includes(version))
+    throw new Error(
+      `Release ${version} is not kept in data/releases: run vp run data:release --bump`,
+    );
   const files: Record<string, string> = {
-    [`data/v${version}.json`]: JSON.stringify(BUNDLED_DATASET),
-    "data/latest.json": JSON.stringify({ version, path: `v${version}.json` }),
+    ...Object.fromEntries(
+      releaseVersions().map((each) => [`data/v${each}.json`, JSON.stringify(readRelease(each))]),
+    ),
+    "data/latest.json": JSON.stringify(latestRelease(BUNDLED_DATASET)),
   };
   return {
     name: "dataset-release",

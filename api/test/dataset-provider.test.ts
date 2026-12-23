@@ -1,4 +1,4 @@
-import { BUNDLED_DATASET } from "@rtn/data";
+import { BUNDLED_DATASET, bumpVersion } from "@rtn/data";
 import { describe, expect, it } from "vite-plus/test";
 import {
   type Fetch,
@@ -22,6 +22,7 @@ function fakeFetch(files: Record<string, unknown>) {
 }
 
 const { version } = BUNDLED_DATASET.release;
+const { schemaVersion } = BUNDLED_DATASET;
 
 describe("bundledDatasetProvider", () => {
   it("gives the dataset built into the app", async () => {
@@ -32,7 +33,7 @@ describe("bundledDatasetProvider", () => {
 describe("releaseDatasetProvider", () => {
   it("fetches the release that latest.json names, from the same folder", async () => {
     const { fetch, requested } = fakeFetch({
-      "/base/data/latest.json": { version, path: `v${version}.json` },
+      "/base/data/latest.json": { schemaVersion, version, path: `v${version}.json` },
       [`/base/data/v${version}.json`]: BUNDLED_DATASET,
     });
     const dataset = await releaseDatasetProvider("/base/data/latest.json", fetch).getDataset();
@@ -42,7 +43,11 @@ describe("releaseDatasetProvider", () => {
 
   it("fetches once, however often it is asked", async () => {
     const { fetch, requested } = fakeFetch({
-      "https://example.test/latest.json": { version, path: "https://example.test/release.json" },
+      "https://example.test/latest.json": {
+        schemaVersion,
+        version,
+        path: "https://example.test/release.json",
+      },
       "https://example.test/release.json": BUNDLED_DATASET,
     });
     const provider = releaseDatasetProvider("https://example.test/latest.json", fetch);
@@ -53,21 +58,39 @@ describe("releaseDatasetProvider", () => {
 
   it("rejects a file that is not a dataset", async () => {
     const { fetch } = fakeFetch({
-      "latest.json": { version, path: "v.json" },
-      "v.json": { schemaVersion: 1, groups: [] },
+      "latest.json": { schemaVersion, version, path: "v.json" },
+      "v.json": { schemaVersion, groups: [] },
     });
     await expect(releaseDatasetProvider("latest.json", fetch).getDataset()).rejects.toThrow(
       /release.version/,
     );
   });
 
-  it("rejects a release other than the one latest.json names", async () => {
-    const { fetch } = fakeFetch({
-      "latest.json": { version: version + 1, path: "v.json" },
+  it("stops at a latest.json for another schema, before fetching the dataset", async () => {
+    const { fetch, requested } = fakeFetch({
+      "latest.json": { schemaVersion: schemaVersion + 1, version, path: "v.json" },
       "v.json": BUNDLED_DATASET,
     });
     await expect(releaseDatasetProvider("latest.json", fetch).getDataset()).rejects.toThrow(
-      `names release ${version + 1}`,
+      `latest.json is for schema version ${schemaVersion + 1}, but this app reads version ${schemaVersion}`,
+    );
+    expect(requested).toEqual(["latest.json"]);
+  });
+
+  it("rejects a latest.json with no schema version, as written before it had one", async () => {
+    const { fetch } = fakeFetch({ "latest.json": { version: 1, path: "v1.json" } });
+    await expect(releaseDatasetProvider("latest.json", fetch).getDataset()).rejects.toThrow(
+      "is for schema version undefined",
+    );
+  });
+
+  it("rejects a release other than the one latest.json names", async () => {
+    const { fetch } = fakeFetch({
+      "latest.json": { schemaVersion, version: bumpVersion(version, "patch"), path: "v.json" },
+      "v.json": BUNDLED_DATASET,
+    });
+    await expect(releaseDatasetProvider("latest.json", fetch).getDataset()).rejects.toThrow(
+      `names release ${bumpVersion(version, "patch")}`,
     );
   });
 
@@ -78,7 +101,7 @@ describe("releaseDatasetProvider", () => {
     await expect(provider.getDataset()).rejects.toThrow(
       "Fetching latest.json failed with status 404",
     );
-    files["latest.json"] = { version, path: "v.json" };
+    files["latest.json"] = { schemaVersion, version, path: "v.json" };
     files["v.json"] = BUNDLED_DATASET;
     expect(await provider.getDataset()).toEqual(BUNDLED_DATASET);
   });

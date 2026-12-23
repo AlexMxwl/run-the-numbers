@@ -1,14 +1,15 @@
 import { describe, expect, it } from "vite-plus/test";
 import { BUNDLED_DATASET } from "#src/bundled.ts";
-import { type Dataset, parseDataset } from "#src/dataset.ts";
+import { type Dataset, parseDataset, SCHEMA_VERSION } from "#src/dataset.ts";
 import { readDataset } from "#src/reader.ts";
+import { readRelease } from "../scripts/releases.ts";
 import { contentHash } from "../scripts/hash.ts";
 
 /** A small dataset that parses, to break one way at a time. */
 function sample(): Dataset {
   return {
-    schemaVersion: 1,
-    release: { version: 1, contentHash: "x" },
+    schemaVersion: SCHEMA_VERSION,
+    release: { version: "0.1.0", contentHash: "x" },
     scope: { region: "GB" },
     sources: { ofgem: { title: "Price cap", publisher: "Ofgem" } },
     groups: [
@@ -58,6 +59,11 @@ describe("the bundled dataset", () => {
     expect(BUNDLED_DATASET.release.contentHash).toBe(contentHash(BUNDLED_DATASET));
   });
 
+  it("is kept in data/releases as it is", () => {
+    // If this fails, run `vp run data:release --bump`, which keeps a copy of the release.
+    expect(readRelease(BUNDLED_DATASET.release.version)).toEqual(BUNDLED_DATASET);
+  });
+
   it("cites every source it lists", () => {
     const cited = new Set(
       BUNDLED_DATASET.groups
@@ -99,7 +105,17 @@ describe("parseDataset", () => {
       (d: any) => (d.assumptions[0].appliesTo = ["tariff.cost"]),
       /not a group or value/,
     ],
-    ["another schema version", (d: any) => (d.schemaVersion = 2), /schema version/],
+    [
+      "another schema version",
+      (d: any) => (d.schemaVersion = SCHEMA_VERSION + 1),
+      /schema version/,
+    ],
+    [
+      "a release numbered the old way",
+      (d: any) => (d.release.version = 1),
+      /version such as 1.2.3/,
+    ],
+    ["a version with a part missing", (d: any) => (d.release.version = "1.0"), /version such as/],
   ])("rejects %s", (_, change, message) => {
     expect(() => parseDataset(broken(change))).toThrow(message);
   });

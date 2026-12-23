@@ -9,6 +9,10 @@
     "#src/*": "./src/*"
   },
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./releases": "./scripts/releases.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4"
   }
 }
