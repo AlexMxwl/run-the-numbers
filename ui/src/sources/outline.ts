@@ -34,7 +34,7 @@ export function outline(
   return [
     {
       id: "values",
-      label: `Values (${counts.values})`,
+      label: `Default Values (${counts.values})`,
       children: sections.map((section) => ({
         id: sectionAnchor(section.title),
         label: section.title,

@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.2.0",
-    "contentHash": "b1e57e821cb8df59262d4dfbb889ff0f7419e27a05b34f4f1f9364d7c5e41384"
+    "contentHash": "d5e1f127bcc4d302ecbc566d174e4c515f8ab663ccc9529ac03f91471d01b058"
   },
   "scope": {
     "region": "GB"
@@ -145,6 +145,25 @@
       "title": "Winter of 2010–11 in the British Isles",
       "publisher": "Wikipedia",
       "url": "https://en.wikipedia.org/wiki/Winter_of_2010%E2%80%9311_in_the_British_Isles",
+      "accessed": "2026-12-23"
+    },
+    "sam-pvwatts": {
+      "title": "System Advisor Model help: PVWatts",
+      "publisher": "National Laboratory of the Rockies (formerly NREL)",
+      "url": "https://samrepo.nlr.gov/help/pvwatts.html",
+      "accessed": "2026-12-23"
+    },
+    "pveducation-noct": {
+      "title": "Nominal Operating Cell Temperature",
+      "publisher": "PVEducation, Honsberg and Bowden",
+      "url": "https://www.pveducation.org/pvcdrom/modules-and-arrays/nominal-operating-cell-temperature",
+      "accessed": "2026-12-23"
+    },
+    "fraunhofer-topcon": {
+      "title": "Reliability of Commercial TOPCon PV Modules – An Extensive Comparative Study",
+      "publisher": "Gebhardt et al., Fraunhofer ISE",
+      "url": "https://publica-rest.fraunhofer.de/server/api/core/bitstreams/be9e9d59-52b0-4ceb-a1d3-b2c1dc00589d/content",
+      "published": "2024-08-06",
       "accessed": "2026-12-23"
     },
     "esc-eoh": {
@@ -443,7 +462,7 @@
       "key": "solar",
       "title": "Solar panels",
       "usedFor": "Turns the irradiance on the panels into electricity for the home, each half-hour, allowing for cell temperature and the inverter's limit and losses.",
-      "note": "Illustrative figures for a typical UK rooftop system, chosen for the first prototype. No source was recorded for them.",
+      "note": "Illustrative figures for a typical UK rooftop system, chosen for the first prototype without a source. References for the two temperature figures were added later.",
       "values": {
         "peakKW": {
           "label": "Panel peak power",
@@ -483,15 +502,37 @@
           "label": "Output change per °C above 25 °C",
           "unit": "per °C",
           "value": -0.004,
-          "basis": "placeholder",
-          "note": "Panels lose about 0.4% of their output for each °C their cells are above 25 °C, and gain as much below it. A typical figure for silicon panels; the panel's datasheet gives its own."
+          "basis": "estimate",
+          "note": "Panels are rated with their cells at 25 °C. Silicon ones lose about 0.4% of that output for each °C hotter, and gain as much for each °C colder. A round figure, a little cautious for new panels, which lose less. A panel's datasheet gives its own, as the temperature coefficient of maximum power.",
+          "sources": [
+            {
+              "source": "sam-pvwatts",
+              "locator": "temperature coefficient of power",
+              "figure": "−0.37% per °C for standard and −0.35% for premium silicon panels"
+            },
+            {
+              "source": "fraunhofer-topcon",
+              "figure": "about −0.35% per °C for PERC panels and −0.31% for TOPCon"
+            }
+          ]
         },
         "nominalCellTemperatureC": {
           "label": "Nominal cell temperature",
           "unit": "°C",
           "value": 45,
-          "basis": "placeholder",
-          "note": "How hot the cells run in 800 W/m² of sun and 20 °C air, used to work out their temperature in each half-hour. A typical figure for roof panels; the panel's datasheet gives its own."
+          "basis": "sourced",
+          "note": "Found by test: the temperature a panel's cells settle at in 800 W/m² of sun, 20 °C air and a 1 m/s wind, on an open rack. Each half-hour, cell temperature = air temperature + (nominal − 20) ÷ 800 × sunshine in W/m². At 45 °C, cells in full sun (1,000 W/m²) and 20 °C air reach about 51 °C, and make about 10% less than their rating. Changes in the wind are left out. Panels fixed to a roof are cooled less than on a rack, so 45 °C may be a little low.",
+          "sources": [
+            {
+              "source": "pveducation-noct",
+              "figure": "the test conditions, and 48 °C for a typical panel"
+            },
+            {
+              "source": "sam-pvwatts",
+              "locator": "cell temperature, NOCT method",
+              "figure": "45 °C for open racks and 49 °C for fixed roof mounts"
+            }
+          ]
         }
       }
     },

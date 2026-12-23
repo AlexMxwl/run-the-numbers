@@ -113,7 +113,7 @@ export function SourcesPage({ dataset }: SourcesPageProps) {
         <PageOutline headings={headings} />
         <div className="docs-content">
           <section id="values" className="panel" aria-labelledby="values-heading">
-            <h2 id="values-heading">Values</h2>
+            <h2 id="values-heading">Default Values</h2>
             <div className="basis-filter">
               <Choice<BasisFilter>
                 label="Show values that are"

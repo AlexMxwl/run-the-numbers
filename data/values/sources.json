@@ -138,6 +138,25 @@
     "url": "https://en.wikipedia.org/wiki/Winter_of_2010%E2%80%9311_in_the_British_Isles",
     "accessed": "2026-12-23"
   },
+  "sam-pvwatts": {
+    "title": "System Advisor Model help: PVWatts",
+    "publisher": "National Laboratory of the Rockies (formerly NREL)",
+    "url": "https://samrepo.nlr.gov/help/pvwatts.html",
+    "accessed": "2026-12-23"
+  },
+  "pveducation-noct": {
+    "title": "Nominal Operating Cell Temperature",
+    "publisher": "PVEducation, Honsberg and Bowden",
+    "url": "https://www.pveducation.org/pvcdrom/modules-and-arrays/nominal-operating-cell-temperature",
+    "accessed": "2026-12-23"
+  },
+  "fraunhofer-topcon": {
+    "title": "Reliability of Commercial TOPCon PV Modules – An Extensive Comparative Study",
+    "publisher": "Gebhardt et al., Fraunhofer ISE",
+    "url": "https://publica-rest.fraunhofer.de/server/api/core/bitstreams/be9e9d59-52b0-4ceb-a1d3-b2c1dc00589d/content",
+    "published": "2024-08-06",
+    "accessed": "2026-12-23"
+  },
   "esc-eoh": {
     "title": "Heat pumps shown to be three times more efficient than gas boilers",
     "publisher": "Energy Systems Catapult",

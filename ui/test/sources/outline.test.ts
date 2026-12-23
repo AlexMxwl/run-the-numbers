@@ -24,7 +24,11 @@ const headings = outline(sections, ["Lifetime costs", "Baseline"], {
 
 describe("outline", () => {
   it("lists the values, assumptions and sources, always open", () => {
-    expect(headings.map((h) => h.label)).toEqual(["Values (10)", "Assumptions (4)", "Sources (3)"]);
+    expect(headings.map((h) => h.label)).toEqual([
+      "Default Values (10)",
+      "Assumptions (4)",
+      "Sources (3)",
+    ]);
     expect(headings.some((h) => h.collapsible)).toBe(false);
   });
 
@@ -80,7 +84,7 @@ describe("contains and trail", () => {
 
   it("gives the labels down to a heading", () => {
     expect(trail(headings, keyAnchor("battery"))).toEqual([
-      "Values (10)",
+      "Default Values (10)",
       "Solar and Battery",
       "Home battery",
     ]);
