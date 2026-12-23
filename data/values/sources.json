@@ -13,13 +13,6 @@
     "published": "2026-08-26",
     "accessed": "2026-12-23"
   },
-  "ofgem-cap-2026-q2": {
-    "title": "Changes to energy price cap between 1 April and 30 June 2026",
-    "publisher": "Ofgem",
-    "url": "https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-april-and-30-june-2026",
-    "published": "2026-02-25",
-    "accessed": "2026-12-23"
-  },
   "mse-cap-rates": {
     "title": "Energy Price Cap Calculator – how much will you pay?",
     "publisher": "MoneySavingExpert",
@@ -61,18 +54,18 @@
     "published": "2026-12-16",
     "accessed": "2026-12-23"
   },
-  "sunsave-cosy": {
-    "title": "Cosy Octopus: explained [2026]",
-    "publisher": "Sunsave",
-    "url": "https://www.sunsave.energy/solar-panels-advice/exporting-to-the-grid/cosy-octopus",
-    "published": "2026-04-20",
+  "mysmartenergy-cosy": {
+    "title": "Octopus Energy latest Cosy prices for East Midlands",
+    "publisher": "MySmartEnergy, an independent site",
+    "url": "https://mysmartenergy.uk/Cosy/East-Midlands",
+    "published": "2026-12-23",
     "accessed": "2026-12-23"
   },
-  "octopus-referral-iog": {
-    "title": "Intelligent Octopus Go vs Go Max: 9.9p or 6.5p? (Dec 2026)",
-    "publisher": "Octopus Referral, an independent site",
-    "url": "https://octopus-referral.co.uk/ev/intelligent-octopus-go-vs-max/",
-    "published": "2026-11-09",
+  "energy-made-easy-iog": {
+    "title": "Intelligent Octopus Go: Flexible, Flexible Max or Fixed?",
+    "publisher": "Energy Made Easy",
+    "url": "https://energymadeeasy.co.uk/tariffs/intelligent-go",
+    "published": "2026-12-16",
     "accessed": "2026-12-23"
   },
   "bsq-flux": {

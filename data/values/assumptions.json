@@ -25,8 +25,8 @@
     "id": "tariffs-follow-cap",
     "area": "Tariffs",
     "statement": "Each time-of-use tariff keeps the ratio of its rates to the price cap it was observed under, and is scaled to today's cap.",
-    "why": "Tariffs are observed in different regions and quarters; scaling to one cap compares them on prices from the same quarter.",
-    "effect": "A supplier that changes its rates by more or less than the cap moves away from these figures. The Heat Pump tariff's rates are for Birmingham but its cap is the Great Britain average, which may put them out by a few percent.",
+    "why": "The rates were observed in the East Midlands, from October to December 2026; scaling them to today's average cap for Great Britain compares every tariff on prices from the same quarter and place.",
+    "effect": "A supplier that changes its rates by more or less than the cap moves away from these figures.",
     "appliesTo": ["tariffs.economySeven", "tariffs.heatPump", "tariffs.ev", "tariffs.solar"]
   },
   {

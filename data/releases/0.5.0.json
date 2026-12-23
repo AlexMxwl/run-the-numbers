@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.5.0",
-    "contentHash": "fad68d722f66b1fcef46ce057efa06723fbecaa1aae6aff346c7f091f7525aba"
+    "contentHash": "8bab3cc2b61536e0550f3a3a8f223c2c45be1edda7acf792e510552eaa6a6fc0"
   },
   "scope": {
     "region": "GB"
@@ -20,13 +20,6 @@
       "publisher": "Ofgem",
       "url": "https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-october-and-31-december-2026",
       "published": "2026-08-26",
-      "accessed": "2026-12-23"
-    },
-    "ofgem-cap-2026-q2": {
-      "title": "Changes to energy price cap between 1 April and 30 June 2026",
-      "publisher": "Ofgem",
-      "url": "https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-april-and-30-june-2026",
-      "published": "2026-02-25",
       "accessed": "2026-12-23"
     },
     "mse-cap-rates": {
@@ -70,18 +63,18 @@
       "published": "2026-12-16",
       "accessed": "2026-12-23"
     },
-    "sunsave-cosy": {
-      "title": "Cosy Octopus: explained [2026]",
-      "publisher": "Sunsave",
-      "url": "https://www.sunsave.energy/solar-panels-advice/exporting-to-the-grid/cosy-octopus",
-      "published": "2026-04-20",
+    "mysmartenergy-cosy": {
+      "title": "Octopus Energy latest Cosy prices for East Midlands",
+      "publisher": "MySmartEnergy, an independent site",
+      "url": "https://mysmartenergy.uk/Cosy/East-Midlands",
+      "published": "2026-12-23",
       "accessed": "2026-12-23"
     },
-    "octopus-referral-iog": {
-      "title": "Intelligent Octopus Go vs Go Max: 9.9p or 6.5p? (Dec 2026)",
-      "publisher": "Octopus Referral, an independent site",
-      "url": "https://octopus-referral.co.uk/ev/intelligent-octopus-go-vs-max/",
-      "published": "2026-11-09",
+    "energy-made-easy-iog": {
+      "title": "Intelligent Octopus Go: Flexible, Flexible Max or Fixed?",
+      "publisher": "Energy Made Easy",
+      "url": "https://energymadeeasy.co.uk/tariffs/intelligent-go",
+      "published": "2026-12-16",
       "accessed": "2026-12-23"
     },
     "bsq-flux": {
@@ -1955,20 +1948,20 @@
       "note": "The night rate runs 00:00 to 07:00, the most common window; each meter's own window is set by its region and supplier. Each rate is the observed rate as a multiple of the cap it was observed under, times today's cap, rounded up to 0.1p.",
       "values": {
         "observedBands": {
-          "label": "Rates observed: Flexible Octopus Economy 7, London",
+          "label": "Rates observed: Flexible Octopus Economy 7, East Midlands",
           "unit": "p/kWh",
           "value": [
             {
               "start": "00:00",
-              "pencePerKWh": 13.99
+              "pencePerKWh": 13.97
             },
             {
               "start": "07:00",
-              "pencePerKWh": 33.11
+              "pencePerKWh": 31.35
             }
           ],
           "basis": "sourced",
-          "note": "From a comparison guide that lists Octopus's rates by region, checked by it on 17 November 2026 {energy-made-easy}. No VAT. The London rates are used, as for the EV and Solar tariffs.",
+          "note": "From a comparison guide that lists Octopus's rates by region, checked by it on 17 November 2026 {energy-made-easy}. No VAT. The East Midlands is used here and for the other time-of-use tariffs, as it is the electricity region that covers Leicestershire, where the default site is.",
           "sources": [
             {
               "source": "energy-made-easy"
@@ -1976,11 +1969,11 @@
           ]
         },
         "observedCapPencePerKWh": {
-          "label": "Price cap when observed, London",
+          "label": "Price cap when observed, East Midlands",
           "unit": "p/kWh",
-          "value": 26.6,
+          "value": 25.36,
           "basis": "sourced",
-          "note": "London's own cap for October to December 2026 {mse-cap-rates}, so that London rates are compared with a London cap. The average for Great Britain was 26.32p. No VAT, as with the rates.",
+          "note": "The East Midlands' own cap for October to December 2026 {mse-cap-rates}, so that rates are compared with the cap for the same region and quarter. The average for Great Britain was 26.32p. No VAT, as with the rates.",
           "sources": [
             {
               "source": "mse-cap-rates"
@@ -1996,55 +1989,55 @@
       "note": "Follows the shape of Cosy Octopus: cheap 04:00 to 07:00, 13:00 to 16:00 and 22:00 to midnight, more expensive 16:00 to 19:00, and a day rate the rest of the time. Each rate is the observed rate as a multiple of the cap it was observed under, times today's cap, rounded up to 0.1p.",
       "values": {
         "observedBands": {
-          "label": "Rates observed: Cosy Octopus, Birmingham, April to June 2026",
+          "label": "Rates observed: Cosy Octopus, East Midlands, December 2026",
           "unit": "p/kWh",
           "value": [
             {
               "start": "00:00",
-              "pencePerKWh": 32.05
+              "pencePerKWh": 27.45
             },
             {
               "start": "04:00",
-              "pencePerKWh": 13.93
+              "pencePerKWh": 13.46
             },
             {
               "start": "07:00",
-              "pencePerKWh": 32.05
+              "pencePerKWh": 27.45
             },
             {
               "start": "13:00",
-              "pencePerKWh": 13.93
+              "pencePerKWh": 13.46
             },
             {
               "start": "16:00",
-              "pencePerKWh": 49.83
+              "pencePerKWh": 41.18
             },
             {
               "start": "19:00",
-              "pencePerKWh": 32.05
+              "pencePerKWh": 27.45
             },
             {
               "start": "22:00",
-              "pencePerKWh": 13.93
+              "pencePerKWh": 13.46
             }
           ],
           "basis": "sourced",
-          "note": "From a guide to the tariff {sunsave-cosy}, for April to June 2026, with VAT included. Birmingham is the region the guide gives.",
+          "note": "From an independent site that shows Octopus's current prices by region {mysmartenergy-cosy}, for 23 December 2026. No VAT is due on electricity in this quarter.",
           "sources": [
             {
-              "source": "sunsave-cosy"
+              "source": "mysmartenergy-cosy"
             }
           ]
         },
         "observedCapPencePerKWh": {
-          "label": "Price cap when observed",
+          "label": "Price cap when observed, East Midlands",
           "unit": "p/kWh",
-          "value": 24.67,
+          "value": 25.36,
           "basis": "sourced",
-          "note": "The Great Britain average for April to June 2026, with VAT, as with the rates {ofgem-cap-2026-q2}. The rates are for Birmingham, whose own cap for that quarter was not found and may differ by a few percent.",
+          "note": "The East Midlands' own cap for October to December 2026 {mse-cap-rates}, so that rates are compared with the cap for the same region and quarter. The average for Great Britain was 26.32p. No VAT, as with the rates.",
           "sources": [
             {
-              "source": "ofgem-cap-2026-q2"
+              "source": "mse-cap-rates"
             }
           ]
         }
@@ -2057,7 +2050,7 @@
       "note": "Follows the shape of Intelligent Octopus Go: cheap for the whole home 23:30 to 05:30, and a day rate the rest of the time. Octopus can add extra cheap slots when it schedules the vehicle's charging; those are left out. Each rate is the observed rate as a multiple of the cap it was observed under, times today's cap, rounded up to 0.1p.",
       "values": {
         "observedBands": {
-          "label": "Rates observed: Intelligent Octopus Go, London, from 5 November 2026",
+          "label": "Rates observed: Intelligent Octopus Go, East Midlands, from 5 November 2026",
           "unit": "p/kWh",
           "value": [
             {
@@ -2066,7 +2059,7 @@
             },
             {
               "start": "05:30",
-              "pencePerKWh": 34.16
+              "pencePerKWh": 32.53
             },
             {
               "start": "23:30",
@@ -2074,19 +2067,19 @@
             }
           ],
           "basis": "sourced",
-          "note": "From an independent site that compares Octopus's tariffs {octopus-referral-iog}, not from Octopus itself. No VAT.",
+          "note": "The variable version of the tariff, from a comparison guide that lists Octopus's rates by region, checked by it on 16 December 2026 {energy-made-easy-iog}. No VAT.",
           "sources": [
             {
-              "source": "octopus-referral-iog"
+              "source": "energy-made-easy-iog"
             }
           ]
         },
         "observedCapPencePerKWh": {
-          "label": "Price cap when observed, London",
+          "label": "Price cap when observed, East Midlands",
           "unit": "p/kWh",
-          "value": 26.6,
+          "value": 25.36,
           "basis": "sourced",
-          "note": "London's own cap for October to December 2026 {mse-cap-rates}, so that London rates are compared with a London cap. The average for Great Britain was 26.32p. No VAT, as with the rates.",
+          "note": "The East Midlands' own cap for October to December 2026 {mse-cap-rates}, so that rates are compared with the cap for the same region and quarter. The average for Great Britain was 26.32p. No VAT, as with the rates.",
           "sources": [
             {
               "source": "mse-cap-rates"
@@ -2102,28 +2095,28 @@
       "note": "Follows Octopus Flux: import and export are both cheap 02:00 to 05:00, more expensive 16:00 to 19:00, and at a day rate the rest of the time. Octopus moves Flux's export rates with its import rates, so both are scaled the same way: each rate is the observed rate as a multiple of the cap it was observed under, times today's cap. Import rates are rounded up to 0.1p and export rates down.",
       "values": {
         "observedImportBands": {
-          "label": "Import rates observed: Octopus Flux, London, from 19 October 2026",
+          "label": "Import rates observed: Octopus Flux, East Midlands, from 19 October 2026",
           "unit": "p/kWh",
           "value": [
             {
               "start": "00:00",
-              "pencePerKWh": 26.78
+              "pencePerKWh": 25.53
             },
             {
               "start": "02:00",
-              "pencePerKWh": 16.17
+              "pencePerKWh": 15.41
             },
             {
               "start": "05:00",
-              "pencePerKWh": 26.78
+              "pencePerKWh": 25.53
             },
             {
               "start": "16:00",
-              "pencePerKWh": 37.38
+              "pencePerKWh": 35.64
             },
             {
               "start": "19:00",
-              "pencePerKWh": 26.78
+              "pencePerKWh": 25.53
             }
           ],
           "basis": "sourced",
@@ -2135,28 +2128,28 @@
           ]
         },
         "observedExportBands": {
-          "label": "Export rates observed: Octopus Flux, London, from 19 October 2026",
+          "label": "Export rates observed: Octopus Flux, East Midlands, from 19 October 2026",
           "unit": "p/kWh",
           "value": [
             {
               "start": "00:00",
-              "pencePerKWh": 11.11
+              "pencePerKWh": 10.6
             },
             {
               "start": "02:00",
-              "pencePerKWh": 4.72
+              "pencePerKWh": 4.5
             },
             {
               "start": "05:00",
-              "pencePerKWh": 11.11
+              "pencePerKWh": 10.6
             },
             {
               "start": "16:00",
-              "pencePerKWh": 30.31
+              "pencePerKWh": 28.9
             },
             {
               "start": "19:00",
-              "pencePerKWh": 11.11
+              "pencePerKWh": 10.6
             }
           ],
           "basis": "sourced",
@@ -2168,11 +2161,11 @@
           ]
         },
         "observedCapPencePerKWh": {
-          "label": "Price cap when observed, London",
+          "label": "Price cap when observed, East Midlands",
           "unit": "p/kWh",
-          "value": 26.6,
+          "value": 25.36,
           "basis": "sourced",
-          "note": "London's own cap for October to December 2026 {mse-cap-rates}, so that London rates are compared with a London cap. The average for Great Britain was 26.32p. No VAT, as with the rates.",
+          "note": "The East Midlands' own cap for October to December 2026 {mse-cap-rates}, so that rates are compared with the cap for the same region and quarter. The average for Great Britain was 26.32p. No VAT, as with the rates.",
           "sources": [
             {
               "source": "mse-cap-rates"
@@ -3154,8 +3147,8 @@
       "id": "tariffs-follow-cap",
       "area": "Tariffs",
       "statement": "Each time-of-use tariff keeps the ratio of its rates to the price cap it was observed under, and is scaled to today's cap.",
-      "why": "Tariffs are observed in different regions and quarters; scaling to one cap compares them on prices from the same quarter.",
-      "effect": "A supplier that changes its rates by more or less than the cap moves away from these figures. The Heat Pump tariff's rates are for Birmingham but its cap is the Great Britain average, which may put them out by a few percent.",
+      "why": "The rates were observed in the East Midlands, from October to December 2026; scaling them to today's average cap for Great Britain compares every tariff on prices from the same quarter and place.",
+      "effect": "A supplier that changes its rates by more or less than the cap moves away from these figures.",
       "appliesTo": ["tariffs.economySeven", "tariffs.heatPump", "tariffs.ev", "tariffs.solar"]
     },
     {
