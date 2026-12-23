@@ -1,182 +1,374 @@
 {
   "ofgem-cap-2027-q1": {
-    "title": "Energy price cap, 1 January to 31 March 2027",
+    "title": "Changes to energy price cap between 1 January and 31 March 2027",
     "publisher": "Ofgem",
-    "published": "2026"
+    "url": "https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-january-and-31-march-2027",
+    "published": "2026-11-25",
+    "accessed": "2026-12-23"
   },
   "ofgem-cap-2026-q4": {
-    "title": "Energy price cap, 1 October to 31 December 2026",
+    "title": "Changes to energy price cap between 1 October and 31 December 2026",
     "publisher": "Ofgem",
-    "published": "2026"
+    "url": "https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-october-and-31-december-2026",
+    "published": "2026-08-26",
+    "accessed": "2026-12-23"
   },
   "ofgem-cap-2026-q2": {
-    "title": "Energy price cap, 1 April to 30 June 2026",
+    "title": "Changes to energy price cap between 1 April and 30 June 2026",
     "publisher": "Ofgem",
-    "published": "2026"
+    "url": "https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-april-and-30-june-2026",
+    "published": "2026-02-25",
+    "accessed": "2026-12-23"
+  },
+  "mse-cap-rates": {
+    "title": "Energy Price Cap Calculator – how much will you pay?",
+    "publisher": "MoneySavingExpert",
+    "url": "https://www.moneysavingexpert.com/utilities/what-are-the-price-cap-unit-rates-/",
+    "published": "2026-12-08",
+    "accessed": "2026-12-23"
   },
   "ofgem-tdcv": {
-    "title": "Typical domestic consumption values",
-    "publisher": "Ofgem"
+    "title": "Review of typical domestic consumption values: decision",
+    "publisher": "Ofgem",
+    "url": "https://www.ofgem.gov.uk/sites/default/files/2026-05/Review%20of%20typical%20domestic%20consumption%20values%20decision.pdf",
+    "published": "2026-05-27",
+    "accessed": "2026-12-23"
   },
   "ena-g98": {
-    "title": "Engineering Recommendation G98",
-    "publisher": "Energy Networks Association"
+    "title": "Engineering Recommendation G98, Issue 1 Amendment 7",
+    "publisher": "Energy Networks Association",
+    "url": "https://energynetworks.org/assets/images/Publications/2024/240522%20erec-g98-557469.pdf",
+    "published": "2022-10-03",
+    "accessed": "2026-12-23"
   },
   "energy-made-easy": {
-    "title": "Flexible Octopus Economy 7, London rates",
+    "title": "Economy 7 Times & Octopus Economy 7 Rates by Region (2026)",
     "publisher": "Energy Made Easy",
-    "accessed": "2026-11-17"
+    "url": "https://energymadeeasy.co.uk/guides/economy-7",
+    "published": "2026-12-16",
+    "accessed": "2026-12-23"
   },
   "sunsave-cosy": {
-    "title": "Cosy Octopus rates, April to June 2026",
+    "title": "Cosy Octopus: explained [2026]",
     "publisher": "Sunsave",
-    "published": "2026"
+    "url": "https://www.sunsave.energy/solar-panels-advice/exporting-to-the-grid/cosy-octopus",
+    "published": "2026-04-20",
+    "accessed": "2026-12-23"
   },
-  "octopus-intelligent-go": {
-    "title": "Intelligent Octopus Go rates from 5 November 2026",
-    "publisher": "Octopus Energy",
-    "published": "2026-11"
+  "octopus-referral-iog": {
+    "title": "Intelligent Octopus Go vs Go Max: 9.9p or 6.5p? (Dec 2026)",
+    "publisher": "Octopus Referral, an independent site",
+    "url": "https://octopus-referral.co.uk/ev/intelligent-octopus-go-vs-max/",
+    "published": "2026-11-09",
+    "accessed": "2026-12-23"
   },
   "bsq-flux": {
-    "title": "Octopus Flux rates from 19 October 2026, from Octopus's published rates",
+    "title": "Octopus Flux Rates by Region: Import and Export, Oct 2026",
     "publisher": "Battery Storage Quotes",
-    "published": "2026-10"
+    "url": "https://batterystoragequotes.co.uk/octopus-flux-rates/",
+    "published": "2026-10",
+    "accessed": "2026-12-23"
   },
   "selectra-agile": {
-    "title": "Agile Octopus average prices",
+    "title": "Octopus Agile has cost more than the price cap in all but 23 half-hours so far this November",
     "publisher": "Selectra",
-    "published": "2026-11"
+    "url": "https://selectra.co.uk/energy/news/octopus-agile-tracker-above-price-cap-november",
+    "published": "2026-11-23",
+    "accessed": "2026-12-23"
   },
-  "hmt-budget-2026": {
-    "title": "Budget 2026",
-    "publisher": "HM Treasury",
-    "published": "2026"
+  "gov-gas-standing-charges": {
+    "title": "Chancellor abolishes standing charges on gas bills to make payments fairer",
+    "publisher": "HM Treasury and Prime Minister’s Office",
+    "url": "https://www.gov.uk/government/news/chancellor-abolishes-standing-charges-on-gas-bills-to-make-payments-fairer",
+    "published": "2026-10-28",
+    "accessed": "2026-12-23"
+  },
+  "desnz-road-fuel": {
+    "title": "Weekly road fuel prices",
+    "publisher": "Department for Energy Security and Net Zero",
+    "url": "https://www.gov.uk/government/statistics/weekly-road-fuel-prices",
+    "published": "2026-12-22",
+    "accessed": "2026-12-23"
   },
   "desnz-ghg-2026": {
     "title": "Greenhouse gas reporting: conversion factors 2026",
     "publisher": "Department for Energy Security and Net Zero",
-    "published": "2026"
+    "url": "https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2026",
+    "published": "2026-06-11",
+    "accessed": "2026-12-23"
   },
-  "met-office-records": {
-    "title": "UK climate records and climate averages, 1991 to 2020",
-    "publisher": "Met Office"
+  "met-office-heatwaves": {
+    "title": "The UK’s longest heatwave events and where they happened",
+    "publisher": "Met Office",
+    "url": "https://www.metoffice.gov.uk/syndication/syndicated-articles/2025/june/the-longest-heatwave-events-in-the-uk",
+    "published": "2025-06",
+    "accessed": "2026-12-23"
+  },
+  "met-office-heatwave-thresholds": {
+    "title": "UK Climate Change in action",
+    "publisher": "Met Office",
+    "url": "https://www.metoffice.gov.uk/about-us/news-and-media/media-centre/weather-and-climate-news/2022/heatwave-threshold-changes",
+    "published": "2022-03-28",
+    "accessed": "2026-12-23"
+  },
+  "met-office-july-2022": {
+    "title": "Record high temperatures verified",
+    "publisher": "Met Office",
+    "url": "https://www.metoffice.gov.uk/about-us/news-and-media/media-centre/weather-and-climate-news/2022/record-high-temperatures-verified",
+    "published": "2022-07-28",
+    "accessed": "2026-12-23"
+  },
+  "met-office-2025": {
+    "title": "2025 is double-record breaker: UK’s warmest and sunniest year on record",
+    "publisher": "Met Office",
+    "url": "https://www.metoffice.gov.uk/about-us/news-and-media/media-centre/weather-and-climate-news/2026/2025-is-double-record-breaker-uks-warmest-and-sunniest-year-on-record",
+    "published": "2026-01-02",
+    "accessed": "2026-12-23"
+  },
+  "rmets-2018": {
+    "title": "The ‘Beast from the East’ bites the UK",
+    "publisher": "Royal Meteorological Society",
+    "url": "https://rmets.org/metmatters/beast-east-bites-uk",
+    "published": "2018-02-28",
+    "accessed": "2026-12-23"
+  },
+  "wikipedia-winter-2010": {
+    "title": "Winter of 2010–11 in the British Isles",
+    "publisher": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Winter_of_2010%E2%80%9311_in_the_British_Isles",
+    "accessed": "2026-12-23"
+  },
+  "sam-pvwatts": {
+    "title": "System Advisor Model help: PVWatts",
+    "publisher": "National Laboratory of the Rockies (formerly NREL)",
+    "url": "https://samrepo.nlr.gov/help/pvwatts.html",
+    "accessed": "2026-12-23"
+  },
+  "pveducation-noct": {
+    "title": "Nominal Operating Cell Temperature",
+    "publisher": "PVEducation, Honsberg and Bowden",
+    "url": "https://www.pveducation.org/pvcdrom/modules-and-arrays/nominal-operating-cell-temperature",
+    "accessed": "2026-12-23"
+  },
+  "fraunhofer-topcon": {
+    "title": "Reliability of Commercial TOPCon PV Modules – An Extensive Comparative Study",
+    "publisher": "Gebhardt et al., Fraunhofer ISE",
+    "url": "https://publica-rest.fraunhofer.de/server/api/core/bitstreams/be9e9d59-52b0-4ceb-a1d3-b2c1dc00589d/content",
+    "published": "2024-08-06",
+    "accessed": "2026-12-23"
   },
   "esc-eoh": {
-    "title": "Electrification of Heat demonstration project",
+    "title": "Heat pumps shown to be three times more efficient than gas boilers",
     "publisher": "Energy Systems Catapult",
-    "published": "2023"
+    "url": "https://es.catapult.org.uk/news/heat-pumps-shown-to-be-three-times-more-efficient-than-gas-boilers/",
+    "published": "2023-03-16",
+    "accessed": "2026-12-23"
   },
-  "dft-nts0901": {
-    "title": "National Travel Survey, table NTS0901: annual mileage of cars",
-    "publisher": "Department for Transport",
-    "published": "2026"
+  "rac-foundation-mobility": {
+    "title": "General facts and figures about roads and road use",
+    "publisher": "RAC Foundation",
+    "url": "https://www.racfoundation.org/motoring-faqs/mobility",
+    "published": "2026",
+    "accessed": "2026-12-23"
   },
   "est-solar": {
-    "title": "Solar panels: costs and savings",
-    "publisher": "Energy Saving Trust"
+    "title": "Solar panels: costs, savings and benefits explained",
+    "publisher": "Energy Saving Trust",
+    "url": "https://energysavingtrust.org.uk/advice/solar-panels/",
+    "published": "2026-12-15",
+    "accessed": "2026-12-23"
   },
   "selectra-battery": {
-    "title": "Home battery storage costs",
+    "title": "Storage battery prices fell 45% in a year at the factory gate: what it means for your home battery",
     "publisher": "Selectra",
-    "published": "2026-12"
+    "url": "https://selectra.co.uk/energy/news/storage-battery-prices-fall-45-percent-home-battery",
+    "published": "2026-12-01",
+    "accessed": "2026-12-23"
   },
   "nesta-bus": {
-    "title": "Installed costs of heat pumps under the Boiler Upgrade Scheme, 2025-26",
+    "title": "Four years of the Boiler Upgrade Scheme in four charts",
     "publisher": "Nesta",
-    "published": "2026"
+    "url": "https://www.nesta.org.uk/blog/four-years-boiler-upgrade-scheme-four-charts/",
+    "published": "2026-04-30",
+    "accessed": "2026-12-23"
   },
-  "gov-bus": {
-    "title": "Boiler Upgrade Scheme",
-    "publisher": "UK Government"
+  "est-bus": {
+    "title": "Boiler Upgrade Scheme explained",
+    "publisher": "Energy Saving Trust",
+    "url": "https://www.energysavingtrust.org.uk/grants-and-schemes/boiler-upgrade-scheme/",
+    "published": "2026-12-21",
+    "accessed": "2026-12-23"
   },
   "hbr-heat-pump-replacement": {
-    "title": "Replacing a heat pump",
-    "publisher": "Homebuilding & Renovating"
+    "title": "Why upgrading a heat pump isn’t just a case of replacing like for like",
+    "publisher": "Homebuilding & Renovating",
+    "url": "https://www.homebuilding.co.uk/heating/heat-pump/upgrade-a-heat-pump",
+    "published": "2026-01-18",
+    "accessed": "2026-12-23"
   },
   "selectra-charger": {
-    "title": "Home EV charger installation costs",
+    "title": "Electric Car Charger for Home UK 2026: Cost, Grant & What to Fit",
     "publisher": "Selectra",
-    "published": "2026"
+    "url": "https://selectra.co.uk/energy/guides/environment/electric-car-home-charger",
+    "published": "2026",
+    "accessed": "2026-12-23"
   },
-  "autotrader-prices": {
-    "title": "New and used car prices, April to August 2026",
+  "autotrader-april-2026": {
+    "title": "Electric most popular fuel type as EV fuel cost savings highest since records began amid petrol price spike",
     "publisher": "Auto Trader",
-    "published": "2026"
+    "url": "https://plc.autotrader.co.uk/news-views/press-releases/electric-most-popular-fuel-type-as-ev-fuel-cost-savings-highest-since-records-began-amid-petrol-price-spike/",
+    "published": "2026-05-07",
+    "accessed": "2026-12-23"
   },
-  "depreciation-forecasts": {
-    "title": "Residual value forecasts for petrol and electric cars",
-    "publisher": "Cox Automotive and What Car?",
-    "published": "2026"
+  "fleet-news-ev-prices": {
+    "title": "Electric vehicles now cheaper than petrol cars on average",
+    "publisher": "Fleet News",
+    "url": "https://www.fleetnews.co.uk/news/new-electric-cars-now-cheaper-than-petrol-models",
+    "published": "2026-04",
+    "accessed": "2026-12-23"
+  },
+  "prolific-north-ev-prices": {
+    "title": "Autotrader: EV vs petrol price differential nears zero as Electric Car Grant and Middle East turmoil shift consumer behaviour",
+    "publisher": "Prolific North",
+    "url": "https://www.prolificnorth.co.uk/news/autotrader-ev-vs-petrol-price-differential-nears-zero-as-electric-car-grant-and-middle-east-turmoil-shift-consumer-behaviour/",
+    "published": "2026-07-15",
+    "accessed": "2026-12-23"
+  },
+  "ecs-used-ev-prices": {
+    "title": "Used Electric Car Prices 2026: Rising or Falling?",
+    "publisher": "The Electric Car Scheme",
+    "url": "https://www.electriccarscheme.com/blog/used-electric-car-prices-are-falling-fast",
+    "published": "2026-10-07",
+    "accessed": "2026-12-23"
+  },
+  "car-dealer-used-prices": {
+    "title": "Used electric car prices rise for sixth month running as demand outstrips supply",
+    "publisher": "Car Dealer Magazine",
+    "url": "https://cardealermagazine.co.uk/used-electric-car-prices-rise-for-sixth-month-running-as-demand-outstrips-supply/328793",
+    "published": "2026-11-09",
+    "accessed": "2026-12-23"
+  },
+  "cie-depreciation": {
+    "title": "Car Depreciation UK 2027: 40-50% Left After Three Years",
+    "publisher": "Car Insurance Expert",
+    "url": "https://www.carinsuranceexpert.co.uk/car-costs/car-depreciation-uk-2026",
+    "accessed": "2026-12-23"
   },
   "hmt-eved": {
-    "title": "Electric Vehicle Excise Duty: consultation response",
+    "title": "The introduction of Electric Vehicle Excise Duty (eVED): Consultation Response",
     "publisher": "HM Treasury",
-    "published": "2026-07"
+    "url": "https://www.gov.uk/government/consultations/consultation-on-the-introduction-of-electric-vehicle-excise-duty-eved/outcome/the-introduction-of-electric-vehicle-excise-duty-eved-consultation-response",
+    "published": "2026-07-13",
+    "accessed": "2026-12-23"
   },
   "gov-ecg": {
-    "title": "Electric Car Grant",
-    "publisher": "UK Government"
+    "title": "Zero emission vehicles eligible for a grant",
+    "publisher": "GOV.UK",
+    "url": "https://www.gov.uk/plug-in-vehicle-grants/cars",
+    "accessed": "2026-12-23"
+  },
+  "rac-ecg": {
+    "title": "Electric Car Grant: what is it and which EVs get discounts?",
+    "publisher": "RAC",
+    "url": "https://www.rac.co.uk/drive/electric-cars/choosing/electric-car-grant/",
+    "published": "2026-04-08",
+    "accessed": "2026-12-23"
   },
   "hmt-green-book": {
-    "title": "The Green Book, after the 2026 discount rate review",
+    "title": "Green Book Discount Rate Review 2026: HM Treasury response",
     "publisher": "HM Treasury",
-    "published": "2026"
+    "url": "https://assets.publishing.service.gov.uk/media/6ae0b3a97cf9b2248904678e/Green_Book_Discount_Rate_Review_2026_-_HM_Treasury_response.pdf",
+    "published": "2026-10",
+    "accessed": "2026-12-23"
   },
   "hoc-energy-prices": {
-    "title": "Domestic energy prices",
-    "publisher": "House of Commons Library"
+    "title": "Domestic energy prices (CBP-9491)",
+    "publisher": "House of Commons Library",
+    "url": "https://researchbriefings.files.parliament.uk/documents/CBP-9491/CBP-9491.pdf",
+    "published": "2022-06-28",
+    "accessed": "2026-12-23"
   },
   "desnz-qep": {
-    "title": "Quarterly Energy Prices",
+    "title": "Quarterly Energy Prices: UK April to June 2026",
     "publisher": "Department for Energy Security and Net Zero",
-    "published": "2026"
+    "url": "https://assets.publishing.service.gov.uk/media/6aba2810fe72ed1e2b02f0e7/Quarterly_Energy_Prices_September_2026.pdf",
+    "published": "2026-09-29",
+    "accessed": "2026-12-23"
   },
   "hmrc-708-6": {
-    "title": "VAT Notice 708/6: energy-saving materials and heating equipment",
-    "publisher": "HM Revenue & Customs"
+    "title": "Energy-saving materials and heating equipment (VAT Notice 708/6)",
+    "publisher": "HM Revenue & Customs",
+    "url": "https://www.gov.uk/guidance/vat-on-energy-saving-materials-and-heating-equipment-notice-7086",
+    "published": "2024-01-31",
+    "accessed": "2026-12-23"
   },
   "iea-pvps-t12": {
-    "title": "Life cycle assessment fact sheet, 2023 update",
+    "title": "Environmental Life Cycle Assessment of Electricity from PV Systems: 2023 data update",
     "publisher": "IEA PVPS Task 12",
-    "published": "2023"
+    "url": "https://iea-pvps.org/wp-content/uploads/2024/05/Slides_IEA-PVPS-T12_Fact-Sheet-update-2023_v2.0.pdf",
+    "published": "2024-04-20",
+    "accessed": "2026-12-23"
   },
   "peiseler-2024": {
     "title": "Carbon footprint distributions of lithium-ion batteries and their materials (Nature Communications 15, 10301)",
     "publisher": "Peiseler et al.",
-    "published": "2024"
+    "url": "https://doi.org/10.1038/s41467-024-54634-y",
+    "published": "2024-11-27",
+    "accessed": "2026-12-23"
   },
   "cibse-tm65": {
-    "title": "TM65: Embodied carbon in building services, and the research behind TM65.1",
+    "title": "Embodied carbon in building services: Residential heating (TM65.1)",
     "publisher": "CIBSE",
-    "published": "2021"
+    "url": "https://cibse.org/knowledge-research/knowledge-portal/tm65-1-embodied-carbon-in-building-services-residential-heating",
+    "published": "2021",
+    "accessed": "2026-12-23"
+  },
+  "cibse-journal-tm65": {
+    "title": "Embodied energy: the whole picture",
+    "publisher": "CIBSE Journal",
+    "url": "https://www.cibsejournal.com/technical/embodied-energy-the-whole-picture/",
+    "published": "2021-10-28",
+    "accessed": "2026-12-23"
   },
   "carbon-brief-heat-pumps": {
     "title": "Factcheck: 18 misleading myths about heat pumps",
     "publisher": "Carbon Brief",
-    "published": "2023"
+    "url": "https://interactive.carbonbrief.org/factcheck/heatpumps/index.html",
+    "published": "2025-08-28",
+    "accessed": "2026-12-23"
   },
   "wallbox-lca": {
-    "title": "Pulsar Plus life-cycle assessment",
-    "publisher": "Wallbox"
+    "title": "Life Cycle Assessment: Pulsar Plus",
+    "publisher": "Wallbox",
+    "url": "https://res.cloudinary.com/sonepar-fr/raw/upload/s--IVa_w8fh--/v1/documents/8221/Final_Report_LCA_Wallbox_Environmental_indicators.pdf",
+    "accessed": "2026-12-23"
   },
   "icct-2025": {
-    "title": "Life-cycle greenhouse gas emissions from passenger cars in the European Union",
+    "title": "Life-cycle greenhouse gas emissions from passenger cars in the European Union: A 2025 update and key factors to consider",
     "publisher": "ICCT",
-    "published": "2025-07"
+    "url": "https://theicct.org/publication/electric-cars-life-cycle-analysis-emissions-europe-jul25/",
+    "published": "2025-07-08",
+    "accessed": "2026-12-23"
   },
   "car-co-uk-scrap": {
-    "title": "Scrap car report 2025",
+    "title": "UK Scrap Car Report (2026)",
     "publisher": "Car.co.uk",
-    "published": "2026"
+    "url": "https://www.car.co.uk/scrap-car-report",
+    "published": "2026",
+    "accessed": "2026-12-23"
   },
   "atlantic-pep": {
-    "title": "Product environmental profile SCGA-00267",
-    "publisher": "Groupe Atlantic"
+    "title": "Gas boiler for domestic hot water: product environmental profile SCGA-00267-V01.01-FR",
+    "publisher": "Groupe Atlantic",
+    "url": "https://materials.oneclicklca.com/en/material/gas-boiler-for-domestic-hot-water/67ddb5bab223531aa2b44500",
+    "published": "2025",
+    "accessed": "2026-12-23"
   },
   "neso-fes-2025": {
     "title": "Future Energy Scenarios 2025: Electricity Supply data table ES1, v006",
     "publisher": "NESO",
     "url": "https://www.neso.energy/data-portal/future-energy-scenario-electricity-supply-data-table-es1",
-    "published": "2025"
+    "published": "2025",
+    "accessed": "2026-12-23"
   }
 }

@@ -9,27 +9,28 @@
         "unit": "share",
         "value": 0.85,
         "basis": "placeholder",
-        "note": "Condensing boilers are rated near 90%, but often run hotter than they need to in real homes and achieve less."
+        "note": "Condensing boilers are rated near 90%, but often run hotter than they need to in real homes and achieve less. No source was recorded for the figure."
       },
       "maxOutputKW": {
         "label": "Maximum heat output",
         "unit": "kW",
         "value": 24,
-        "basis": "placeholder"
+        "basis": "placeholder",
+        "note": "A common size for a gas boiler, and far more than the default home needs, so it seldom limits anything. No source was recorded."
       }
     }
   },
   {
     "key": "fossil.car",
-    "title": "Petrol car",
-    "usedFor": "Works out the petrol today's car burns on the same weekday trips the EV would drive.",
+    "title": "Petrol vehicle",
+    "usedFor": "Works out the petrol today's vehicle burns on the same weekday trips the EV would drive.",
     "values": {
       "litresPer100Km": {
         "label": "Fuel use",
         "unit": "L/100 km",
         "value": 6.5,
         "basis": "placeholder",
-        "note": "About 43 miles per UK gallon."
+        "note": "About 43 miles per UK gallon, typical of a mid-size petrol vehicle in everyday driving. No published average for vehicles on the road was found."
       }
     }
   },
@@ -43,7 +44,7 @@
         "unit": "p/kWh",
         "value": 10.96,
         "basis": "sourced",
-        "note": "Direct debit, GB average, VAT included.",
+        "note": "Direct debit, GB average, 5% VAT included. Unlike electricity, gas still carries VAT this quarter.",
         "sources": [{ "source": "ofgem-cap-2027-q1" }]
       },
       "gasStandingChargePencePerDay": {
@@ -51,7 +52,7 @@
         "unit": "p/day",
         "value": 29.65,
         "basis": "sourced",
-        "note": "Direct debit, GB average, VAT included.",
+        "note": "Direct debit, GB average, 5% VAT included. About £108 a year, saved by a home that gives up gas altogether.",
         "sources": [{ "source": "ofgem-cap-2027-q1" }]
       },
       "scrapGasStandingCharge": {
@@ -59,14 +60,15 @@
         "value": false,
         "basis": "choice",
         "note": "Kept by default, as it has not been scrapped yet. Gas standing charges are to be scrapped \"in 2027 or as soon as possible after\"; Ofgem has not yet set the new unit rate.",
-        "sources": [{ "source": "hmt-budget-2026" }]
+        "sources": [{ "source": "gov-gas-standing-charges" }]
       },
       "petrolPencePerLitre": {
         "label": "Petrol price",
         "unit": "p/litre",
-        "value": 164,
-        "basis": "estimate",
-        "note": "About the UK average E10 pump price in November 2026. The source of this figure has not been recorded yet."
+        "value": 148.3,
+        "basis": "sourced",
+        "note": "The UK average pump price of unleaded petrol in the week of 21 December 2026, duty and VAT included. Pump prices move quickly: this is down from 175.28p in mid October 2026.",
+        "sources": [{ "source": "desnz-road-fuel", "locator": "CSV file, 2018 to 2026" }]
       }
     }
   },
@@ -81,14 +83,14 @@
         "unit": "kgCO2e/kWh",
         "value": 0.18231,
         "basis": "sourced",
-        "note": "Gross calorific value."
+        "note": "Per kWh of gas as billed, which is on a gross calorific value. Read from a secondary source, as the government spreadsheet could not be opened; a second site gives the same figure for 2026."
       },
       "petrolKgPerLitre": {
         "label": "Petrol",
         "unit": "kgCO2e/litre",
         "value": 2.075,
         "basis": "sourced",
-        "note": "With the average biofuel blend."
+        "note": "From the exhaust only, for pump petrol with the average biofuel blend. Read from a secondary source, as the government spreadsheet could not be opened; a second site gives the same figure for 2026."
       }
     }
   },
@@ -100,10 +102,10 @@
       "gasKWhPerYear": {
         "label": "Gas used by a typical home",
         "unit": "kWh/year",
-        "value": 11500,
+        "value": 9500,
         "basis": "sourced",
-        "note": "The typical domestic consumption value for a medium user.",
-        "sources": [{ "source": "ofgem-tdcv" }]
+        "note": "The typical domestic consumption value for a medium user, in use since 1 July 2026. It was 11,500 kWh before. Only used when the gas standing charge is scrapped.",
+        "sources": [{ "source": "ofgem-tdcv", "locator": "table 1, page 7" }]
       }
     }
   }

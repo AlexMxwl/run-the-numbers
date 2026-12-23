@@ -130,7 +130,7 @@ export function datasetChanges(
       continue;
     }
     if (!same(assumption.appliesTo, now.appliesTo))
-      changes.push({ level: "minor", what: `${at}: what it bears on` });
+      changes.push({ level: "minor", what: `${at}: what it applies to` });
     changes.push(...wordChanges(at, assumption, now, ["area", "statement", "why", "effect"]));
   }
   const idsBefore = new Set(before.assumptions.map((a) => a.id));

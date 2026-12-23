@@ -31,7 +31,7 @@ const FUELS: readonly Series<CarbonRow>[] = [
 
 interface CarbonChartProps {
   readonly accounts: Accounts;
-  /** Every fuel the home uses, so gas heating and a petrol car are counted with the grid. */
+  /** Every fuel the home uses, so gas heating and a petrol vehicle are counted with the grid. */
   readonly home: WholeHomeTotals | undefined;
 }
 

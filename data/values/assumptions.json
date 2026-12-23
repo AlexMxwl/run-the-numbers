@@ -26,13 +26,13 @@
     "area": "Tariffs",
     "statement": "Each time-of-use tariff keeps the ratio of its rates to the price cap it was observed under, and is scaled to today's cap.",
     "why": "Tariffs are observed in different regions and quarters; scaling to one cap compares them on prices from the same quarter.",
-    "effect": "A supplier that changes its rates by more or less than the cap moves away from these figures.",
+    "effect": "A supplier that changes its rates by more or less than the cap moves away from these figures. The Heat Pump tariff's rates are for Birmingham but its cap is the Great Britain average, which may put them out by a few percent.",
     "appliesTo": ["tariffs.economySeven", "tariffs.heatPump", "tariffs.ev", "tariffs.solar"]
   },
   {
     "id": "no-ev-tariff-extra-slots",
     "area": "Tariffs",
-    "statement": "The EV tariff's extra cheap slots, which the supplier can add when it schedules the car's charging, are left out.",
+    "statement": "The EV tariff's extra cheap slots, which the supplier can add when it schedules the vehicle's charging, are left out.",
     "effect": "The EV tariff may be a little cheaper in practice.",
     "appliesTo": ["tariffs.ev"]
   },
@@ -40,7 +40,7 @@
     "id": "pathway-uniform-scaling",
     "area": "Grid pathways",
     "statement": "Every half-hour of a later year is scaled by the same factor, so the shape of the day and the season stays that of the simulated year.",
-    "effect": "In practice the dirtiest hours, gas at the evening peak, clean up last, so moving use away from them may save more carbon in later years than shown.",
+    "effect": "In practice the hours of highest carbon intensity, when gas meets the evening peak, are the last to fall, so moving use away from them may save more carbon in later years than shown.",
     "appliesTo": ["gridPathways"]
   },
   {
@@ -79,14 +79,14 @@
   {
     "id": "ev-premium-only",
     "area": "Lifetime costs",
-    "statement": "An EV is counted by what it adds over the equivalent petrol car the household would otherwise buy when it next replaces its car: its price premium, and the extra value it loses by the time it is sold.",
-    "why": "The cars themselves, their finance, servicing and insurance are outside the comparison; specialised car cost calculators cover those.",
+    "statement": "An EV is counted by what it adds over the equivalent petrol vehicle the household would otherwise buy when it next replaces its vehicle: its price premium, and the extra value it loses by the time it is sold.",
+    "why": "The vehicles themselves, their finance, servicing and insurance are outside the comparison; specialised calculators cover those.",
     "appliesTo": ["costs.ev"]
   },
   {
     "id": "ev-no-cheaper-than-petrol",
     "area": "Lifetime costs",
-    "statement": "An EV is taken to be worth no less than the equivalent petrol car, however old it is.",
+    "statement": "An EV is taken to be worth no less than the equivalent petrol vehicle, however old it is.",
     "appliesTo": ["costs.ev.depreciationRate", "costs.ev.ageWhenBoughtYears"]
   },
   {
@@ -104,7 +104,7 @@
   {
     "id": "embodied-at-todays-carbon",
     "area": "Lifetime carbon",
-    "statement": "Devices made later in the years compared are counted at today's embodied carbon, though a cleaner grid would make some of them cleaner to make.",
+    "statement": "Devices made later in the years compared are counted at today's embodied carbon, though a grid with a lower carbon intensity would reduce it for some of them.",
     "appliesTo": ["embodied"]
   },
   {
@@ -116,7 +116,7 @@
   {
     "id": "car-share-by-life",
     "area": "Lifetime carbon",
-    "statement": "A car's embodied carbon is shared between its owners by the share of its working life each uses, new and used cars alike.",
+    "statement": "A vehicle's embodied carbon is shared between its owners by the share of its working life each uses, new and used vehicles alike.",
     "why": "There is no single consensus in life-cycle assessment on second-hand goods.",
     "appliesTo": ["embodied.carWorkingLifeYears", "embodied.todaysCarAgeYears"]
   },

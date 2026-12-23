@@ -1675,7 +1675,8 @@ button.menu-button {
   margin: 0;
 }
 
-/* Links within the page in the text's colour, so the links out to sources stand apart. */
+/* Links to the page's values and assumptions in the text's colour, so the links to sources stand apart. */
+.sources-page .assumptions dd a,
 .sources-page .used-for-links a,
 .sources-page .assumption-links a {
   color: inherit;

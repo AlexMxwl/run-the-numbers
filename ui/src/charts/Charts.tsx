@@ -25,7 +25,7 @@ export type ChartSet = "costs" | "emissions" | "self-sufficiency";
 interface ChartsProps {
   readonly show: ChartSet;
   readonly accounts: Accounts;
-  /** Whole-home comparison with the baseline (a gas boiler and petrol car), when the run asked for one. */
+  /** Whole-home comparison with the baseline (a gas boiler and petrol vehicle), when the run asked for one. */
   readonly comparison: BaselineComparison | undefined;
   /** Every fuel this setup uses, for the cost and carbon charts. Given even where the comparison is not shown. */
   readonly home: WholeHomeTotals | undefined;

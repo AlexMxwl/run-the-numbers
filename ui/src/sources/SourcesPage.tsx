@@ -113,7 +113,7 @@ export function SourcesPage({ dataset }: SourcesPageProps) {
         <PageOutline headings={headings} />
         <div className="docs-content">
           <section id="values" className="panel" aria-labelledby="values-heading">
-            <h2 id="values-heading">Values</h2>
+            <h2 id="values-heading">Default Values</h2>
             <div className="basis-filter">
               <Choice<BasisFilter>
                 label="Show values that are"
@@ -181,7 +181,7 @@ export function SourcesPage({ dataset }: SourcesPageProps) {
                             <th scope="col">Value</th>
                             <th scope="col">Default</th>
                             <th scope="col">Basis</th>
-                            <th scope="col">How it was arrived at</th>
+                            <th scope="col">Notes</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -195,7 +195,10 @@ export function SourcesPage({ dataset }: SourcesPageProps) {
                                   <code className="value-key">{key}</code>
                                 </th>
                                 <td>
-                                  <ValueCell view={viewValue(value.value)} unit={value.unit} />
+                                  <ValueCell
+                                    view={viewValue(value.value, value.unit)}
+                                    unit={value.unit}
+                                  />
                                 </td>
                                 <td>
                                   <BasisBadge basis={value.basis} />
@@ -263,7 +266,7 @@ export function SourcesPage({ dataset }: SourcesPageProps) {
                         )}
                         {assumption.appliesTo && (
                           <div>
-                            <dt>Bears on</dt>
+                            <dt>Applies to</dt>
                             <dd>
                               <KeyLinks keys={assumption.appliesTo} index={index} />
                             </dd>
@@ -490,7 +493,7 @@ function Citations({
 }
 
 /**
- * The assumptions a group or value bears on most: one in the line, or two
+ * The assumptions that apply most to a group or value: one in the line, or two
  * or more as a list, in the order of their numbers.
  */
 function AssumptionLinks({
