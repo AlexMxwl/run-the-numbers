@@ -100,7 +100,7 @@
   {
     "key": "gridPathways",
     "title": "Grid decarbonisation pathways",
-    "usedFor": "Scales the carbon of the electricity imported in each later year compared by how much cleaner that year's grid is than the first year's.",
+    "usedFor": "Scales the carbon of the electricity imported in each later year compared by the ratio of that year's grid carbon intensity to the first year's.",
     "note": "Average carbon intensity of generation excluding bioenergy with carbon capture (BECCS), for each year from the first year to 2050, rounded to 0.1. From the file fes2025_es1_v006.csv {neso-fes-2025}. Only how each year compares with the first is used, not the intensity itself.",
     "sources": [
       { "source": "neso-fes-2025", "locator": "CO2 Intensity of Generation excluding BECCS" }
