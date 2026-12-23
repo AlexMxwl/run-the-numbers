@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.5.0",
-    "contentHash": "b948ee8e7e562f947356a227f4c6da0c1989fb2ce3cb89857146fb4e7b81dc6a"
+    "contentHash": "5f5b115be32de8e2540f6cadbcfacf97c25644c6f7789bb764ea46e74063eed2"
   },
   "scope": {
     "region": "GB"
@@ -2522,10 +2522,14 @@
         "pricePounds": {
           "label": "Installed price, before VAT",
           "unit": "£",
-          "value": 6000,
+          "value": 8900,
           "basis": "derived",
-          "note": "The middle of £4,000 to £8,000 fitted for 10 kWh {selectra-battery}. It is for the default size only, so change it along with the capacity.",
+          "note": "The median cost of the 6 to 11 kWh batteries that certified installers fitted to existing homes from April 2025 to March 2026 was £890 per kWh {desnz-batteries-2026}, or £8,900 for the default 10 kWh. No VAT was due in that time. This may be on the high side: installers' guides have since given £4,000 to £8,000 for 10 kWh, after the packs used in large storage fell 45% in price at the factory in 2025, though little of such a fall reaches a fitted price {selectra-battery}. It is for the default size only, so change it along with the capacity.",
           "sources": [
+            {
+              "source": "desnz-batteries-2026",
+              "locator": "Annual table"
+            },
             {
               "source": "selectra-battery"
             }
