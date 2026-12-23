@@ -145,6 +145,16 @@ describe("SourcesPage", () => {
     expect(html).toMatch(/<span class="value">2,500<span class="unit"> kWh<\/span><\/span>/);
   });
 
+  it("writes years without a thousands separator", () => {
+    for (const [key, year] of [
+      ["gridPathways.firstYear", 2024],
+      ["site.year", 2025],
+    ] as const) {
+      const row = html.slice(html.indexOf(`id="${keyAnchor(key)}"`));
+      expect(row.slice(0, row.indexOf("</tr>"))).toContain(`<span class="value">${year}</span>`);
+    }
+  });
+
   it("runs a value's citations on from the end of its note", () => {
     expect(html).toMatch(/same quarter\. From <a href="#source-/);
     // A group's note, or a value's in the table, then its citations in a paragraph of their own.
