@@ -72,8 +72,16 @@ const isBand = (value: JsonValue): value is JsonValue & Band =>
   typeof (value as Partial<Band>).start === "string" &&
   typeof (value as Partial<Band>).pencePerKWh === "number";
 
-export function viewValue(value: JsonValue): ValueView {
-  if (typeof value === "number") return { kind: "text", text: formatNumber(value) };
+/**
+ * How to show a value. A whole number with no unit is a calendar year or a
+ * plain count, so it has no thousands separator: "2024", not "2,024".
+ */
+export function viewValue(value: JsonValue, unit?: string): ValueView {
+  if (typeof value === "number")
+    return {
+      kind: "text",
+      text: unit === undefined && Number.isInteger(value) ? String(value) : formatNumber(value),
+    };
   if (typeof value === "boolean") return { kind: "text", text: value ? "Yes" : "No" };
   if (typeof value === "string") return { kind: "text", text: value };
   if (Array.isArray(value)) {

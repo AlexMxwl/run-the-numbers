@@ -197,7 +197,10 @@ export function SourcesPage({ dataset }: SourcesPageProps) {
                                   <code className="value-key">{key}</code>
                                 </th>
                                 <td>
-                                  <ValueCell view={viewValue(value.value)} unit={value.unit} />
+                                  <ValueCell
+                                    view={viewValue(value.value, value.unit)}
+                                    unit={value.unit}
+                                  />
                                 </td>
                                 <td>
                                   <BasisBadge basis={value.basis} />

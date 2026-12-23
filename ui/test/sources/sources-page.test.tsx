@@ -147,6 +147,16 @@ describe("SourcesPage", () => {
     expect(html).toMatch(/<span class="value">2,500<span class="unit"> kWh<\/span><\/span>/);
   });
 
+  it("writes years without a thousands separator", () => {
+    for (const [key, year] of [
+      ["gridPathways.firstYear", 2024],
+      ["site.year", 2025],
+    ] as const) {
+      const row = html.slice(html.indexOf(`id="${keyAnchor(key)}"`));
+      expect(row.slice(0, row.indexOf("</tr>"))).toContain(`<span class="value">${year}</span>`);
+    }
+  });
+
   it("cites a source where the note marks it", () => {
     expect(html).toMatch(/for 4\.5 kWp <a href="#source-est-solar"[^>]*>\[\d+\]<\/a>, scaled here/);
     expect(html).not.toMatch(/\{[a-z0-9-]+\}/);

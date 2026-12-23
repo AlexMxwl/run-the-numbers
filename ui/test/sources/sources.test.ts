@@ -34,11 +34,15 @@ describe("formatAmount", () => {
 
 describe("viewValue", () => {
   it("writes numbers, yes or no and words as text", () => {
-    expect(viewValue(2700)).toEqual({ kind: "text", text: "2,700" });
+    expect(viewValue(2700, "kWh")).toEqual({ kind: "text", text: "2,700" });
     expect(viewValue(-0.004)).toEqual({ kind: "text", text: "-0.004" });
     expect(viewValue(0.18231)).toEqual({ kind: "text", text: "0.18231" });
     expect(viewValue(true)).toEqual({ kind: "text", text: "Yes" });
     expect(viewValue("outright")).toEqual({ kind: "text", text: "outright" });
+  });
+
+  it("writes a year without a thousands separator", () => {
+    expect(viewValue(2024)).toEqual({ kind: "text", text: "2024" });
   });
 
   it("lists a few numbers, and draws a longer series", () => {
@@ -62,7 +66,7 @@ describe("viewValue", () => {
   it("has a view for every value in the bundled dataset, none of it raw JSON", () => {
     for (const group of dataset.groups)
       for (const value of Object.values(group.values)) {
-        const view = viewValue(value.value);
+        const view = viewValue(value.value, value.unit);
         if (view.kind === "text") expect(view.text).not.toMatch(/^[[{]/);
       }
   });
