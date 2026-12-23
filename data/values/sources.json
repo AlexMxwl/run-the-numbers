@@ -417,5 +417,12 @@
     "url": "https://assets.publishing.service.gov.uk/media/5a75709040f0b6397f35e6ff/2_Mean_Household_Temperatures.pdf",
     "published": "2013-12",
     "accessed": "2026-12-23"
+  },
+  "dft-residential-chargepoints": {
+    "title": "Residential charging infrastructure provision: impact assessment DfT00412",
+    "publisher": "Department for Transport",
+    "url": "https://assets.publishing.service.gov.uk/media/61b734ead3bf7f0555071d71/residential-charging-infrastructure-provision-final-impact-assessment.pdf",
+    "published": "2021-09-24",
+    "accessed": "2026-12-23"
   }
 }

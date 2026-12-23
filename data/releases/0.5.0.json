@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.5.0",
-    "contentHash": "9f921ced1009ab31cfa11bb44225b4fbbf33f324403d7205d0d6ec014e31ad3a"
+    "contentHash": "3e31db35a4303a79da3a1c5f7fafe4575158c4bc583bb3a51ad6a8958f64097e"
   },
   "scope": {
     "region": "GB"
@@ -425,6 +425,13 @@
       "publisher": "BRE for the Department of Energy and Climate Change",
       "url": "https://assets.publishing.service.gov.uk/media/5a75709040f0b6397f35e6ff/2_Mean_Household_Temperatures.pdf",
       "published": "2013-12",
+      "accessed": "2026-12-23"
+    },
+    "dft-residential-chargepoints": {
+      "title": "Residential charging infrastructure provision: impact assessment DfT00412",
+      "publisher": "Department for Transport",
+      "url": "https://assets.publishing.service.gov.uk/media/61b734ead3bf7f0555071d71/residential-charging-infrastructure-provision-final-impact-assessment.pdf",
+      "published": "2021-09-24",
       "accessed": "2026-12-23"
     }
   },
@@ -2085,8 +2092,17 @@
           "label": "Charger lifetime",
           "unit": "years",
           "value": 10,
-          "basis": "estimate",
-          "note": "A round figure chosen as a judgement; no published average was found. Wallbox assumes the same life in its own life-cycle assessment, cited under embodied carbon."
+          "basis": "sourced",
+          "note": "The Department for Transport takes 10 years for a charging outlet at a home with off-street parking, after feedback from its consultation {dft-residential-chargepoints}. Wallbox assumes the same for its own charger {wallbox-lca}.",
+          "sources": [
+            {
+              "source": "dft-residential-chargepoints",
+              "locator": "Table 8, pp. 23 to 24"
+            },
+            {
+              "source": "wallbox-lca"
+            }
+          ]
         }
       }
     },
