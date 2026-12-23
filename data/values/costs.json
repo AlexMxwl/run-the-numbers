@@ -237,7 +237,7 @@
         "unit": "years",
         "value": 3,
         "basis": "estimate",
-        "note": "At the default prices and rates, a 3-year-old EV costs about £1,300 more than a petrol vehicle of the same age, and gets no grant. Prices of 3 to 5-year-old EVs rose 9.4% in the year to August 2026 {ecs-used-ev-prices}, while used petrol cars fell 1.9% in the year to October {vehicle-dealer-used-prices}, so an EV is never taken to be the cheaper of the two.",
+        "note": "At the default prices and rates, a 3-year-old EV costs about £1,300 more than a petrol vehicle of the same age, and gets no grant. Prices of 3 to 5-year-old EVs rose 9.4% in the year to August 2026 {ecs-used-ev-prices}, while used petrol cars fell 1.9% in the year to October {car-dealer-used-prices}, so an EV is never taken to be the cheaper of the two.",
         "sources": [{ "source": "ecs-used-ev-prices" }, { "source": "car-dealer-used-prices" }]
       },
       "lifetimeYears": {

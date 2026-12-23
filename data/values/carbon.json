@@ -85,7 +85,7 @@
         "unit": "years",
         "value": 16,
         "basis": "sourced",
-        "note": "Rounded down from 16.6 years, the average age of cars scrapped in the UK in 2025, across 461,991 cars that one scrap service was asked about or collected {vehicle-co-uk-scrap}. ICCT assumes 20 years for the EU {icct-2025}.",
+        "note": "Rounded down from 16.6 years, the average age of cars scrapped in the UK in 2025, across 461,991 cars that one scrap service was asked about or collected {car-co-uk-scrap}. ICCT assumes 20 years for the EU {icct-2025}.",
         "sources": [{ "source": "car-co-uk-scrap" }, { "source": "icct-2025", "locator": "p. 6" }]
       },
       "todaysCarAgeYears": {
