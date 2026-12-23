@@ -104,7 +104,7 @@
     "accessed": "2026-12-23"
   },
   "desnz-ghg-2026": {
-    "title": "Greenhouse gas reporting: conversion factors 2026",
+    "title": "Greenhouse gas reporting: conversion factors 2026, flat file (revised), sheet Factors by Category",
     "publisher": "Department for Energy Security and Net Zero",
     "url": "https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2026",
     "published": "2026-06-11",
@@ -395,6 +395,13 @@
     "title": "Heat pump installers' toolkit: Sizing a heat pump",
     "publisher": "Energy Saving Trust",
     "url": "https://greenheattoolkit.energysavingtrust.org.uk/t/heat-pump-installers-toolkit/sizing-a-heat-pump/",
+    "accessed": "2026-12-23"
+  },
+  "hanmer-2026": {
+    "title": "Tracking energy signatures of British homes from 2020 to 2025",
+    "publisher": "Hanmer et al., Buildings & Cities, 7(1)",
+    "url": "https://journal-buildingscities.org/articles/10.5334/bc.670",
+    "published": "2026-02-18",
     "accessed": "2026-12-23"
   }
 }

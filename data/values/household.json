@@ -173,7 +173,7 @@
         "unit": "kW",
         "value": 6,
         "basis": "derived",
-        "note": "MCS-certified installers must fit a heat pump that meets the whole of a home's heat loss, without a backup heater, at the local design temperature: −5.1 °C in Birmingham, which it is colder than for only 0.4% of the time {mcs-mis-3005-d}. The default home, kept at 20 °C, then loses 180 W/K × 25.1 °C = 4.5 kW, and hot water adds about 0.2 kW on average. Where the need falls between two models, the advice is to take the slightly larger {est-heat-pump-sizing}. 6 kW leaves about a quarter spare, a judgement, to warm the home after a cooler night. It is the output in cold weather, held constant here, though a real unit gives less the colder it is. Change it along with the heat loss.",
+        "note": "MCS-certified installers must fit a heat pump that meets the whole of a home's heat loss, without a backup heater, at the local design temperature: −5.1 °C in Birmingham, which it is colder than for only 0.4% of the time {mcs-mis-3005-d}. The default home, kept at 20 °C, then loses 170 W/K × 25.1 °C = 4.3 kW, and hot water adds about 0.2 kW on average. Where the need falls between two models, the advice is to take the slightly larger {est-heat-pump-sizing}. 6 kW leaves about a third spare, a judgement, to warm the home after a cooler night. It is the output in cold weather, held constant here, though a real unit gives less the colder it is. Change it along with the heat loss.",
         "sources": [
           { "source": "mcs-mis-3005-d", "locator": "Clause 3.4.1 and Table 2, pp. 10 and 12" },
           { "source": "est-heat-pump-sizing" }
@@ -219,14 +219,15 @@
     "key": "building",
     "title": "Building",
     "usedFor": "Tracks the indoor temperature each half-hour as a single store of heat, losing heat to the outdoors and gaining it from heating, people, sunshine and appliances. The gas boiler baseline heats the same building.",
-    "note": "Illustrative figures for a typical UK home, chosen for the first prototype. No source was recorded for them. A home's own heat loss survey or energy certificate is a better guide.",
+    "note": "Illustrative figures for a typical UK home, chosen for the first prototype. No source was recorded for them, other than for the heat loss. A home's own heat loss survey or energy certificate is a better guide.",
     "values": {
       "heatLossWPerK": {
         "label": "Heat loss",
         "unit": "W/K",
-        "value": 180,
-        "basis": "placeholder",
-        "note": "The heat lost through walls, roof, windows and draughts for each °C between indoors and out: 1.8 kW when it is 10 °C colder outside. The value that most decides the heating bill."
+        "value": 170,
+        "basis": "derived",
+        "note": "The heat lost through walls, roof, windows and draughts for each °C between indoors and out: 1.7 kW when it is 10 °C colder outside. Smart meters in 6,425 gas-heated homes in Great Britain, from 2023 to 2024, show that the middle home burns 197 W more gas for each °C colder {hanmer-2026}. At the default boiler efficiency of 85%, that is about 167 W of heat, rounded here. Homes vary widely, by about 111 W/K either way, so a home's own heat loss survey is a better guide. This value decides the heating bill more than any other.",
+        "sources": [{ "source": "hanmer-2026", "locator": "Table 4, p. 186" }]
       },
       "thermalMassKWhPerK": {
         "label": "Thermal mass",
