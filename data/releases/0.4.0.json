@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.4.0",
-    "contentHash": "fcd29826468d8017bb069fe90ea59867fb5304c33de7132096800731fceb9747"
+    "contentHash": "bd9b9fcc2947e0521f93a44ec38f607030a89e0b4b3c24e334769e9fe43934e4"
   },
   "scope": {
     "region": "GB"
@@ -446,6 +446,20 @@
       "url": "https://www.sunsave.energy/solar-panels-advice/exporting-to-the-grid/best-seg-rates",
       "published": "2026-12-15",
       "accessed": "2026-12-23"
+    },
+    "scot-epc-thermal-mass": {
+      "title": "Domestic and non-domestic energy performance certificates review: supplementary notes",
+      "publisher": "Scottish Government",
+      "url": "https://gov.scot/publications/supplementary-topic-notes-review-domestic-non-domestic-energy-performance-certificates-scotland/pages/3",
+      "published": "2019-01-02",
+      "accessed": "2026-12-23"
+    },
+    "ehs-2024-25": {
+      "title": "English Housing Survey headline report 2024-25: demographics and household resilience",
+      "publisher": "Ministry of Housing, Communities and Local Government",
+      "url": "https://assets.publishing.service.gov.uk/media/6930595d4bedc0e762303ffa/2024-25_EHS_Headline_Report.pdf",
+      "published": "2025-12",
+      "accessed": "2026-12-23"
     }
   },
   "groups": [
@@ -707,7 +721,7 @@
       "key": "building",
       "title": "Building",
       "usedFor": "Tracks the indoor temperature each half-hour as a single store of heat, losing heat to the outdoors and gaining it from heating, people, sunshine and appliances. The gas boiler baseline heats the same building.",
-      "note": "Illustrative figures for a typical UK home, chosen for the first prototype. No source was recorded for them, other than for the heat loss, the day temperature and the gains. A home's own heat loss survey or energy certificate is a better guide.",
+      "note": "Illustrative figures for a typical UK home, chosen for the first prototype. No source was recorded for them, other than for the heat loss, the thermal mass, the day temperature and the gains. A home's own heat loss survey or energy certificate is a better guide.",
       "values": {
         "heatLossWPerK": {
           "label": "Heat loss",
@@ -725,9 +739,19 @@
         "thermalMassKWhPerK": {
           "label": "Thermal mass",
           "unit": "kWh/K",
-          "value": 20,
-          "basis": "placeholder",
-          "note": "The heat it takes to warm the whole building by 1 °C. With the default heat loss, a home 10 °C warmer than outdoors cools by about 0.1 °C an hour, so it can coast for hours."
+          "value": 6.7,
+          "basis": "derived",
+          "note": "The heat it takes to warm the whole building by 1 °C. The government's method for rating existing homes takes 250 kJ/K for each m² of floor, a medium level between 100 for a light building and 450 for a heavy one {scot-epc-thermal-mass}. The average home in England has 96 m² {ehs-2024-25}, which gives 24,000 kJ/K, or 6.7 kWh/K. With the default heat loss and no heating, a home 10 °C warmer than outdoors cools by about 0.25 °C an hour.",
+          "sources": [
+            {
+              "source": "scot-epc-thermal-mass",
+              "locator": "Section 3"
+            },
+            {
+              "source": "ehs-2024-25",
+              "locator": "p. 19"
+            }
+          ]
         },
         "daySetpointC": {
           "label": "Thermostat, day",
@@ -772,7 +796,7 @@
           "unit": "kW",
           "value": 0.45,
           "basis": "derived",
-          "note": "An all-day average of the warmth given off by people and let in by windows. No direct measurement was found, so it is set to make the default home typical: with a gas boiler it burns about 9,600 kWh a year, averaged over 30 synthetic years, against Ofgem's typical 9,500 kWh for a medium user {ofgem-tdcv}. 0.25 kW gave about 11,100 kWh. Changing other defaults moves the gas use away from this. Heat from appliances is counted separately, from the electricity they use.",
+          "note": "An all-day average of the warmth given off by people and let in by windows. No direct measurement was found, so it is set to make the default home typical: with a gas boiler it burns about 9,500 kWh a year, averaged over 30 synthetic years, against Ofgem's typical 9,500 kWh for a medium user {ofgem-tdcv}. 0.25 kW gave about 11,100 kWh. Changing other defaults moves the gas use away from this. Heat from appliances is counted separately, from the electricity they use.",
           "sources": [
             {
               "source": "ofgem-tdcv",
@@ -785,7 +809,7 @@
           "unit": "°C",
           "value": 1,
           "basis": "placeholder",
-          "note": "How far the home may be warmed above the thermostat when electricity is cheap or solar is spare. Chosen by trying 0.5, 1, 1.5 and 2 °C in the simulation: 1 °C gave a heat pump on time-of-use prices the best payback."
+          "note": "How far the home may be warmed above the thermostat when electricity is cheap or solar is spare. Tried at 0.5, 1, 1.5 and 2 °C in the simulation, with a heat pump on time-of-use prices: 1 °C gives nearly all of the saving. 1.5 °C would save about £14 a year more, but leave the home warmer than asked for."
         }
       }
     },

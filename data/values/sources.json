@@ -437,5 +437,19 @@
     "url": "https://www.sunsave.energy/solar-panels-advice/exporting-to-the-grid/best-seg-rates",
     "published": "2026-12-15",
     "accessed": "2026-12-23"
+  },
+  "scot-epc-thermal-mass": {
+    "title": "Domestic and non-domestic energy performance certificates review: supplementary notes",
+    "publisher": "Scottish Government",
+    "url": "https://gov.scot/publications/supplementary-topic-notes-review-domestic-non-domestic-energy-performance-certificates-scotland/pages/3",
+    "published": "2019-01-02",
+    "accessed": "2026-12-23"
+  },
+  "ehs-2024-25": {
+    "title": "English Housing Survey headline report 2024-25: demographics and household resilience",
+    "publisher": "Ministry of Housing, Communities and Local Government",
+    "url": "https://assets.publishing.service.gov.uk/media/6930595d4bedc0e762303ffa/2024-25_EHS_Headline_Report.pdf",
+    "published": "2025-12",
+    "accessed": "2026-12-23"
   }
 }
