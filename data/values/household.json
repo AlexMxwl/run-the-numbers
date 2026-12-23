@@ -166,14 +166,18 @@
     "key": "heatPump",
     "title": "Heat pump",
     "usedFor": "Works out the electricity needed for each half-hour's heating and hot water, from an efficiency that falls as the outdoor air gets colder and the flow temperature rises.",
-    "note": "Illustrative figures for an air source heat pump in a typical UK home. No source was recorded for them, other than the seasonal efficiency the share of ideal efficiency is set to match.",
+    "note": "Illustrative figures for an air source heat pump in a typical UK home. No source was recorded for them, other than for the heat output and the seasonal efficiency the share of ideal efficiency is set to match.",
     "values": {
       "maxThermalKW": {
         "label": "Maximum heat output",
         "unit": "kW",
-        "value": 8,
-        "basis": "choice",
-        "note": "A common size for a typical UK home. The default home loses about 4 kW at −3 °C, so this leaves room for hot water and warming up. Output is held constant, though a real unit gives less in the cold."
+        "value": 6,
+        "basis": "derived",
+        "note": "MCS-certified installers must fit a heat pump that meets the whole of a home's heat loss, without a backup heater, at the local design temperature: −5.1 °C in Birmingham, which it is colder than for only 0.4% of the time {mcs-mis-3005-d}. The default home, kept at 20 °C, then loses 180 W/K × 25.1 °C = 4.5 kW, and hot water adds about 0.2 kW on average. Where the need falls between two models, the advice is to take the slightly larger {est-heat-pump-sizing}. 6 kW leaves about a quarter spare, a judgement, to warm the home after a cooler night. It is the output in cold weather, held constant here, though a real unit gives less the colder it is. Change it along with the heat loss.",
+        "sources": [
+          { "source": "mcs-mis-3005-d", "locator": "Clause 3.4.1 and Table 2, pp. 10 and 12" },
+          { "source": "est-heat-pump-sizing" }
+        ]
       },
       "spaceFlowTemperatureC": {
         "label": "Flow temperature, heating",

@@ -383,5 +383,18 @@
     "url": "https://www.neso.energy/data-portal/future-energy-scenario-electricity-supply-data-table-es1",
     "published": "2025",
     "accessed": "2026-12-23"
+  },
+  "mcs-mis-3005-d": {
+    "title": "MIS 3005-D: 2025, MCS Heat Pump: Design Standard, issue 1.0",
+    "publisher": "Microgeneration Certification Scheme",
+    "url": "https://mcscertified.com/wp-content/uploads/2025/01/MIS-3005-D-2025-V1.0.pdf",
+    "published": "2025-01-01",
+    "accessed": "2026-12-23"
+  },
+  "est-heat-pump-sizing": {
+    "title": "Heat pump installers' toolkit: Sizing a heat pump",
+    "publisher": "Energy Saving Trust",
+    "url": "https://greenheattoolkit.energysavingtrust.org.uk/t/heat-pump-installers-toolkit/sizing-a-heat-pump/",
+    "accessed": "2026-12-23"
   }
 }

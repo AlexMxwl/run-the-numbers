@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.5.0",
-    "contentHash": "4021bc485646d01b606eaf66a9b6bc66561ec4f18649a62f7a9a60f871193ab2"
+    "contentHash": "3b0b16c4e964fc189de893f03418b724a2ea1aa097229e0ccd4a4fb108df626e"
   },
   "scope": {
     "region": "GB"
@@ -392,6 +392,19 @@
       "url": "https://www.neso.energy/data-portal/future-energy-scenario-electricity-supply-data-table-es1",
       "published": "2025",
       "accessed": "2026-12-23"
+    },
+    "mcs-mis-3005-d": {
+      "title": "MIS 3005-D: 2025, MCS Heat Pump: Design Standard, issue 1.0",
+      "publisher": "Microgeneration Certification Scheme",
+      "url": "https://mcscertified.com/wp-content/uploads/2025/01/MIS-3005-D-2025-V1.0.pdf",
+      "published": "2025-01-01",
+      "accessed": "2026-12-23"
+    },
+    "est-heat-pump-sizing": {
+      "title": "Heat pump installers' toolkit: Sizing a heat pump",
+      "publisher": "Energy Saving Trust",
+      "url": "https://greenheattoolkit.energysavingtrust.org.uk/t/heat-pump-installers-toolkit/sizing-a-heat-pump/",
+      "accessed": "2026-12-23"
     }
   },
   "groups": [
@@ -591,14 +604,23 @@
       "key": "heatPump",
       "title": "Heat pump",
       "usedFor": "Works out the electricity needed for each half-hour's heating and hot water, from an efficiency that falls as the outdoor air gets colder and the flow temperature rises.",
-      "note": "Illustrative figures for an air source heat pump in a typical UK home. No source was recorded for them, other than the seasonal efficiency the share of ideal efficiency is set to match.",
+      "note": "Illustrative figures for an air source heat pump in a typical UK home. No source was recorded for them, other than for the heat output and the seasonal efficiency the share of ideal efficiency is set to match.",
       "values": {
         "maxThermalKW": {
           "label": "Maximum heat output",
           "unit": "kW",
-          "value": 8,
-          "basis": "choice",
-          "note": "A common size for a typical UK home. The default home loses about 4 kW at −3 °C, so this leaves room for hot water and warming up. Output is held constant, though a real unit gives less in the cold."
+          "value": 6,
+          "basis": "derived",
+          "note": "MCS-certified installers must fit a heat pump that meets the whole of a home's heat loss, without a backup heater, at the local design temperature: −5.1 °C in Birmingham, which it is colder than for only 0.4% of the time {mcs-mis-3005-d}. The default home, kept at 20 °C, then loses 180 W/K × 25.1 °C = 4.5 kW, and hot water adds about 0.2 kW on average. Where the need falls between two models, the advice is to take the slightly larger {est-heat-pump-sizing}. 6 kW leaves about a quarter spare, a judgement, to warm the home after a cooler night. It is the output in cold weather, held constant here, though a real unit gives less the colder it is. Change it along with the heat loss.",
+          "sources": [
+            {
+              "source": "mcs-mis-3005-d",
+              "locator": "Clause 3.4.1 and Table 2, pp. 10 and 12"
+            },
+            {
+              "source": "est-heat-pump-sizing"
+            }
+          ]
         },
         "spaceFlowTemperatureC": {
           "label": "Flow temperature, heating",
@@ -1939,7 +1961,7 @@
           "unit": "£",
           "value": 5000,
           "basis": "estimate",
-          "note": "Replacing a heat pump costs \"a lot less\" than the first installation, provided that was done well, as only the unit and some control wiring change {hbr-heat-pump-replacement}. It gets no grant. No published figure was found: £5,000 is an estimate for an 8 kW outdoor unit and a day or two of fitting.",
+          "note": "Replacing a heat pump costs \"a lot less\" than the first installation, provided that was done well, as only the unit and some control wiring change {hbr-heat-pump-replacement}. It gets no grant. No published figure was found: £5,000 is an estimate for an outdoor unit of 6 to 8 kW and a day or two of fitting.",
           "sources": [
             {
               "source": "hbr-heat-pump-replacement"
@@ -2217,9 +2239,9 @@
         "heatPumpKg": {
           "label": "Heat pump, first or replacement",
           "unit": "kgCO2e",
-          "value": 1600,
+          "value": 1300,
           "basis": "derived",
-          "note": "For the default 8 kW heat pump, at a little over 200 kgCO2e/kW. CIBSE gives about 1,500 kgCO2e for a 7 kW unit {cibse-tm65}, and a peer-reviewed study 1,563 kgCO2e for a home heat pump {carbon-brief-heat-pumps}. CIBSE's figure could not be checked again, as the document is not free to read.",
+          "note": "CIBSE gives about 1,500 kgCO2e for a 7 kW unit {cibse-tm65}, scaled here to the default 6 kW and rounded. For comparison, a peer-reviewed study gives 1,563 kgCO2e for a home heat pump {carbon-brief-heat-pumps}. CIBSE's figure could not be checked again, as the document is not free to read.",
           "sources": [
             {
               "source": "cibse-tm65"
