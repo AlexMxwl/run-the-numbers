@@ -1,0 +1,351 @@
+[
+  {
+    "key": "grid",
+    "title": "Grid connection",
+    "usedFor": "Caps how much power the home can draw from the grid, and send to it, in each half-hour.",
+    "values": {
+      "importKW": {
+        "label": "Import limit (main fuse)",
+        "unit": "kW",
+        "value": 18.4,
+        "basis": "derived",
+        "note": "An 80 A single-phase supply: 80 A × 230 V. Main fuses are commonly 60 A to 100 A."
+      },
+      "exportKW": {
+        "label": "Export limit",
+        "unit": "kW",
+        "value": 3.68,
+        "basis": "sourced",
+        "note": "16 A × 230 V on a single phase, the most that can be exported without the network operator's prior approval.",
+        "sources": [{ "source": "ena-g98" }]
+      }
+    }
+  },
+  {
+    "key": "applianceLoad",
+    "title": "Lights and appliances",
+    "usedFor": "Sets the electricity used by everything that is not heating, hot water or the car, in every half-hour of the year.",
+    "note": "Illustrative figures for a typical UK home, to be replaced by profiles from measured data.",
+    "values": {
+      "annualKWh": { "label": "Annual use", "unit": "kWh", "value": 2700, "basis": "placeholder" },
+      "seasonalSwing": {
+        "label": "Winter rise and summer fall",
+        "unit": "share",
+        "value": 0.15,
+        "basis": "placeholder"
+      },
+      "weekdayHourly": {
+        "label": "Relative power in each hour of a weekday",
+        "unit": "relative power, 24 hours from 00:00",
+        "value": [
+          0.5, 0.45, 0.42, 0.4, 0.4, 0.45, 0.7, 1.2, 1.1, 0.8, 0.7, 0.7, 0.8, 0.75, 0.7, 0.75, 0.95,
+          1.4, 1.7, 1.6, 1.4, 1.2, 0.9, 0.65
+        ],
+        "basis": "placeholder",
+        "note": "Low overnight, a morning peak and a larger evening peak. Scaled so the year adds up to the annual use."
+      },
+      "weekendHourly": {
+        "label": "Relative power in each hour of a weekend day",
+        "unit": "relative power, 24 hours from 00:00",
+        "value": [
+          0.55, 0.45, 0.42, 0.4, 0.4, 0.42, 0.5, 0.7, 1.0, 1.2, 1.2, 1.2, 1.3, 1.2, 1.1, 1.0, 1.1,
+          1.4, 1.6, 1.5, 1.35, 1.2, 1.0, 0.7
+        ],
+        "basis": "placeholder",
+        "note": "Weekends start later and use more during the day."
+      }
+    }
+  },
+  {
+    "key": "solar",
+    "title": "Solar panels",
+    "usedFor": "Turns the irradiance on the panels into electricity for the home, each half-hour, allowing for cell temperature and the inverter's limit and losses.",
+    "note": "Illustrative figures for a typical UK rooftop system.",
+    "values": {
+      "peakKW": { "label": "Panel peak power", "unit": "kWp", "value": 4, "basis": "placeholder" },
+      "inverterKW": { "label": "Inverter limit", "unit": "kW", "value": 4, "basis": "placeholder" },
+      "inverterEfficiency": {
+        "label": "Inverter efficiency, DC to AC",
+        "unit": "share",
+        "value": 0.96,
+        "basis": "placeholder"
+      },
+      "rectifierEfficiency": {
+        "label": "Inverter efficiency, AC to DC",
+        "unit": "share",
+        "value": 0.96,
+        "basis": "placeholder"
+      },
+      "storesClippedSolar": {
+        "label": "Stores clipped solar in a DC battery",
+        "value": true,
+        "basis": "placeholder",
+        "note": "Many hybrid inverters can, within the battery's charge rate; some cannot."
+      },
+      "temperatureCoefficientPerC": {
+        "label": "Output change per °C above 25 °C",
+        "unit": "per °C",
+        "value": -0.004,
+        "basis": "placeholder"
+      },
+      "nominalCellTemperatureC": {
+        "label": "Nominal cell temperature",
+        "unit": "°C",
+        "value": 45,
+        "basis": "placeholder"
+      }
+    }
+  },
+  {
+    "key": "battery",
+    "title": "Home battery",
+    "usedFor": "Stores electricity and gives it back, each half-hour, within its capacity, power and reserve, losing some each way.",
+    "note": "Illustrative figures for an AC-coupled battery. A DC-coupled battery has the same cells; its round trip is worked out from this one's by dividing out the two inverter conversions, which it shares with the panels.",
+    "values": {
+      "capacityKWh": {
+        "label": "Usable capacity",
+        "unit": "kWh",
+        "value": 10,
+        "basis": "placeholder"
+      },
+      "powerKW": {
+        "label": "Charge and discharge power",
+        "unit": "kW",
+        "value": 5,
+        "basis": "placeholder"
+      },
+      "roundTripEfficiency": {
+        "label": "Round-trip efficiency, including its own inverter",
+        "unit": "share",
+        "value": 0.9,
+        "basis": "placeholder"
+      },
+      "reserveFraction": {
+        "label": "Reserve kept back",
+        "unit": "share",
+        "value": 0.1,
+        "basis": "placeholder"
+      }
+    }
+  },
+  {
+    "key": "heatPump",
+    "title": "Heat pump",
+    "usedFor": "Works out the electricity needed for each half-hour's heating and hot water, from an efficiency that falls as the outdoor air gets colder and the flow temperature rises.",
+    "values": {
+      "maxThermalKW": {
+        "label": "Maximum heat output",
+        "unit": "kW",
+        "value": 8,
+        "basis": "placeholder"
+      },
+      "spaceFlowTemperatureC": {
+        "label": "Flow temperature, heating",
+        "unit": "°C",
+        "value": 45,
+        "basis": "placeholder"
+      },
+      "hotWaterFlowTemperatureC": {
+        "label": "Flow temperature, hot water",
+        "unit": "°C",
+        "value": 55,
+        "basis": "placeholder"
+      },
+      "carnotFraction": {
+        "label": "Share of ideal (Carnot) efficiency",
+        "unit": "share",
+        "value": 0.35,
+        "basis": "derived",
+        "note": "Chosen so the default home's seasonal efficiency, including the immersion heater's legionella cycles, is about 2.8 on the default synthetic year. 0.45 gave about 3.6. Changing other defaults moves the seasonal efficiency away from 2.8.",
+        "sources": [
+          {
+            "source": "esc-eoh",
+            "figure": "Median seasonal performance factor of about 2.8 for air source heat pumps"
+          }
+        ]
+      },
+      "minCop": { "label": "Lowest efficiency (COP)", "value": 1.5, "basis": "placeholder" },
+      "maxCop": { "label": "Highest efficiency (COP)", "value": 5, "basis": "placeholder" }
+    }
+  },
+  {
+    "key": "building",
+    "title": "Building",
+    "usedFor": "Tracks the indoor temperature each half-hour as a single store of heat, losing heat to the outdoors and gaining it from heating, people, sunshine and appliances. The gas boiler baseline heats the same building.",
+    "note": "Illustrative figures for a typical UK home.",
+    "values": {
+      "heatLossWPerK": {
+        "label": "Heat loss",
+        "unit": "W/K",
+        "value": 180,
+        "basis": "placeholder"
+      },
+      "thermalMassKWhPerK": {
+        "label": "Thermal mass",
+        "unit": "kWh/K",
+        "value": 20,
+        "basis": "placeholder"
+      },
+      "daySetpointC": {
+        "label": "Thermostat, day",
+        "unit": "°C",
+        "value": 20,
+        "basis": "placeholder"
+      },
+      "nightSetpointC": {
+        "label": "Thermostat, night",
+        "unit": "°C",
+        "value": 17,
+        "basis": "placeholder"
+      },
+      "dayStartSlot": {
+        "label": "Day starts",
+        "unit": "half-hour slot",
+        "value": 14,
+        "basis": "placeholder",
+        "note": "07:00"
+      },
+      "dayEndSlot": {
+        "label": "Day ends",
+        "unit": "half-hour slot",
+        "value": 44,
+        "basis": "placeholder",
+        "note": "22:00"
+      },
+      "otherGainsKW": {
+        "label": "Gains from people and sun",
+        "unit": "kW",
+        "value": 0.25,
+        "basis": "placeholder"
+      },
+      "maxPreHeatC": {
+        "label": "Most pre-heating above the thermostat",
+        "unit": "°C",
+        "value": 1,
+        "basis": "placeholder"
+      }
+    }
+  },
+  {
+    "key": "hotWater",
+    "title": "Hot water cylinder",
+    "usedFor": "Tracks the heat stored in the cylinder each half-hour as hot water is used and heat leaks away, and when it must be reheated or given a legionella cycle. The gas boiler baseline heats the same cylinder.",
+    "note": "Illustrative figures for a typical UK home.",
+    "values": {
+      "volumeLitres": {
+        "label": "Cylinder volume",
+        "unit": "litres",
+        "value": 200,
+        "basis": "placeholder"
+      },
+      "setpointC": {
+        "label": "Stored temperature",
+        "unit": "°C",
+        "value": 50,
+        "basis": "placeholder"
+      },
+      "coldWaterC": {
+        "label": "Mains water temperature",
+        "unit": "°C",
+        "value": 10,
+        "basis": "placeholder"
+      },
+      "dailyUseKWh": {
+        "label": "Hot water used per day",
+        "unit": "kWh",
+        "value": 4,
+        "basis": "placeholder",
+        "note": "About 2.4 people."
+      },
+      "standingLossKWhPerDay": {
+        "label": "Cylinder heat loss per day",
+        "unit": "kWh",
+        "value": 1.5,
+        "basis": "placeholder"
+      },
+      "reheatBelowFraction": {
+        "label": "Reheat below",
+        "unit": "share",
+        "value": 0.6,
+        "basis": "placeholder"
+      },
+      "legionellaTemperatureC": {
+        "label": "Legionella cycle temperature",
+        "unit": "°C",
+        "value": 60,
+        "basis": "placeholder"
+      },
+      "legionellaIntervalDays": {
+        "label": "Days between legionella cycles",
+        "unit": "days",
+        "value": 7,
+        "basis": "placeholder"
+      },
+      "immersionKW": {
+        "label": "Immersion heater power",
+        "unit": "kW",
+        "value": 3,
+        "basis": "placeholder"
+      }
+    }
+  },
+  {
+    "key": "ev",
+    "title": "Electric vehicle",
+    "usedFor": "Takes each weekday trip's energy off the car's battery and charges it at home while it is plugged in. The petrol car baseline drives the same trips.",
+    "values": {
+      "batteryKWh": {
+        "label": "Usable battery",
+        "unit": "kWh",
+        "value": 60,
+        "basis": "placeholder"
+      },
+      "chargerKW": { "label": "Charger power", "unit": "kW", "value": 7, "basis": "placeholder" },
+      "chargingEfficiency": {
+        "label": "Charging efficiency",
+        "unit": "share",
+        "value": 0.9,
+        "basis": "placeholder"
+      },
+      "kWhPerKm": {
+        "label": "Energy per km",
+        "unit": "kWh/km",
+        "value": 0.19,
+        "basis": "placeholder"
+      },
+      "weekdayKm": {
+        "label": "Distance each weekday",
+        "unit": "km",
+        "value": 44,
+        "basis": "derived",
+        "note": "All of a year's driving falls on weekdays: about 11,400 km over 261 weekdays.",
+        "sources": [
+          {
+            "source": "dft-nts0901",
+            "figure": "An average car in England was driven about 7,100 miles in 2025"
+          }
+        ]
+      },
+      "departureSlot": {
+        "label": "Leaves on weekdays",
+        "unit": "half-hour slot",
+        "value": 16,
+        "basis": "placeholder",
+        "note": "08:00"
+      },
+      "returnSlot": {
+        "label": "Returns on weekdays",
+        "unit": "half-hour slot",
+        "value": 36,
+        "basis": "placeholder",
+        "note": "18:00"
+      },
+      "targetFraction": {
+        "label": "EV charged to by departure",
+        "unit": "share",
+        "value": 0.8,
+        "basis": "placeholder"
+      }
+    }
+  }
+]

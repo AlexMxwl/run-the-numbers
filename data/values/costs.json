@@ -1,0 +1,266 @@
+[
+  {
+    "key": "costs",
+    "title": "Comparing costs over the years",
+    "usedFor": "Repeats the simulated year's saving over the years compared, against what the devices cost to buy and replace, in today's money.",
+    "values": {
+      "periodYears": { "label": "Years compared", "unit": "years", "value": 20, "basis": "choice" },
+      "energyPriceRise": {
+        "label": "Energy prices rise above inflation each year by",
+        "unit": "share a year",
+        "value": 0.02,
+        "basis": "estimate",
+        "note": "A judgement, not a forecast. Household electricity rose 36% in real terms from 2010 to 2021, about 2.8% a year, while gas fell from 2014; real prices then fell 8% in the year to mid 2026.",
+        "sources": [{ "source": "hoc-energy-prices" }, { "source": "desnz-qep" }]
+      },
+      "discountRate": {
+        "label": "Discount rate",
+        "unit": "share a year",
+        "value": 0.03,
+        "basis": "sourced",
+        "note": "The rate for the first 30 years of a proposal, in real terms, cut from 3.5% by the 2026 discount rate review.",
+        "sources": [{ "source": "hmt-green-book" }]
+      },
+      "includeEvPremium": {
+        "label": "Include the extra cost of an EV",
+        "value": true,
+        "basis": "choice"
+      }
+    }
+  },
+  {
+    "key": "costs.solar",
+    "title": "Solar panel costs",
+    "usedFor": "What solar panels cost to buy, and to keep running by replacing the inverter, over the years compared.",
+    "values": {
+      "pricePounds": {
+        "label": "Installed price, panels and inverter, before VAT",
+        "unit": "£",
+        "value": 6800,
+        "basis": "derived",
+        "note": "About £7,600 for 4.5 kWp, scaled to the default 4 kWp.",
+        "sources": [{ "source": "est-solar" }]
+      },
+      "vatRate": {
+        "label": "VAT",
+        "unit": "share",
+        "value": 0,
+        "basis": "sourced",
+        "note": "Energy-saving materials fitted in Great Britain are zero-rated until 31 March 2027, then 5%. 20% applies to kit bought without fitting.",
+        "sources": [{ "source": "hmrc-708-6" }]
+      },
+      "lifetimeYears": {
+        "label": "Panel lifetime",
+        "unit": "years",
+        "value": 25,
+        "basis": "estimate"
+      },
+      "inverterReplacementPounds": {
+        "label": "Replacement inverter, fitted, before VAT",
+        "unit": "£",
+        "value": 1000,
+        "basis": "estimate"
+      },
+      "inverterLifetimeYears": {
+        "label": "Inverter lifetime",
+        "unit": "years",
+        "value": 12,
+        "basis": "estimate"
+      }
+    }
+  },
+  {
+    "key": "costs.battery",
+    "title": "Battery costs",
+    "usedFor": "What a home battery costs to buy, and to replace when it wears out, over the years compared.",
+    "values": {
+      "pricePounds": {
+        "label": "Installed price, before VAT",
+        "unit": "£",
+        "value": 6000,
+        "basis": "sourced",
+        "note": "The middle of £4,000 to £8,000 fitted for 10 kWh.",
+        "sources": [{ "source": "selectra-battery" }]
+      },
+      "vatRate": {
+        "label": "VAT",
+        "unit": "share",
+        "value": 0,
+        "basis": "sourced",
+        "note": "Zero-rated as an energy-saving material until 31 March 2027, then 5%.",
+        "sources": [{ "source": "hmrc-708-6" }]
+      },
+      "lifetimeYears": { "label": "Lifetime", "unit": "years", "value": 12, "basis": "estimate" }
+    }
+  },
+  {
+    "key": "costs.heatPump",
+    "title": "Heat pump costs",
+    "usedFor": "What a heat pump costs to buy, less any grant, and to replace when it wears out, over the years compared.",
+    "values": {
+      "pricePounds": {
+        "label": "Installed price, before VAT",
+        "unit": "£",
+        "value": 13000,
+        "basis": "sourced",
+        "note": "Rounded from the median installed cost under the Boiler Upgrade Scheme, 2025-26.",
+        "sources": [{ "source": "nesta-bus", "figure": "£13,041" }]
+      },
+      "replacementPounds": {
+        "label": "Replacement unit when it wears out, fitted, before VAT",
+        "unit": "£",
+        "value": 5000,
+        "basis": "estimate",
+        "note": "Replacing a heat pump costs \"a lot less\" than the first installation, as only the unit and some control wiring change, and it gets no grant. No published figure was found: £5,000 is an estimate for an 8 kW outdoor unit and a day or two of fitting.",
+        "sources": [{ "source": "hbr-heat-pump-replacement" }]
+      },
+      "vatRate": {
+        "label": "VAT",
+        "unit": "share",
+        "value": 0,
+        "basis": "sourced",
+        "note": "Zero-rated as an energy-saving material until 31 March 2027, then 5%.",
+        "sources": [{ "source": "hmrc-708-6" }]
+      },
+      "lifetimeYears": { "label": "Lifetime", "unit": "years", "value": 18, "basis": "estimate" },
+      "grantApplied": { "label": "Apply a government grant", "value": true, "basis": "choice" },
+      "grantPounds": {
+        "label": "Grant (Boiler Upgrade Scheme)",
+        "unit": "£",
+        "value": 7500,
+        "basis": "sourced",
+        "note": "For an air source heat pump.",
+        "sources": [{ "source": "gov-bus" }]
+      }
+    }
+  },
+  {
+    "key": "costs.charger",
+    "title": "EV charger costs",
+    "usedFor": "What a home charger costs to buy, and to replace when it wears out, over the years compared.",
+    "values": {
+      "pricePounds": {
+        "label": "Charger installed price, VAT included",
+        "unit": "£",
+        "value": 1000,
+        "basis": "sourced",
+        "note": "£700 to £1,200 fitted for 7 kW, most £800 to £1,000.",
+        "sources": [{ "source": "selectra-charger" }]
+      },
+      "lifetimeYears": {
+        "label": "Charger lifetime",
+        "unit": "years",
+        "value": 10,
+        "basis": "estimate"
+      }
+    }
+  },
+  {
+    "key": "costs.ev",
+    "title": "EV costs",
+    "usedFor": "What choosing an EV adds over the equivalent petrol car, bought when the household next replaces its car: the price premium, the extra value lost, any grant, and the mileage charge.",
+    "values": {
+      "pricePounds": {
+        "label": "EV list price new, VAT included",
+        "unit": "£",
+        "value": 38500,
+        "basis": "estimate",
+        "note": "10% dearer than the petrol car at list price. After the Electric Car Grant and dealer discounts, which averaged 11.7% on EVs in April 2026, the average new EV costs about the same as the average new petrol car: £455 cheaper in April 2026, £40 dearer in July. List prices are used: lower the EV's price to enter a dealer discount.",
+        "sources": [{ "source": "autotrader-prices" }]
+      },
+      "petrolPricePounds": {
+        "label": "Equivalent petrol car list price new, VAT included",
+        "unit": "£",
+        "value": 35000,
+        "basis": "estimate",
+        "note": "A mid-size petrol car."
+      },
+      "depreciationRate": {
+        "label": "EV value lost each year",
+        "unit": "share a year",
+        "value": 0.2,
+        "basis": "derived",
+        "note": "EVs lose about half their value in three years. With the petrol car's rate, that wears the premium down to nothing in about a year and a half.",
+        "sources": [{ "source": "depreciation-forecasts" }]
+      },
+      "petrolDepreciationRate": {
+        "label": "Petrol car value lost each year",
+        "unit": "share a year",
+        "value": 0.15,
+        "basis": "derived",
+        "note": "A petrol car keeps about 60% of its value after three years.",
+        "sources": [{ "source": "depreciation-forecasts" }]
+      },
+      "bought": {
+        "label": "Bought new or used",
+        "value": "new",
+        "basis": "choice"
+      },
+      "ageWhenBoughtYears": {
+        "label": "Age when bought used",
+        "unit": "years",
+        "value": 3,
+        "basis": "estimate",
+        "note": "A 3-year-old EV has reached the petrol car's price, so it costs no premium, but gets no grant either. Used EV prices have been rising, up 9.4% in a year for 3 to 5-year-old EVs in August 2026 while petrol fell, so parity is a fair floor.",
+        "sources": [{ "source": "autotrader-prices" }]
+      },
+      "lifetimeYears": {
+        "label": "Years kept before replacing",
+        "unit": "years",
+        "value": 12,
+        "basis": "estimate"
+      },
+      "grantApplied": { "label": "Apply a government grant", "value": true, "basis": "choice" },
+      "grantPounds": {
+        "label": "Grant (Electric Car Grant)",
+        "unit": "£",
+        "value": 1500,
+        "basis": "sourced",
+        "note": "Up to £3,750 for the most sustainably made EVs (band 1) or £1,500 (band 2), for cars from £37,000 or less, funded to 2030. Most eligible models are in band 2.",
+        "sources": [{ "source": "gov-ecg" }]
+      },
+      "mileageChargePencePerMile": {
+        "label": "Mileage charge (eVED)",
+        "unit": "p/mile",
+        "value": 3,
+        "basis": "sourced",
+        "note": "For EVs from April 2028, raised with CPI, so flat in today's money.",
+        "sources": [{ "source": "hmt-eved" }]
+      },
+      "mileageChargeFromYears": {
+        "label": "Mileage charge starts after",
+        "unit": "years",
+        "value": 1.25,
+        "basis": "derived",
+        "note": "Day one is taken as January 2027, so April 2028 is 15 months in."
+      }
+    }
+  },
+  {
+    "key": "costs.avoided",
+    "title": "Avoided boiler costs",
+    "usedFor": "Credits the gas boilers a home with a heat pump no longer needs to buy, each time today's would have worn out.",
+    "values": {
+      "boilerPounds": {
+        "label": "Replacement boiler, fitted",
+        "unit": "£",
+        "value": 3000,
+        "basis": "estimate",
+        "note": "A gas combi boiler fitted."
+      },
+      "boilerLifetimeYears": {
+        "label": "Boiler lifetime",
+        "unit": "years",
+        "value": 15,
+        "basis": "estimate"
+      },
+      "boilerAgeYears": {
+        "label": "Age of today's boiler",
+        "unit": "years",
+        "value": 8,
+        "basis": "estimate",
+        "note": "About halfway through its life, so the first boiler avoided would have been bought in 7 years' time."
+      }
+    }
+  }
+]

@@ -1,0 +1,199 @@
+[
+  {
+    "key": "tariffs.priceCap",
+    "title": "Electricity price cap",
+    "usedFor": "Sets the Flat tariff's price, the Dynamic tariff's average, and the standing charge on every tariff. The time-of-use tariffs are scaled to it.",
+    "note": "Standard variable tariff, direct debit, GB average. Gas in the baseline uses the same quarter's cap, so the two fuels are compared on prices from the same quarter.",
+    "sources": [{ "source": "ofgem-cap-2027-q1" }],
+    "values": {
+      "importPencePerKWh": {
+        "label": "Unit rate",
+        "unit": "p/kWh",
+        "value": 32.69,
+        "basis": "sourced"
+      },
+      "standingChargePencePerDay": {
+        "label": "Standing charge",
+        "unit": "p/day",
+        "value": 54.77,
+        "basis": "sourced"
+      }
+    }
+  },
+  {
+    "key": "tariffs.export",
+    "title": "Export price",
+    "usedFor": "The price paid for each kWh exported on every tariff except the Solar tariff, which pays by time of day, and the Dynamic tariff, which follows its import price.",
+    "values": {
+      "pencePerKWh": {
+        "label": "Export price",
+        "unit": "p/kWh",
+        "value": 15,
+        "basis": "placeholder"
+      }
+    }
+  },
+  {
+    "key": "tariffs.economySeven",
+    "title": "Economy 7 tariff",
+    "usedFor": "Prices each half-hour on the Economy 7 tariff: a cheap night rate for seven hours and a day rate the rest of the time.",
+    "note": "The night rate runs 00:00 to 07:00, the most common window; each meter's own window is set by its region and supplier. Each rate is the observed rate as a multiple of the cap it was observed under, times today's cap, to the nearest 0.1p.",
+    "values": {
+      "observedBands": {
+        "label": "Rates observed: Flexible Octopus Economy 7, London",
+        "unit": "p/kWh",
+        "value": [
+          { "start": "00:00", "pencePerKWh": 13.99 },
+          { "start": "07:00", "pencePerKWh": 33.11 }
+        ],
+        "basis": "sourced",
+        "sources": [{ "source": "energy-made-easy" }]
+      },
+      "observedCapPencePerKWh": {
+        "label": "Price cap when observed, London",
+        "unit": "p/kWh",
+        "value": 26.32,
+        "basis": "sourced",
+        "sources": [{ "source": "ofgem-cap-2026-q4" }]
+      }
+    }
+  },
+  {
+    "key": "tariffs.heatPump",
+    "title": "Heat Pump tariff",
+    "usedFor": "Prices each half-hour on the Heat Pump tariff, offered only to homes with a heat pump.",
+    "note": "Follows the shape of Cosy Octopus: cheap 04:00 to 07:00, 13:00 to 16:00 and 22:00 to midnight, dear 16:00 to 19:00, and a day rate the rest of the time. Each rate is the observed rate as a multiple of the cap it was observed under, times today's cap, to the nearest 0.1p.",
+    "values": {
+      "observedBands": {
+        "label": "Rates observed: Cosy Octopus, Birmingham, April to June 2026",
+        "unit": "p/kWh",
+        "value": [
+          { "start": "00:00", "pencePerKWh": 32.05 },
+          { "start": "04:00", "pencePerKWh": 13.93 },
+          { "start": "07:00", "pencePerKWh": 32.05 },
+          { "start": "13:00", "pencePerKWh": 13.93 },
+          { "start": "16:00", "pencePerKWh": 49.83 },
+          { "start": "19:00", "pencePerKWh": 32.05 },
+          { "start": "22:00", "pencePerKWh": 13.93 }
+        ],
+        "basis": "sourced",
+        "sources": [{ "source": "sunsave-cosy" }]
+      },
+      "observedCapPencePerKWh": {
+        "label": "Price cap when observed",
+        "unit": "p/kWh",
+        "value": 24.5,
+        "basis": "sourced",
+        "sources": [{ "source": "ofgem-cap-2026-q2" }]
+      }
+    }
+  },
+  {
+    "key": "tariffs.ev",
+    "title": "EV tariff",
+    "usedFor": "Prices each half-hour on the EV tariff, offered only to homes with an EV.",
+    "note": "Follows the shape of Intelligent Octopus Go: cheap for the whole home 23:30 to 05:30, and a day rate the rest of the time. Octopus can add extra cheap slots when it schedules the car's charging; those are left out. Each rate is the observed rate as a multiple of the cap it was observed under, times today's cap, to the nearest 0.1p.",
+    "values": {
+      "observedBands": {
+        "label": "Rates observed: Intelligent Octopus Go, London, from 5 November 2026",
+        "unit": "p/kWh",
+        "value": [
+          { "start": "00:00", "pencePerKWh": 9.9 },
+          { "start": "05:30", "pencePerKWh": 34.16 },
+          { "start": "23:30", "pencePerKWh": 9.9 }
+        ],
+        "basis": "sourced",
+        "sources": [{ "source": "octopus-intelligent-go" }]
+      },
+      "observedCapPencePerKWh": {
+        "label": "Price cap when observed, London",
+        "unit": "p/kWh",
+        "value": 26.32,
+        "basis": "sourced",
+        "sources": [{ "source": "ofgem-cap-2026-q4" }]
+      }
+    }
+  },
+  {
+    "key": "tariffs.solar",
+    "title": "Solar tariff",
+    "usedFor": "Prices each half-hour's import and export on the Solar tariff, offered only to homes with solar panels.",
+    "note": "Follows Octopus Flux: import and export are both cheap 02:00 to 05:00, dear 16:00 to 19:00, and at a day rate the rest of the time. Octopus moves Flux's export rates with its import rates, so both are scaled the same way: each rate is the observed rate as a multiple of the cap it was observed under, times today's cap, to the nearest 0.1p.",
+    "values": {
+      "observedImportBands": {
+        "label": "Import rates observed: Octopus Flux, London, from 19 October 2026",
+        "unit": "p/kWh",
+        "value": [
+          { "start": "00:00", "pencePerKWh": 26.78 },
+          { "start": "02:00", "pencePerKWh": 16.17 },
+          { "start": "05:00", "pencePerKWh": 26.78 },
+          { "start": "16:00", "pencePerKWh": 37.38 },
+          { "start": "19:00", "pencePerKWh": 26.78 }
+        ],
+        "basis": "sourced",
+        "sources": [{ "source": "bsq-flux" }]
+      },
+      "observedExportBands": {
+        "label": "Export rates observed: Octopus Flux, London, from 19 October 2026",
+        "unit": "p/kWh",
+        "value": [
+          { "start": "00:00", "pencePerKWh": 11.11 },
+          { "start": "02:00", "pencePerKWh": 4.72 },
+          { "start": "05:00", "pencePerKWh": 11.11 },
+          { "start": "16:00", "pencePerKWh": 30.31 },
+          { "start": "19:00", "pencePerKWh": 11.11 }
+        ],
+        "basis": "sourced",
+        "sources": [{ "source": "bsq-flux" }]
+      },
+      "observedCapPencePerKWh": {
+        "label": "Price cap when observed, London",
+        "unit": "p/kWh",
+        "value": 26.32,
+        "basis": "sourced",
+        "sources": [{ "source": "ofgem-cap-2026-q4" }]
+      }
+    }
+  },
+  {
+    "key": "tariffs.dynamic",
+    "title": "Dynamic tariff",
+    "usedFor": "Prices each half-hour on the Dynamic tariff, offered here only to homes with a battery: a price that rises and falls with grid carbon intensity, as a stand-in for wholesale prices, with an early-evening peak, scaled so its average is the price cap.",
+    "note": "Its average is the cap's unit rate. Agile Octopus has averaged well below the cap at times (17.66 p/kWh in London, 1 to 23 November 2025) and well above it at others (38.59 p/kWh against a 26.32 p/kWh cap, 1 to 23 November 2026), so neither is assumed: it saves only by moving use away from the peak.",
+    "sources": [{ "source": "selectra-agile" }],
+    "values": {
+      "peakAdderPencePerKWh": {
+        "label": "Extra in the peak",
+        "unit": "p/kWh",
+        "value": 12,
+        "basis": "placeholder"
+      },
+      "peakStartSlot": {
+        "label": "Peak starts",
+        "unit": "half-hour slot",
+        "value": 32,
+        "basis": "placeholder",
+        "note": "16:00"
+      },
+      "peakEndSlot": {
+        "label": "Peak ends",
+        "unit": "half-hour slot",
+        "value": 38,
+        "basis": "placeholder",
+        "note": "19:00"
+      },
+      "minImportPencePerKWh": {
+        "label": "Lowest import price",
+        "unit": "p/kWh",
+        "value": -5,
+        "basis": "placeholder"
+      },
+      "exportShareOfImport": {
+        "label": "Export price as share of import",
+        "unit": "share",
+        "value": 0.6,
+        "basis": "placeholder"
+      }
+    }
+  }
+]

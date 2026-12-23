@@ -25,6 +25,7 @@
  *   themselves, their finance and their other running costs are outside the
  *   comparison; specialised car cost calculators cover those.
  */
+import { data } from "@rtn/data";
 import type { DeviceSelection } from "#src/simulation/household.ts";
 
 /** The VAT added to a price entered before VAT. */
@@ -74,6 +75,8 @@ export interface ChargerCosts {
 
 /** Whether the household buys its cars new or used. */
 export type CarBought = "new" | "used";
+
+export const CAR_BOUGHT: readonly CarBought[] = ["new", "used"];
 
 /**
  * What choosing an EV adds over the equivalent petrol car, bought when the
@@ -181,97 +184,59 @@ export interface LifetimeCostParams {
   readonly discountRate: number;
 }
 
-/*
+/**
  * Default figures: typical UK installed prices, late 2026, for the default
- * sizes of each device (4 kWp of solar, a 10 kWh battery, an 8 kW heat pump,
- * a 7 kW charger). They rank setups sensibly; a quote replaces them.
- *
- * - Solar: Energy Saving Trust estimate of about £7,600 for 4.5 kWp, scaled
- *   to 4 kWp. Inverter replacement about £1,000, every 12 years or so.
- * - Battery: £4,000 to £8,000 fitted for 10 kWh (Selectra, December 2026).
- * - Heat pump: median installed cost under the Boiler Upgrade Scheme,
- *   2025-26, £13,041 (Nesta). Grant £7,500 for an air source heat pump.
- *   Replacing it later is "a lot less" than the first installation, as only
- *   the unit and some control wiring change (Homebuilding & Renovating), and
- *   gets no grant. No published figure was found: £5,000 is an estimate for
- *   an 8 kW outdoor unit and a day or two of fitting.
- * - Charger: £700 to £1,200 fitted for 7 kW, most £800 to £1,000 (Selectra, 2026).
- * - EV and petrol car: a mid-size petrol car at £35,000, and the EV 10%
- *   dearer at list price, £38,500, so £3,500 more new. After the Electric Car Grant and
- *   dealer discounts, which averaged 11.7% on EVs in April 2026, the average
- *   new EV costs about the same as the average new petrol car: £455 cheaper in
- *   April 2026, £40 dearer in July (Autotrader). List prices are used: lower
- *   the EV's price to enter a dealer discount.
- * - Depreciation: a petrol car keeps about 60% of its value after three
- *   years, about 15% a year on what is left; EVs lose value faster, about half
- *   in three years, so about 20% a year (Cox Automotive and What Car?
- *   forecasts, 2026). That wears the £3,500 premium down to nothing in about
- *   a year and a half, and the EV is taken to be worth no less than the
- *   petrol car after that, so a new EV costs its premium, less the grant.
- * - Used: a 3-year-old EV has reached the petrol car's price, so it costs no
- *   premium, but no grant either. Used EV prices have been rising, up 9.4% in
- *   a year for 3 to 5-year-old EVs in August 2026 while petrol fell (Auto
- *   Trader), so parity is a fair floor.
- * - Mileage charge: Electric Vehicle Excise Duty, 3p a mile for EVs from
- *   April 2028, raised with CPI, so flat in today's money (HM Treasury
- *   consultation response, July 2026); day one is taken as January 2027, so
- *   it starts 15 months in.
- * - Electric Car Grant: up to £3,750 for the most sustainably made EVs (band
- *   1) or £1,500 (band 2), for cars from £37,000 or less, funded to 2030. Most
- *   eligible models are in band 2, so the default is £1,500, applied.
- * - Boiler: a gas combi boiler fitted, about £3,000, lasting about 15 years.
- *   Today's boiler is taken as 8 years old, about halfway through its life,
- *   so the first one avoided would have been bought in 7 years' time.
- * - Discount rate: 3%, HM Treasury's Green Book rate for the first 30 years
- *   of a proposal, in real terms (cut from 3.5% by the 2026 discount rate review).
- * - Energy price rise: 2% a year above inflation. Household electricity rose
- *   36% in real terms from 2010 to 2021, about 2.8% a year, while gas fell from
- *   2014 (House of Commons Library); real prices then fell 8% in the year to
- *   mid 2026 (DESNZ Quarterly Energy Prices). A judgement, not a forecast.
- *
- * Energy-saving materials fitted in Great Britain are zero-rated for VAT
- * until 31 March 2027, then 5%; 20% applies to kit bought without fitting.
+ * sizes of each device. They rank setups sensibly; a quote replaces them.
+ * Read from the dataset in @rtn/data, where each figure's source or
+ * reasoning is recorded (data/values/costs.json).
  */
 export const DEFAULT_LIFETIME_COSTS: LifetimeCostParams = {
   solar: {
-    pricePounds: 6_800,
-    vatRate: 0,
-    lifetimeYears: 25,
-    inverterReplacementPounds: 1_000,
-    inverterLifetimeYears: 12,
+    pricePounds: data.number("costs.solar.pricePounds"),
+    vatRate: data.oneOf("costs.solar.vatRate", VAT_RATES),
+    lifetimeYears: data.number("costs.solar.lifetimeYears"),
+    inverterReplacementPounds: data.number("costs.solar.inverterReplacementPounds"),
+    inverterLifetimeYears: data.number("costs.solar.inverterLifetimeYears"),
   },
-  battery: { pricePounds: 6_000, vatRate: 0, lifetimeYears: 12 },
+  battery: {
+    pricePounds: data.number("costs.battery.pricePounds"),
+    vatRate: data.oneOf("costs.battery.vatRate", VAT_RATES),
+    lifetimeYears: data.number("costs.battery.lifetimeYears"),
+  },
   heatPump: {
-    pricePounds: 13_000,
-    replacementPounds: 5_000,
-    vatRate: 0,
-    lifetimeYears: 18,
-    grantApplied: true,
-    grantPounds: 7_500,
+    pricePounds: data.number("costs.heatPump.pricePounds"),
+    replacementPounds: data.number("costs.heatPump.replacementPounds"),
+    vatRate: data.oneOf("costs.heatPump.vatRate", VAT_RATES),
+    lifetimeYears: data.number("costs.heatPump.lifetimeYears"),
+    grantApplied: data.boolean("costs.heatPump.grantApplied"),
+    grantPounds: data.number("costs.heatPump.grantPounds"),
   },
-  charger: { pricePounds: 1_000, lifetimeYears: 10 },
+  charger: {
+    pricePounds: data.number("costs.charger.pricePounds"),
+    lifetimeYears: data.number("costs.charger.lifetimeYears"),
+  },
   ev: {
-    pricePounds: 38_500,
-    petrolPricePounds: 35_000,
-    depreciationRate: 0.2,
-    petrolDepreciationRate: 0.15,
-    bought: "new",
-    ageWhenBoughtYears: 3,
-    lifetimeYears: 12,
-    grantApplied: true,
-    grantPounds: 1_500,
-    mileageChargePencePerMile: 3,
-    mileageChargeFromYears: 1.25,
+    pricePounds: data.number("costs.ev.pricePounds"),
+    petrolPricePounds: data.number("costs.ev.petrolPricePounds"),
+    depreciationRate: data.number("costs.ev.depreciationRate"),
+    petrolDepreciationRate: data.number("costs.ev.petrolDepreciationRate"),
+    bought: data.oneOf("costs.ev.bought", CAR_BOUGHT),
+    ageWhenBoughtYears: data.number("costs.ev.ageWhenBoughtYears"),
+    lifetimeYears: data.number("costs.ev.lifetimeYears"),
+    grantApplied: data.boolean("costs.ev.grantApplied"),
+    grantPounds: data.number("costs.ev.grantPounds"),
+    mileageChargePencePerMile: data.number("costs.ev.mileageChargePencePerMile"),
+    mileageChargeFromYears: data.number("costs.ev.mileageChargeFromYears"),
   },
   avoided: {
-    boilerPounds: 3_000,
-    boilerLifetimeYears: 15,
-    boilerAgeYears: 8,
+    boilerPounds: data.number("costs.avoided.boilerPounds"),
+    boilerLifetimeYears: data.number("costs.avoided.boilerLifetimeYears"),
+    boilerAgeYears: data.number("costs.avoided.boilerAgeYears"),
   },
-  includeEvPremium: true,
-  periodYears: 20,
-  energyPriceRise: 0.02,
-  discountRate: 0.03,
+  includeEvPremium: data.boolean("costs.includeEvPremium"),
+  periodYears: data.number("costs.periodYears"),
+  energyPriceRise: data.number("costs.energyPriceRise"),
+  discountRate: data.number("costs.discountRate"),
 };
 
 /** The lines a setup's costs and savings over the period are broken into. */

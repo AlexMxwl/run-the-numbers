@@ -12,6 +12,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
+    "@rtn/data": "workspace:*",
     "@rtn/domain": "workspace:*"
   }
 }

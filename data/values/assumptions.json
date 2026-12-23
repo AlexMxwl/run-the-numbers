@@ -1,0 +1,136 @@
+[
+  {
+    "id": "utc-all-year",
+    "area": "Simulation",
+    "statement": "UK clock changes are ignored: every day has 48 half-hours in UTC, and tariff band times are read as UTC all year.",
+    "effect": "In summer, real time-of-use windows and daily routines fall an hour earlier than simulated.",
+    "appliesTo": [
+      "tariffs.economySeven",
+      "tariffs.heatPump",
+      "tariffs.ev",
+      "tariffs.solar",
+      "building",
+      "ev"
+    ]
+  },
+  {
+    "id": "synthetic-conditions",
+    "area": "External conditions",
+    "statement": "Weather, grid carbon intensity and dynamic prices are generated from a seed, not measured.",
+    "why": "Real weather years, the Carbon Intensity API's history and Agile Octopus prices are yet to be brought in.",
+    "effect": "Results show how setups compare in a plausible year in central England, not in any real year or place.",
+    "appliesTo": ["weather", "carbon", "tariffs.dynamic"]
+  },
+  {
+    "id": "tariffs-follow-cap",
+    "area": "Tariffs",
+    "statement": "Each time-of-use tariff keeps the ratio of its rates to the price cap it was observed under, and is scaled to today's cap.",
+    "why": "Tariffs are observed in different regions and quarters; scaling to one cap compares them on prices from the same quarter.",
+    "effect": "A supplier that changes its rates by more or less than the cap moves away from these figures.",
+    "appliesTo": ["tariffs.economySeven", "tariffs.heatPump", "tariffs.ev", "tariffs.solar"]
+  },
+  {
+    "id": "no-ev-tariff-extra-slots",
+    "area": "Tariffs",
+    "statement": "The EV tariff's extra cheap slots, which the supplier can add when it schedules the car's charging, are left out.",
+    "effect": "The EV tariff may be a little cheaper in practice.",
+    "appliesTo": ["tariffs.ev"]
+  },
+  {
+    "id": "pathway-uniform-scaling",
+    "area": "Grid pathways",
+    "statement": "Every half-hour of a later year is scaled by the same factor, so the shape of the day and the season stays that of the simulated year.",
+    "effect": "In practice the dirtiest hours, gas at the evening peak, clean up last, so moving use away from them may save more carbon in later years than shown.",
+    "appliesTo": ["gridPathways"]
+  },
+  {
+    "id": "pathway-excludes-beccs",
+    "area": "Grid pathways",
+    "statement": "Carbon removed by power stations with bioenergy and carbon capture (BECCS) is left out, and any intensity below zero counts as zero.",
+    "why": "With BECCS the pathways go below zero in the 2030s, but that removal is not the household's to claim, and importing more electricity should never count as saving carbon.",
+    "appliesTo": ["gridPathways"]
+  },
+  {
+    "id": "pathway-ends-2050",
+    "area": "Grid pathways",
+    "statement": "Years past the last in the data keep its intensity. 2024 is outturn and later years are modelled, so the years compared start in 2025 at the earliest.",
+    "appliesTo": ["gridPathways.firstYear"]
+  },
+  {
+    "id": "pathway-generation-co2",
+    "area": "Grid pathways",
+    "statement": "The carbon intensity of generation is used for the electricity imported. It is CO2 only, not CO2e, and leaves out losses in the networks.",
+    "why": "The pathway is used as a ratio to the first year, so both matter less than they would for an absolute figure.",
+    "appliesTo": ["gridPathways"]
+  },
+  {
+    "id": "same-saving-every-year",
+    "area": "Lifetime costs",
+    "statement": "Every year saves the same as the simulated year, raised by the energy price rise. Panels and batteries do not degrade.",
+    "effect": "Savings in later years are likely to be a little overstated.",
+    "appliesTo": ["costs.energyPriceRise", "costs.periodYears"]
+  },
+  {
+    "id": "replace-at-todays-price",
+    "area": "Lifetime costs",
+    "statement": "A device that wears out within the years compared is bought again at today's price, without the grant. Life left in any device at the end is credited back, in proportion to its price.",
+    "appliesTo": ["costs.solar", "costs.battery", "costs.heatPump", "costs.charger"]
+  },
+  {
+    "id": "ev-premium-only",
+    "area": "Lifetime costs",
+    "statement": "An EV is counted by what it adds over the equivalent petrol car the household would otherwise buy when it next replaces its car: its price premium, and the extra value it loses by the time it is sold.",
+    "why": "The cars themselves, their finance, servicing and insurance are outside the comparison; specialised car cost calculators cover those.",
+    "appliesTo": ["costs.ev"]
+  },
+  {
+    "id": "ev-no-cheaper-than-petrol",
+    "area": "Lifetime costs",
+    "statement": "An EV is taken to be worth no less than the equivalent petrol car, however old it is.",
+    "appliesTo": ["costs.ev.depreciationRate", "costs.ev.ageWhenBoughtYears"]
+  },
+  {
+    "id": "real-terms",
+    "area": "Lifetime costs",
+    "statement": "Everything is in today's money. Each month's money is discounted back to today at the discount rate, and the energy price rise is the rise above inflation.",
+    "appliesTo": ["costs.discountRate", "costs.energyPriceRise"]
+  },
+  {
+    "id": "fuel-carbon-constant",
+    "area": "Lifetime carbon",
+    "statement": "Gas and petrol emit the same every year as in the simulated year. Only the grid's carbon changes from year to year.",
+    "appliesTo": ["fossil.carbon", "gridPathways"]
+  },
+  {
+    "id": "embodied-at-todays-carbon",
+    "area": "Lifetime carbon",
+    "statement": "Devices made later in the years compared are counted at today's embodied carbon, though a cleaner grid would make some of them cleaner to make.",
+    "appliesTo": ["embodied"]
+  },
+  {
+    "id": "carbon-not-discounted",
+    "area": "Lifetime carbon",
+    "statement": "Carbon is not discounted, and no credit is given for life left in a device at the end: its carbon has been emitted.",
+    "appliesTo": ["embodied"]
+  },
+  {
+    "id": "car-share-by-life",
+    "area": "Lifetime carbon",
+    "statement": "A car's embodied carbon is shared between its owners by the share of its working life each uses, new and used cars alike.",
+    "why": "There is no single consensus in life-cycle assessment on second-hand goods.",
+    "appliesTo": ["embodied.carWorkingLifeYears", "embodied.todaysCarAgeYears"]
+  },
+  {
+    "id": "no-refrigerant-or-recycling",
+    "area": "Lifetime carbon",
+    "statement": "Refrigerant leaking from a heat pump in use, and recycling at the end of a device's life, are left out.",
+    "appliesTo": ["embodied.heatPumpKg"]
+  },
+  {
+    "id": "scrapped-standing-charge",
+    "area": "Baseline",
+    "statement": "With the gas standing charge scrapped, a year of it is spread over a typical home's gas use and added to every kWh instead.",
+    "effect": "A home that burns less than a typical one then pays less, one that burns more pays more, and a supply kept for cooking alone costs nothing.",
+    "appliesTo": ["fossil.prices.scrapGasStandingCharge", "fossil.typical.gasKWhPerYear"]
+  }
+]

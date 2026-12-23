@@ -1,0 +1,165 @@
+[
+  {
+    "key": "embodied",
+    "title": "Embodied carbon",
+    "usedFor": "Adds the carbon of making each device to the carbon of running it, each time it is bought over the years compared, for both the setup and today's home.",
+    "note": "From published life-cycle assessments. Each is uncertain by tens of percent; a figure for the exact product replaces it.",
+    "values": {
+      "solarKgPerKWp": {
+        "label": "Panels, mounting and inverter",
+        "unit": "kgCO2e/kWp",
+        "value": 1000,
+        "basis": "derived",
+        "note": "35.8 gCO2e/kWh over 30 years at 976 kWh/kWp a year is about 1,050 kgCO2e/kWp, inverter replacement included; 1,000 is taken for the system with its first inverter.",
+        "sources": [
+          {
+            "source": "iea-pvps-t12",
+            "figure": "35.8 gCO2e/kWh for a mono-Si rooftop system in Europe"
+          }
+        ]
+      },
+      "inverterKg": {
+        "label": "Each replacement inverter",
+        "unit": "kgCO2e",
+        "value": 150,
+        "basis": "estimate",
+        "note": "No study separating a home inverter was found. 150 kgCO2e is within the share of the IEA PVPS figure that is not the panels: 15.6 of the 35.8 g/kWh, about 460 kgCO2e/kWp over 30 years.",
+        "sources": [{ "source": "iea-pvps-t12" }]
+      },
+      "batteryKgPerKWh": {
+        "label": "Battery, per kWh of capacity",
+        "unit": "kgCO2e/kWh",
+        "value": 80,
+        "basis": "derived",
+        "note": "LFP cells, plus an allowance for the pack, its electronics and enclosure.",
+        "sources": [{ "source": "peiseler-2024", "figure": "Median 62 kgCO2e/kWh for LFP cells" }]
+      },
+      "heatPumpKg": {
+        "label": "Heat pump, first or replacement",
+        "unit": "kgCO2e",
+        "value": 1600,
+        "basis": "derived",
+        "note": "For the default 8 kW heat pump.",
+        "sources": [
+          {
+            "source": "cibse-tm65",
+            "figure": "About 1,500 kgCO2e for a 7 kW air source heat pump, a little over 200 kgCO2e/kW"
+          },
+          {
+            "source": "carbon-brief-heat-pumps",
+            "figure": "1,563 kgCO2e in a peer-reviewed study"
+          }
+        ]
+      },
+      "chargerKg": {
+        "label": "Charger",
+        "unit": "kgCO2e",
+        "value": 65,
+        "basis": "sourced",
+        "note": "Cradle to grave, for a 7.4 kW Wallbox Pulsar Plus.",
+        "sources": [{ "source": "wallbox-lca" }]
+      },
+      "evKg": {
+        "label": "EV, without its battery",
+        "unit": "kgCO2e",
+        "value": 6500,
+        "basis": "sourced",
+        "note": "Vehicle production and recycling, without the battery, for a medium-segment battery electric car in the EU, 2025.",
+        "sources": [{ "source": "icct-2025" }]
+      },
+      "evBatteryKgPerKWh": {
+        "label": "EV battery, per kWh of capacity",
+        "unit": "kgCO2e/kWh",
+        "value": 73,
+        "basis": "sourced",
+        "note": "EU NMC622 batteries. With the default 60 kWh battery, 4.4 tCO2e.",
+        "sources": [{ "source": "icct-2025", "figure": "72.8 kgCO2e/kWh" }]
+      },
+      "boilerKg": {
+        "label": "Replacement boiler",
+        "unit": "kgCO2e",
+        "value": 300,
+        "basis": "derived",
+        "note": "About 9 kgCO2e per kg of product across UK heating products, so about 300 kgCO2e for a 30 to 35 kg wall-hung combi. A heavier 79 kg floor-standing boiler gives 417 kgCO2e to the factory gate.",
+        "sources": [
+          { "source": "cibse-tm65" },
+          { "source": "atlantic-pep", "figure": "417 kgCO2e" }
+        ]
+      },
+      "petrolCarKg": {
+        "label": "Petrol car",
+        "unit": "kgCO2e",
+        "value": 7200,
+        "basis": "sourced",
+        "note": "Vehicle production and recycling for a medium-segment petrol car in the EU, 2025.",
+        "sources": [{ "source": "icct-2025" }]
+      },
+      "carWorkingLifeYears": {
+        "label": "Working life of a car, all owners",
+        "unit": "years",
+        "value": 16,
+        "basis": "sourced",
+        "note": "Cars scrapped in the UK in 2025 averaged 16.6 years old, across 461,991 cars; ICCT assumes 20 for the EU.",
+        "sources": [{ "source": "car-co-uk-scrap" }, { "source": "icct-2025" }]
+      },
+      "todaysCarAgeYears": {
+        "label": "Age of today's petrol car",
+        "unit": "years",
+        "value": 6,
+        "basis": "estimate",
+        "note": "Halfway through the 12 years a car is kept, as today's boiler is 8 years into its 15."
+      }
+    }
+  },
+  {
+    "key": "gridPathways",
+    "title": "Grid decarbonisation pathways",
+    "usedFor": "Scales the carbon of the electricity imported in each later year compared by how much cleaner that year's grid is than the first year's.",
+    "note": "Average carbon intensity of generation excluding bioenergy with carbon capture (BECCS), for each year from the first year to 2050, rounded to 0.1. Holistic Transition meets net zero with a mix of electrification and hydrogen and strong consumer engagement; Electric Engagement mainly by electrifying demand; Hydrogen Evolution with hydrogen used widely in industry and heat. Falling Behind continues to make progress, too slowly to meet net zero by 2050.",
+    "sources": [
+      {
+        "source": "neso-fes-2025",
+        "locator": "CO2 Intensity of Generation excluding BECCS (gCO2/kWh)"
+      }
+    ],
+    "values": {
+      "firstYear": { "label": "First year in the data", "value": 2024, "basis": "sourced" },
+      "holistic-transition": {
+        "label": "Holistic Transition",
+        "unit": "gCO2/kWh, one a year",
+        "value": [
+          117.9, 51.1, 40.6, 31.6, 37.7, 27.7, 14.3, 11.2, 6.9, 6.5, 6.2, 5.6, 5.1, 4.2, 4.3, 3.6,
+          2.0, 1.9, 1.8, 1.9, 1.9, 1.6, 1.5, 1.4, 1.4, 1.2, 1.2
+        ],
+        "basis": "sourced"
+      },
+      "electric-engagement": {
+        "label": "Electric Engagement",
+        "unit": "gCO2/kWh, one a year",
+        "value": [
+          117.9, 52.8, 42.5, 31.9, 33.4, 27.0, 15.6, 10.5, 9.3, 11.2, 12.3, 9.9, 7.3, 5.3, 4.3, 3.5,
+          2.1, 2.0, 1.8, 2.0, 1.7, 1.8, 1.9, 1.6, 1.6, 1.5, 1.5
+        ],
+        "basis": "sourced"
+      },
+      "hydrogen-evolution": {
+        "label": "Hydrogen Evolution",
+        "unit": "gCO2/kWh, one a year",
+        "value": [
+          117.9, 54.1, 46.7, 37.8, 42.5, 36.6, 24.0, 14.4, 9.2, 8.0, 7.0, 5.2, 3.7, 3.5, 3.4, 3.0,
+          2.6, 2.9, 2.9, 3.6, 3.9, 3.4, 3.1, 4.1, 3.7, 4.4, 4.3
+        ],
+        "basis": "sourced"
+      },
+      "falling-behind": {
+        "label": "Falling Behind",
+        "unit": "gCO2/kWh, one a year",
+        "value": [
+          117.9, 71.1, 71.2, 80.1, 86.1, 79.6, 79.9, 54.4, 42.7, 33.1, 31.7, 31.0, 33.0, 30.4, 34.9,
+          35.7, 31.4, 34.9, 35.9, 33.1, 29.8, 38.8, 38.2, 40.2, 35.7, 34.5, 30.9
+        ],
+        "basis": "sourced"
+      }
+    }
+  }
+]

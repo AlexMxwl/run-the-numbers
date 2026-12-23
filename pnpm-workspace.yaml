@@ -1,4 +1,5 @@
 packages:
+  - data
   - domain
   - api
   - worker
