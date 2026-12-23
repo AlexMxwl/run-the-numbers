@@ -130,7 +130,7 @@
         "unit": "£",
         "value": 5000,
         "basis": "estimate",
-        "note": "Replacing a heat pump costs \"a lot less\" than the first installation, provided that was done well, as only the unit and some control wiring change {hbr-heat-pump-replacement}. It gets no grant. No published figure was found: £5,000 is an estimate for an 8 kW outdoor unit and a day or two of fitting.",
+        "note": "Replacing a heat pump costs \"a lot less\" than the first installation, provided that was done well, as only the unit and some control wiring change {hbr-heat-pump-replacement}. It gets no grant. No published figure was found: £5,000 is an estimate for an outdoor unit of 6 to 8 kW and a day or two of fitting.",
         "sources": [{ "source": "hbr-heat-pump-replacement" }]
       },
       "vatRate": {
