@@ -115,9 +115,9 @@
       "nominalCellTemperatureC": {
         "label": "Nominal cell temperature",
         "unit": "°C",
-        "value": 49,
+        "value": 45,
         "basis": "sourced",
-        "note": "Found by test: the temperature a panel's cells settle at in 800 W/m² of sun, 20 °C air and a 1 m/s wind, on an open rack {pveducation-noct}. Each half-hour, cell temperature = air temperature + (nominal − 20) ÷ 800 × sunshine in W/m². At 49 °C, cells in full sun (1,000 W/m²) and 20 °C air reach about 56 °C, and make about 12.5% less than their rating. Changes in the wind are left out. PVWatts takes 49 °C for panels fixed to a roof, which are cooled less, and 45 °C for open racks {sam-pvwatts}. The roof figure is used here because it is the more cautious: panels on the ground run cooler, so they would make slightly more.",
+        "note": "Found by test: the temperature a panel's cells settle at in 800 W/m² of sun, 20 °C air and a 1 m/s wind, on an open rack {pveducation-noct}. Each half-hour, cell temperature = air temperature + (nominal − 20) ÷ 800 × sunshine in W/m². At 45 °C, cells in full sun (1,000 W/m²) and 20 °C air reach about 51 °C, and make about 10% less than their rating. Changes in the wind are left out. PVWatts takes 45 °C for open racks and 49 °C for panels fixed to a roof, which are cooled less {sam-pvwatts}, so 45 °C may be a little low.",
         "sources": [{ "source": "pveducation-noct" }, { "source": "sam-pvwatts" }]
       }
     }
@@ -162,18 +162,14 @@
     "key": "heatPump",
     "title": "Heat pump",
     "usedFor": "Works out the electricity needed for each half-hour's heating and hot water, from an efficiency that falls as the outdoor air gets colder and the flow temperature rises.",
-    "note": "Illustrative figures for an air source heat pump in a typical UK home. No source was recorded for them, other than for the heat output and the seasonal efficiency the share of ideal efficiency is set to match.",
+    "note": "Illustrative figures for an air source heat pump in a typical UK home. No source was recorded for them, other than the seasonal efficiency the share of ideal efficiency is set to match.",
     "values": {
       "maxThermalKW": {
         "label": "Maximum heat output",
         "unit": "kW",
-        "value": 6,
-        "basis": "derived",
-        "note": "MCS-certified installers must fit a heat pump that meets the whole of a home's heat loss, without a backup heater, at the local design temperature: −5.1 °C in Birmingham, which it is colder than for only 0.4% of the time {mcs-mis-3005-d}. The default home, kept at 20 °C, then loses 180 W/K × 25.1 °C = 4.5 kW, and hot water adds about 0.2 kW on average. Where the need falls between two models, the advice is to take the slightly larger {est-heat-pump-sizing}. 6 kW leaves about a quarter spare, a judgement, to warm the home after a cooler night. It is the output in cold weather, held constant here, though a real unit gives less the colder it is. Change it along with the heat loss.",
-        "sources": [
-          { "source": "mcs-mis-3005-d", "locator": "Clause 3.4.1 and Table 2, pp. 10 and 12" },
-          { "source": "est-heat-pump-sizing" }
-        ]
+        "value": 8,
+        "basis": "placeholder",
+        "note": "A common size for a typical UK home. The default home loses about 4 kW at −3 °C, so this leaves room for hot water and warming up. Output is held constant, though a real unit gives less in the cold."
       },
       "spaceFlowTemperatureC": {
         "label": "Flow temperature, heating",
