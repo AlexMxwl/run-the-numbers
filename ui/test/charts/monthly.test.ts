@@ -1,5 +1,5 @@
 import { DEFAULT_REQUEST, type TariffKind } from "@rtn/api";
-import { type Accounts, defaultHousehold, deviceCombinations } from "@rtn/domain";
+import { type Accounts, defaultHousehold, deviceCombinations, selfSuppliedKWh } from "@rtn/domain";
 import { ScenarioRunner } from "@rtn/worker";
 import { describe, expect, it } from "vite-plus/test";
 import { carbonByMonth, costByMonth, energyByMonth } from "#src/charts/monthly.ts";
@@ -56,7 +56,7 @@ describe("monthly chart rows", () => {
     }
   });
 
-  it("counts solar used at home as the use not met by imports, and exports as exported", () => {
+  it("counts solar used at home step by step, never more than the use imports left, and exports as exported", () => {
     for (const accounts of ACCOUNTS) {
       energyByMonth(accounts).forEach((row, monthIndex) => {
         const month = accounts.monthly[monthIndex]!;
@@ -66,9 +66,9 @@ describe("monthly chart rows", () => {
           month.hotWaterKWh +
           month.legionellaKWh +
           month.evKWh;
-        expect(row.solarSelfUsed).toBeCloseTo(
-          Math.max(0, use - month.gridImportKWh),
-          TOLERANCE_DIGITS,
+        expect(row.solarSelfUsed).toBeCloseTo(selfSuppliedKWh(month), TOLERANCE_DIGITS);
+        expect(row.solarSelfUsed).toBeLessThanOrEqual(
+          Math.max(0, use - month.gridImportKWh) + 1e-3,
         );
         expect(row.solarExported).toBeCloseTo(month.gridExportKWh, TOLERANCE_DIGITS);
         // Self-sufficiency is the share of use that came from solar rather than the grid.

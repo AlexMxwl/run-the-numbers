@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode, createContext, use, useState } from "react";
+import { Fragment, type ReactNode, createContext, use, useId, useState } from "react";
 import { WEEKDAYS_PER_YEAR, gridCarbonFactors } from "@rtn/domain";
 import { type ChartSet, Charts } from "#src/charts/Charts.tsx";
 import {
@@ -14,6 +14,7 @@ import { STRATEGY_NAMES, TARIFF_NAMES } from "#src/inputs/names.ts";
 import { rankingKey } from "./permutations.ts";
 import { recordDrawn, startStep } from "./render-cost.ts";
 import {
+  type LoadParts,
   type Objective,
   type Parts,
   type RankedRow,
@@ -25,6 +26,7 @@ import {
   rebaseComparison,
   sortRows,
   isBaseline,
+  withEndUse,
   withLifecycleCarbon,
   withFuelPrices,
   withLifetimeCosts,
@@ -46,6 +48,8 @@ interface Column {
   readonly sortable?: boolean;
   /** For a saving: whether this row's value is a gain or a loss. */
   readonly tone?: (row: RankedRow) => number;
+  /** Explains the figure, in a tooltip beside the heading. */
+  readonly hint?: string;
 }
 
 /**
@@ -299,16 +303,89 @@ function emissionsColumns(periodYears: number): Column[] {
   ];
 }
 
+/** The electricity uses a setup has: heating with a heat pump, transport with an EV. */
+function loadsOf(row: RankedRow): (keyof LoadParts)[] {
+  const { heatPump, ev } = row.variant.deviceSet.devices;
+  return [
+    "appliances",
+    ...(heatPump ? (["heating"] as const) : []),
+    ...(ev ? (["transport"] as const) : []),
+  ];
+}
+
+const LOAD_NAMES: Record<keyof LoadParts, string> = {
+  appliances: "Appliances",
+  heating: "Heating",
+  transport: "Transport",
+};
+
+const withKWh = (kWh: number) => (
+  <>
+    {formatWhole(kWh)}
+    <span className="split-unit"> kWh</span>
+  </>
+);
+
 /**
- * Electricity is only split for a setup with an EV: without one, transport's
- * share of the electricity is always nothing, so the split says nothing.
+ * Electricity by what it was used for, then the total. Only split when some
+ * goes to heating or the EV: otherwise it is all appliances, and the split says nothing.
  */
-const hasEv = (row: RankedRow) => row.variant.deviceSet.devices.ev;
+function LoadsOf({
+  parts,
+  total,
+  loads,
+}: {
+  readonly parts: LoadParts;
+  readonly total: number;
+  readonly loads?: readonly (keyof LoadParts)[];
+}) {
+  if (loads === undefined || loads.length < 2) return <span>{withKWh(total)}</span>;
+  return (
+    <span className="split labelled">
+      {loads.map((load) => (
+        <span key={load} className="split-part labelled-line">
+          <span className="split-name">{LOAD_NAMES[load]}</span>
+          <span>{withKWh(parts[load])}</span>
+        </span>
+      ))}
+      <span className="split-total labelled-line">
+        <span className="split-name">Total</span>
+        <span>{withKWh(total)}</span>
+      </span>
+    </span>
+  );
+}
+
+/**
+ * A small "i" beside a heading that shows what the figure means, on hover,
+ * or on focus for keyboards and a tap on a phone.
+ */
+function Hint({ text }: { readonly text: string }) {
+  const id = useId();
+  return (
+    <span className="hint">
+      <button
+        type="button"
+        className="hint-mark"
+        aria-label="What this means"
+        aria-describedby={id}
+        // Only shows the tip: not a tap on the card, which would open it.
+        onClick={(event) => event.stopPropagation()}
+      >
+        i
+      </button>
+      <span role="tooltip" id={id} className="hint-text">
+        {text}
+      </span>
+    </span>
+  );
+}
 
 const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
   {
     key: "selfSufficiency",
     label: "Self-sufficiency",
+    hint: "The share of the energy the home puts to use that its own solar supplies, directly or through the battery. Energy is counted where it is used, so every setup of the home needs the same: electricity for appliances, heat for heating and hot water, and driving as the kilometres times the EV's energy per km, whichever car is driven. A heat pump's heat and an EV's driving count in the same share as the electricity behind them. Gas, petrol and grid electricity count as none.",
     number: true,
     cell: (row) => (row.selfSufficiency === null ? "—" : formatPercent(row.selfSufficiency)),
   },
@@ -318,13 +395,7 @@ const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
     number: true,
     cell: (row) => formatEnergy(row.gridImportKWh),
     render: (row) => (
-      <SplitFigure
-        parts={row.gridImportParts}
-        total={row.gridImportKWh}
-        format={formatWhole}
-        unit="kWh"
-        split={hasEv(row)}
-      />
+      <LoadsOf parts={row.gridImportParts} total={row.gridImportKWh} loads={loadsOf(row)} />
     ),
   },
   {
@@ -332,15 +403,6 @@ const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
     label: "Grid export",
     number: true,
     cell: (row) => formatEnergy(row.gridExportKWh),
-    render: (row) => (
-      <SplitFigure
-        parts={row.gridExportParts}
-        total={row.gridExportKWh}
-        format={formatWhole}
-        unit="kWh"
-        split={hasEv(row)}
-      />
-    ),
   },
   {
     key: "selfConsumedKWh",
@@ -348,12 +410,11 @@ const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
     number: true,
     cell: (row) => formatEnergy(row.selfConsumedKWh),
     render: (row) => (
-      <SplitFigure
+      <LoadsOf
         parts={row.selfConsumedParts}
         total={row.selfConsumedKWh}
-        format={formatWhole}
-        unit="kWh"
-        split={hasEv(row)}
+        // Without solar panels none of the electricity is the home's own, so there is nothing to split.
+        loads={row.variant.deviceSet.devices.solar ? loadsOf(row) : undefined}
       />
     ),
   },
@@ -363,13 +424,7 @@ const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
     number: true,
     cell: (row) => formatEnergy(row.consumptionKWh),
     render: (row) => (
-      <SplitFigure
-        parts={row.consumptionParts}
-        total={row.consumptionKWh}
-        format={formatWhole}
-        unit="kWh"
-        split={hasEv(row)}
-      />
+      <LoadsOf parts={row.consumptionParts} total={row.consumptionKWh} loads={loadsOf(row)} />
     ),
   },
 ];
@@ -420,9 +475,7 @@ function viewFor(
         columns: SELF_SUFFICIENCY_COLUMNS,
         keyFigures: ["selfSufficiency", "gridImportKWh", "gridExportKWh", "selfConsumedKWh"],
         sort: { key: "selfSufficiency", direction: "descending" },
-        note: transportShown
-          ? "Electricity only. Self-consumption is the electricity used that the home's own solar supplied, directly or through the battery, rather than the grid; self-sufficiency is its share of all the electricity the home and EV use. For a setup with an EV, transport is the EV's share of imports and self-consumption, as for costs. The EV only charges, so none of the export is transport's."
-          : "Electricity only. Self-consumption is the electricity used that the home's own solar supplied, directly or through the battery, rather than the grid; self-sufficiency is its share of all the electricity the home uses.",
+        note: `Self-sufficiency is the share of all the energy the home puts to use, for appliances, heating${transportShown ? " and driving" : ""}, that its own solar supplies: see the i beside its heading. Self-consumption is the electricity the home's own solar supplied, and grid import and total consumption are the electricity from the grid and in all, each split by use when some goes to heating${transportShown ? " or the EV" : ""}.`,
       };
   }
 }
@@ -485,8 +538,14 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   // run. Device sets with an EV are only run when it is on offer; without one, driving is left out.
   const transportShown = priced.rows.some((row) => row.variant.deviceSet.devices.ev);
   // Embodied carbon too: it is counted over the same years as the costs.
+  const drivingKm = inputs.ev.weekdayKm * WEEKDAYS_PER_YEAR;
+  // Useful energy too: driving at the EV's energy per km, whichever car does it.
   const rows = withLifecycleCarbon(
-    withLifetimeCosts(priced.rows, inputs.costs, inputs.ev.weekdayKm * WEEKDAYS_PER_YEAR),
+    withLifetimeCosts(
+      withEndUse(priced.rows, transportShown ? drivingKm * inputs.ev.kWhPerKm : null),
+      inputs.costs,
+      drivingKm,
+    ),
     inputs.embodied,
     inputs.costs,
     deviceSizes(inputs),
@@ -788,6 +847,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                                     : "\u00a0⇅"}
                                 </span>
                               </button>
+                              {column.hint !== undefined && <Hint text={column.hint} />}
                             </th>
                           );
                         })}
@@ -879,6 +939,7 @@ function Figures({
           <div key={key} className="figure">
             <dt>
               <Subscripted text={column.label} />
+              {column.hint !== undefined && <Hint text={column.hint} />}
             </dt>
             <dd className={cellClass(column, row)}>{column.render?.(row) ?? column.cell(row)}</dd>
           </div>
