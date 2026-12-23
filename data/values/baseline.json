@@ -33,9 +33,9 @@
       "litresPer100Km": {
         "label": "Fuel use",
         "unit": "L/100 km",
-        "value": 7.8,
+        "value": 7.7,
         "basis": "derived",
-        "note": "The average petrol car on UK roads emits 0.1615 kgCO2e per km in real-world driving, and pump petrol 2.075 kgCO2e per litre, both from the government's factors for company reporting {desnz-ghg-2026}. Dividing gives 7.8 L/100 km, or about 36 miles per UK gallon. It comes from the same tables as the EV's energy use, so the two are compared alike.",
+        "note": "The average petrol car on UK roads emits 0.1615 kgCO2e per km in real-world driving, and pump petrol 2.075 kgCO2e per litre, both from the government's factors for company reporting {desnz-ghg-2026}. Dividing gives 7.78 L/100 km, rounded down, or about 37 miles per UK gallon, as an EV saves less against a vehicle that burns less. It comes from the same tables as the EV's energy use, so the two are compared alike.",
         "sources": [{ "source": "desnz-ghg-2026", "locator": "Rows 283 and 1800" }]
       }
     }

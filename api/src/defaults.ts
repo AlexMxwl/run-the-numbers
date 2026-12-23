@@ -102,11 +102,12 @@ export function readDefaults(source: Dataset | DatasetReader): Defaults {
   const standingChargePencePerDay = number("tariffs.priceCap.standingChargePencePerDay");
   const exportPencePerKWh = number("tariffs.export.pencePerKWh");
   // Each time-of-use tariff's rates as observed, scaled to today's price cap.
-  const scaledBands = (key: string, bands = "observedBands") =>
+  const scaledBands = (key: string, bands = "observedBands", rounded: "up" | "down" = "up") =>
     scaleToCap(
       data.bands(`${key}.${bands}`),
       number(`${key}.observedCapPencePerKWh`),
       capPencePerKWh,
+      rounded,
     );
   const timeOfUse = (key: string): TimeOfUseTariffParams => ({
     bands: scaledBands(key),
@@ -302,7 +303,7 @@ export function readDefaults(source: Dataset | DatasetReader): Defaults {
     evTariff: timeOfUse("tariffs.ev"),
     solarTariff: {
       bands: scaledBands("tariffs.solar", "observedImportBands"),
-      exportBands: scaledBands("tariffs.solar", "observedExportBands"),
+      exportBands: scaledBands("tariffs.solar", "observedExportBands", "down"),
       standingChargePencePerDay,
     },
     dynamicTariff: {

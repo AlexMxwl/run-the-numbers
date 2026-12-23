@@ -15,7 +15,7 @@
         "unit": "° N",
         "value": 52.7,
         "basis": "sourced",
-        "note": "That of Appleby Parva in Leicestershire, calculated to be the centre of population of Great Britain in 2000 {dorling-population-centre}. Further north has shorter winter days and a lower sun.",
+        "note": "That of Appleby Parva in Leicestershire, calculated to be the centre of population of Great Britain in 2000 {dorling-population-centre}. The village is at about 52.68°, rounded up, which is slightly further north and so has slightly less sun. Further north has shorter winter days and a lower sun.",
         "sources": [{ "source": "dorling-population-centre" }]
       },
       "longitudeDeg": {
@@ -31,7 +31,7 @@
         "unit": "°",
         "value": 32,
         "basis": "sourced",
-        "note": "The average of the UK's solar systems in a study of 2.8 million across the world was 31.8°, rounded {killinger-2018}.",
+        "note": "The average of the UK's solar systems in a study of 2.8 million across the world was 31.8°, rounded up {killinger-2018}. The simulated panels save very slightly less at 32° than at 31°.",
         "sources": [{ "source": "killinger-2018", "locator": "Table 2, p. 1095" }]
       },
       "azimuthDeg": {

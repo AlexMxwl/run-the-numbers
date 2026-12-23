@@ -9,7 +9,7 @@
         "unit": "years",
         "value": 20,
         "basis": "derived",
-        "note": "Long enough for every device except the panels to wear out and be replaced at least once. The longest-lived of the others is the heat pump, at 18 years {bus-evaluation-2026}, rounded up. Panels outlast it, and are credited for the life left.",
+        "note": "Long enough for every device except the panels to wear out and be replaced at least once. The longest-lived of the others is the heat pump, at 18 years {bus-evaluation-2026}, rounded up so that its replacement is counted. Neither direction is the cautious one for every setup: a longer period adds savings, but also replacements. Panels outlast it, and are credited for the life left.",
         "sources": [{ "source": "bus-evaluation-2026", "locator": "p. 64" }]
       },
       "energyPriceRise": {
@@ -126,9 +126,9 @@
       "pricePounds": {
         "label": "Installed price, before VAT",
         "unit": "£",
-        "value": 13000,
+        "value": 13100,
         "basis": "sourced",
-        "note": "Rounded from £13,041, the median cost of installing an air source heat pump under the Boiler Upgrade Scheme in 2025-26, before the grant {nesta-bus}.",
+        "note": "Rounded up from £13,041, the median cost of installing an air source heat pump under the Boiler Upgrade Scheme in 2025-26, before the grant {nesta-bus}.",
         "sources": [{ "source": "nesta-bus" }]
       },
       "replacementPounds": {
@@ -136,7 +136,7 @@
         "unit": "£",
         "value": 5300,
         "basis": "derived",
-        "note": "Replacing a heat pump costs \"a lot less\" than the first installation, provided that was done well, as only the unit and some control wiring change {hbr-heat-pump-replacement}. A Vaillant unit costs £4,100 for 5 kW {wickes-arotherm-5} and £4,610 for 7 kW {wickes-arotherm-7}, so about £4,350 for 6 kW. Two days of a heating engineer, at the middle of £350 to £550 a day {trade2base-heating}, add £900, rounded in all to £5,300. The number of days is assumed. It gets no grant.",
+        "note": "Replacing a heat pump costs \"a lot less\" than the first installation, provided that was done well, as only the unit and some control wiring change {hbr-heat-pump-replacement}. A Vaillant unit costs £4,100 for 5 kW {wickes-arotherm-5} and £4,610 for 7 kW {wickes-arotherm-7}, so about £4,350 for 6 kW. Two days of a heating engineer, at the middle of £350 to £550 a day {trade2base-heating}, add £900. The total of £5,250 is rounded up to £5,300. The number of days is assumed. It gets no grant.",
         "sources": [
           { "source": "hbr-heat-pump-replacement" },
           { "source": "wickes-arotherm-5" },
@@ -211,9 +211,9 @@
       "pricePounds": {
         "label": "EV list price new, VAT included",
         "unit": "£",
-        "value": 34500,
+        "value": 34600,
         "basis": "derived",
-        "note": "15% more than the petrol vehicle, the average difference in list price between an EV and a comparable petrol model, by Autotrader's figures {motoring-research-ev-premium}. An EV of the same size, the Volkswagen ID.3 Neo, starts at £33,080 before the grant with its smallest battery, and costs about £2,400 more with the default one {autoexpress-id3-neo}. After the Electric Car Grant and dealer discounts, the average new EV costs about the same as the average new petrol car: £42,841 against £43,296 in April 2026 {autotrader-april-2026}. List prices are used: lower the EV's price to enter a dealer discount.",
+        "note": "15% more than the £30,015 petrol vehicle, rounded up. That is the average difference in list price between an EV and a comparable petrol model, by Autotrader's figures {motoring-research-ev-premium}. An EV of the same size, the Volkswagen ID.3 Neo, starts at £33,080 before the grant with its smallest battery, and costs about £2,400 more with the default one {autoexpress-id3-neo}. After the Electric Car Grant and dealer discounts, the average new EV costs about the same as the average new petrol car: £42,841 against £43,296 in April 2026 {autotrader-april-2026}. List prices are used: lower the EV's price to enter a dealer discount.",
         "sources": [
           { "source": "motoring-research-ev-premium" },
           { "source": "autoexpress-id3-neo" },
@@ -225,7 +225,7 @@
         "unit": "£",
         "value": 30000,
         "basis": "sourced",
-        "note": "A Volkswagen Golf 1.5 TSI Life, £30,015, rounded {autoexpress-golf}. It is below the average new petrol car, about £43,000 on Autotrader in April 2026 {autotrader-april-2026}, which larger and more expensive models pull up.",
+        "note": "A Volkswagen Golf 1.5 TSI Life, £30,015, rounded down {autoexpress-golf}, as this is what choosing an EV avoids spending. It is below the average new petrol car, about £43,000 on Autotrader in April 2026 {autotrader-april-2026}, which larger and more expensive models pull up.",
         "sources": [{ "source": "autoexpress-golf" }, { "source": "autotrader-april-2026" }]
       },
       "depreciationRate": {
@@ -256,7 +256,7 @@
         "unit": "years",
         "value": 3,
         "basis": "derived",
-        "note": "The younger end of the 3 to 5-year-old EVs that drew nearly half of all enquiries about used EVs in May 2026 {autotrader-used-ev-ages}. At the default prices and rates, a 3-year-old EV costs about £2,000 more than a petrol vehicle of the same age, and gets no grant. Prices of 3 to 5-year-old EVs rose 9.4% in the year to August 2026 {ecs-used-ev-prices}, while used petrol cars fell 1.9% in the year to October {car-dealer-used-prices}, so an EV is never taken to be the cheaper of the two.",
+        "note": "The younger end of the 3 to 5-year-old EVs that drew nearly half of all enquiries about used EVs in May 2026 {autotrader-used-ev-ages}. At the default prices and rates, a 3-year-old EV costs about £2,100 more than a petrol vehicle of the same age, and gets no grant. Prices of 3 to 5-year-old EVs rose 9.4% in the year to August 2026 {ecs-used-ev-prices}, while used petrol cars fell 1.9% in the year to October {car-dealer-used-prices}, so an EV is never taken to be the cheaper of the two.",
         "sources": [
           { "source": "autotrader-used-ev-ages" },
           { "source": "ecs-used-ev-prices" },
@@ -268,7 +268,7 @@
         "unit": "years",
         "value": 5,
         "basis": "sourced",
-        "note": "How long the household keeps the vehicle, not how long the vehicle lasts. The average car checked in the UK in 2024 had been owned for 62 months {regit-ownership}, rounded to 5 years. Keeping it longer spreads the premium over more years.",
+        "note": "How long the household keeps the vehicle, not how long the vehicle lasts. The average car checked in the UK in 2024 had been owned for 62 months, or 5.2 years {regit-ownership}. It is rounded down, which is cautious for costs, as keeping an EV longer spreads its premium over more years. For carbon it is slightly favourable to an EV.",
         "sources": [{ "source": "regit-ownership" }]
       },
       "grantApplied": {
@@ -328,9 +328,9 @@
       "boilerAgeYears": {
         "label": "Age of today's boiler",
         "unit": "years",
-        "value": 8,
+        "value": 7,
         "basis": "derived",
-        "note": "In England 29% of homes had a heating system less than 3 years old, 46% one of 3 to 12 years and 25% an older one {ehs-2017-18-energy}. Taking the middle of each band, and 15 years for the oldest, gives an average of about 8. The first boiler avoided would then have been bought in 7 years' time.",
+        "note": "In England 29% of homes had a heating system less than 3 years old, 46% one of 3 to 12 years and 25% an older one {ehs-2017-18-energy}. Taking the middle of each band, and 15 years for the oldest, gives an average of 7.6. That is rounded down, so the first boiler avoided would have been bought in 8 years' time, not 7: a later saving is worth less.",
         "sources": [{ "source": "ehs-2017-18-energy", "locator": "Paragraph 3.31" }]
       }
     }

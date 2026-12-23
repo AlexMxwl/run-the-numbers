@@ -65,18 +65,22 @@ export interface DynamicTariffParams {
 
 /**
  * A tariff's rates as observed, each scaled by the ratio of a price cap to
- * the cap they were observed under, to the nearest 0.1p. A tariff observed
- * in another region or quarter is so compared on that cap's prices.
+ * the cap they were observed under. A tariff observed in another region or
+ * quarter is so compared on that cap's prices. Rounded to 0.1p in the cautious
+ * direction: up for what the home pays, down for what it is paid.
  */
 export function scaleToCap(
   observed: readonly TimeOfUseBand[],
   observedCapPencePerKWh: number,
   capPencePerKWh: number,
+  rounded: "up" | "down",
 ): TimeOfUseBand[] {
-  return observed.map(({ start, pencePerKWh }) => ({
-    start,
-    pencePerKWh: Math.round((pencePerKWh / observedCapPencePerKWh) * capPencePerKWh * 10) / 10,
-  }));
+  const round = rounded === "up" ? Math.ceil : Math.floor;
+  return observed.map(({ start, pencePerKWh }) => {
+    const tenths = (pencePerKWh / observedCapPencePerKWh) * capPencePerKWh * 10;
+    // Floating point can put an exact tenth just off it: that needs no rounding.
+    return { start, pencePerKWh: round(Number(tenths.toFixed(6))) / 10 };
+  });
 }
 
 /** One price all year round. */

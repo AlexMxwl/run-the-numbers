@@ -174,7 +174,10 @@ describe("lifecycle carbon", () => {
     expect(baseline!.lifecycle!.upfrontKg).toBe(0);
     expect(solar!.lifecycle!.baselineLifetimeKg).toBeCloseTo(baseline!.lifecycle!.lifetimeKg);
     // Solar and a 10 kWh battery, on day one.
-    expect(solar!.lifecycle!.upfrontKg).toBe(4 * 1_000 + 10 * 80);
+    expect(solar!.lifecycle!.upfrontKg).toBe(
+      4 * BUNDLED_DEFAULTS.embodiedCarbon.solarKgPerKWp +
+        10 * BUNDLED_DEFAULTS.embodiedCarbon.batteryKgPerKWh,
+    );
   });
 
   it("sorts by lifetime reduction, best first", () => {

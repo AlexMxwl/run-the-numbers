@@ -153,12 +153,12 @@ describe("synthetic conditions", () => {
         expect(exports(slot)).toBeCloseTo(5.8, 4);
       }
       for (const slot of [32, 37]) {
-        expect(imports(slot)).toBeCloseTo(45.9, 4);
+        expect(imports(slot)).toBeCloseTo(46, 4);
         expect(exports(slot)).toBeCloseTo(37.2, 4);
       }
       for (const slot of [0, 3, 10, 31, 38, 47]) {
-        expect(imports(slot)).toBeCloseTo(32.9, 4);
-        expect(exports(slot)).toBeCloseTo(13.7, 4);
+        expect(imports(slot)).toBeCloseTo(33, 4);
+        expect(exports(slot)).toBeCloseTo(13.6, 4);
       }
     });
 
@@ -169,7 +169,7 @@ describe("synthetic conditions", () => {
       // Cheap 04:00 to 07:00, 13:00 to 16:00 and 22:00 to midnight.
       for (const slot of [8, 13, 26, 31, 44, 47]) expect(at(slot)).toBeCloseTo(18.5, 4);
       // Dear 16:00 to 19:00.
-      for (const slot of [32, 37]) expect(at(slot)).toBeCloseTo(66, 4);
+      for (const slot of [32, 37]) expect(at(slot)).toBeCloseTo(66.1, 4);
       // The day rate the rest of the time.
       for (const slot of [0, 7, 14, 25, 38, 43]) expect(at(slot)).toBeCloseTo(42.5, 4);
     });

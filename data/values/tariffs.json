@@ -41,7 +41,7 @@
     "key": "tariffs.economySeven",
     "title": "Economy 7 tariff",
     "usedFor": "Prices each half-hour on the Economy 7 tariff: a cheap night rate for seven hours and a day rate the rest of the time.",
-    "note": "The night rate runs 00:00 to 07:00, the most common window; each meter's own window is set by its region and supplier. Each rate is the observed rate as a multiple of the cap it was observed under, times today's cap, to the nearest 0.1p.",
+    "note": "The night rate runs 00:00 to 07:00, the most common window; each meter's own window is set by its region and supplier. Each rate is the observed rate as a multiple of the cap it was observed under, times today's cap, rounded up to 0.1p.",
     "values": {
       "observedBands": {
         "label": "Rates observed: Flexible Octopus Economy 7, London",
@@ -68,7 +68,7 @@
     "key": "tariffs.heatPump",
     "title": "Heat Pump tariff",
     "usedFor": "Prices each half-hour on the Heat Pump tariff, offered only to homes with a heat pump.",
-    "note": "Follows the shape of Cosy Octopus: cheap 04:00 to 07:00, 13:00 to 16:00 and 22:00 to midnight, dear 16:00 to 19:00, and a day rate the rest of the time. Each rate is the observed rate as a multiple of the cap it was observed under, times today's cap, to the nearest 0.1p.",
+    "note": "Follows the shape of Cosy Octopus: cheap 04:00 to 07:00, 13:00 to 16:00 and 22:00 to midnight, more expensive 16:00 to 19:00, and a day rate the rest of the time. Each rate is the observed rate as a multiple of the cap it was observed under, times today's cap, rounded up to 0.1p.",
     "values": {
       "observedBands": {
         "label": "Rates observed: Cosy Octopus, Birmingham, April to June 2026",
@@ -100,7 +100,7 @@
     "key": "tariffs.ev",
     "title": "EV tariff",
     "usedFor": "Prices each half-hour on the EV tariff, offered only to homes with an EV.",
-    "note": "Follows the shape of Intelligent Octopus Go: cheap for the whole home 23:30 to 05:30, and a day rate the rest of the time. Octopus can add extra cheap slots when it schedules the vehicle's charging; those are left out. Each rate is the observed rate as a multiple of the cap it was observed under, times today's cap, to the nearest 0.1p.",
+    "note": "Follows the shape of Intelligent Octopus Go: cheap for the whole home 23:30 to 05:30, and a day rate the rest of the time. Octopus can add extra cheap slots when it schedules the vehicle's charging; those are left out. Each rate is the observed rate as a multiple of the cap it was observed under, times today's cap, rounded up to 0.1p.",
     "values": {
       "observedBands": {
         "label": "Rates observed: Intelligent Octopus Go, London, from 5 November 2026",
@@ -128,7 +128,7 @@
     "key": "tariffs.solar",
     "title": "Solar tariff",
     "usedFor": "Prices each half-hour's import and export on the Solar tariff, offered only to homes with solar panels.",
-    "note": "Follows Octopus Flux: import and export are both cheap 02:00 to 05:00, dear 16:00 to 19:00, and at a day rate the rest of the time. Octopus moves Flux's export rates with its import rates, so both are scaled the same way: each rate is the observed rate as a multiple of the cap it was observed under, times today's cap, to the nearest 0.1p.",
+    "note": "Follows Octopus Flux: import and export are both cheap 02:00 to 05:00, more expensive 16:00 to 19:00, and at a day rate the rest of the time. Octopus moves Flux's export rates with its import rates, so both are scaled the same way: each rate is the observed rate as a multiple of the cap it was observed under, times today's cap. Import rates are rounded up to 0.1p and export rates down.",
     "values": {
       "observedImportBands": {
         "label": "Import rates observed: Octopus Flux, London, from 19 October 2026",
