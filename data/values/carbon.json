@@ -127,7 +127,7 @@
           2.0, 1.9, 1.8, 1.9, 1.9, 1.6, 1.5, 1.4, 1.4, 1.2, 1.2
         ],
         "basis": "sourced",
-        "note": "The default pathway. Meets net zero by 2050 with a mix of electrification and hydrogen, and strong consumer engagement."
+        "note": "Meets net zero by 2050 with a mix of electrification and hydrogen, and strong consumer engagement."
       },
       "electric-engagement": {
         "label": "Electric Engagement",
@@ -157,7 +157,7 @@
           35.7, 31.4, 34.9, 35.9, 33.1, 29.8, 38.8, 38.2, 40.2, 35.7, 34.5, 30.9
         ],
         "basis": "sourced",
-        "note": "Misses net zero in 2050. The slowest of the four, so the cautious choice for the carbon a heat pump or EV saves."
+        "note": "The default pathway. Misses net zero in 2050. It is the slowest of the four, so the cautious choice for the carbon a heat pump or EV saves. Solar panels save more carbon on it than on the others, as the grid electricity they replace stays more carbon intensive."
       }
     }
   }
