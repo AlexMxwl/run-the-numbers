@@ -293,7 +293,7 @@
     "key": "hotWater",
     "title": "Hot water cylinder",
     "usedFor": "Tracks the heat stored in the cylinder each half-hour as hot water is used and heat leaks away, and when it must be reheated or given a legionella cycle. The gas boiler baseline heats the same cylinder.",
-    "note": "Illustrative figures for a typical UK home, chosen for the first prototype. No source was recorded for them, other than for the immersion heater.",
+    "note": "Illustrative figures for a typical UK home, chosen for the first prototype. No source was recorded for them, other than for the legionella cycle and the immersion heater.",
     "values": {
       "volumeLitres": {
         "label": "Cylinder volume",
@@ -341,15 +341,20 @@
         "label": "Legionella cycle temperature",
         "unit": "°C",
         "value": 60,
-        "basis": "choice",
-        "note": "The whole cylinder is heated to this now and then to kill legionella bacteria. The heat pump's 55 °C flow cannot reach it, so the immersion heater does the last part."
+        "basis": "sourced",
+        "note": "Heat pump systems that store water at a lower temperature are generally set to raise it to 60 °C, for one to three hours, to prevent legionella, usually with the immersion heater {kiwa-cylinders}. The heat pump's 55 °C flow cannot reach it, so the immersion heater does the last part here too. The cycle ends as soon as the cylinder is at 60 °C, as holding it there would take little more heat.",
+        "sources": [{ "source": "kiwa-cylinders", "locator": "p. 28" }]
       },
       "legionellaIntervalDays": {
         "label": "Days between legionella cycles",
         "unit": "days",
         "value": 7,
-        "basis": "choice",
-        "note": "Once a week, a common default on heat pump controllers. The cycle is moved to a cheap or sunny time within the day before it is due."
+        "basis": "sourced",
+        "note": "Once a week is the general setting {kiwa-cylinders}. The MCS design standard asks for a means of preventing legionella, but leaves how often to a risk assessment {mcs-mis-3005-d}. The cycle is moved to a cheap or sunny time within the day before it is due.",
+        "sources": [
+          { "source": "kiwa-cylinders", "locator": "p. 28" },
+          { "source": "mcs-mis-3005-d", "locator": "Clause 3.5.7, p. 14" }
+        ]
       },
       "immersionKW": {
         "label": "Immersion heater power",

@@ -465,5 +465,12 @@
     "url": "https://electrical.theiet.org/wiring-matters/years/2025/107-september-2025/can-a-3-kw-immersion-heater-be-connected-to-a-13-a-fused-connection-unit-to-bs-1363-4/",
     "published": "2025-09",
     "accessed": "2026-12-23"
+  },
+  "kiwa-cylinders": {
+    "title": "Investigation of the interaction between hot water cylinders, buffer tanks and heat pumps",
+    "publisher": "Kiwa GASTEC at CRE for the Department of Energy and Climate Change",
+    "url": "https://assets.publishing.service.gov.uk/media/5a7a479ee5274a319e779234/hot_water_cylinders_buffer_tanks_heat_pumps.pdf",
+    "published": "2013-01",
+    "accessed": "2026-12-23"
   }
 }
