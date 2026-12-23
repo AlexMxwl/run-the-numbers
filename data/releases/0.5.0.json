@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.5.0",
-    "contentHash": "30d9d6399426fc89bcb0a6db78ef341ec382dd9b87bc7945a0f4d560d946bcc0"
+    "contentHash": "fad68d722f66b1fcef46ce057efa06723fbecaa1aae6aff346c7f091f7525aba"
   },
   "scope": {
     "region": "GB"
@@ -1034,7 +1034,7 @@
           "label": "Lowest efficiency (COP)",
           "value": 1,
           "basis": "sourced",
-          "note": "A floor on the worked-out efficiency, so that very cold air cannot make it unrealistically low. The government's Home Energy Model sets the same, as anything less is likely to be an error of extrapolation {hem-tp-12}. It rarely applies.",
+          "note": "A floor on the worked-out efficiency, so that very cold air cannot make it unrealistically low. The UK Government's Home Energy Model sets the same, as anything less is likely to be an error of extrapolation {hem-tp-12}. It rarely applies.",
           "sources": [
             {
               "source": "hem-tp-12",
@@ -1079,7 +1079,7 @@
           "unit": "kWh/K",
           "value": 6.6,
           "basis": "derived",
-          "note": "The heat it takes to warm the whole building by 1 °C. The government's method for rating existing homes takes 250 kJ/K for each m² of floor, a medium level between 100 for a light building and 450 for a heavy one {scot-epc-thermal-mass}. The average home in England has 96 m² {ehs-2024-25}, which gives 24,000 kJ/K, or 6.67 kWh/K. That is rounded down, as a home that stores less heat can shift less of its heating to cheaper hours. With the default heat loss and no heating, a home 10 °C warmer than outdoors cools by about 0.25 °C an hour.",
+          "note": "The heat it takes to warm the whole building by 1 °C. The UK Government's method for rating existing homes, as described by the Scottish Government, takes 250 kJ/K for each m² of floor, a medium level between 100 for a light building and 450 for a heavy one {scot-epc-thermal-mass}. The average home in England has 96 m² {ehs-2024-25}, which gives 24,000 kJ/K, or 6.67 kWh/K. That is rounded down, as a home that stores less heat can shift less of its heating to cheaper hours. With the default heat loss and no heating, a home 10 °C warmer than outdoors cools by about 0.25 °C an hour.",
           "sources": [
             {
               "source": "scot-epc-thermal-mass",
@@ -1125,7 +1125,7 @@
           "unit": "half-hour slot",
           "value": 14,
           "basis": "sourced",
-          "note": "07:00, when the thermostat goes from its night to its day setting. BREDEM, the model behind the government's energy ratings, takes heating to start then, and in English homes it was most often on in the morning between 06:45 and 07:30 {huebner-2013}. The day is counted in 48 half-hours from midnight.",
+          "note": "07:00, when the thermostat goes from its night to its day setting. BREDEM, the model behind the UK Government's energy ratings, takes heating to start then, and in English homes it was most often on in the morning between 06:45 and 07:30 {huebner-2013}. The day is counted in 48 half-hours from midnight.",
           "sources": [
             {
               "source": "huebner-2013",
@@ -1138,7 +1138,7 @@
           "unit": "half-hour slot",
           "value": 46,
           "basis": "sourced",
-          "note": "23:00, when the thermostat goes from its day to its night setting, as in BREDEM, the model behind the government's energy ratings {huebner-2013}. BREDEM also turns the heating off from 09:00 to 16:00 on weekdays, but about half of homes had it on then, so it is left on here.",
+          "note": "23:00, when the thermostat goes from its day to its night setting, as in BREDEM, the model behind the UK Government's energy ratings {huebner-2013}. BREDEM also turns the heating off from 09:00 to 16:00 on weekdays, but about half of homes had it on then, so it is left on here.",
           "sources": [
             {
               "source": "huebner-2013",
@@ -1350,7 +1350,7 @@
           "unit": "kWh/km",
           "value": 0.19,
           "basis": "derived",
-          "note": "The government's factors for company reporting give 0.204 kWh per km for the average battery electric car on UK roads {desnz-ghg-2026}, adjusted to real-world driving and including charging losses {desnz-ghg-2026-method}. Taking off the default 9% lost in charging leaves 0.186 from the battery, rounded up to 0.19, or about 3.3 miles per kWh. Cold weather and motorways use more.",
+          "note": "The UK Government's factors for company reporting give 0.204 kWh per km for the average battery electric car on UK roads {desnz-ghg-2026}, adjusted to real-world driving and including charging losses {desnz-ghg-2026-method}. Taking off the default 9% lost in charging leaves 0.186 from the battery, rounded up to 0.19, or about 3.3 miles per kWh. Cold weather and motorways use more.",
           "sources": [
             {
               "source": "desnz-ghg-2026",
@@ -1367,7 +1367,7 @@
           "unit": "km",
           "value": 43,
           "basis": "derived",
-          "note": "An average car in England was driven 7,100 miles in 2025, by the Department for Transport's figures (National Travel Survey Table NTS0901) as the RAC Foundation reports them {rac-foundation-mobility}. All of it is taken to fall on weekdays: about 11,430 km over 261 weekdays is 43.8 km, rounded down, as an EV saves less when it is driven less.",
+          "note": "An average car in England was driven 7,100 miles in 2025, by the UK Department for Transport's figures (National Travel Survey Table NTS0901) as the RAC Foundation reports them {rac-foundation-mobility}. All of it is taken to fall on weekdays: about 11,430 km over 261 weekdays is 43.8 km, rounded down, as an EV saves less when it is driven less.",
           "sources": [
             {
               "source": "rac-foundation-mobility"
@@ -2242,7 +2242,7 @@
           "unit": "share",
           "value": 0.84,
           "basis": "sourced",
-          "note": "What the government assumes gas boilers achieve in people's homes {beis-boiler-ia-2022}. Condensing boilers are rated near 90%, but often run hotter than they need to: a field trial measured averages of about 83% {est-boiler-trial-2010}.",
+          "note": "What the UK Government assumes gas boilers achieve in people's homes {beis-boiler-ia-2022}. Condensing boilers are rated near 90%, but often run hotter than they need to: a field trial measured averages of about 83% {est-boiler-trial-2010}.",
           "sources": [
             {
               "source": "beis-boiler-ia-2022",
@@ -2278,7 +2278,7 @@
           "unit": "L/100 km",
           "value": 7.7,
           "basis": "derived",
-          "note": "The average petrol car on UK roads emits 0.1615 kgCO2e per km in real-world driving, and pump petrol 2.075 kgCO2e per litre, both from the government's factors for company reporting {desnz-ghg-2026}. Dividing gives 7.78 L/100 km, rounded down, or about 37 miles per UK gallon, as an EV saves less against a vehicle that burns less. It comes from the same tables as the EV's energy use, so the two are compared alike.",
+          "note": "The average petrol car on UK roads emits 0.1615 kgCO2e per km in real-world driving, and pump petrol 2.075 kgCO2e per litre, both from the UK Government's factors for company reporting {desnz-ghg-2026}. Dividing gives 7.78 L/100 km, rounded down, or about 37 miles per UK gallon, as an EV saves less against a vehicle that burns less. It comes from the same tables as the EV's energy use, so the two are compared alike.",
           "sources": [
             {
               "source": "desnz-ghg-2026",
@@ -2353,7 +2353,7 @@
       "key": "fossil.carbon",
       "title": "Gas and petrol emissions",
       "usedFor": "Works out the carbon emitted by the gas and petrol today's home burns.",
-      "note": "The government's 2026 factors, published for companies to report their emissions. They count burning the fuel, not producing and delivering it, which the same spreadsheet puts at a further 0.030 kgCO2e/kWh for gas (17% more) and 0.581 kgCO2e/litre for petrol (28% more) {desnz-ghg-2026}. Grid electricity is counted in the same way, from generation only.",
+      "note": "The UK Government's 2026 factors, published for companies to report their emissions. They count burning the fuel, not producing and delivering it, which the same spreadsheet puts at a further 0.030 kgCO2e/kWh for gas (17% more) and 0.581 kgCO2e/litre for petrol (28% more) {desnz-ghg-2026}. Grid electricity is counted in the same way, from generation only.",
       "sources": [
         {
           "source": "desnz-ghg-2026",
@@ -2435,7 +2435,7 @@
           "unit": "share a year",
           "value": 0,
           "basis": "derived",
-          "note": "Level with inflation. The government's central projections, for use in its own appraisals, have household electricity falling by about 1.5% a year in real terms from 2027 to 2046, gas by 1.3% and petrol by 0.2% {desnz-valuation-tables}. By the same tables electricity rose by 4.3% a year and gas by 3.4% from 2010 to 2025. No rise is taken, between the two and nearer to the projections, as a rise would make every saving look larger.",
+          "note": "Level with inflation. The UK Government's central projections, for use in its own appraisals, have household electricity falling by about 1.5% a year in real terms from 2027 to 2046, gas by 1.3% and petrol by 0.2% {desnz-valuation-tables}. By the same tables electricity rose by 4.3% a year and gas by 3.4% from 2010 to 2025. No rise is taken, between the two and nearer to the projections, as a rise would make every saving look larger.",
           "sources": [
             {
               "source": "desnz-valuation-tables",
@@ -2448,7 +2448,7 @@
           "unit": "share a year",
           "value": 0.03,
           "basis": "sourced",
-          "note": "How much less money later on is worth than money today, before inflation. This is the government's own rate for the first 30 years of a proposal, in real terms, cut from 3.5% by its 2026 review {hmt-green-book}. A household that borrows, or could invest, may prefer a higher one.",
+          "note": "How much less money later on is worth than money today, before inflation. This is the UK Government's own rate for the first 30 years of a proposal, in real terms, cut from 3.5% by its 2026 review {hmt-green-book}. A household that borrows, or could invest, may prefer a higher one.",
           "sources": [
             {
               "source": "hmt-green-book",
@@ -2641,7 +2641,7 @@
           "unit": "years",
           "value": 18,
           "basis": "sourced",
-          "note": "What the government now assumes for an air source heat pump, cut from 20 years on the latest evidence {bus-evaluation-2026}.",
+          "note": "What the UK Government now assumes for an air source heat pump, cut from 20 years on the latest evidence {bus-evaluation-2026}.",
           "sources": [
             {
               "source": "bus-evaluation-2026",
@@ -2650,7 +2650,7 @@
           ]
         },
         "grantApplied": {
-          "label": "Apply a government grant",
+          "label": "Apply a UK Government grant",
           "value": true,
           "basis": "choice",
           "note": "On, as most homes in England and Wales that replace a gas boiler can get the Boiler Upgrade Scheme's grant {est-bus}. Turn it off for Scotland, which has its own scheme, or a home that does not qualify.",
@@ -2696,7 +2696,7 @@
           "unit": "years",
           "value": 10,
           "basis": "sourced",
-          "note": "The Department for Transport takes 10 years for a charging outlet at a home with off-street parking, after feedback from its consultation {dft-residential-chargepoints}. Wallbox assumes the same for its own charger {wallbox-lca}.",
+          "note": "The UK Department for Transport takes 10 years for a charging outlet at a home with off-street parking, after feedback from its consultation {dft-residential-chargepoints}. Wallbox assumes the same for its own charger {wallbox-lca}.",
           "sources": [
             {
               "source": "dft-residential-chargepoints",
@@ -2813,7 +2813,7 @@
           ]
         },
         "grantApplied": {
-          "label": "Apply a government grant",
+          "label": "Apply a UK Government grant",
           "value": true,
           "basis": "choice",
           "note": "On, as many new EVs from up to £37,000 qualify {gov-ecg}, which the default price does. Turn it off for a more expensive vehicle or one that is not on the list.",
@@ -2886,7 +2886,7 @@
           "unit": "years",
           "value": 15,
           "basis": "sourced",
-          "note": "The average lifetime the government assumes for a gas boiler {beis-boiler-ia-2022}.",
+          "note": "The average lifetime the UK Government assumes for a gas boiler {beis-boiler-ia-2022}.",
           "sources": [
             {
               "source": "beis-boiler-ia-2022",

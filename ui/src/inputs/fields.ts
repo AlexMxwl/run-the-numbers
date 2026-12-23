@@ -315,7 +315,7 @@ export const HEAT_PUMP_COST_FIELDS: FieldSpecs<Omit<HeatPumpCosts, "vatRate">> =
   pricePounds: pounds("Installed price, before VAT"),
   replacementPounds: pounds("Replacement unit when it wears out, fitted, before VAT"),
   lifetimeYears: years("Lifetime"),
-  grantApplied: toggle("Apply a government grant"),
+  grantApplied: toggle("Apply a UK Government grant"),
   grantPounds: pounds("Grant (Boiler Upgrade Scheme)", 50_000),
 };
 
@@ -348,7 +348,7 @@ export const EV_KEPT_FIELDS: FieldSpecs<Pick<ElectricVehicleCosts, "lifetimeYear
 export const EV_GRANT_FIELDS: FieldSpecs<
   Pick<ElectricVehicleCosts, "grantApplied" | "grantPounds">
 > = {
-  grantApplied: toggle("Apply a government grant"),
+  grantApplied: toggle("Apply a UK Government grant"),
   grantPounds: pounds("Grant (Electric Car Grant)", 50_000),
 };
 

@@ -61,7 +61,7 @@ export interface HeatPumpCosts {
   readonly replacementPounds: number;
   readonly vatRate: VatRate;
   readonly lifetimeYears: number;
-  /** Take a government grant off the first installation. */
+  /** Take a UK Government grant off the first installation. */
   readonly grantApplied: boolean;
   readonly grantPounds: number;
 }
@@ -98,7 +98,7 @@ export interface ElectricVehicleCosts {
   readonly ageWhenBoughtYears: number;
   /** Years the household keeps a car before replacing it. */
   readonly lifetimeYears: number;
-  /** Take a government grant off the first EV, bought new. */
+  /** Take a UK Government grant off the first EV, bought new. */
   readonly grantApplied: boolean;
   readonly grantPounds: number;
   /**

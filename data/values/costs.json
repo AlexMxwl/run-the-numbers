@@ -17,7 +17,7 @@
         "unit": "share a year",
         "value": 0,
         "basis": "derived",
-        "note": "Level with inflation. The government's central projections, for use in its own appraisals, have household electricity falling by about 1.5% a year in real terms from 2027 to 2046, gas by 1.3% and petrol by 0.2% {desnz-valuation-tables}. By the same tables electricity rose by 4.3% a year and gas by 3.4% from 2010 to 2025. No rise is taken, between the two and nearer to the projections, as a rise would make every saving look larger.",
+        "note": "Level with inflation. The UK Government's central projections, for use in its own appraisals, have household electricity falling by about 1.5% a year in real terms from 2027 to 2046, gas by 1.3% and petrol by 0.2% {desnz-valuation-tables}. By the same tables electricity rose by 4.3% a year and gas by 3.4% from 2010 to 2025. No rise is taken, between the two and nearer to the projections, as a rise would make every saving look larger.",
         "sources": [{ "source": "desnz-valuation-tables", "locator": "Tables 4, 5 and 8" }]
       },
       "discountRate": {
@@ -25,7 +25,7 @@
         "unit": "share a year",
         "value": 0.03,
         "basis": "sourced",
-        "note": "How much less money later on is worth than money today, before inflation. This is the government's own rate for the first 30 years of a proposal, in real terms, cut from 3.5% by its 2026 review {hmt-green-book}. A household that borrows, or could invest, may prefer a higher one.",
+        "note": "How much less money later on is worth than money today, before inflation. This is the UK Government's own rate for the first 30 years of a proposal, in real terms, cut from 3.5% by its 2026 review {hmt-green-book}. A household that borrows, or could invest, may prefer a higher one.",
         "sources": [{ "source": "hmt-green-book", "locator": "pp. 6 to 7" }]
       },
       "includeEvPremium": {
@@ -157,11 +157,11 @@
         "unit": "years",
         "value": 18,
         "basis": "sourced",
-        "note": "What the government now assumes for an air source heat pump, cut from 20 years on the latest evidence {bus-evaluation-2026}.",
+        "note": "What the UK Government now assumes for an air source heat pump, cut from 20 years on the latest evidence {bus-evaluation-2026}.",
         "sources": [{ "source": "bus-evaluation-2026", "locator": "pp. 54 and 64" }]
       },
       "grantApplied": {
-        "label": "Apply a government grant",
+        "label": "Apply a UK Government grant",
         "value": true,
         "basis": "choice",
         "note": "On, as most homes in England and Wales that replace a gas boiler can get the Boiler Upgrade Scheme's grant {est-bus}. Turn it off for Scotland, which has its own scheme, or a home that does not qualify.",
@@ -195,7 +195,7 @@
         "unit": "years",
         "value": 10,
         "basis": "sourced",
-        "note": "The Department for Transport takes 10 years for a charging outlet at a home with off-street parking, after feedback from its consultation {dft-residential-chargepoints}. Wallbox assumes the same for its own charger {wallbox-lca}.",
+        "note": "The UK Department for Transport takes 10 years for a charging outlet at a home with off-street parking, after feedback from its consultation {dft-residential-chargepoints}. Wallbox assumes the same for its own charger {wallbox-lca}.",
         "sources": [
           { "source": "dft-residential-chargepoints", "locator": "Table 8, pp. 23 to 24" },
           { "source": "wallbox-lca" }
@@ -272,7 +272,7 @@
         "sources": [{ "source": "regit-ownership" }]
       },
       "grantApplied": {
-        "label": "Apply a government grant",
+        "label": "Apply a UK Government grant",
         "value": true,
         "basis": "choice",
         "note": "On, as many new EVs from up to £37,000 qualify {gov-ecg}, which the default price does. Turn it off for a more expensive vehicle or one that is not on the list.",
@@ -322,7 +322,7 @@
         "unit": "years",
         "value": 15,
         "basis": "sourced",
-        "note": "The average lifetime the government assumes for a gas boiler {beis-boiler-ia-2022}.",
+        "note": "The average lifetime the UK Government assumes for a gas boiler {beis-boiler-ia-2022}.",
         "sources": [{ "source": "beis-boiler-ia-2022", "locator": "Paragraph 40" }]
       },
       "boilerAgeYears": {

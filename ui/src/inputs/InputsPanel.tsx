@@ -144,7 +144,7 @@ function gasStandingChargeNote(prices: FuelPrices): string {
     return "The standing charge is paid by any home with a gas supply, a heat pump home that keeps one included.";
   const yearlyPence = prices.gasStandingChargePencePerDay * 365;
   const risePence = gasUnitPrices(prices).pencePerKWh - prices.gasPencePerKWh;
-  return `The government plans to scrap the standing charge and move its cost onto the unit rate. Spread over a typical home's ${prices.typicalGasKWhPerYear.toLocaleString("en-GB")} kWh, ${formatWholePounds(yearlyPence / 100)} a year adds ${risePence.toFixed(2)}p to each kWh. A heat pump home that keeps its gas supply then pays nothing for it.`;
+  return `The UK Government plans to scrap the standing charge and move its cost onto the unit rate. Spread over a typical home's ${prices.typicalGasKWhPerYear.toLocaleString("en-GB")} kWh, ${formatWholePounds(yearlyPence / 100)} a year adds ${risePence.toFixed(2)}p to each kWh. A heat pump home that keeps its gas supply then pays nothing for it.`;
 }
 
 function VatChoice({

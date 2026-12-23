@@ -9,7 +9,7 @@
         "unit": "share",
         "value": 0.84,
         "basis": "sourced",
-        "note": "What the government assumes gas boilers achieve in people's homes {beis-boiler-ia-2022}. Condensing boilers are rated near 90%, but often run hotter than they need to: a field trial measured averages of about 83% {est-boiler-trial-2010}.",
+        "note": "What the UK Government assumes gas boilers achieve in people's homes {beis-boiler-ia-2022}. Condensing boilers are rated near 90%, but often run hotter than they need to: a field trial measured averages of about 83% {est-boiler-trial-2010}.",
         "sources": [
           { "source": "beis-boiler-ia-2022", "locator": "Paragraph 43" },
           { "source": "est-boiler-trial-2010", "locator": "p. 18" }
@@ -35,7 +35,7 @@
         "unit": "L/100 km",
         "value": 7.7,
         "basis": "derived",
-        "note": "The average petrol car on UK roads emits 0.1615 kgCO2e per km in real-world driving, and pump petrol 2.075 kgCO2e per litre, both from the government's factors for company reporting {desnz-ghg-2026}. Dividing gives 7.78 L/100 km, rounded down, or about 37 miles per UK gallon, as an EV saves less against a vehicle that burns less. It comes from the same tables as the EV's energy use, so the two are compared alike.",
+        "note": "The average petrol car on UK roads emits 0.1615 kgCO2e per km in real-world driving, and pump petrol 2.075 kgCO2e per litre, both from the UK Government's factors for company reporting {desnz-ghg-2026}. Dividing gives 7.78 L/100 km, rounded down, or about 37 miles per UK gallon, as an EV saves less against a vehicle that burns less. It comes from the same tables as the EV's energy use, so the two are compared alike.",
         "sources": [{ "source": "desnz-ghg-2026", "locator": "Rows 283 and 1800" }]
       }
     }
@@ -86,7 +86,7 @@
     "key": "fossil.carbon",
     "title": "Gas and petrol emissions",
     "usedFor": "Works out the carbon emitted by the gas and petrol today's home burns.",
-    "note": "The government's 2026 factors, published for companies to report their emissions. They count burning the fuel, not producing and delivering it, which the same spreadsheet puts at a further 0.030 kgCO2e/kWh for gas (17% more) and 0.581 kgCO2e/litre for petrol (28% more) {desnz-ghg-2026}. Grid electricity is counted in the same way, from generation only.",
+    "note": "The UK Government's 2026 factors, published for companies to report their emissions. They count burning the fuel, not producing and delivering it, which the same spreadsheet puts at a further 0.030 kgCO2e/kWh for gas (17% more) and 0.581 kgCO2e/litre for petrol (28% more) {desnz-ghg-2026}. Grid electricity is counted in the same way, from generation only.",
     "sources": [{ "source": "desnz-ghg-2026", "locator": "Rows 3477 and 3527" }],
     "values": {
       "gasKgPerKWh": {

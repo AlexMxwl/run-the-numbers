@@ -37,7 +37,7 @@ export interface FuelPrices {
   readonly gasStandingChargePencePerDay: number;
   /**
    * Scrap the gas standing charge and move its cost onto the unit rate, as
-   * the government plans to: see gasUnitPrices.
+   * the UK Government plans to: see gasUnitPrices.
    */
   readonly scrapGasStandingCharge: boolean;
   /**
