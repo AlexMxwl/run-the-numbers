@@ -232,9 +232,9 @@
       "depreciationRate": {
         "label": "EV value lost each year",
         "unit": "share a year",
-        "value": 0.2,
+        "value": 0.16,
         "basis": "derived",
-        "note": "Set so that an EV loses about half its value in three years. With the petrol car's rate, that wears the premium down to nothing in about a year and a half. The page has been updated since and now gives a smaller loss of 38% to 42%, or 15% to 17% a year, so this may be too fast.",
+        "note": "At this rate an EV loses about 41% of its value in three years, within the range the source gives. With the petrol car's rate, that wears the premium down to nothing in about eight years.",
         "sources": [
           {
             "source": "cie-depreciation",
@@ -261,14 +261,14 @@
         "label": "Bought new or used",
         "value": "new",
         "basis": "choice",
-        "note": "New, as only a new EV gets the grant and costs more than its petrol equivalent. Choose used to see an EV that costs no more than the petrol car."
+        "note": "New, as only a new EV gets the grant and costs more than its petrol equivalent. A used one costs a smaller premium, and none once it is about eight years old."
       },
       "ageWhenBoughtYears": {
         "label": "Age when bought used",
         "unit": "years",
         "value": 3,
         "basis": "estimate",
-        "note": "A 3-year-old EV has reached the petrol car's price, so it costs no premium, but gets no grant either. Used EV prices have been rising, up 9.4% in a year for 3 to 5-year-old EVs in August 2026, while used petrol prices have fallen, so parity is a fair floor.",
+        "note": "At the default prices and rates, a 3-year-old EV costs about £1,300 more than a petrol car of the same age, and gets no grant. Used EV prices have been rising, up 9.4% in a year for 3 to 5-year-old EVs in August 2026, while used petrol prices have fallen, so an EV is never taken to be the cheaper of the two.",
         "sources": [
           {
             "source": "ecs-used-ev-prices",

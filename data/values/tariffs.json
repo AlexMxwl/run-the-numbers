@@ -54,12 +54,14 @@
         "sources": [{ "source": "energy-made-easy", "locator": "rates by region, London" }]
       },
       "observedCapPencePerKWh": {
-        "label": "Price cap when observed, GB average",
+        "label": "Price cap when observed, London",
         "unit": "p/kWh",
-        "value": 26.32,
+        "value": 26.6,
         "basis": "sourced",
-        "note": "The Great Britain average, not London's own rate, which is about 1% higher (26.60p, from a secondary source). The London rates above are divided by it, so today's come out about 1% high. No VAT, as with the rates.",
-        "sources": [{ "source": "ofgem-cap-2026-q4" }]
+        "note": "London's own cap for October to December 2026, so that London rates are compared with a London cap. The average for Great Britain was 26.32p. No VAT, as with the rates.",
+        "sources": [
+          { "source": "mse-cap-rates", "locator": "London, direct debit", "figure": "26.60p/kWh" }
+        ]
       }
     }
   },
@@ -90,10 +92,10 @@
       "observedCapPencePerKWh": {
         "label": "Price cap when observed",
         "unit": "p/kWh",
-        "value": 24.5,
+        "value": 24.67,
         "basis": "sourced",
-        "note": "Needs checking: Ofgem gives 24.67p as the Great Britain average for this quarter, with VAT, and how 24.5p was arrived at was not recorded. Using 24.67p would lower today's Heat Pump rates by about 0.7%.",
-        "sources": [{ "source": "ofgem-cap-2026-q2", "figure": "24.67p/kWh" }]
+        "note": "The Great Britain average for April to June 2026, with VAT, as with the rates. The rates are for Birmingham, whose own cap for that quarter was not found and may differ by a few percent.",
+        "sources": [{ "source": "ofgem-cap-2026-q2" }]
       }
     }
   },
@@ -116,12 +118,14 @@
         "sources": [{ "source": "octopus-referral-iog", "figure": "9.90p and 34.16p for London" }]
       },
       "observedCapPencePerKWh": {
-        "label": "Price cap when observed, GB average",
+        "label": "Price cap when observed, London",
         "unit": "p/kWh",
-        "value": 26.32,
+        "value": 26.6,
         "basis": "sourced",
-        "note": "The Great Britain average, not London's own rate, which is about 1% higher (26.60p, from a secondary source). The London rates above are divided by it, so today's come out about 1% high. No VAT, as with the rates.",
-        "sources": [{ "source": "ofgem-cap-2026-q4" }]
+        "note": "London's own cap for October to December 2026, so that London rates are compared with a London cap. The average for Great Britain was 26.32p. No VAT, as with the rates.",
+        "sources": [
+          { "source": "mse-cap-rates", "locator": "London, direct debit", "figure": "26.60p/kWh" }
+        ]
       }
     }
   },
@@ -160,12 +164,14 @@
         "sources": [{ "source": "bsq-flux", "locator": "rates by region, London" }]
       },
       "observedCapPencePerKWh": {
-        "label": "Price cap when observed, GB average",
+        "label": "Price cap when observed, London",
         "unit": "p/kWh",
-        "value": 26.32,
+        "value": 26.6,
         "basis": "sourced",
-        "note": "The Great Britain average, not London's own rate, which is about 1% higher (26.60p, from a secondary source). The London rates above are divided by it, so today's come out about 1% high. No VAT, as with the rates.",
-        "sources": [{ "source": "ofgem-cap-2026-q4" }]
+        "note": "London's own cap for October to December 2026, so that London rates are compared with a London cap. The average for Great Britain was 26.32p. No VAT, as with the rates.",
+        "sources": [
+          { "source": "mse-cap-rates", "locator": "London, direct debit", "figure": "26.60p/kWh" }
+        ]
       }
     }
   },
@@ -174,7 +180,7 @@
     "title": "Dynamic tariff",
     "usedFor": "Prices each half-hour on the Dynamic tariff, offered here only to homes with a battery: a price that rises and falls with grid carbon intensity, as a stand-in for wholesale prices, with an early-evening peak, scaled so its average is the price cap.",
     "note": "Its average is the cap's unit rate. Agile Octopus has averaged well below the cap at times (17.66 p/kWh in London with VAT, 1 to 23 November 2025) and well above it at others (38.59 p/kWh without VAT, against a 26.32 p/kWh cap, 1 to 23 November 2026), so neither is assumed: it saves only by moving use away from the peak. The shape of the day is illustrative, and no source was recorded for it.",
-    "sources": [{ "source": "selectra-agile" }],
+    "sources": [{ "source": "selectra-agile" }, { "source": "ofgem-cap-2026-q4" }],
     "values": {
       "peakAdderPencePerKWh": {
         "label": "Extra in the peak",

@@ -65,9 +65,10 @@
       "petrolPencePerLitre": {
         "label": "Petrol price",
         "unit": "p/litre",
-        "value": 164,
-        "basis": "estimate",
-        "note": "About the UK average E10 pump price in November 2026. No source was recorded when it was chosen. The RAC has since reported a fall from 171.89p to 155.69p over that month, which is 164p midway, so it was already high by December."
+        "value": 148.3,
+        "basis": "sourced",
+        "note": "The UK average pump price of unleaded petrol in the week of 21 December 2026, duty and VAT included. Pump prices move quickly: this is down from 175.28p in mid October 2026.",
+        "sources": [{ "source": "desnz-road-fuel", "locator": "CSV file, 2018 to 2026" }]
       }
     }
   },
@@ -101,9 +102,9 @@
       "gasKWhPerYear": {
         "label": "Gas used by a typical home",
         "unit": "kWh/year",
-        "value": 11500,
+        "value": 9500,
         "basis": "sourced",
-        "note": "The typical domestic consumption value for a medium user, set in 2023. Ofgem cut it to 9,500 kWh from 1 July 2026, so this one is out of date. It is only used when the gas standing charge is scrapped, and the lower figure would raise the unit rate by more.",
+        "note": "The typical domestic consumption value for a medium user, in use since 1 July 2026. It was 11,500 kWh before. Only used when the gas standing charge is scrapped.",
         "sources": [{ "source": "ofgem-tdcv", "locator": "page 7" }]
       }
     }

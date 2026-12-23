@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.2.0",
-    "contentHash": "d835bf474dd101d539139ddd2d33fd86e0e0f4bf5e763c140e50b2bfcd741173"
+    "contentHash": "b719bf58c768942f7456f61ca7a1bca9a97fea32018863fcbd475774584765eb"
   },
   "scope": {
     "region": "GB"
@@ -29,11 +29,18 @@
       "published": "2026-02-25",
       "accessed": "2026-12-23"
     },
+    "mse-cap-rates": {
+      "title": "Energy Price Cap Calculator – how much will you pay?",
+      "publisher": "MoneySavingExpert",
+      "url": "https://www.moneysavingexpert.com/utilities/what-are-the-price-cap-unit-rates-/",
+      "published": "2026-12-08",
+      "accessed": "2026-12-23"
+    },
     "ofgem-tdcv": {
-      "title": "Decision on revised Typical Domestic Consumption Values for gas and electricity and Economy 7 consumption split",
+      "title": "Review of typical domestic consumption values: decision",
       "publisher": "Ofgem",
-      "url": "https://www.ofgem.gov.uk/sites/default/files/2023-05/TDCV%202023%20Decision%20Letter.pdf",
-      "published": "2023-05-25",
+      "url": "https://www.ofgem.gov.uk/sites/default/files/2026-05/Review%20of%20typical%20domestic%20consumption%20values%20decision.pdf",
+      "published": "2026-05-27",
       "accessed": "2026-12-23"
     },
     "ena-g98": {
@@ -83,6 +90,13 @@
       "publisher": "HM Treasury and Prime Minister’s Office",
       "url": "https://www.gov.uk/government/news/chancellor-abolishes-standing-charges-on-gas-bills-to-make-payments-fairer",
       "published": "2026-10-28",
+      "accessed": "2026-12-23"
+    },
+    "desnz-road-fuel": {
+      "title": "Weekly road fuel prices",
+      "publisher": "Department for Energy Security and Net Zero",
+      "url": "https://www.gov.uk/government/statistics/weekly-road-fuel-prices",
+      "published": "2026-12-22",
       "accessed": "2026-12-23"
     },
     "desnz-ghg-2026": {
@@ -1306,14 +1320,16 @@
           ]
         },
         "observedCapPencePerKWh": {
-          "label": "Price cap when observed, GB average",
+          "label": "Price cap when observed, London",
           "unit": "p/kWh",
-          "value": 26.32,
+          "value": 26.6,
           "basis": "sourced",
-          "note": "The Great Britain average, not London's own rate, which is about 1% higher (26.60p, from a secondary source). The London rates above are divided by it, so today's come out about 1% high. No VAT, as with the rates.",
+          "note": "London's own cap for October to December 2026, so that London rates are compared with a London cap. The average for Great Britain was 26.32p. No VAT, as with the rates.",
           "sources": [
             {
-              "source": "ofgem-cap-2026-q4"
+              "source": "mse-cap-rates",
+              "locator": "London, direct debit",
+              "figure": "26.60p/kWh"
             }
           ]
         }
@@ -1370,13 +1386,12 @@
         "observedCapPencePerKWh": {
           "label": "Price cap when observed",
           "unit": "p/kWh",
-          "value": 24.5,
+          "value": 24.67,
           "basis": "sourced",
-          "note": "Needs checking: Ofgem gives 24.67p as the Great Britain average for this quarter, with VAT, and how 24.5p was arrived at was not recorded. Using 24.67p would lower today's Heat Pump rates by about 0.7%.",
+          "note": "The Great Britain average for April to June 2026, with VAT, as with the rates. The rates are for Birmingham, whose own cap for that quarter was not found and may differ by a few percent.",
           "sources": [
             {
-              "source": "ofgem-cap-2026-q2",
-              "figure": "24.67p/kWh"
+              "source": "ofgem-cap-2026-q2"
             }
           ]
         }
@@ -1415,14 +1430,16 @@
           ]
         },
         "observedCapPencePerKWh": {
-          "label": "Price cap when observed, GB average",
+          "label": "Price cap when observed, London",
           "unit": "p/kWh",
-          "value": 26.32,
+          "value": 26.6,
           "basis": "sourced",
-          "note": "The Great Britain average, not London's own rate, which is about 1% higher (26.60p, from a secondary source). The London rates above are divided by it, so today's come out about 1% high. No VAT, as with the rates.",
+          "note": "London's own cap for October to December 2026, so that London rates are compared with a London cap. The average for Great Britain was 26.32p. No VAT, as with the rates.",
           "sources": [
             {
-              "source": "ofgem-cap-2026-q4"
+              "source": "mse-cap-rates",
+              "locator": "London, direct debit",
+              "figure": "26.60p/kWh"
             }
           ]
         }
@@ -1503,14 +1520,16 @@
           ]
         },
         "observedCapPencePerKWh": {
-          "label": "Price cap when observed, GB average",
+          "label": "Price cap when observed, London",
           "unit": "p/kWh",
-          "value": 26.32,
+          "value": 26.6,
           "basis": "sourced",
-          "note": "The Great Britain average, not London's own rate, which is about 1% higher (26.60p, from a secondary source). The London rates above are divided by it, so today's come out about 1% high. No VAT, as with the rates.",
+          "note": "London's own cap for October to December 2026, so that London rates are compared with a London cap. The average for Great Britain was 26.32p. No VAT, as with the rates.",
           "sources": [
             {
-              "source": "ofgem-cap-2026-q4"
+              "source": "mse-cap-rates",
+              "locator": "London, direct debit",
+              "figure": "26.60p/kWh"
             }
           ]
         }
@@ -1524,6 +1543,9 @@
       "sources": [
         {
           "source": "selectra-agile"
+        },
+        {
+          "source": "ofgem-cap-2026-q4"
         }
       ],
       "values": {
@@ -1642,9 +1664,15 @@
         "petrolPencePerLitre": {
           "label": "Petrol price",
           "unit": "p/litre",
-          "value": 164,
-          "basis": "estimate",
-          "note": "About the UK average E10 pump price in November 2026. No source was recorded when it was chosen. The RAC has since reported a fall from 171.89p to 155.69p over that month, which is 164p midway, so it was already high by December."
+          "value": 148.3,
+          "basis": "sourced",
+          "note": "The UK average pump price of unleaded petrol in the week of 21 December 2026, duty and VAT included. Pump prices move quickly: this is down from 175.28p in mid October 2026.",
+          "sources": [
+            {
+              "source": "desnz-road-fuel",
+              "locator": "CSV file, 2018 to 2026"
+            }
+          ]
         }
       }
     },
@@ -1682,9 +1710,9 @@
         "gasKWhPerYear": {
           "label": "Gas used by a typical home",
           "unit": "kWh/year",
-          "value": 11500,
+          "value": 9500,
           "basis": "sourced",
-          "note": "The typical domestic consumption value for a medium user, set in 2023. Ofgem cut it to 9,500 kWh from 1 July 2026, so this one is out of date. It is only used when the gas standing charge is scrapped, and the lower figure would raise the unit rate by more.",
+          "note": "The typical domestic consumption value for a medium user, in use since 1 July 2026. It was 11,500 kWh before. Only used when the gas standing charge is scrapped.",
           "sources": [
             {
               "source": "ofgem-tdcv",
@@ -1971,9 +1999,9 @@
         "depreciationRate": {
           "label": "EV value lost each year",
           "unit": "share a year",
-          "value": 0.2,
+          "value": 0.16,
           "basis": "derived",
-          "note": "Set so that an EV loses about half its value in three years. With the petrol car's rate, that wears the premium down to nothing in about a year and a half. The page has been updated since and now gives a smaller loss of 38% to 42%, or 15% to 17% a year, so this may be too fast.",
+          "note": "At this rate an EV loses about 41% of its value in three years, within the range the source gives. With the petrol car's rate, that wears the premium down to nothing in about eight years.",
           "sources": [
             {
               "source": "cie-depreciation",
@@ -2000,14 +2028,14 @@
           "label": "Bought new or used",
           "value": "new",
           "basis": "choice",
-          "note": "New, as only a new EV gets the grant and costs more than its petrol equivalent. Choose used to see an EV that costs no more than the petrol car."
+          "note": "New, as only a new EV gets the grant and costs more than its petrol equivalent. A used one costs a smaller premium, and none once it is about eight years old."
         },
         "ageWhenBoughtYears": {
           "label": "Age when bought used",
           "unit": "years",
           "value": 3,
           "basis": "estimate",
-          "note": "A 3-year-old EV has reached the petrol car's price, so it costs no premium, but gets no grant either. Used EV prices have been rising, up 9.4% in a year for 3 to 5-year-old EVs in August 2026, while used petrol prices have fallen, so parity is a fair floor.",
+          "note": "At the default prices and rates, a 3-year-old EV costs about £1,300 more than a petrol car of the same age, and gets no grant. Used EV prices have been rising, up 9.4% in a year for 3 to 5-year-old EVs in August 2026, while used petrol prices have fallen, so an EV is never taken to be the cheaper of the two.",
           "sources": [
             {
               "source": "ecs-used-ev-prices",
@@ -2357,7 +2385,7 @@
       "area": "Tariffs",
       "statement": "Each time-of-use tariff keeps the ratio of its rates to the price cap it was observed under, and is scaled to today's cap.",
       "why": "Tariffs are observed in different regions and quarters; scaling to one cap compares them on prices from the same quarter.",
-      "effect": "A supplier that changes its rates by more or less than the cap moves away from these figures. The caps used are averages for Great Britain while the rates are for one region, which puts them out by a percent or so.",
+      "effect": "A supplier that changes its rates by more or less than the cap moves away from these figures. The Heat Pump tariff's rates are for Birmingham but its cap is the Great Britain average, which may put them out by a few percent.",
       "appliesTo": ["tariffs.economySeven", "tariffs.heatPump", "tariffs.ev", "tariffs.solar"]
     },
     {

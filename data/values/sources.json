@@ -20,11 +20,18 @@
     "published": "2026-02-25",
     "accessed": "2026-12-23"
   },
+  "mse-cap-rates": {
+    "title": "Energy Price Cap Calculator – how much will you pay?",
+    "publisher": "MoneySavingExpert",
+    "url": "https://www.moneysavingexpert.com/utilities/what-are-the-price-cap-unit-rates-/",
+    "published": "2026-12-08",
+    "accessed": "2026-12-23"
+  },
   "ofgem-tdcv": {
-    "title": "Decision on revised Typical Domestic Consumption Values for gas and electricity and Economy 7 consumption split",
+    "title": "Review of typical domestic consumption values: decision",
     "publisher": "Ofgem",
-    "url": "https://www.ofgem.gov.uk/sites/default/files/2023-05/TDCV%202023%20Decision%20Letter.pdf",
-    "published": "2023-05-25",
+    "url": "https://www.ofgem.gov.uk/sites/default/files/2026-05/Review%20of%20typical%20domestic%20consumption%20values%20decision.pdf",
+    "published": "2026-05-27",
     "accessed": "2026-12-23"
   },
   "ena-g98": {
@@ -74,6 +81,13 @@
     "publisher": "HM Treasury and Prime Minister’s Office",
     "url": "https://www.gov.uk/government/news/chancellor-abolishes-standing-charges-on-gas-bills-to-make-payments-fairer",
     "published": "2026-10-28",
+    "accessed": "2026-12-23"
+  },
+  "desnz-road-fuel": {
+    "title": "Weekly road fuel prices",
+    "publisher": "Department for Energy Security and Net Zero",
+    "url": "https://www.gov.uk/government/statistics/weekly-road-fuel-prices",
+    "published": "2026-12-22",
     "accessed": "2026-12-23"
   },
   "desnz-ghg-2026": {
