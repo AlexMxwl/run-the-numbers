@@ -1,0 +1,2661 @@
+{
+  "schemaVersion": 0,
+  "release": {
+    "version": "0.4.0",
+    "contentHash": "bd9b9fcc2947e0521f93a44ec38f607030a89e0b4b3c24e334769e9fe43934e4"
+  },
+  "scope": {
+    "region": "GB"
+  },
+  "sources": {
+    "ofgem-cap-2027-q1": {
+      "title": "Changes to energy price cap between 1 January and 31 March 2027",
+      "publisher": "Ofgem",
+      "url": "https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-january-and-31-march-2027",
+      "published": "2026-11-25",
+      "accessed": "2026-12-23"
+    },
+    "ofgem-cap-2026-q4": {
+      "title": "Changes to energy price cap between 1 October and 31 December 2026",
+      "publisher": "Ofgem",
+      "url": "https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-october-and-31-december-2026",
+      "published": "2026-08-26",
+      "accessed": "2026-12-23"
+    },
+    "ofgem-cap-2026-q2": {
+      "title": "Changes to energy price cap between 1 April and 30 June 2026",
+      "publisher": "Ofgem",
+      "url": "https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-april-and-30-june-2026",
+      "published": "2026-02-25",
+      "accessed": "2026-12-23"
+    },
+    "mse-cap-rates": {
+      "title": "Energy Price Cap Calculator – how much will you pay?",
+      "publisher": "MoneySavingExpert",
+      "url": "https://www.moneysavingexpert.com/utilities/what-are-the-price-cap-unit-rates-/",
+      "published": "2026-12-08",
+      "accessed": "2026-12-23"
+    },
+    "ofgem-tdcv": {
+      "title": "Review of typical domestic consumption values: decision",
+      "publisher": "Ofgem",
+      "url": "https://www.ofgem.gov.uk/sites/default/files/2026-05/Review%20of%20typical%20domestic%20consumption%20values%20decision.pdf",
+      "published": "2026-05-27",
+      "accessed": "2026-12-23"
+    },
+    "ena-g98": {
+      "title": "Engineering Recommendation G98, Issue 1 Amendment 7",
+      "publisher": "Energy Networks Association",
+      "url": "https://energynetworks.org/assets/images/Publications/2024/240522%20erec-g98-557469.pdf",
+      "published": "2022-10-03",
+      "accessed": "2026-12-23"
+    },
+    "nged-80a": {
+      "title": "Standardisation of fusing to 80A",
+      "publisher": "National Grid Electricity Distribution",
+      "url": "https://connections.nationalgrid.co.uk/news-and-events/latest-news/standardisation-of-fusing-to-80a",
+      "accessed": "2026-12-23"
+    },
+    "ukpn-eds-08-2101": {
+      "title": "EDS 08-2101: LV Customer Supplies up to 100A, version 14.0",
+      "publisher": "UK Power Networks",
+      "url": "https://www.electricalsafetyfirst.org.uk/media/jyrlrrir/eds-08-2101-lv-customer-supplies-up-to-100a_08-12-25.pdf",
+      "published": "2025-12-08",
+      "accessed": "2026-12-23"
+    },
+    "energy-made-easy": {
+      "title": "Economy 7 Times & Octopus Economy 7 Rates by Region (2026)",
+      "publisher": "Energy Made Easy",
+      "url": "https://energymadeeasy.co.uk/guides/economy-7",
+      "published": "2026-12-16",
+      "accessed": "2026-12-23"
+    },
+    "sunsave-cosy": {
+      "title": "Cosy Octopus: explained [2026]",
+      "publisher": "Sunsave",
+      "url": "https://www.sunsave.energy/solar-panels-advice/exporting-to-the-grid/cosy-octopus",
+      "published": "2026-04-20",
+      "accessed": "2026-12-23"
+    },
+    "octopus-referral-iog": {
+      "title": "Intelligent Octopus Go vs Go Max: 9.9p or 6.5p? (Dec 2026)",
+      "publisher": "Octopus Referral, an independent site",
+      "url": "https://octopus-referral.co.uk/ev/intelligent-octopus-go-vs-max/",
+      "published": "2026-11-09",
+      "accessed": "2026-12-23"
+    },
+    "bsq-flux": {
+      "title": "Octopus Flux Rates by Region: Import and Export, Oct 2026",
+      "publisher": "Battery Storage Quotes",
+      "url": "https://batterystoragequotes.co.uk/octopus-flux-rates/",
+      "published": "2026-10",
+      "accessed": "2026-12-23"
+    },
+    "selectra-agile": {
+      "title": "Octopus Agile has cost more than the price cap in all but 23 half-hours so far this November",
+      "publisher": "Selectra",
+      "url": "https://selectra.co.uk/energy/news/octopus-agile-tracker-above-price-cap-november",
+      "published": "2026-11-23",
+      "accessed": "2026-12-23"
+    },
+    "gov-gas-standing-charges": {
+      "title": "Chancellor abolishes standing charges on gas bills to make payments fairer",
+      "publisher": "HM Treasury and Prime Minister’s Office",
+      "url": "https://www.gov.uk/government/news/chancellor-abolishes-standing-charges-on-gas-bills-to-make-payments-fairer",
+      "published": "2026-10-28",
+      "accessed": "2026-12-23"
+    },
+    "desnz-road-fuel": {
+      "title": "Weekly road fuel prices",
+      "publisher": "Department for Energy Security and Net Zero",
+      "url": "https://www.gov.uk/government/statistics/weekly-road-fuel-prices",
+      "published": "2026-12-22",
+      "accessed": "2026-12-23"
+    },
+    "desnz-ghg-2026": {
+      "title": "Greenhouse gas reporting: conversion factors 2026, flat file (revised), sheet Factors by Category",
+      "publisher": "Department for Energy Security and Net Zero",
+      "url": "https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2026",
+      "published": "2026-06-11",
+      "accessed": "2026-12-23"
+    },
+    "met-office-heatwaves": {
+      "title": "The UK’s longest heatwave events and where they happened",
+      "publisher": "Met Office",
+      "url": "https://www.metoffice.gov.uk/syndication/syndicated-articles/2025/june/the-longest-heatwave-events-in-the-uk",
+      "published": "2025-06",
+      "accessed": "2026-12-23"
+    },
+    "met-office-heatwave-thresholds": {
+      "title": "UK Climate Change in action",
+      "publisher": "Met Office",
+      "url": "https://www.metoffice.gov.uk/about-us/news-and-media/media-centre/weather-and-climate-news/2022/heatwave-threshold-changes",
+      "published": "2022-03-28",
+      "accessed": "2026-12-23"
+    },
+    "met-office-july-2022": {
+      "title": "Record high temperatures verified",
+      "publisher": "Met Office",
+      "url": "https://www.metoffice.gov.uk/about-us/news-and-media/media-centre/weather-and-climate-news/2022/record-high-temperatures-verified",
+      "published": "2022-07-28",
+      "accessed": "2026-12-23"
+    },
+    "met-office-2025": {
+      "title": "2025 is double-record breaker: UK’s warmest and sunniest year on record",
+      "publisher": "Met Office",
+      "url": "https://www.metoffice.gov.uk/about-us/news-and-media/media-centre/weather-and-climate-news/2026/2025-is-double-record-breaker-uks-warmest-and-sunniest-year-on-record",
+      "published": "2026-01-02",
+      "accessed": "2026-12-23"
+    },
+    "rmets-2018": {
+      "title": "The ‘Beast from the East’ bites the UK",
+      "publisher": "Royal Meteorological Society",
+      "url": "https://rmets.org/metmatters/beast-east-bites-uk",
+      "published": "2018-02-28",
+      "accessed": "2026-12-23"
+    },
+    "wikipedia-winter-2010": {
+      "title": "Winter of 2010–11 in the British Isles",
+      "publisher": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Winter_of_2010%E2%80%9311_in_the_British_Isles",
+      "accessed": "2026-12-23"
+    },
+    "sam-pvwatts": {
+      "title": "System Advisor Model help: PVWatts",
+      "publisher": "National Laboratory of the Rockies (formerly NREL)",
+      "url": "https://samrepo.nlr.gov/help/pvwatts.html",
+      "accessed": "2026-12-23"
+    },
+    "pveducation-noct": {
+      "title": "Nominal Operating Cell Temperature",
+      "publisher": "PVEducation, Honsberg and Bowden",
+      "url": "https://www.pveducation.org/pvcdrom/modules-and-arrays/nominal-operating-cell-temperature",
+      "accessed": "2026-12-23"
+    },
+    "fraunhofer-topcon": {
+      "title": "Reliability of Commercial TOPCon PV Modules – An Extensive Comparative Study",
+      "publisher": "Gebhardt et al., Fraunhofer ISE",
+      "url": "https://publica-rest.fraunhofer.de/server/api/core/bitstreams/be9e9d59-52b0-4ceb-a1d3-b2c1dc00589d/content",
+      "published": "2024-08-06",
+      "accessed": "2026-12-23"
+    },
+    "esc-eoh": {
+      "title": "Heat pumps shown to be three times more efficient than gas boilers",
+      "publisher": "Energy Systems Catapult",
+      "url": "https://es.catapult.org.uk/news/heat-pumps-shown-to-be-three-times-more-efficient-than-gas-boilers/",
+      "published": "2023-03-16",
+      "accessed": "2026-12-23"
+    },
+    "rac-foundation-mobility": {
+      "title": "General facts and figures about roads and road use",
+      "publisher": "RAC Foundation",
+      "url": "https://www.racfoundation.org/motoring-faqs/mobility",
+      "published": "2026",
+      "accessed": "2026-12-23"
+    },
+    "est-solar": {
+      "title": "Solar panels: costs, savings and benefits explained",
+      "publisher": "Energy Saving Trust",
+      "url": "https://energysavingtrust.org.uk/advice/solar-panels/",
+      "published": "2026-12-15",
+      "accessed": "2026-12-23"
+    },
+    "selectra-battery": {
+      "title": "Storage battery prices fell 45% in a year at the factory gate: what it means for your home battery",
+      "publisher": "Selectra",
+      "url": "https://selectra.co.uk/energy/news/storage-battery-prices-fall-45-percent-home-battery",
+      "published": "2026-12-01",
+      "accessed": "2026-12-23"
+    },
+    "nesta-bus": {
+      "title": "Four years of the Boiler Upgrade Scheme in four charts",
+      "publisher": "Nesta",
+      "url": "https://www.nesta.org.uk/blog/four-years-boiler-upgrade-scheme-four-charts/",
+      "published": "2026-04-30",
+      "accessed": "2026-12-23"
+    },
+    "est-bus": {
+      "title": "Boiler Upgrade Scheme explained",
+      "publisher": "Energy Saving Trust",
+      "url": "https://www.energysavingtrust.org.uk/grants-and-schemes/boiler-upgrade-scheme/",
+      "published": "2026-12-21",
+      "accessed": "2026-12-23"
+    },
+    "hbr-heat-pump-replacement": {
+      "title": "Why upgrading a heat pump isn’t just a case of replacing like for like",
+      "publisher": "Homebuilding & Renovating",
+      "url": "https://www.homebuilding.co.uk/heating/heat-pump/upgrade-a-heat-pump",
+      "published": "2026-01-18",
+      "accessed": "2026-12-23"
+    },
+    "selectra-charger": {
+      "title": "Electric Car Charger for Home UK 2026: Cost, Grant & What to Fit",
+      "publisher": "Selectra",
+      "url": "https://selectra.co.uk/energy/guides/environment/electric-car-home-charger",
+      "published": "2026",
+      "accessed": "2026-12-23"
+    },
+    "autotrader-april-2026": {
+      "title": "Electric most popular fuel type as EV fuel cost savings highest since records began amid petrol price spike",
+      "publisher": "Auto Trader",
+      "url": "https://plc.autotrader.co.uk/news-views/press-releases/electric-most-popular-fuel-type-as-ev-fuel-cost-savings-highest-since-records-began-amid-petrol-price-spike/",
+      "published": "2026-05-07",
+      "accessed": "2026-12-23"
+    },
+    "fleet-news-ev-prices": {
+      "title": "Electric vehicles now cheaper than petrol cars on average",
+      "publisher": "Fleet News",
+      "url": "https://www.fleetnews.co.uk/news/new-electric-cars-now-cheaper-than-petrol-models",
+      "published": "2026-04",
+      "accessed": "2026-12-23"
+    },
+    "prolific-north-ev-prices": {
+      "title": "Autotrader: EV vs petrol price differential nears zero as Electric Car Grant and Middle East turmoil shift consumer behaviour",
+      "publisher": "Prolific North",
+      "url": "https://www.prolificnorth.co.uk/news/autotrader-ev-vs-petrol-price-differential-nears-zero-as-electric-car-grant-and-middle-east-turmoil-shift-consumer-behaviour/",
+      "published": "2026-07-15",
+      "accessed": "2026-12-23"
+    },
+    "ecs-used-ev-prices": {
+      "title": "Used Electric Car Prices 2026: Rising or Falling?",
+      "publisher": "The Electric Car Scheme",
+      "url": "https://www.electriccarscheme.com/blog/used-electric-car-prices-are-falling-fast",
+      "published": "2026-10-07",
+      "accessed": "2026-12-23"
+    },
+    "car-dealer-used-prices": {
+      "title": "Used electric car prices rise for sixth month running as demand outstrips supply",
+      "publisher": "Car Dealer Magazine",
+      "url": "https://cardealermagazine.co.uk/used-electric-car-prices-rise-for-sixth-month-running-as-demand-outstrips-supply/328793",
+      "published": "2026-11-09",
+      "accessed": "2026-12-23"
+    },
+    "cie-depreciation": {
+      "title": "Car Depreciation UK 2027: 40-50% Left After Three Years",
+      "publisher": "Car Insurance Expert",
+      "url": "https://www.carinsuranceexpert.co.uk/car-costs/car-depreciation-uk-2026",
+      "accessed": "2026-12-23"
+    },
+    "hmt-eved": {
+      "title": "The introduction of Electric Vehicle Excise Duty (eVED): Consultation Response",
+      "publisher": "HM Treasury",
+      "url": "https://www.gov.uk/government/consultations/consultation-on-the-introduction-of-electric-vehicle-excise-duty-eved/outcome/the-introduction-of-electric-vehicle-excise-duty-eved-consultation-response",
+      "published": "2026-07-13",
+      "accessed": "2026-12-23"
+    },
+    "gov-ecg": {
+      "title": "Zero emission vehicles eligible for a grant",
+      "publisher": "GOV.UK",
+      "url": "https://www.gov.uk/plug-in-vehicle-grants/cars",
+      "accessed": "2026-12-23"
+    },
+    "rac-ecg": {
+      "title": "Electric Car Grant: what is it and which EVs get discounts?",
+      "publisher": "RAC",
+      "url": "https://www.rac.co.uk/drive/electric-cars/choosing/electric-car-grant/",
+      "published": "2026-04-08",
+      "accessed": "2026-12-23"
+    },
+    "hmt-green-book": {
+      "title": "Green Book Discount Rate Review 2026: HM Treasury response",
+      "publisher": "HM Treasury",
+      "url": "https://assets.publishing.service.gov.uk/media/6ae0b3a97cf9b2248904678e/Green_Book_Discount_Rate_Review_2026_-_HM_Treasury_response.pdf",
+      "published": "2026-10",
+      "accessed": "2026-12-23"
+    },
+    "hoc-energy-prices": {
+      "title": "Domestic energy prices (CBP-9491)",
+      "publisher": "House of Commons Library",
+      "url": "https://researchbriefings.files.parliament.uk/documents/CBP-9491/CBP-9491.pdf",
+      "published": "2022-06-28",
+      "accessed": "2026-12-23"
+    },
+    "desnz-qep": {
+      "title": "Quarterly Energy Prices: UK April to June 2026",
+      "publisher": "Department for Energy Security and Net Zero",
+      "url": "https://assets.publishing.service.gov.uk/media/6aba2810fe72ed1e2b02f0e7/Quarterly_Energy_Prices_September_2026.pdf",
+      "published": "2026-09-29",
+      "accessed": "2026-12-23"
+    },
+    "hmrc-708-6": {
+      "title": "Energy-saving materials and heating equipment (VAT Notice 708/6)",
+      "publisher": "HM Revenue & Customs",
+      "url": "https://www.gov.uk/guidance/vat-on-energy-saving-materials-and-heating-equipment-notice-7086",
+      "published": "2024-01-31",
+      "accessed": "2026-12-23"
+    },
+    "iea-pvps-t12": {
+      "title": "Environmental Life Cycle Assessment of Electricity from PV Systems: 2023 data update",
+      "publisher": "IEA PVPS Task 12",
+      "url": "https://iea-pvps.org/wp-content/uploads/2024/05/Slides_IEA-PVPS-T12_Fact-Sheet-update-2023_v2.0.pdf",
+      "published": "2024-04-20",
+      "accessed": "2026-12-23"
+    },
+    "peiseler-2024": {
+      "title": "Carbon footprint distributions of lithium-ion batteries and their materials (Nature Communications 15, 10301)",
+      "publisher": "Peiseler et al.",
+      "url": "https://doi.org/10.1038/s41467-024-54634-y",
+      "published": "2024-11-27",
+      "accessed": "2026-12-23"
+    },
+    "cibse-tm65": {
+      "title": "Embodied carbon in building services: Residential heating (TM65.1)",
+      "publisher": "CIBSE",
+      "url": "https://cibse.org/knowledge-research/knowledge-portal/tm65-1-embodied-carbon-in-building-services-residential-heating",
+      "published": "2021",
+      "accessed": "2026-12-23"
+    },
+    "cibse-journal-tm65": {
+      "title": "Embodied energy: the whole picture",
+      "publisher": "CIBSE Journal",
+      "url": "https://www.cibsejournal.com/technical/embodied-energy-the-whole-picture/",
+      "published": "2021-10-28",
+      "accessed": "2026-12-23"
+    },
+    "carbon-brief-heat-pumps": {
+      "title": "Factcheck: 18 misleading myths about heat pumps",
+      "publisher": "Carbon Brief",
+      "url": "https://interactive.carbonbrief.org/factcheck/heatpumps/index.html",
+      "published": "2025-08-28",
+      "accessed": "2026-12-23"
+    },
+    "wallbox-lca": {
+      "title": "Life Cycle Assessment: Pulsar Plus",
+      "publisher": "Wallbox",
+      "url": "https://res.cloudinary.com/sonepar-fr/raw/upload/s--IVa_w8fh--/v1/documents/8221/Final_Report_LCA_Wallbox_Environmental_indicators.pdf",
+      "accessed": "2026-12-23"
+    },
+    "icct-2025": {
+      "title": "Life-cycle greenhouse gas emissions from passenger cars in the European Union: A 2025 update and key factors to consider",
+      "publisher": "ICCT",
+      "url": "https://theicct.org/publication/electric-cars-life-cycle-analysis-emissions-europe-jul25/",
+      "published": "2025-07-08",
+      "accessed": "2026-12-23"
+    },
+    "car-co-uk-scrap": {
+      "title": "UK Scrap Car Report (2026)",
+      "publisher": "Car.co.uk",
+      "url": "https://www.car.co.uk/scrap-car-report",
+      "published": "2026",
+      "accessed": "2026-12-23"
+    },
+    "atlantic-pep": {
+      "title": "Gas boiler for domestic hot water: product environmental profile SCGA-00267-V01.01-FR",
+      "publisher": "Groupe Atlantic",
+      "url": "https://materials.oneclicklca.com/en/material/gas-boiler-for-domestic-hot-water/67ddb5bab223531aa2b44500",
+      "published": "2025",
+      "accessed": "2026-12-23"
+    },
+    "neso-fes-2025": {
+      "title": "Future Energy Scenarios 2025: Electricity Supply data table ES1, v006",
+      "publisher": "NESO",
+      "url": "https://www.neso.energy/data-portal/future-energy-scenario-electricity-supply-data-table-es1",
+      "published": "2025",
+      "accessed": "2026-12-23"
+    },
+    "mcs-mis-3005-d": {
+      "title": "MIS 3005-D: 2025, MCS Heat Pump: Design Standard, issue 1.0",
+      "publisher": "Microgeneration Certification Scheme",
+      "url": "https://mcscertified.com/wp-content/uploads/2025/01/MIS-3005-D-2025-V1.0.pdf",
+      "published": "2025-01-01",
+      "accessed": "2026-12-23"
+    },
+    "est-heat-pump-sizing": {
+      "title": "Heat pump installers' toolkit: Sizing a heat pump",
+      "publisher": "Energy Saving Trust",
+      "url": "https://greenheattoolkit.energysavingtrust.org.uk/t/heat-pump-installers-toolkit/sizing-a-heat-pump/",
+      "accessed": "2026-12-23"
+    },
+    "hanmer-2026": {
+      "title": "Tracking energy signatures of British homes from 2020 to 2025",
+      "publisher": "Hanmer et al., Buildings & Cities, 7(1)",
+      "url": "https://journal-buildingscities.org/articles/10.5334/bc.670",
+      "published": "2026-02-18",
+      "accessed": "2026-12-23"
+    },
+    "zapata-2024": {
+      "title": "Winter demand falls as fuel bills rise: Understanding the energy impacts of the cost-of-living crisis on British households",
+      "publisher": "Zapata-Webborn et al., Energy and Buildings, 305",
+      "url": "https://www.sciencedirect.com/science/article/pii/S037877882301099X",
+      "published": "2024-01-04",
+      "accessed": "2026-12-23"
+    },
+    "efus-2011-temperatures": {
+      "title": "Energy Follow-Up Survey 2011, Report 2: Mean household temperatures",
+      "publisher": "BRE for the Department of Energy and Climate Change",
+      "url": "https://assets.publishing.service.gov.uk/media/5a75709040f0b6397f35e6ff/2_Mean_Household_Temperatures.pdf",
+      "published": "2013-12",
+      "accessed": "2026-12-23"
+    },
+    "dft-residential-chargepoints": {
+      "title": "Residential charging infrastructure provision: impact assessment DfT00412",
+      "publisher": "Department for Transport",
+      "url": "https://assets.publishing.service.gov.uk/media/61b734ead3bf7f0555071d71/residential-charging-infrastructure-provision-final-impact-assessment.pdf",
+      "published": "2021-09-24",
+      "accessed": "2026-12-23"
+    },
+    "octopus-outgoing": {
+      "title": "Why did Outgoing Octopus export prices fall in March 2026?",
+      "publisher": "Octopus Energy",
+      "url": "https://octopus.energy/help-and-faqs/articles/why-did-outgoing-octopus-export-prices-change-on-march-1st-2026-/",
+      "accessed": "2026-12-23"
+    },
+    "sunsave-export-rates": {
+      "title": "What are the best SEG rates?",
+      "publisher": "Sunsave",
+      "url": "https://www.sunsave.energy/solar-panels-advice/exporting-to-the-grid/best-seg-rates",
+      "published": "2026-12-15",
+      "accessed": "2026-12-23"
+    },
+    "scot-epc-thermal-mass": {
+      "title": "Domestic and non-domestic energy performance certificates review: supplementary notes",
+      "publisher": "Scottish Government",
+      "url": "https://gov.scot/publications/supplementary-topic-notes-review-domestic-non-domestic-energy-performance-certificates-scotland/pages/3",
+      "published": "2019-01-02",
+      "accessed": "2026-12-23"
+    },
+    "ehs-2024-25": {
+      "title": "English Housing Survey headline report 2024-25: demographics and household resilience",
+      "publisher": "Ministry of Housing, Communities and Local Government",
+      "url": "https://assets.publishing.service.gov.uk/media/6930595d4bedc0e762303ffa/2024-25_EHS_Headline_Report.pdf",
+      "published": "2025-12",
+      "accessed": "2026-12-23"
+    }
+  },
+  "groups": [
+    {
+      "key": "grid",
+      "title": "Grid connection",
+      "usedFor": "Caps how much power the home can draw from the grid, and send to it, in each half-hour.",
+      "values": {
+        "importKW": {
+          "label": "Import limit (main fuse)",
+          "unit": "kW",
+          "value": 18.4,
+          "basis": "derived",
+          "note": "80 A × 230 V on a single phase. National Grid Electricity Distribution, which runs the network in the Midlands, South West and South Wales, has standardised on 80 A fuses for homes {nged-80a}. Other homes differ: UK Power Networks fits 100 A to new supplies {ukpn-eds-08-2101}, and older homes can have 60 A. The rating is usually marked on the fuse.",
+          "sources": [
+            {
+              "source": "nged-80a"
+            },
+            {
+              "source": "ukpn-eds-08-2101",
+              "locator": "Section 5.5"
+            }
+          ]
+        },
+        "exportKW": {
+          "label": "Export limit",
+          "unit": "kW",
+          "value": 3.68,
+          "basis": "sourced",
+          "note": "16 A × 230 V on a single phase, the most that one home can connect by telling the network operator afterwards, within 28 days {ena-g98}. Exporting more needs its approval first.",
+          "sources": [
+            {
+              "source": "ena-g98",
+              "locator": "Sections 2 and 4, Clause 8.3.1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "applianceLoad",
+      "title": "Lights and appliances",
+      "usedFor": "Sets the electricity used by everything that is not heating, hot water or the vehicle, in every half-hour of the year.",
+      "note": "The shape of the day and the year is illustrative, chosen for the first prototype without a source, to be replaced by profiles from measured data.",
+      "values": {
+        "annualKWh": {
+          "label": "Annual use",
+          "unit": "kWh",
+          "value": 2500,
+          "basis": "sourced",
+          "note": "Ofgem's typical value for a medium user on a single-rate meter, in use since 1 July 2026 {ofgem-tdcv}. It was 2,700 kWh before. It suits a home without electric heating or an EV, as those are counted separately.",
+          "sources": [
+            {
+              "source": "ofgem-tdcv",
+              "locator": "Table 1, p. 7"
+            }
+          ]
+        },
+        "seasonalSwing": {
+          "label": "Winter rise and summer fall",
+          "unit": "share",
+          "value": 0.15,
+          "basis": "placeholder",
+          "note": "Use is 15% above average in mid-January and 15% below in mid-July, following a smooth curve, for darker evenings and more time indoors."
+        },
+        "weekdayHourly": {
+          "label": "Relative power in each hour of a weekday",
+          "unit": "relative power, 24 hours from 00:00",
+          "value": [
+            0.5, 0.45, 0.42, 0.4, 0.4, 0.45, 0.7, 1.2, 1.1, 0.8, 0.7, 0.7, 0.8, 0.75, 0.7, 0.75,
+            0.95, 1.4, 1.7, 1.6, 1.4, 1.2, 0.9, 0.65
+          ],
+          "basis": "placeholder",
+          "note": "Low overnight, a morning peak and a larger evening peak. Only the shape matters: it is scaled so the year adds up to the annual use."
+        },
+        "weekendHourly": {
+          "label": "Relative power in each hour of a weekend day",
+          "unit": "relative power, 24 hours from 00:00",
+          "value": [
+            0.55, 0.45, 0.42, 0.4, 0.4, 0.42, 0.5, 0.7, 1, 1.2, 1.2, 1.2, 1.3, 1.2, 1.1, 1, 1.1,
+            1.4, 1.6, 1.5, 1.35, 1.2, 1, 0.7
+          ],
+          "basis": "placeholder",
+          "note": "Weekends start later and use more during the day. Scaled together with the weekday shape, so a weekend day uses a little more in all."
+        }
+      }
+    },
+    {
+      "key": "solar",
+      "title": "Solar panels",
+      "usedFor": "Turns the irradiance on the panels into electricity for the home, each half-hour, allowing for cell temperature and the inverter's limit and losses.",
+      "note": "Illustrative figures for a typical UK rooftop system, chosen for the first prototype without a source. References for the two temperature figures were added later.",
+      "values": {
+        "peakKW": {
+          "label": "Panel peak power",
+          "unit": "kWp",
+          "value": 4,
+          "basis": "placeholder",
+          "note": "Around ten modern panels, a common size for a UK home. The panels' rated output in full sun at 25 °C, which they seldom reach."
+        },
+        "inverterKW": {
+          "label": "Inverter limit",
+          "unit": "kW",
+          "value": 4,
+          "basis": "placeholder",
+          "note": "The most the inverter can turn into AC at once, set equal to the panels' peak. Output above it is clipped, or stored if there is a DC battery."
+        },
+        "inverterEfficiency": {
+          "label": "Inverter efficiency, DC to AC",
+          "unit": "share",
+          "value": 0.96,
+          "basis": "placeholder",
+          "note": "The share of the panels' DC output that comes out as AC, held constant at every power. A real inverter does worse at low power."
+        },
+        "rectifierEfficiency": {
+          "label": "Inverter efficiency, AC to DC",
+          "unit": "share",
+          "value": 0.96,
+          "basis": "placeholder",
+          "note": "The loss when a DC-coupled battery charges from the grid. Taken to be the same as DC to AC, as the same inverter does both."
+        },
+        "storesClippedSolar": {
+          "label": "Stores clipped solar in a DC battery",
+          "value": true,
+          "basis": "placeholder",
+          "note": "Many hybrid inverters can put output above their AC limit into a DC battery, within the battery's charge rate; some cannot. Check the inverter's datasheet."
+        },
+        "temperatureCoefficientPerC": {
+          "label": "Output change per °C above 25 °C",
+          "unit": "per °C",
+          "value": -0.004,
+          "basis": "derived",
+          "note": "Panels are rated with their cells at 25 °C. Silicon ones lose about 0.4% of that output for each °C hotter, and gain as much for each °C colder. This is a round figure, a little cautious for new panels: PVWatts takes 0.37% for standard panels and 0.35% for premium ones {sam-pvwatts}, and tests give about 0.35% for PERC panels and 0.31% for TOPCon {fraunhofer-topcon}. A panel's datasheet gives its own, as the temperature coefficient of maximum power.",
+          "sources": [
+            {
+              "source": "sam-pvwatts"
+            },
+            {
+              "source": "fraunhofer-topcon"
+            }
+          ]
+        },
+        "nominalCellTemperatureC": {
+          "label": "Nominal cell temperature",
+          "unit": "°C",
+          "value": 49,
+          "basis": "sourced",
+          "note": "Found by test: the temperature a panel's cells settle at in 800 W/m² of sun, 20 °C air and a 1 m/s wind, on an open rack {pveducation-noct}. Each half-hour, cell temperature = air temperature + (nominal − 20) ÷ 800 × sunshine in W/m². At 49 °C, cells in full sun (1,000 W/m²) and 20 °C air reach about 56 °C, and make about 12.5% less than their rating. Changes in the wind are left out. PVWatts takes 49 °C for panels fixed to a roof, which are cooled less, and 45 °C for open racks {sam-pvwatts}. The roof figure is used here because it is the more cautious: panels on the ground run cooler, so they would make slightly more.",
+          "sources": [
+            {
+              "source": "pveducation-noct"
+            },
+            {
+              "source": "sam-pvwatts"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "battery",
+      "title": "Home battery",
+      "usedFor": "Stores electricity and gives it back, each half-hour, within its capacity, power and reserve, losing some each way.",
+      "note": "Illustrative figures for an AC-coupled battery, chosen for the first prototype without a source. A DC-coupled battery has the same cells; its round trip is worked out from this one's by dividing out the two inverter conversions, which it shares with the panels.",
+      "values": {
+        "capacityKWh": {
+          "label": "Usable capacity",
+          "unit": "kWh",
+          "value": 10,
+          "basis": "placeholder",
+          "note": "A mid-sized home battery, and about a day and a half of the default home's lights and appliances. Usable capacity, which can be less than the headline figure."
+        },
+        "powerKW": {
+          "label": "Charge and discharge power",
+          "unit": "kW",
+          "value": 5,
+          "basis": "placeholder",
+          "note": "Fills or empties the battery in about two hours. It limits how much of an evening peak or a cheap window the battery can cover."
+        },
+        "roundTripEfficiency": {
+          "label": "Round-trip efficiency, including its own inverter",
+          "unit": "share",
+          "value": 0.9,
+          "basis": "placeholder",
+          "note": "Of every 10 kWh put in, 9 kWh come back out, with the loss split evenly between charging and discharging. For a DC-coupled battery this works out at about 98% for the cells alone."
+        },
+        "reserveFraction": {
+          "label": "Reserve kept back",
+          "unit": "share",
+          "value": 0.1,
+          "basis": "placeholder",
+          "note": "The battery never discharges below this, 1 kWh of the default 10 kWh, as owners often keep some for a power cut."
+        }
+      }
+    },
+    {
+      "key": "heatPump",
+      "title": "Heat pump",
+      "usedFor": "Works out the electricity needed for each half-hour's heating and hot water, from an efficiency that falls as the outdoor air gets colder and the flow temperature rises.",
+      "note": "Illustrative figures for an air source heat pump in a typical UK home. No source was recorded for them, other than for the heat output and the seasonal efficiency the share of ideal efficiency is set to match.",
+      "values": {
+        "maxThermalKW": {
+          "label": "Maximum heat output",
+          "unit": "kW",
+          "value": 6,
+          "basis": "derived",
+          "note": "MCS-certified installers must fit a heat pump that meets the whole of a home's heat loss, without a backup heater, at the local design temperature: −5.1 °C in Birmingham, which it is colder than for only 0.4% of the time {mcs-mis-3005-d}. At the standard's indoor temperatures, 18 to 22 °C depending on the room and taken here as 20 °C, the default home then loses 170 W/K × 25.1 °C = 4.3 kW, and hot water adds about 0.2 kW on average. Where the need falls between two models, the advice is to take the slightly larger {est-heat-pump-sizing}. 6 kW leaves about a third spare, a judgement, to warm the home after a cooler night. It is the output in cold weather, held constant here, though a real unit gives less the colder it is. Change it along with the heat loss.",
+          "sources": [
+            {
+              "source": "mcs-mis-3005-d",
+              "locator": "Clause 3.4.1 and Table 2, pp. 10 and 12"
+            },
+            {
+              "source": "est-heat-pump-sizing"
+            }
+          ]
+        },
+        "spaceFlowTemperatureC": {
+          "label": "Flow temperature, heating",
+          "unit": "°C",
+          "value": 45,
+          "basis": "placeholder",
+          "note": "The temperature of the water sent to the radiators, typical of a heat pump with some larger radiators. A lower one is more efficient."
+        },
+        "hotWaterFlowTemperatureC": {
+          "label": "Flow temperature, hot water",
+          "unit": "°C",
+          "value": 55,
+          "basis": "placeholder",
+          "note": "A little above the 50 °C the cylinder is stored at, so that heat flows into it. Hot water is less efficient to make than heating for this reason."
+        },
+        "carnotFraction": {
+          "label": "Share of ideal (Carnot) efficiency",
+          "unit": "share",
+          "value": 0.37,
+          "basis": "derived",
+          "note": "Chosen so the default home's seasonal efficiency, including the immersion heater's legionella cycles, is about 2.8 on the default synthetic year: the median found in a trial of 742 heat pumps in British homes {esc-eoh}. 0.45 gives about 3.4. Changing other defaults moves the seasonal efficiency away from 2.8.",
+          "sources": [
+            {
+              "source": "esc-eoh"
+            }
+          ]
+        },
+        "minCop": {
+          "label": "Lowest efficiency (COP)",
+          "value": 1.5,
+          "basis": "placeholder",
+          "note": "A floor on the worked-out efficiency, so that very cold air cannot make it unrealistically low. It rarely applies."
+        },
+        "maxCop": {
+          "label": "Highest efficiency (COP)",
+          "value": 5,
+          "basis": "placeholder",
+          "note": "A ceiling on the worked-out efficiency, as the formula gives values no real unit reaches when it is mild outside."
+        }
+      }
+    },
+    {
+      "key": "building",
+      "title": "Building",
+      "usedFor": "Tracks the indoor temperature each half-hour as a single store of heat, losing heat to the outdoors and gaining it from heating, people, sunshine and appliances. The gas boiler baseline heats the same building.",
+      "note": "Illustrative figures for a typical UK home, chosen for the first prototype. No source was recorded for them, other than for the heat loss, the thermal mass, the day temperature and the gains. A home's own heat loss survey or energy certificate is a better guide.",
+      "values": {
+        "heatLossWPerK": {
+          "label": "Heat loss",
+          "unit": "W/K",
+          "value": 170,
+          "basis": "derived",
+          "note": "The heat lost through walls, roof, windows and draughts for each °C between indoors and out: 1.7 kW when it is 10 °C colder outside. Smart meters in 6,425 gas-heated homes in Great Britain, from 2023 to 2024, show that the middle home burns 197 W more gas for each °C colder {hanmer-2026}. At the default boiler efficiency of 85%, that is about 167 W of heat, rounded here. Homes vary widely, by about 111 W/K either way, so a home's own heat loss survey is a better guide. This value decides the heating bill more than any other.",
+          "sources": [
+            {
+              "source": "hanmer-2026",
+              "locator": "Table 4, p. 186"
+            }
+          ]
+        },
+        "thermalMassKWhPerK": {
+          "label": "Thermal mass",
+          "unit": "kWh/K",
+          "value": 6.7,
+          "basis": "derived",
+          "note": "The heat it takes to warm the whole building by 1 °C. The government's method for rating existing homes takes 250 kJ/K for each m² of floor, a medium level between 100 for a light building and 450 for a heavy one {scot-epc-thermal-mass}. The average home in England has 96 m² {ehs-2024-25}, which gives 24,000 kJ/K, or 6.7 kWh/K. With the default heat loss and no heating, a home 10 °C warmer than outdoors cools by about 0.25 °C an hour.",
+          "sources": [
+            {
+              "source": "scot-epc-thermal-mass",
+              "locator": "Section 3"
+            },
+            {
+              "source": "ehs-2024-25",
+              "locator": "p. 19"
+            }
+          ]
+        },
+        "daySetpointC": {
+          "label": "Thermostat, day",
+          "unit": "°C",
+          "value": 18,
+          "basis": "derived",
+          "note": "The heating keeps the whole home at least this warm from the start to the end of the day. It is an average over all the rooms and hours, so it is lower than the thermostat in a living room, which people set to 19.2 °C on average in early 2023, 1.1 °C lower than before energy prices rose {zapata-2024}. Whole homes in England averaged 19.0 °C from October to April in 2011 {efus-2011-temperatures}; the same fall since gives about 18 °C.",
+          "sources": [
+            {
+              "source": "zapata-2024",
+              "locator": "Section 3.4.4"
+            },
+            {
+              "source": "efus-2011-temperatures",
+              "locator": "Section 3.3, p. 19"
+            }
+          ]
+        },
+        "nightSetpointC": {
+          "label": "Thermostat, night",
+          "unit": "°C",
+          "value": 17,
+          "basis": "placeholder",
+          "note": "A lower target overnight. The home seldom falls to it, as it cools slowly."
+        },
+        "dayStartSlot": {
+          "label": "Day starts",
+          "unit": "half-hour slot",
+          "value": 14,
+          "basis": "placeholder",
+          "note": "07:00, when the thermostat goes from its night to its day setting. The day is counted in 48 half-hours from midnight."
+        },
+        "dayEndSlot": {
+          "label": "Day ends",
+          "unit": "half-hour slot",
+          "value": 44,
+          "basis": "placeholder",
+          "note": "22:00, when the thermostat goes from its day to its night setting."
+        },
+        "otherGainsKW": {
+          "label": "Gains from people and sun",
+          "unit": "kW",
+          "value": 0.45,
+          "basis": "derived",
+          "note": "An all-day average of the warmth given off by people and let in by windows. No direct measurement was found, so it is set to make the default home typical: with a gas boiler it burns about 9,500 kWh a year, averaged over 30 synthetic years, against Ofgem's typical 9,500 kWh for a medium user {ofgem-tdcv}. 0.25 kW gave about 11,100 kWh. Changing other defaults moves the gas use away from this. Heat from appliances is counted separately, from the electricity they use.",
+          "sources": [
+            {
+              "source": "ofgem-tdcv",
+              "locator": "Table 1, p. 7"
+            }
+          ]
+        },
+        "maxPreHeatC": {
+          "label": "Most pre-heating above the thermostat",
+          "unit": "°C",
+          "value": 1,
+          "basis": "placeholder",
+          "note": "How far the home may be warmed above the thermostat when electricity is cheap or solar is spare. Tried at 0.5, 1, 1.5 and 2 °C in the simulation, with a heat pump on time-of-use prices: 1 °C gives nearly all of the saving. 1.5 °C would save about £14 a year more, but leave the home warmer than asked for."
+        }
+      }
+    },
+    {
+      "key": "hotWater",
+      "title": "Hot water cylinder",
+      "usedFor": "Tracks the heat stored in the cylinder each half-hour as hot water is used and heat leaks away, and when it must be reheated or given a legionella cycle. The gas boiler baseline heats the same cylinder.",
+      "note": "Illustrative figures for a typical UK home, chosen for the first prototype. No source was recorded for them.",
+      "values": {
+        "volumeLitres": {
+          "label": "Cylinder volume",
+          "unit": "litres",
+          "value": 200,
+          "basis": "placeholder",
+          "note": "A common cylinder size for a family home. Full, it holds about 9 kWh above mains temperature, some two days of the default use."
+        },
+        "setpointC": {
+          "label": "Stored temperature",
+          "unit": "°C",
+          "value": 50,
+          "basis": "placeholder",
+          "note": "Hot enough for showers and washing up, and low enough for a heat pump to reach efficiently. The weekly legionella cycle makes up for storing below 60 °C."
+        },
+        "coldWaterC": {
+          "label": "Mains water temperature",
+          "unit": "°C",
+          "value": 10,
+          "basis": "placeholder",
+          "note": "An average for the whole year, close to the average air temperature. Real mains water is colder in winter and warmer in summer."
+        },
+        "dailyUseKWh": {
+          "label": "Hot water used per day",
+          "unit": "kWh",
+          "value": 4,
+          "basis": "placeholder",
+          "note": "For about 2.4 people, the average UK household. About 85 litres a day heated from 10 to 50 °C, used mostly in the morning and evening."
+        },
+        "standingLossKWhPerDay": {
+          "label": "Cylinder heat loss per day",
+          "unit": "kWh",
+          "value": 1.5,
+          "basis": "placeholder",
+          "note": "What a well insulated cylinder leaks. Taken as the same every day; a cylinder's label gives its own figure."
+        },
+        "reheatBelowFraction": {
+          "label": "Reheat below",
+          "unit": "share",
+          "value": 0.6,
+          "basis": "placeholder",
+          "note": "Once the cylinder holds less than 60% of its heat, it is reheated to full. This avoids short, frequent runs of the heat pump and still leaves enough for a bath."
+        },
+        "legionellaTemperatureC": {
+          "label": "Legionella cycle temperature",
+          "unit": "°C",
+          "value": 60,
+          "basis": "placeholder",
+          "note": "The whole cylinder is heated to this now and then to kill legionella bacteria. The heat pump's 55 °C flow cannot reach it, so the immersion heater does the last part."
+        },
+        "legionellaIntervalDays": {
+          "label": "Days between legionella cycles",
+          "unit": "days",
+          "value": 7,
+          "basis": "placeholder",
+          "note": "Once a week, a common default on heat pump controllers. The cycle is moved to a cheap or sunny time within the day before it is due."
+        },
+        "immersionKW": {
+          "label": "Immersion heater power",
+          "unit": "kW",
+          "value": 3,
+          "basis": "placeholder",
+          "note": "The usual size of immersion heater in a UK cylinder. It only runs for the legionella cycle, for a little under an hour."
+        }
+      }
+    },
+    {
+      "key": "ev",
+      "title": "Electric vehicle",
+      "usedFor": "Takes each weekday trip's energy off the vehicle's battery and charges it at home while it is plugged in. The petrol vehicle baseline drives the same trips.",
+      "note": "Illustrative figures for a mid-size electric vehicle used for a daily commute. No source was recorded for them, other than the distance.",
+      "values": {
+        "batteryKWh": {
+          "label": "Usable battery",
+          "unit": "kWh",
+          "value": 60,
+          "basis": "placeholder",
+          "note": "A common size for a mid-size EV: enough for about 300 km at the default energy per km, or a week of the default driving."
+        },
+        "chargerKW": {
+          "label": "Charger power",
+          "unit": "kW",
+          "value": 7,
+          "basis": "placeholder",
+          "note": "The usual home charger on a single-phase supply, 32 A × 230 V. A day's driving takes a little over an hour."
+        },
+        "chargingEfficiency": {
+          "label": "Charging efficiency",
+          "unit": "share",
+          "value": 0.9,
+          "basis": "placeholder",
+          "note": "The share of the electricity drawn at the charger that reaches the vehicle's battery. The rest is lost as heat in the vehicle's charger and cables."
+        },
+        "kWhPerKm": {
+          "label": "Energy per km",
+          "unit": "kWh/km",
+          "value": 0.19,
+          "basis": "placeholder",
+          "note": "About 3.3 miles per kWh, typical of a mid-size EV in everyday driving over a year. Taken from the battery, before charging losses. Cold weather and motorways use more."
+        },
+        "weekdayKm": {
+          "label": "Distance each weekday",
+          "unit": "km",
+          "value": 44,
+          "basis": "derived",
+          "note": "An average car in England was driven 7,100 miles in 2025, by the Department for Transport's figures (National Travel Survey Table NTS0901) as the RAC Foundation reports them {rac-foundation-mobility}. All of it is taken to fall on weekdays: about 11,400 km over 261 weekdays.",
+          "sources": [
+            {
+              "source": "rac-foundation-mobility"
+            }
+          ]
+        },
+        "departureSlot": {
+          "label": "Leaves on weekdays",
+          "unit": "half-hour slot",
+          "value": 16,
+          "basis": "placeholder",
+          "note": "08:00, for a daily commute. The vehicle cannot charge at home until it returns."
+        },
+        "returnSlot": {
+          "label": "Returns on weekdays",
+          "unit": "half-hour slot",
+          "value": 36,
+          "basis": "placeholder",
+          "note": "18:00, for a daily commute. It is plugged in from then until it next leaves, and all weekend."
+        },
+        "targetFraction": {
+          "label": "EV charged to by departure",
+          "unit": "share",
+          "value": 0.8,
+          "basis": "placeholder",
+          "note": "The charge the vehicle should have by the time it leaves, the everyday limit many manufacturers suggest to look after the battery. 48 kWh of the default 60 kWh, several days of driving."
+        }
+      }
+    },
+    {
+      "key": "site",
+      "title": "Site",
+      "usedFor": "Places the sun in the sky for every half-hour of the simulated year, and turns its light into irradiance on the panels.",
+      "note": "A typical site in central England, with south-facing panels, chosen for the first prototype to look like an average UK roof. No source was needed: these are places and angles, not measurements.",
+      "values": {
+        "year": {
+          "label": "Simulated year",
+          "value": 2025,
+          "basis": "choice",
+          "note": "Sets the calendar: which days are weekends, and that there are 365 days. The weather is generated, not that of 2025."
+        },
+        "latitudeDeg": {
+          "label": "Latitude",
+          "unit": "° N",
+          "value": 52.5,
+          "basis": "placeholder",
+          "note": "About that of Birmingham and Coventry. Further north has shorter winter days and a lower sun."
+        },
+        "longitudeDeg": {
+          "label": "Longitude",
+          "unit": "° E",
+          "value": -1.5,
+          "basis": "placeholder",
+          "note": "1.5° west, near Coventry. It sets the time of solar noon, about six minutes after 12:00 UTC on average."
+        },
+        "tiltDeg": {
+          "label": "Panel tilt from flat",
+          "unit": "°",
+          "value": 35,
+          "basis": "placeholder",
+          "note": "A common pitch for a UK roof, and close to the angle that catches the most sun in a year."
+        },
+        "azimuthDeg": {
+          "label": "Panel direction from south (west +)",
+          "unit": "°",
+          "value": 0,
+          "basis": "placeholder",
+          "note": "Due south, the direction that catches the most sun in a year. East or west-facing panels give less, spread more over the morning or evening."
+        },
+        "albedo": {
+          "label": "Ground reflectance",
+          "unit": "share",
+          "value": 0.2,
+          "basis": "placeholder",
+          "note": "The share of sunlight the ground reflects, some of it onto the panels. 0.2 is the figure usually taken for grass and mixed ground. It matters little at this tilt."
+        }
+      }
+    },
+    {
+      "key": "weather",
+      "title": "Synthetic weather",
+      "usedFor": "Generates a year of half-hourly outdoor temperature and sunshine from a seed: a seasonal and a daily pattern, with spells of warmer, colder, sunnier and duller weather.",
+      "note": "Chosen to look like a typical year in central England. The month-to-month and sunny-or-dull variation is tuned by hand, not fitted, so that several hundred seeds vary from year to year about as the Midlands has since 1991: annual mean temperature by about ±0.5 °C, heating degree days by about ±7%, and annual sunshine by about ±5%. The warmest and sunniest year on record, 2025, had a UK mean of 10.09 °C and 118% of average sunshine {met-office-2025}. The Met Office averages the weather was compared with were not recorded page by page. Real weather years will replace the generator.",
+      "sources": [
+        {
+          "source": "met-office-2025"
+        }
+      ],
+      "values": {
+        "meanTemperatureC": {
+          "label": "Annual mean temperature",
+          "unit": "°C",
+          "value": 10,
+          "basis": "placeholder",
+          "note": "About the average of recent years in central England, to the nearest degree."
+        },
+        "annualSwingC": {
+          "label": "Seasonal swing, half of range",
+          "unit": "°C",
+          "value": 6.5,
+          "basis": "placeholder",
+          "note": "The daily average runs from about 3.5 °C in mid-January to 16.5 °C in mid-July, before day-to-day variation."
+        },
+        "dailySwingC": {
+          "label": "Day-night swing, half of range",
+          "unit": "°C",
+          "value": 4,
+          "basis": "placeholder",
+          "note": "On an ordinary day, mid-afternoon is several degrees warmer than the early hours. The swing is larger on clear days and smaller under cloud."
+        },
+        "temperatureNoiseC": {
+          "label": "Day-to-day variation",
+          "unit": "°C",
+          "value": 2,
+          "basis": "placeholder",
+          "note": "The typical size of the rises and falls around the season's average as weather systems pass (a standard deviation)."
+        },
+        "spellDays": {
+          "label": "Warm or cold spell length",
+          "unit": "days",
+          "value": 3,
+          "basis": "placeholder",
+          "note": "How long a passing warm or cold spell typically lasts before fading, about the time a weather system takes to go through."
+        },
+        "cloudSpellDays": {
+          "label": "Sunny or cloudy spell length",
+          "unit": "days",
+          "value": 2,
+          "basis": "placeholder",
+          "note": "How long a run of sunny or cloudy days typically lasts. A little shorter than for temperature, as cloud changes faster."
+        },
+        "clearSkyBias": {
+          "label": "Clearer (+) or cloudier (−) skies",
+          "value": 0,
+          "basis": "placeholder",
+          "note": "0 leaves the skies as set. A generated year then gives roughly 1,000 to 1,100 kWh/m² on the panels, as expected of a south-facing roof in the Midlands."
+        },
+        "monthlyAnomalyC": {
+          "label": "Month-to-month variation",
+          "unit": "°C",
+          "value": 1.1,
+          "basis": "estimate",
+          "note": "Makes whole months milder or colder than usual, by half as much again in midwinter and half as much in midsummer. Without it, annual mean temperature varied by only ±0.27 °C from year to year, against about ±0.5 °C in reality."
+        },
+        "monthlyAnomalyDays": {
+          "label": "Mild or cold month length",
+          "unit": "days",
+          "value": 25,
+          "basis": "estimate",
+          "note": "Close to a month, so that a whole month can stand out. Tuned with the size of the variation, against year-to-year differences."
+        },
+        "sunshineAnomaly": {
+          "label": "Sunny or dull week variation",
+          "value": 0.2,
+          "basis": "estimate",
+          "note": "On the same scale as clearer or cloudier skies. Tuned so that a year's sunshine varies by about ±5% between seeds; it was ±4% before."
+        },
+        "sunshineAnomalyDays": {
+          "label": "Sunny or dull run length",
+          "unit": "days",
+          "value": 20,
+          "basis": "estimate",
+          "note": "Nearly three weeks, for the longer sunny or dull runs that make one summer better than another. Tuned with the size of the variation."
+        }
+      }
+    },
+    {
+      "key": "weather.extremes.heatWaves",
+      "title": "Heat waves",
+      "usedFor": "Adds heat waves to the synthetic weather, raising the daily mean temperature and clearing the skies.",
+      "note": "Tuned by hand so that heat waves come in about two years in five, counting three or more days in a row at or above a local threshold {met-office-heatwave-thresholds}, taken as 27 °C for much of the Midlands. The hottest are short and peak in the mid to high 30s °C, short of July 2022's record {met-office-july-2022}; the longest, like 1976's 16 days above 30 °C at Cardington {met-office-heatwaves}, are less intense. The Met Office gives its thresholds by county on a map, which could not be checked when the sources were filled in.",
+      "sources": [
+        {
+          "source": "met-office-heatwave-thresholds"
+        },
+        {
+          "source": "met-office-july-2022"
+        },
+        {
+          "source": "met-office-heatwaves"
+        }
+      ],
+      "values": {
+        "perYear": {
+          "label": "Heat waves a year",
+          "value": 1.2,
+          "basis": "estimate",
+          "note": "An average: some years get none and some two or three. Many are too weak, or too early or late, to reach 27 °C for three days, so they count as heat waves in only about two years in five."
+        },
+        "season": {
+          "label": "Season they start in",
+          "unit": "first and last day of year",
+          "value": [160, 235],
+          "basis": "estimate",
+          "note": "9 June to 23 August, when it is already warm enough for a hot spell to reach heat wave temperatures."
+        },
+        "minDays": {
+          "label": "Shortest",
+          "unit": "days",
+          "value": 3,
+          "basis": "sourced",
+          "note": "The Met Office counts a heat wave from three days in a row at or above the local threshold {met-office-heatwave-thresholds}.",
+          "sources": [
+            {
+              "source": "met-office-heatwave-thresholds"
+            }
+          ]
+        },
+        "extraDays": {
+          "label": "Typical extra length",
+          "unit": "days",
+          "value": 3,
+          "basis": "estimate",
+          "note": "On average a heat wave lasts this much longer than the shortest, about six days in all. Short ones are common and long ones rare."
+        },
+        "maxDays": {
+          "label": "Longest",
+          "unit": "days",
+          "value": 16,
+          "basis": "sourced",
+          "note": "As long as the longest on record: 16 days in a row above 30 °C at Cardington and Heathrow, from 23 June to 8 July 1976 {met-office-heatwaves}.",
+          "sources": [
+            {
+              "source": "met-office-heatwaves"
+            }
+          ]
+        },
+        "minPeak": {
+          "label": "Weakest, at its height",
+          "unit": "°C added",
+          "value": 5,
+          "basis": "estimate",
+          "note": "Added to the day's average temperature, enough to turn an ordinary summer day into a warm one."
+        },
+        "maxPeak": {
+          "label": "Strongest, at its height",
+          "unit": "°C added",
+          "value": 12,
+          "basis": "estimate",
+          "note": "Added to the day's average temperature. It takes the very hottest seeds to about 40 °C, near July 2022's record. Strong heat waves are rarer than weak ones."
+        },
+        "fullStrengthDays": {
+          "label": "Longest at full strength",
+          "unit": "days",
+          "value": 6,
+          "basis": "estimate",
+          "note": "Heat waves longer than this are made weaker, as the most intense heat on record came in short bursts."
+        }
+      }
+    },
+    {
+      "key": "weather.extremes.coldSnaps",
+      "title": "Cold snaps",
+      "usedFor": "Adds cold snaps to the synthetic weather, lowering the daily mean temperature.",
+      "note": "Tuned by hand to days that barely rise above freezing and nights of −8 to −15 °C, with about one year in ten below −10 °C. In February and March 2018 some places barely rose above 0 °C by day, and nights fell to −8 °C quite widely {rmets-2018}. The longest run for about five weeks, like late November to the end of December 2010, the coldest UK December on record {wikipedia-winter-2010}; the coldest synthetic months reach −1 to −2 °C, against −2.1 °C for January 1963 in the Central England series. No page was recorded for −15 °C or for the Central England figure.",
+      "sources": [
+        {
+          "source": "rmets-2018"
+        },
+        {
+          "source": "wikipedia-winter-2010"
+        }
+      ],
+      "values": {
+        "perYear": {
+          "label": "Cold snaps a year",
+          "value": 0.8,
+          "basis": "estimate",
+          "note": "An average: rather less than one a year, so some winters have none and a few have two or more."
+        },
+        "season": {
+          "label": "Season they start in",
+          "unit": "first and last day of year",
+          "value": [335, 60],
+          "basis": "estimate",
+          "note": "1 December to 1 March, across the new year. One that starts late in December is cut short at the end of the simulated year."
+        },
+        "minDays": {
+          "label": "Shortest",
+          "unit": "days",
+          "value": 4,
+          "basis": "estimate",
+          "note": "A shorter cold spell is already covered by the everyday variation in temperature."
+        },
+        "extraDays": {
+          "label": "Typical extra length",
+          "unit": "days",
+          "value": 6,
+          "basis": "estimate",
+          "note": "On average a cold snap lasts this much longer than the shortest, about ten days in all, like that of early 2018."
+        },
+        "maxDays": {
+          "label": "Longest",
+          "unit": "days",
+          "value": 35,
+          "basis": "derived",
+          "note": "About five weeks, worked out from the dates: cold weather arrived on 22 November 2010 and lasted through the coldest UK December on record {wikipedia-winter-2010}.",
+          "sources": [
+            {
+              "source": "wikipedia-winter-2010"
+            }
+          ]
+        },
+        "minPeak": {
+          "label": "Weakest, at its height",
+          "unit": "°C added",
+          "value": -4,
+          "basis": "estimate",
+          "note": "Taken off the day's average temperature, enough to bring frost to an ordinary winter day."
+        },
+        "maxPeak": {
+          "label": "Strongest, at its height",
+          "unit": "°C added",
+          "value": -11,
+          "basis": "estimate",
+          "note": "Taken off the day's average temperature. In 300 seeds the coldest half-hour was −15.4 °C. Strong cold snaps are rarer than weak ones."
+        },
+        "fullStrengthDays": {
+          "label": "Longest at full strength",
+          "unit": "days",
+          "value": 10,
+          "basis": "estimate",
+          "note": "Cold snaps longer than this are made weaker, as the longest cold spells on record were less intense than the sharpest."
+        }
+      }
+    },
+    {
+      "key": "weather.extremes.dullSpells",
+      "title": "Dull spells",
+      "usedFor": "Adds dull spells, such as anticyclonic gloom, to the synthetic weather, taking away part of each day's sunshine.",
+      "note": "Tuned by hand to spells that take a fifth to a half of the day's sunshine for one to three weeks. None of the pages recorded for the weather gives figures for dull spells, so these are judgements.",
+      "values": {
+        "perYear": {
+          "label": "Dull spells a year",
+          "value": 1,
+          "basis": "estimate",
+          "note": "An average: some years have none and some two or three."
+        },
+        "season": {
+          "label": "Season they start in",
+          "unit": "first and last day of year",
+          "value": [1, 365],
+          "basis": "estimate",
+          "note": "Any day of the year. Dull spells in winter matter most to a home, but cost the panels most in summer."
+        },
+        "minDays": {
+          "label": "Shortest",
+          "unit": "days",
+          "value": 5,
+          "basis": "estimate",
+          "note": "A shorter run of cloud is already covered by the everyday variation in sunshine."
+        },
+        "extraDays": {
+          "label": "Typical extra length",
+          "unit": "days",
+          "value": 5,
+          "basis": "estimate",
+          "note": "On average a dull spell lasts this much longer than the shortest, about ten days in all."
+        },
+        "maxDays": {
+          "label": "Longest",
+          "unit": "days",
+          "value": 21,
+          "basis": "estimate",
+          "note": "Three weeks, about as long as a stuck area of high pressure keeps cloud in place."
+        },
+        "minPeak": {
+          "label": "Weakest, at its height",
+          "unit": "share of sunshine taken",
+          "value": 0.2,
+          "basis": "estimate",
+          "note": "The weakest spells take a fifth of the day's sunshine, hardly more than ordinary cloud."
+        },
+        "maxPeak": {
+          "label": "Strongest, at its height",
+          "unit": "share of sunshine taken",
+          "value": 0.5,
+          "basis": "estimate",
+          "note": "The strongest take half of the day's sunshine, on top of ordinary cloud. Strong spells are rarer than weak ones."
+        },
+        "fullStrengthDays": {
+          "label": "Longest at full strength",
+          "unit": "days",
+          "value": 21,
+          "basis": "estimate",
+          "note": "The same as the longest, so long dull spells are not weakened: cloud does not lift as a spell goes on."
+        }
+      }
+    },
+    {
+      "key": "weather.records",
+      "title": "Temperature records",
+      "usedFor": "Bounds the half-hourly synthetic temperature. The generator stays inside them almost always; they catch the rare seed that would not.",
+      "values": {
+        "highC": {
+          "label": "Highest temperature",
+          "unit": "°C",
+          "value": 40.3,
+          "basis": "sourced",
+          "note": "The UK's highest on record: Coningsby, Lincolnshire, 19 July 2022 {met-office-july-2022}.",
+          "sources": [
+            {
+              "source": "met-office-july-2022"
+            }
+          ]
+        },
+        "lowC": {
+          "label": "Lowest temperature",
+          "unit": "°C",
+          "value": -19.6,
+          "basis": "sourced",
+          "note": "The Midlands' lowest in recent decades: Shawbury, Shropshire, December 2010 {wikipedia-winter-2010}. It was colder still in the early 1980s.",
+          "sources": [
+            {
+              "source": "wikipedia-winter-2010"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "carbon",
+      "title": "Synthetic grid carbon intensity",
+      "usedFor": "Generates a year of half-hourly grid carbon intensity: higher in winter and at the evening peak, lower when it is sunny or windy. The dynamic tariff's prices follow it too.",
+      "note": "Illustrative figures, chosen for the first prototype to give a plausible recent year on the British grid. No source was recorded for them. To be replaced by the Carbon Intensity API's regional history.",
+      "values": {
+        "meanGPerKWh": {
+          "label": "Annual mean",
+          "unit": "gCO2e/kWh",
+          "value": 150,
+          "basis": "placeholder",
+          "note": "A round figure for a recent year. The generated year is shifted to have this average. Every carbon saving from electricity scales with it."
+        },
+        "seasonalSwingGPerKWh": {
+          "label": "Winter rise and summer fall",
+          "unit": "gCO2e/kWh",
+          "value": 40,
+          "basis": "placeholder",
+          "note": "Carbon intensity is higher in winter, when demand is higher and there is less sun: up to this much above the average in mid-January, and as much below in mid-July."
+        },
+        "eveningPeakGPerKWh": {
+          "label": "Extra at the evening peak",
+          "unit": "gCO2e/kWh",
+          "value": 40,
+          "basis": "placeholder",
+          "note": "Gas power stations meet much of the early-evening peak. Highest at 18:00, fading over a few hours either side."
+        },
+        "solarReductionGPerKWh": {
+          "label": "Cut per kW/m² of sunshine",
+          "unit": "gCO2e/kWh",
+          "value": 80,
+          "basis": "placeholder",
+          "note": "Solar farms displace gas when it is sunny. This follows the same sunshine as the home's own panels, so carbon intensity is lowest when they produce most."
+        },
+        "windReductionGPerKWh": {
+          "label": "Cut on the windiest days",
+          "unit": "gCO2e/kWh",
+          "value": 120,
+          "basis": "placeholder",
+          "note": "Wind makes the largest difference from day to day, so it gets the largest cut. A calm day gets almost none of it."
+        },
+        "windSpellDays": {
+          "label": "Windy or calm spell length",
+          "unit": "days",
+          "value": 1.5,
+          "basis": "placeholder",
+          "note": "How long a windy or calm spell typically lasts, about as long as a weather system takes to pass."
+        },
+        "minGPerKWh": {
+          "label": "Lowest",
+          "unit": "gCO2e/kWh",
+          "value": 30,
+          "basis": "placeholder",
+          "note": "A floor, as some gas and imports keep running even on the windiest, sunniest days."
+        },
+        "maxGPerKWh": {
+          "label": "Highest",
+          "unit": "gCO2e/kWh",
+          "value": 350,
+          "basis": "placeholder",
+          "note": "A ceiling, for a calm, dark winter evening when gas does most of the work."
+        }
+      }
+    },
+    {
+      "key": "tariffs.priceCap",
+      "title": "Electricity price cap",
+      "usedFor": "Sets the Flat tariff's price, the Dynamic tariff's average, and the standing charge on every tariff. The time-of-use tariffs are scaled to it.",
+      "note": "Standard variable tariff, direct debit, GB average {ofgem-cap-2027-q1}. Electricity carries no VAT from October 2026 to June 2027, so none is included. Gas in the baseline uses the same quarter's cap, so the two fuels are compared on prices from the same quarter.",
+      "sources": [
+        {
+          "source": "ofgem-cap-2027-q1"
+        }
+      ],
+      "values": {
+        "importPencePerKWh": {
+          "label": "Unit rate",
+          "unit": "p/kWh",
+          "value": 32.69,
+          "basis": "sourced",
+          "note": "The average across England, Scotland and Wales; each region's own rate is a little higher or lower. VAT at 5% would add about 1.6p."
+        },
+        "standingChargePencePerDay": {
+          "label": "Standing charge",
+          "unit": "p/day",
+          "value": 54.77,
+          "basis": "sourced",
+          "note": "Paid every day however little is used, about £200 a year. It is the same for every setup, so it does not change which saves most. No VAT included."
+        }
+      }
+    },
+    {
+      "key": "tariffs.export",
+      "title": "Export price",
+      "usedFor": "The price paid for each kWh exported on every tariff except the Solar tariff, which pays by time of day, and the Dynamic tariff, which follows its import price.",
+      "values": {
+        "pencePerKWh": {
+          "label": "Export price",
+          "unit": "p/kWh",
+          "value": 12,
+          "basis": "sourced",
+          "note": "Outgoing Octopus, a flat rate, has paid 12p since 1 March 2026, down from 15p {octopus-outgoing}. Several other suppliers pay the same to homes that also buy their electricity from them, and a few pay 13p {sunsave-export-rates}. Tariffs open to anyone mostly pay 2p to 6p, and some suppliers pay up to 25p for the first year to homes that buy their panels or battery from them, so check the one on offer.",
+          "sources": [
+            {
+              "source": "octopus-outgoing"
+            },
+            {
+              "source": "sunsave-export-rates"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "tariffs.economySeven",
+      "title": "Economy 7 tariff",
+      "usedFor": "Prices each half-hour on the Economy 7 tariff: a cheap night rate for seven hours and a day rate the rest of the time.",
+      "note": "The night rate runs 00:00 to 07:00, the most common window; each meter's own window is set by its region and supplier. Each rate is the observed rate as a multiple of the cap it was observed under, times today's cap, to the nearest 0.1p.",
+      "values": {
+        "observedBands": {
+          "label": "Rates observed: Flexible Octopus Economy 7, London",
+          "unit": "p/kWh",
+          "value": [
+            {
+              "start": "00:00",
+              "pencePerKWh": 13.99
+            },
+            {
+              "start": "07:00",
+              "pencePerKWh": 33.11
+            }
+          ],
+          "basis": "sourced",
+          "note": "From a comparison guide that lists Octopus's rates by region, checked by it on 17 November 2026 {energy-made-easy}. No VAT. The London rates are used, as for the EV and Solar tariffs.",
+          "sources": [
+            {
+              "source": "energy-made-easy"
+            }
+          ]
+        },
+        "observedCapPencePerKWh": {
+          "label": "Price cap when observed, London",
+          "unit": "p/kWh",
+          "value": 26.6,
+          "basis": "sourced",
+          "note": "London's own cap for October to December 2026 {mse-cap-rates}, so that London rates are compared with a London cap. The average for Great Britain was 26.32p. No VAT, as with the rates.",
+          "sources": [
+            {
+              "source": "mse-cap-rates"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "tariffs.heatPump",
+      "title": "Heat Pump tariff",
+      "usedFor": "Prices each half-hour on the Heat Pump tariff, offered only to homes with a heat pump.",
+      "note": "Follows the shape of Cosy Octopus: cheap 04:00 to 07:00, 13:00 to 16:00 and 22:00 to midnight, dear 16:00 to 19:00, and a day rate the rest of the time. Each rate is the observed rate as a multiple of the cap it was observed under, times today's cap, to the nearest 0.1p.",
+      "values": {
+        "observedBands": {
+          "label": "Rates observed: Cosy Octopus, Birmingham, April to June 2026",
+          "unit": "p/kWh",
+          "value": [
+            {
+              "start": "00:00",
+              "pencePerKWh": 32.05
+            },
+            {
+              "start": "04:00",
+              "pencePerKWh": 13.93
+            },
+            {
+              "start": "07:00",
+              "pencePerKWh": 32.05
+            },
+            {
+              "start": "13:00",
+              "pencePerKWh": 13.93
+            },
+            {
+              "start": "16:00",
+              "pencePerKWh": 49.83
+            },
+            {
+              "start": "19:00",
+              "pencePerKWh": 32.05
+            },
+            {
+              "start": "22:00",
+              "pencePerKWh": 13.93
+            }
+          ],
+          "basis": "sourced",
+          "note": "From a guide to the tariff {sunsave-cosy}, for April to June 2026, with VAT included. Birmingham is the region the guide gives.",
+          "sources": [
+            {
+              "source": "sunsave-cosy"
+            }
+          ]
+        },
+        "observedCapPencePerKWh": {
+          "label": "Price cap when observed",
+          "unit": "p/kWh",
+          "value": 24.67,
+          "basis": "sourced",
+          "note": "The Great Britain average for April to June 2026, with VAT, as with the rates {ofgem-cap-2026-q2}. The rates are for Birmingham, whose own cap for that quarter was not found and may differ by a few percent.",
+          "sources": [
+            {
+              "source": "ofgem-cap-2026-q2"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "tariffs.ev",
+      "title": "EV tariff",
+      "usedFor": "Prices each half-hour on the EV tariff, offered only to homes with an EV.",
+      "note": "Follows the shape of Intelligent Octopus Go: cheap for the whole home 23:30 to 05:30, and a day rate the rest of the time. Octopus can add extra cheap slots when it schedules the vehicle's charging; those are left out. Each rate is the observed rate as a multiple of the cap it was observed under, times today's cap, to the nearest 0.1p.",
+      "values": {
+        "observedBands": {
+          "label": "Rates observed: Intelligent Octopus Go, London, from 5 November 2026",
+          "unit": "p/kWh",
+          "value": [
+            {
+              "start": "00:00",
+              "pencePerKWh": 9.9
+            },
+            {
+              "start": "05:30",
+              "pencePerKWh": 34.16
+            },
+            {
+              "start": "23:30",
+              "pencePerKWh": 9.9
+            }
+          ],
+          "basis": "sourced",
+          "note": "From an independent site that compares Octopus's tariffs {octopus-referral-iog}, not from Octopus itself. No VAT.",
+          "sources": [
+            {
+              "source": "octopus-referral-iog"
+            }
+          ]
+        },
+        "observedCapPencePerKWh": {
+          "label": "Price cap when observed, London",
+          "unit": "p/kWh",
+          "value": 26.6,
+          "basis": "sourced",
+          "note": "London's own cap for October to December 2026 {mse-cap-rates}, so that London rates are compared with a London cap. The average for Great Britain was 26.32p. No VAT, as with the rates.",
+          "sources": [
+            {
+              "source": "mse-cap-rates"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "tariffs.solar",
+      "title": "Solar tariff",
+      "usedFor": "Prices each half-hour's import and export on the Solar tariff, offered only to homes with solar panels.",
+      "note": "Follows Octopus Flux: import and export are both cheap 02:00 to 05:00, dear 16:00 to 19:00, and at a day rate the rest of the time. Octopus moves Flux's export rates with its import rates, so both are scaled the same way: each rate is the observed rate as a multiple of the cap it was observed under, times today's cap, to the nearest 0.1p.",
+      "values": {
+        "observedImportBands": {
+          "label": "Import rates observed: Octopus Flux, London, from 19 October 2026",
+          "unit": "p/kWh",
+          "value": [
+            {
+              "start": "00:00",
+              "pencePerKWh": 26.78
+            },
+            {
+              "start": "02:00",
+              "pencePerKWh": 16.17
+            },
+            {
+              "start": "05:00",
+              "pencePerKWh": 26.78
+            },
+            {
+              "start": "16:00",
+              "pencePerKWh": 37.38
+            },
+            {
+              "start": "19:00",
+              "pencePerKWh": 26.78
+            }
+          ],
+          "basis": "sourced",
+          "note": "From a guide that lists Octopus's published rates by region, checked by it on 28 October 2026 {bsq-flux}. No VAT.",
+          "sources": [
+            {
+              "source": "bsq-flux"
+            }
+          ]
+        },
+        "observedExportBands": {
+          "label": "Export rates observed: Octopus Flux, London, from 19 October 2026",
+          "unit": "p/kWh",
+          "value": [
+            {
+              "start": "00:00",
+              "pencePerKWh": 11.11
+            },
+            {
+              "start": "02:00",
+              "pencePerKWh": 4.72
+            },
+            {
+              "start": "05:00",
+              "pencePerKWh": 11.11
+            },
+            {
+              "start": "16:00",
+              "pencePerKWh": 30.31
+            },
+            {
+              "start": "19:00",
+              "pencePerKWh": 11.11
+            }
+          ],
+          "basis": "sourced",
+          "note": "From the same guide as the import rates {bsq-flux}. What the home is paid for each kWh, highest in the early evening when the grid needs it most.",
+          "sources": [
+            {
+              "source": "bsq-flux"
+            }
+          ]
+        },
+        "observedCapPencePerKWh": {
+          "label": "Price cap when observed, London",
+          "unit": "p/kWh",
+          "value": 26.6,
+          "basis": "sourced",
+          "note": "London's own cap for October to December 2026 {mse-cap-rates}, so that London rates are compared with a London cap. The average for Great Britain was 26.32p. No VAT, as with the rates.",
+          "sources": [
+            {
+              "source": "mse-cap-rates"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "tariffs.dynamic",
+      "title": "Dynamic tariff",
+      "usedFor": "Prices each half-hour on the Dynamic tariff, offered here only to homes with a battery: a price that rises and falls with grid carbon intensity, as a stand-in for wholesale prices, with an early-evening peak, scaled so its average is the price cap.",
+      "note": "Its average is the cap's unit rate. Agile Octopus has averaged well below the cap at times (17.66 p/kWh in London with VAT, 1 to 23 November 2025) and well above it at others (38.59 p/kWh without VAT, 1 to 23 November 2026 {selectra-agile}, against a cap of 26.32 p/kWh {ofgem-cap-2026-q4}), so neither is assumed: it saves only by moving use away from the peak. The shape of the day is illustrative, and no source was recorded for it.",
+      "sources": [
+        {
+          "source": "selectra-agile"
+        },
+        {
+          "source": "ofgem-cap-2026-q4"
+        }
+      ],
+      "values": {
+        "peakAdderPencePerKWh": {
+          "label": "Extra in the peak",
+          "unit": "p/kWh",
+          "value": 12,
+          "basis": "placeholder",
+          "note": "Added from 16:00 to 19:00, before the whole year is scaled to the cap, so the final difference is a little more or less. Agile Octopus adds a charge in the same hours."
+        },
+        "peakStartSlot": {
+          "label": "Peak starts",
+          "unit": "half-hour slot",
+          "value": 32,
+          "basis": "placeholder",
+          "note": "16:00, when Agile Octopus's more expensive hours start. The day is counted in 48 half-hours from midnight."
+        },
+        "peakEndSlot": {
+          "label": "Peak ends",
+          "unit": "half-hour slot",
+          "value": 38,
+          "basis": "placeholder",
+          "note": "19:00, when Agile Octopus's more expensive hours end."
+        },
+        "minImportPencePerKWh": {
+          "label": "Lowest import price",
+          "unit": "p/kWh",
+          "value": -5,
+          "basis": "placeholder",
+          "note": "Dynamic prices can go below zero when there is more wind and sun than the grid needs, so the home is paid to use electricity. This limits how far."
+        },
+        "exportShareOfImport": {
+          "label": "Export price as share of import",
+          "unit": "share",
+          "value": 0.6,
+          "basis": "placeholder",
+          "note": "Export is paid less than import costs, as import also covers networks and levies. It follows the import price through the day, and is never below zero."
+        }
+      }
+    },
+    {
+      "key": "fossil.boiler",
+      "title": "Gas boiler",
+      "usedFor": "Works out the gas today's home burns to heat the same building and hot water cylinder as the heat pump would.",
+      "values": {
+        "efficiency": {
+          "label": "Seasonal efficiency",
+          "unit": "share",
+          "value": 0.85,
+          "basis": "placeholder",
+          "note": "Condensing boilers are rated near 90%, but often run hotter than they need to in real homes and achieve less. No source was recorded for the figure."
+        },
+        "maxOutputKW": {
+          "label": "Maximum heat output",
+          "unit": "kW",
+          "value": 24,
+          "basis": "placeholder",
+          "note": "A common size for a gas boiler, and far more than the default home needs, so it seldom limits anything. No source was recorded."
+        }
+      }
+    },
+    {
+      "key": "fossil.car",
+      "title": "Petrol vehicle",
+      "usedFor": "Works out the petrol today's vehicle burns on the same weekday trips the EV would drive.",
+      "values": {
+        "litresPer100Km": {
+          "label": "Fuel use",
+          "unit": "L/100 km",
+          "value": 6.5,
+          "basis": "placeholder",
+          "note": "About 43 miles per UK gallon, typical of a mid-size petrol vehicle in everyday driving. No published average for vehicles on the road was found."
+        }
+      }
+    },
+    {
+      "key": "fossil.prices",
+      "title": "Gas and petrol prices",
+      "usedFor": "Prices the gas and petrol today's home uses, which every setup's savings are measured against.",
+      "values": {
+        "gasPencePerKWh": {
+          "label": "Gas price",
+          "unit": "p/kWh",
+          "value": 10.96,
+          "basis": "sourced",
+          "note": "Direct debit, GB average, 5% VAT included {ofgem-cap-2027-q1}. Unlike electricity, gas still carries VAT this quarter.",
+          "sources": [
+            {
+              "source": "ofgem-cap-2027-q1"
+            }
+          ]
+        },
+        "gasStandingChargePencePerDay": {
+          "label": "Gas standing charge",
+          "unit": "p/day",
+          "value": 29.65,
+          "basis": "sourced",
+          "note": "Direct debit, GB average, 5% VAT included {ofgem-cap-2027-q1}. About £108 a year, saved by a home that gives up gas altogether.",
+          "sources": [
+            {
+              "source": "ofgem-cap-2027-q1"
+            }
+          ]
+        },
+        "scrapGasStandingCharge": {
+          "label": "Scrap the standing charge",
+          "value": false,
+          "basis": "choice",
+          "note": "Kept by default, as it has not been scrapped yet. Gas standing charges are to be scrapped \"in 2027 or as soon as possible after\" {gov-gas-standing-charges}; Ofgem has not yet set the new unit rate.",
+          "sources": [
+            {
+              "source": "gov-gas-standing-charges"
+            }
+          ]
+        },
+        "petrolPencePerLitre": {
+          "label": "Petrol price",
+          "unit": "p/litre",
+          "value": 148.3,
+          "basis": "sourced",
+          "note": "The UK average pump price of unleaded petrol in the week of 21 December 2026, duty and VAT included {desnz-road-fuel}. Pump prices move quickly: this is down from 175.28p in mid October 2026.",
+          "sources": [
+            {
+              "source": "desnz-road-fuel"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "fossil.carbon",
+      "title": "Gas and petrol emissions",
+      "usedFor": "Works out the carbon emitted by the gas and petrol today's home burns.",
+      "note": "The government's 2026 factors, published for companies to report their emissions. They count burning the fuel, not producing and delivering it, which the same spreadsheet puts at a further 0.030 kgCO2e/kWh for gas (17% more) and 0.581 kgCO2e/litre for petrol (28% more) {desnz-ghg-2026}. Grid electricity is counted in the same way, from generation only.",
+      "sources": [
+        {
+          "source": "desnz-ghg-2026",
+          "locator": "Rows 3477 and 3527"
+        }
+      ],
+      "values": {
+        "gasKgPerKWh": {
+          "label": "Natural gas",
+          "unit": "kgCO2e/kWh",
+          "value": 0.18231,
+          "basis": "sourced",
+          "note": "Natural gas burned, per kWh as billed, which is on a gross calorific value {desnz-ghg-2026}.",
+          "sources": [
+            {
+              "source": "desnz-ghg-2026",
+              "locator": "Row 83"
+            }
+          ]
+        },
+        "petrolKgPerLitre": {
+          "label": "Petrol",
+          "unit": "kgCO2e/litre",
+          "value": 2.075,
+          "basis": "sourced",
+          "note": "From the exhaust, for pump petrol with the average biofuel blend {desnz-ghg-2026}. Petrol without biofuel gives 2.354 kgCO2e/litre, as the carbon a biofuel's crop took from the air is not counted when it burns.",
+          "sources": [
+            {
+              "source": "desnz-ghg-2026",
+              "locator": "Rows 283 and 299"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "fossil.typical",
+      "title": "Typical gas use",
+      "usedFor": "With the gas standing charge scrapped, spreads a year of it over a typical home's gas use, as a rise in the unit rate.",
+      "values": {
+        "gasKWhPerYear": {
+          "label": "Gas used by a typical home",
+          "unit": "kWh/year",
+          "value": 9500,
+          "basis": "sourced",
+          "note": "Ofgem's typical value for a medium user, in use since 1 July 2026 {ofgem-tdcv}. It was 11,500 kWh before. Only used when the gas standing charge is scrapped.",
+          "sources": [
+            {
+              "source": "ofgem-tdcv",
+              "locator": "Table 1, p. 7"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "costs",
+      "title": "Comparing costs over the years",
+      "usedFor": "Repeats the simulated year's saving over the years compared, against what the devices cost to buy and replace, in today's money.",
+      "values": {
+        "periodYears": {
+          "label": "Years compared",
+          "unit": "years",
+          "value": 20,
+          "basis": "choice",
+          "note": "Long enough for most devices to wear out and be replaced once, so that replacements are counted. Panels outlast it, and are credited for the life left."
+        },
+        "energyPriceRise": {
+          "label": "Energy prices rise above inflation each year by",
+          "unit": "share a year",
+          "value": 0.02,
+          "basis": "estimate",
+          "note": "A judgement, not a forecast. Household electricity rose 36% in real terms from 2010 to 2021, about 2.8% a year, while gas bills fell from 2014 {hoc-energy-prices}; real electricity prices then fell 8.2% in the year to mid 2026 {desnz-qep}.",
+          "sources": [
+            {
+              "source": "hoc-energy-prices",
+              "locator": "Section 2, p. 12"
+            },
+            {
+              "source": "desnz-qep",
+              "locator": "p. 1"
+            }
+          ]
+        },
+        "discountRate": {
+          "label": "Discount rate",
+          "unit": "share a year",
+          "value": 0.03,
+          "basis": "sourced",
+          "note": "How much less money later on is worth than money today, before inflation. This is the government's own rate for the first 30 years of a proposal, in real terms, cut from 3.5% by its 2026 review {hmt-green-book}. A household that borrows, or could invest, may prefer a higher one.",
+          "sources": [
+            {
+              "source": "hmt-green-book",
+              "locator": "pp. 6 to 7"
+            }
+          ]
+        },
+        "includeEvPremium": {
+          "label": "Include the extra cost of an EV",
+          "value": true,
+          "basis": "choice",
+          "note": "On, as the more expensive vehicle is part of what choosing an EV costs. Turn it off to compare running costs for an EV that would be bought anyway."
+        }
+      }
+    },
+    {
+      "key": "costs.solar",
+      "title": "Solar panel costs",
+      "usedFor": "What solar panels cost to buy, and to keep running by replacing the inverter, over the years compared.",
+      "values": {
+        "pricePounds": {
+          "label": "Installed price, panels and inverter, before VAT",
+          "unit": "£",
+          "value": 6800,
+          "basis": "derived",
+          "note": "The average system costs about £7,600 for 4.5 kWp {est-solar}, scaled here to the default 4 kWp and rounded. The source does not say whether VAT is included, but it is 0% either way.",
+          "sources": [
+            {
+              "source": "est-solar"
+            }
+          ]
+        },
+        "vatRate": {
+          "label": "VAT",
+          "unit": "share",
+          "value": 0,
+          "basis": "sourced",
+          "note": "Energy-saving materials fitted in Great Britain are zero-rated until 31 March 2027, then 5%. 20% applies to kit bought without fitting {hmrc-708-6}.",
+          "sources": [
+            {
+              "source": "hmrc-708-6",
+              "locator": "Sections 2.1, 2.3 and 2.11"
+            }
+          ]
+        },
+        "lifetimeYears": {
+          "label": "Panel lifetime",
+          "unit": "years",
+          "value": 25,
+          "basis": "sourced",
+          "note": "The Energy Saving Trust says that panels should last 25 years or more {est-solar}.",
+          "sources": [
+            {
+              "source": "est-solar"
+            }
+          ]
+        },
+        "inverterReplacementPounds": {
+          "label": "Replacement inverter, fitted, before VAT",
+          "unit": "£",
+          "value": 800,
+          "basis": "sourced",
+          "note": "The Energy Saving Trust says to expect around £800, depending on the inverter's size and make {est-solar}.",
+          "sources": [
+            {
+              "source": "est-solar"
+            }
+          ]
+        },
+        "inverterLifetimeYears": {
+          "label": "Inverter lifetime",
+          "unit": "years",
+          "value": 12,
+          "basis": "sourced",
+          "note": "The Energy Saving Trust says that an inverter needs replacing after around 12 years {est-solar}.",
+          "sources": [
+            {
+              "source": "est-solar"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "costs.battery",
+      "title": "Battery costs",
+      "usedFor": "What a home battery costs to buy, and to replace when it wears out, over the years compared.",
+      "values": {
+        "pricePounds": {
+          "label": "Installed price, before VAT",
+          "unit": "£",
+          "value": 6000,
+          "basis": "derived",
+          "note": "The middle of £4,000 to £8,000 fitted for 10 kWh {selectra-battery}. It is for the default size only, so change it along with the capacity.",
+          "sources": [
+            {
+              "source": "selectra-battery"
+            }
+          ]
+        },
+        "vatRate": {
+          "label": "VAT",
+          "unit": "share",
+          "value": 0,
+          "basis": "sourced",
+          "note": "Zero-rated as an energy-saving material until 31 March 2027, then 5% {hmrc-708-6}.",
+          "sources": [
+            {
+              "source": "hmrc-708-6",
+              "locator": "Sections 2.1 and 2.19"
+            }
+          ]
+        },
+        "lifetimeYears": {
+          "label": "Lifetime",
+          "unit": "years",
+          "value": 12,
+          "basis": "estimate",
+          "note": "The middle of the 10 to 15 years usually given, chosen as a judgement. Warranties are usually for 10 years. No published average was found."
+        }
+      }
+    },
+    {
+      "key": "costs.heatPump",
+      "title": "Heat pump costs",
+      "usedFor": "What a heat pump costs to buy, less any grant, and to replace when it wears out, over the years compared.",
+      "values": {
+        "pricePounds": {
+          "label": "Installed price, before VAT",
+          "unit": "£",
+          "value": 13000,
+          "basis": "sourced",
+          "note": "Rounded from £13,041, the median cost of installing an air source heat pump under the Boiler Upgrade Scheme in 2025-26, before the grant {nesta-bus}.",
+          "sources": [
+            {
+              "source": "nesta-bus"
+            }
+          ]
+        },
+        "replacementPounds": {
+          "label": "Replacement unit when it wears out, fitted, before VAT",
+          "unit": "£",
+          "value": 5000,
+          "basis": "estimate",
+          "note": "Replacing a heat pump costs \"a lot less\" than the first installation, provided that was done well, as only the unit and some control wiring change {hbr-heat-pump-replacement}. It gets no grant. No published figure was found: £5,000 is an estimate for an outdoor unit of 6 to 8 kW and a day or two of fitting.",
+          "sources": [
+            {
+              "source": "hbr-heat-pump-replacement"
+            }
+          ]
+        },
+        "vatRate": {
+          "label": "VAT",
+          "unit": "share",
+          "value": 0,
+          "basis": "sourced",
+          "note": "Zero-rated as an energy-saving material until 31 March 2027, then 5% {hmrc-708-6}.",
+          "sources": [
+            {
+              "source": "hmrc-708-6",
+              "locator": "Sections 2.1 and 2.15"
+            }
+          ]
+        },
+        "lifetimeYears": {
+          "label": "Lifetime",
+          "unit": "years",
+          "value": 18,
+          "basis": "estimate",
+          "note": "Towards the upper end of the 15 to 20 years usually given, chosen as a judgement. The article cited for the replacement price, read again since, says 20 to 25 years."
+        },
+        "grantApplied": {
+          "label": "Apply a government grant",
+          "value": true,
+          "basis": "choice",
+          "note": "On, as most homes in England and Wales that replace a gas boiler can get it. Turn it off for Scotland, which has its own scheme, or a home that does not qualify."
+        },
+        "grantPounds": {
+          "label": "Grant (Boiler Upgrade Scheme)",
+          "unit": "£",
+          "value": 7500,
+          "basis": "sourced",
+          "note": "For an air source heat pump in England or Wales. Homes off the gas grid get £9,000 from 21 July 2026 to 31 March 2027 {est-bus}, but the comparison here is with a gas boiler.",
+          "sources": [
+            {
+              "source": "est-bus"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "costs.charger",
+      "title": "EV charger costs",
+      "usedFor": "What a home charger costs to buy, and to replace when it wears out, over the years compared.",
+      "values": {
+        "pricePounds": {
+          "label": "Charger installed price, VAT included",
+          "unit": "£",
+          "value": 1000,
+          "basis": "sourced",
+          "note": "£700 to £1,200 fitted for 7 kW, most £800 to £1,000 {selectra-charger}; the top of the usual range is taken.",
+          "sources": [
+            {
+              "source": "selectra-charger"
+            }
+          ]
+        },
+        "lifetimeYears": {
+          "label": "Charger lifetime",
+          "unit": "years",
+          "value": 10,
+          "basis": "sourced",
+          "note": "The Department for Transport takes 10 years for a charging outlet at a home with off-street parking, after feedback from its consultation {dft-residential-chargepoints}. Wallbox assumes the same for its own charger {wallbox-lca}.",
+          "sources": [
+            {
+              "source": "dft-residential-chargepoints",
+              "locator": "Table 8, pp. 23 to 24"
+            },
+            {
+              "source": "wallbox-lca"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "costs.ev",
+      "title": "EV costs",
+      "usedFor": "What choosing an EV adds over the equivalent petrol vehicle, bought when the household next replaces its vehicle: the price premium, the extra value lost, any grant, and the mileage charge.",
+      "values": {
+        "pricePounds": {
+          "label": "EV list price new, VAT included",
+          "unit": "£",
+          "value": 38500,
+          "basis": "estimate",
+          "note": "10% more expensive than the petrol vehicle at list price, a judgement. After the Electric Car Grant and dealer discounts, the average new EV costs about the same as the average new petrol car: £42,841 against £43,296 in April 2026 {autotrader-april-2026}, when discounts on EVs averaged 11.7% {fleet-news-ev-prices}, and £40 more expensive in July {prolific-north-ev-prices}. List prices are used: lower the EV's price to enter a dealer discount.",
+          "sources": [
+            {
+              "source": "autotrader-april-2026"
+            },
+            {
+              "source": "fleet-news-ev-prices"
+            },
+            {
+              "source": "prolific-north-ev-prices"
+            }
+          ]
+        },
+        "petrolPricePounds": {
+          "label": "Equivalent petrol vehicle list price new, VAT included",
+          "unit": "£",
+          "value": 35000,
+          "basis": "estimate",
+          "note": "A round figure for a mid-size petrol vehicle, chosen as a judgement. It is below the average new petrol car, about £43,000 on Auto Trader in April 2026, which larger and more expensive models pull up."
+        },
+        "depreciationRate": {
+          "label": "EV value lost each year",
+          "unit": "share a year",
+          "value": 0.16,
+          "basis": "derived",
+          "note": "At this rate an EV loses about 41% of its value in three years, within the 38% to 42% that Cox Automotive found in early 2026 {cie-depreciation}. With the petrol vehicle's rate, that wears the premium down to nothing in about eight years.",
+          "sources": [
+            {
+              "source": "cie-depreciation"
+            }
+          ]
+        },
+        "petrolDepreciationRate": {
+          "label": "Petrol vehicle value lost each year",
+          "unit": "share a year",
+          "value": 0.15,
+          "basis": "derived",
+          "note": "At this rate a petrol vehicle loses about 39% of its value in three years, within the 35% to 40% that Cox Automotive found in early 2026 {cie-depreciation}.",
+          "sources": [
+            {
+              "source": "cie-depreciation"
+            }
+          ]
+        },
+        "bought": {
+          "label": "Bought new or used",
+          "value": "new",
+          "basis": "choice",
+          "note": "New, as only a new EV gets the grant and costs more than its petrol equivalent. A used one costs a smaller premium, and none once it is about eight years old."
+        },
+        "ageWhenBoughtYears": {
+          "label": "Age when bought used",
+          "unit": "years",
+          "value": 3,
+          "basis": "estimate",
+          "note": "At the default prices and rates, a 3-year-old EV costs about £1,300 more than a petrol vehicle of the same age, and gets no grant. Prices of 3 to 5-year-old EVs rose 9.4% in the year to August 2026 {ecs-used-ev-prices}, while used petrol cars fell 1.9% in the year to October {car-dealer-used-prices}, so an EV is never taken to be the cheaper of the two.",
+          "sources": [
+            {
+              "source": "ecs-used-ev-prices"
+            },
+            {
+              "source": "car-dealer-used-prices"
+            }
+          ]
+        },
+        "lifetimeYears": {
+          "label": "Years kept before replacing",
+          "unit": "years",
+          "value": 12,
+          "basis": "estimate",
+          "note": "How long the household keeps the vehicle, not how long the vehicle lasts. A judgement; keeping it longer spreads the premium over more years."
+        },
+        "grantApplied": {
+          "label": "Apply a government grant",
+          "value": true,
+          "basis": "choice",
+          "note": "On, as many new EVs up to £37,000 qualify. Turn it off for a more expensive vehicle or one that is not on the list."
+        },
+        "grantPounds": {
+          "label": "Grant (Electric Car Grant)",
+          "unit": "£",
+          "value": 1500,
+          "basis": "sourced",
+          "note": "Up to £3,750 for the most sustainably made EVs (band 1) or £1,500 (band 2) {gov-ecg}, for cars from £37,000 or less, funded to 2030. Most eligible models are in band 2. The default £38,500 is a list price: more expensive versions of a car that starts within the limit can qualify, up to £42,000 {rac-ecg}.",
+          "sources": [
+            {
+              "source": "gov-ecg"
+            },
+            {
+              "source": "rac-ecg"
+            }
+          ]
+        },
+        "mileageChargePencePerMile": {
+          "label": "Mileage charge (eVED)",
+          "unit": "p/mile",
+          "value": 3,
+          "basis": "sourced",
+          "note": "For EVs from April 2028, raised with CPI from 2029-30, so flat in today's money {hmt-eved}.",
+          "sources": [
+            {
+              "source": "hmt-eved"
+            }
+          ]
+        },
+        "mileageChargeFromYears": {
+          "label": "Mileage charge starts after",
+          "unit": "years",
+          "value": 1.25,
+          "basis": "derived",
+          "note": "Day one is taken as January 2027, so the start in April 2028 {hmt-eved} is 15 months in.",
+          "sources": [
+            {
+              "source": "hmt-eved"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "costs.avoided",
+      "title": "Avoided boiler costs",
+      "usedFor": "Credits the gas boilers a home with a heat pump no longer needs to buy, each time today's would have worn out.",
+      "values": {
+        "boilerPounds": {
+          "label": "Replacement boiler, fitted",
+          "unit": "£",
+          "value": 3000,
+          "basis": "estimate",
+          "note": "A gas combi boiler fitted, as a round figure. A judgement; no source was recorded."
+        },
+        "boilerLifetimeYears": {
+          "label": "Boiler lifetime",
+          "unit": "years",
+          "value": 15,
+          "basis": "estimate",
+          "note": "A common rule of thumb for a gas boiler, chosen as a judgement; no source was recorded."
+        },
+        "boilerAgeYears": {
+          "label": "Age of today's boiler",
+          "unit": "years",
+          "value": 8,
+          "basis": "estimate",
+          "note": "About halfway through its life, so the first boiler avoided would have been bought in 7 years' time."
+        }
+      }
+    },
+    {
+      "key": "embodied",
+      "title": "Embodied carbon",
+      "usedFor": "Adds the carbon of making each device to the carbon of running it, each time it is bought over the years compared, for both the setup and today's home.",
+      "note": "From published life-cycle assessments. Each is uncertain by tens of percent; a figure for the exact product replaces it.",
+      "values": {
+        "solarKgPerKWp": {
+          "label": "Panels, mounting and inverter",
+          "unit": "kgCO2e/kWp",
+          "value": 1000,
+          "basis": "derived",
+          "note": "A mono-Si rooftop system in Europe emits 35.8 gCO2e/kWh over 30 years at 976 kWh/kWp a year {iea-pvps-t12}. That is about 1,050 kgCO2e/kWp, inverter replacement included; 1,000 is taken for the system with its first inverter.",
+          "sources": [
+            {
+              "source": "iea-pvps-t12",
+              "locator": "Slides 4, 7 and 10"
+            }
+          ]
+        },
+        "inverterKg": {
+          "label": "Each replacement inverter",
+          "unit": "kgCO2e",
+          "value": 150,
+          "basis": "estimate",
+          "note": "No study separating a home inverter was found. 150 kgCO2e is within the share of the solar system's figure that is not the panels: 15.6 of the 35.8 g/kWh {iea-pvps-t12}, about 460 kgCO2e/kWp over 30 years.",
+          "sources": [
+            {
+              "source": "iea-pvps-t12",
+              "locator": "Slide 10"
+            }
+          ]
+        },
+        "batteryKgPerKWh": {
+          "label": "Battery, per kWh of capacity",
+          "unit": "kgCO2e/kWh",
+          "value": 80,
+          "basis": "derived",
+          "note": "LFP cells have a median of 62 kgCO2e/kWh {peiseler-2024}. About 30% is added, a judgement, for the pack, its electronics and enclosure.",
+          "sources": [
+            {
+              "source": "peiseler-2024",
+              "locator": "Abstract"
+            }
+          ]
+        },
+        "heatPumpKg": {
+          "label": "Heat pump, first or replacement",
+          "unit": "kgCO2e",
+          "value": 1300,
+          "basis": "derived",
+          "note": "CIBSE gives about 1,500 kgCO2e for a 7 kW unit {cibse-tm65}, scaled here to the default 6 kW and rounded. For comparison, a peer-reviewed study gives 1,563 kgCO2e for a home heat pump {carbon-brief-heat-pumps}. CIBSE's figure could not be checked again, as the document is not free to read.",
+          "sources": [
+            {
+              "source": "cibse-tm65"
+            },
+            {
+              "source": "carbon-brief-heat-pumps"
+            }
+          ]
+        },
+        "chargerKg": {
+          "label": "Charger",
+          "unit": "kgCO2e",
+          "value": 65,
+          "basis": "sourced",
+          "note": "Cradle to grave, for a Wallbox Pulsar Plus with a 10-year life, leaving out the electricity it passes to the vehicle: 65.4 kgCO2e, rounded {wallbox-lca}.",
+          "sources": [
+            {
+              "source": "wallbox-lca",
+              "locator": "Annex"
+            }
+          ]
+        },
+        "evKg": {
+          "label": "EV, without its battery",
+          "unit": "kgCO2e",
+          "value": 6500,
+          "basis": "sourced",
+          "note": "Vehicle production and recycling, without the battery, for a medium-segment battery electric car in the EU, 2025 {icct-2025}. ICCT takes it from Hill et al. (2020).",
+          "sources": [
+            {
+              "source": "icct-2025",
+              "locator": "Table 1, p. 4"
+            }
+          ]
+        },
+        "evBatteryKgPerKWh": {
+          "label": "EV battery, per kWh of capacity",
+          "unit": "kgCO2e/kWh",
+          "value": 73,
+          "basis": "sourced",
+          "note": "72.8 kgCO2e/kWh, rounded, for NMC622 batteries, one of the common chemistries, as used in the EU {icct-2025}. With the default 60 kWh battery, 4.4 tCO2e. LFP batteries are lower.",
+          "sources": [
+            {
+              "source": "icct-2025",
+              "locator": "p. 5"
+            }
+          ]
+        },
+        "boilerKg": {
+          "label": "Replacement boiler",
+          "unit": "kgCO2e",
+          "value": 300,
+          "basis": "derived",
+          "note": "UK heating products average 9 kgCO2e per kg of product, and range from 3 to 21 {cibse-journal-tm65}, so about 300 kgCO2e for a 30 to 35 kg wall-hung combi. A heavier 79 kg floor-standing boiler gives 417 kgCO2e to the factory gate {atlantic-pep}.",
+          "sources": [
+            {
+              "source": "cibse-journal-tm65"
+            },
+            {
+              "source": "atlantic-pep",
+              "locator": "Stages A1 to A3"
+            }
+          ]
+        },
+        "petrolCarKg": {
+          "label": "Petrol vehicle",
+          "unit": "kgCO2e",
+          "value": 7200,
+          "basis": "sourced",
+          "note": "Vehicle production and recycling for a medium-segment petrol car in the EU, 2025 {icct-2025}. ICCT takes it from Hill et al. (2020).",
+          "sources": [
+            {
+              "source": "icct-2025",
+              "locator": "Table 1, p. 4"
+            }
+          ]
+        },
+        "carWorkingLifeYears": {
+          "label": "Working life of a vehicle, all owners",
+          "unit": "years",
+          "value": 16,
+          "basis": "sourced",
+          "note": "Rounded down from 16.6 years, the average age of cars scrapped in the UK in 2025, across 461,991 cars that one scrap service was asked about or collected {car-co-uk-scrap}. ICCT assumes 20 years for the EU {icct-2025}.",
+          "sources": [
+            {
+              "source": "car-co-uk-scrap"
+            },
+            {
+              "source": "icct-2025",
+              "locator": "p. 6"
+            }
+          ]
+        },
+        "todaysCarAgeYears": {
+          "label": "Age of today's petrol vehicle",
+          "unit": "years",
+          "value": 6,
+          "basis": "estimate",
+          "note": "Halfway through the 12 years a vehicle is kept, as today's boiler is 8 years into its 15."
+        }
+      }
+    },
+    {
+      "key": "gridPathways",
+      "title": "Grid decarbonisation pathways",
+      "usedFor": "Scales the carbon of the electricity imported in each later year compared by the ratio of that year's grid carbon intensity to the first year's.",
+      "note": "Average carbon intensity of generation excluding bioenergy with carbon capture (BECCS), for each year from the first year to 2050, rounded to 0.1. From the file fes2025_es1_v006.csv {neso-fes-2025}. Only how each year compares with the first is used, not the intensity itself.",
+      "sources": [
+        {
+          "source": "neso-fes-2025",
+          "locator": "CO2 Intensity of Generation excluding BECCS"
+        }
+      ],
+      "values": {
+        "firstYear": {
+          "label": "First year in the data",
+          "value": 2024,
+          "basis": "sourced",
+          "note": "The first number in each pathway is for this year, the second for the next, and so on. 2024 is what happened; later years are modelled."
+        },
+        "holistic-transition": {
+          "label": "Holistic Transition",
+          "unit": "gCO2/kWh, one a year",
+          "value": [
+            117.9, 51.1, 40.6, 31.6, 37.7, 27.7, 14.3, 11.2, 6.9, 6.5, 6.2, 5.6, 5.1, 4.2, 4.3, 3.6,
+            2, 1.9, 1.8, 1.9, 1.9, 1.6, 1.5, 1.4, 1.4, 1.2, 1.2
+          ],
+          "basis": "sourced",
+          "note": "The default pathway. Meets net zero by 2050 with a mix of electrification and hydrogen, and strong consumer engagement."
+        },
+        "electric-engagement": {
+          "label": "Electric Engagement",
+          "unit": "gCO2/kWh, one a year",
+          "value": [
+            117.9, 52.8, 42.5, 31.9, 33.4, 27, 15.6, 10.5, 9.3, 11.2, 12.3, 9.9, 7.3, 5.3, 4.3, 3.5,
+            2.1, 2, 1.8, 2, 1.7, 1.8, 1.9, 1.6, 1.6, 1.5, 1.5
+          ],
+          "basis": "sourced",
+          "note": "Meets net zero by 2050 mainly by electrifying demand, so more electricity is needed."
+        },
+        "hydrogen-evolution": {
+          "label": "Hydrogen Evolution",
+          "unit": "gCO2/kWh, one a year",
+          "value": [
+            117.9, 54.1, 46.7, 37.8, 42.5, 36.6, 24, 14.4, 9.2, 8, 7, 5.2, 3.7, 3.5, 3.4, 3, 2.6,
+            2.9, 2.9, 3.6, 3.9, 3.4, 3.1, 4.1, 3.7, 4.4, 4.3
+          ],
+          "basis": "sourced",
+          "note": "Meets net zero by 2050 with hydrogen used widely in industry and heat."
+        },
+        "falling-behind": {
+          "label": "Falling Behind",
+          "unit": "gCO2/kWh, one a year",
+          "value": [
+            117.9, 71.1, 71.2, 80.1, 86.1, 79.6, 79.9, 54.4, 42.7, 33.1, 31.7, 31, 33, 30.4, 34.9,
+            35.7, 31.4, 34.9, 35.9, 33.1, 29.8, 38.8, 38.2, 40.2, 35.7, 34.5, 30.9
+          ],
+          "basis": "sourced",
+          "note": "Misses net zero in 2050. The slowest of the four, so the cautious choice for the carbon a heat pump or EV saves."
+        }
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "utc-all-year",
+      "area": "Simulation",
+      "statement": "UK clock changes are ignored: every day has 48 half-hours in UTC, and tariff band times are read as UTC all year.",
+      "effect": "In summer, real time-of-use windows and daily routines fall an hour earlier than simulated.",
+      "appliesTo": [
+        "tariffs.economySeven",
+        "tariffs.heatPump",
+        "tariffs.ev",
+        "tariffs.solar",
+        "building",
+        "ev"
+      ]
+    },
+    {
+      "id": "synthetic-conditions",
+      "area": "External conditions",
+      "statement": "Weather, grid carbon intensity and dynamic prices are generated from a seed, not measured.",
+      "why": "Real weather years, the Carbon Intensity API's history and Agile Octopus prices are yet to be brought in.",
+      "effect": "Results show how setups compare in a plausible year in central England, not in any real year or place.",
+      "appliesTo": ["weather", "carbon", "tariffs.dynamic"]
+    },
+    {
+      "id": "tariffs-follow-cap",
+      "area": "Tariffs",
+      "statement": "Each time-of-use tariff keeps the ratio of its rates to the price cap it was observed under, and is scaled to today's cap.",
+      "why": "Tariffs are observed in different regions and quarters; scaling to one cap compares them on prices from the same quarter.",
+      "effect": "A supplier that changes its rates by more or less than the cap moves away from these figures. The Heat Pump tariff's rates are for Birmingham but its cap is the Great Britain average, which may put them out by a few percent.",
+      "appliesTo": ["tariffs.economySeven", "tariffs.heatPump", "tariffs.ev", "tariffs.solar"]
+    },
+    {
+      "id": "no-ev-tariff-extra-slots",
+      "area": "Tariffs",
+      "statement": "The EV tariff's extra cheap slots, which the supplier can add when it schedules the vehicle's charging, are left out.",
+      "effect": "The EV tariff may be a little cheaper in practice.",
+      "appliesTo": ["tariffs.ev"]
+    },
+    {
+      "id": "pathway-uniform-scaling",
+      "area": "Grid pathways",
+      "statement": "Every half-hour of a later year is scaled by the same factor, so the shape of the day and the season stays that of the simulated year.",
+      "effect": "In practice the hours of highest carbon intensity, when gas meets the evening peak, are the last to fall, so moving use away from them may save more carbon in later years than shown.",
+      "appliesTo": ["gridPathways"]
+    },
+    {
+      "id": "pathway-excludes-beccs",
+      "area": "Grid pathways",
+      "statement": "Carbon removed by power stations with bioenergy and carbon capture (BECCS) is left out, and any intensity below zero counts as zero.",
+      "why": "With BECCS the pathways go below zero in the 2030s, but that removal is not the household's to claim, and importing more electricity should never count as saving carbon.",
+      "appliesTo": ["gridPathways"]
+    },
+    {
+      "id": "pathway-ends-2050",
+      "area": "Grid pathways",
+      "statement": "Years past the last in the data keep its intensity. 2024 is outturn and later years are modelled, so the years compared start in 2025 at the earliest.",
+      "appliesTo": ["gridPathways.firstYear"]
+    },
+    {
+      "id": "pathway-generation-co2",
+      "area": "Grid pathways",
+      "statement": "The carbon intensity of generation is used for the electricity imported. It is CO2 only, not CO2e, and leaves out losses in the networks.",
+      "why": "The pathway is used as a ratio to the first year, so both matter less than they would for an absolute figure.",
+      "appliesTo": ["gridPathways"]
+    },
+    {
+      "id": "same-saving-every-year",
+      "area": "Lifetime costs",
+      "statement": "Every year saves the same as the simulated year, raised by the energy price rise. Panels and batteries do not degrade.",
+      "effect": "Savings in later years are likely to be a little overstated.",
+      "appliesTo": ["costs.energyPriceRise", "costs.periodYears"]
+    },
+    {
+      "id": "replace-at-todays-price",
+      "area": "Lifetime costs",
+      "statement": "A device that wears out within the years compared is bought again at today's price, without the grant. Life left in any device at the end is credited back, in proportion to its price.",
+      "appliesTo": ["costs.solar", "costs.battery", "costs.heatPump", "costs.charger"]
+    },
+    {
+      "id": "ev-premium-only",
+      "area": "Lifetime costs",
+      "statement": "An EV is counted by what it adds over the equivalent petrol vehicle the household would otherwise buy when it next replaces its vehicle: its price premium, and the extra value it loses by the time it is sold.",
+      "why": "The vehicles themselves, their finance, servicing and insurance are outside the comparison; specialised calculators cover those.",
+      "appliesTo": ["costs.ev"]
+    },
+    {
+      "id": "ev-no-cheaper-than-petrol",
+      "area": "Lifetime costs",
+      "statement": "An EV is taken to be worth no less than the equivalent petrol vehicle, however old it is.",
+      "appliesTo": ["costs.ev.depreciationRate", "costs.ev.ageWhenBoughtYears"]
+    },
+    {
+      "id": "real-terms",
+      "area": "Lifetime costs",
+      "statement": "Everything is in today's money. Each month's money is discounted back to today at the discount rate, and the energy price rise is the rise above inflation.",
+      "appliesTo": ["costs.discountRate", "costs.energyPriceRise"]
+    },
+    {
+      "id": "fuel-carbon-constant",
+      "area": "Lifetime carbon",
+      "statement": "Gas and petrol emit the same every year as in the simulated year. Only the grid's carbon changes from year to year.",
+      "appliesTo": ["fossil.carbon", "gridPathways"]
+    },
+    {
+      "id": "embodied-at-todays-carbon",
+      "area": "Lifetime carbon",
+      "statement": "Devices made later in the years compared are counted at today's embodied carbon, though a grid with a lower carbon intensity would reduce it for some of them.",
+      "appliesTo": ["embodied"]
+    },
+    {
+      "id": "carbon-not-discounted",
+      "area": "Lifetime carbon",
+      "statement": "Carbon is not discounted, and no credit is given for life left in a device at the end: its carbon has been emitted.",
+      "appliesTo": ["embodied"]
+    },
+    {
+      "id": "car-share-by-life",
+      "area": "Lifetime carbon",
+      "statement": "A vehicle's embodied carbon is shared between its owners by the share of its working life each uses, new and used vehicles alike.",
+      "why": "There is no single consensus in life-cycle assessment on second-hand goods.",
+      "appliesTo": ["embodied.carWorkingLifeYears", "embodied.todaysCarAgeYears"]
+    },
+    {
+      "id": "no-refrigerant-or-recycling",
+      "area": "Lifetime carbon",
+      "statement": "Refrigerant leaking from a heat pump in use, and recycling at the end of a device's life, are left out.",
+      "appliesTo": ["embodied.heatPumpKg"]
+    },
+    {
+      "id": "scrapped-standing-charge",
+      "area": "Baseline",
+      "statement": "With the gas standing charge scrapped, a year of it is spread over a typical home's gas use and added to every kWh instead.",
+      "effect": "A home that burns less than a typical one then pays less, one that burns more pays more, and a supply kept for cooking alone costs nothing.",
+      "appliesTo": ["fossil.prices.scrapGasStandingCharge", "fossil.typical.gasKWhPerYear"]
+    }
+  ]
+}

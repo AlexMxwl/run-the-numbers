@@ -9,7 +9,11 @@
         "unit": "kW",
         "value": 18.4,
         "basis": "derived",
-        "note": "An 80 A single-phase supply: 80 A × 230 V. Main fuses are commonly 60 A to 100 A, marked on the fuse or known to the network operator. No source was recorded for the choice of 80 A."
+        "note": "80 A × 230 V on a single phase. National Grid Electricity Distribution, which runs the network in the Midlands, South West and South Wales, has standardised on 80 A fuses for homes {nged-80a}. Other homes differ: UK Power Networks fits 100 A to new supplies {ukpn-eds-08-2101}, and older homes can have 60 A. The rating is usually marked on the fuse.",
+        "sources": [
+          { "source": "nged-80a" },
+          { "source": "ukpn-eds-08-2101", "locator": "Section 5.5" }
+        ]
       },
       "exportKW": {
         "label": "Export limit",
@@ -108,16 +112,16 @@
         "label": "Output change per °C above 25 °C",
         "unit": "per °C",
         "value": -0.004,
-        "basis": "estimate",
+        "basis": "derived",
         "note": "Panels are rated with their cells at 25 °C. Silicon ones lose about 0.4% of that output for each °C hotter, and gain as much for each °C colder. This is a round figure, a little cautious for new panels: PVWatts takes 0.37% for standard panels and 0.35% for premium ones {sam-pvwatts}, and tests give about 0.35% for PERC panels and 0.31% for TOPCon {fraunhofer-topcon}. A panel's datasheet gives its own, as the temperature coefficient of maximum power.",
         "sources": [{ "source": "sam-pvwatts" }, { "source": "fraunhofer-topcon" }]
       },
       "nominalCellTemperatureC": {
         "label": "Nominal cell temperature",
         "unit": "°C",
-        "value": 45,
+        "value": 49,
         "basis": "sourced",
-        "note": "Found by test: the temperature a panel's cells settle at in 800 W/m² of sun, 20 °C air and a 1 m/s wind, on an open rack {pveducation-noct}. Each half-hour, cell temperature = air temperature + (nominal − 20) ÷ 800 × sunshine in W/m². At 45 °C, cells in full sun (1,000 W/m²) and 20 °C air reach about 51 °C, and make about 10% less than their rating. Changes in the wind are left out. PVWatts takes 45 °C for open racks and 49 °C for panels fixed to a roof, which are cooled less {sam-pvwatts}, so 45 °C may be a little low.",
+        "note": "Found by test: the temperature a panel's cells settle at in 800 W/m² of sun, 20 °C air and a 1 m/s wind, on an open rack {pveducation-noct}. Each half-hour, cell temperature = air temperature + (nominal − 20) ÷ 800 × sunshine in W/m². At 49 °C, cells in full sun (1,000 W/m²) and 20 °C air reach about 56 °C, and make about 12.5% less than their rating. Changes in the wind are left out. PVWatts takes 49 °C for panels fixed to a roof, which are cooled less, and 45 °C for open racks {sam-pvwatts}. The roof figure is used here because it is the more cautious: panels on the ground run cooler, so they would make slightly more.",
         "sources": [{ "source": "pveducation-noct" }, { "source": "sam-pvwatts" }]
       }
     }
@@ -162,14 +166,18 @@
     "key": "heatPump",
     "title": "Heat pump",
     "usedFor": "Works out the electricity needed for each half-hour's heating and hot water, from an efficiency that falls as the outdoor air gets colder and the flow temperature rises.",
-    "note": "Illustrative figures for an air source heat pump in a typical UK home. No source was recorded for them, other than the seasonal efficiency the share of ideal efficiency is set to match.",
+    "note": "Illustrative figures for an air source heat pump in a typical UK home. No source was recorded for them, other than for the heat output and the seasonal efficiency the share of ideal efficiency is set to match.",
     "values": {
       "maxThermalKW": {
         "label": "Maximum heat output",
         "unit": "kW",
-        "value": 8,
-        "basis": "placeholder",
-        "note": "A common size for a typical UK home. The default home loses about 4 kW at −3 °C, so this leaves room for hot water and warming up. Output is held constant, though a real unit gives less in the cold."
+        "value": 6,
+        "basis": "derived",
+        "note": "MCS-certified installers must fit a heat pump that meets the whole of a home's heat loss, without a backup heater, at the local design temperature: −5.1 °C in Birmingham, which it is colder than for only 0.4% of the time {mcs-mis-3005-d}. At the standard's indoor temperatures, 18 to 22 °C depending on the room and taken here as 20 °C, the default home then loses 170 W/K × 25.1 °C = 4.3 kW, and hot water adds about 0.2 kW on average. Where the need falls between two models, the advice is to take the slightly larger {est-heat-pump-sizing}. 6 kW leaves about a third spare, a judgement, to warm the home after a cooler night. It is the output in cold weather, held constant here, though a real unit gives less the colder it is. Change it along with the heat loss.",
+        "sources": [
+          { "source": "mcs-mis-3005-d", "locator": "Clause 3.4.1 and Table 2, pp. 10 and 12" },
+          { "source": "est-heat-pump-sizing" }
+        ]
       },
       "spaceFlowTemperatureC": {
         "label": "Flow temperature, heating",
@@ -188,9 +196,9 @@
       "carnotFraction": {
         "label": "Share of ideal (Carnot) efficiency",
         "unit": "share",
-        "value": 0.35,
+        "value": 0.37,
         "basis": "derived",
-        "note": "Chosen so the default home's seasonal efficiency, including the immersion heater's legionella cycles, is about 2.8 on the default synthetic year: the median found in a trial of 742 heat pumps in British homes {esc-eoh}. 0.45 gave about 3.6. Changing other defaults moves the seasonal efficiency away from 2.8.",
+        "note": "Chosen so the default home's seasonal efficiency, including the immersion heater's legionella cycles, is about 2.8 on the default synthetic year: the median found in a trial of 742 heat pumps in British homes {esc-eoh}. 0.45 gives about 3.4. Changing other defaults moves the seasonal efficiency away from 2.8.",
         "sources": [{ "source": "esc-eoh" }]
       },
       "minCop": {
@@ -211,28 +219,37 @@
     "key": "building",
     "title": "Building",
     "usedFor": "Tracks the indoor temperature each half-hour as a single store of heat, losing heat to the outdoors and gaining it from heating, people, sunshine and appliances. The gas boiler baseline heats the same building.",
-    "note": "Illustrative figures for a typical UK home, chosen for the first prototype. No source was recorded for them. A home's own heat loss survey or energy certificate is a better guide.",
+    "note": "Illustrative figures for a typical UK home, chosen for the first prototype. No source was recorded for them, other than for the heat loss, the thermal mass, the day temperature and the gains. A home's own heat loss survey or energy certificate is a better guide.",
     "values": {
       "heatLossWPerK": {
         "label": "Heat loss",
         "unit": "W/K",
-        "value": 180,
-        "basis": "placeholder",
-        "note": "The heat lost through walls, roof, windows and draughts for each °C between indoors and out: 1.8 kW when it is 10 °C colder outside. The value that most decides the heating bill."
+        "value": 170,
+        "basis": "derived",
+        "note": "The heat lost through walls, roof, windows and draughts for each °C between indoors and out: 1.7 kW when it is 10 °C colder outside. Smart meters in 6,425 gas-heated homes in Great Britain, from 2023 to 2024, show that the middle home burns 197 W more gas for each °C colder {hanmer-2026}. At the default boiler efficiency of 85%, that is about 167 W of heat, rounded here. Homes vary widely, by about 111 W/K either way, so a home's own heat loss survey is a better guide. This value decides the heating bill more than any other.",
+        "sources": [{ "source": "hanmer-2026", "locator": "Table 4, p. 186" }]
       },
       "thermalMassKWhPerK": {
         "label": "Thermal mass",
         "unit": "kWh/K",
-        "value": 20,
-        "basis": "placeholder",
-        "note": "The heat it takes to warm the whole building by 1 °C. With the default heat loss, a home 10 °C warmer than outdoors cools by about 0.1 °C an hour, so it can coast for hours."
+        "value": 6.7,
+        "basis": "derived",
+        "note": "The heat it takes to warm the whole building by 1 °C. The government's method for rating existing homes takes 250 kJ/K for each m² of floor, a medium level between 100 for a light building and 450 for a heavy one {scot-epc-thermal-mass}. The average home in England has 96 m² {ehs-2024-25}, which gives 24,000 kJ/K, or 6.7 kWh/K. With the default heat loss and no heating, a home 10 °C warmer than outdoors cools by about 0.25 °C an hour.",
+        "sources": [
+          { "source": "scot-epc-thermal-mass", "locator": "Section 3" },
+          { "source": "ehs-2024-25", "locator": "p. 19" }
+        ]
       },
       "daySetpointC": {
         "label": "Thermostat, day",
         "unit": "°C",
-        "value": 20,
-        "basis": "placeholder",
-        "note": "The heating keeps the home at least this warm from the start to the end of the day."
+        "value": 18,
+        "basis": "derived",
+        "note": "The heating keeps the whole home at least this warm from the start to the end of the day. It is an average over all the rooms and hours, so it is lower than the thermostat in a living room, which people set to 19.2 °C on average in early 2023, 1.1 °C lower than before energy prices rose {zapata-2024}. Whole homes in England averaged 19.0 °C from October to April in 2011 {efus-2011-temperatures}; the same fall since gives about 18 °C.",
+        "sources": [
+          { "source": "zapata-2024", "locator": "Section 3.4.4" },
+          { "source": "efus-2011-temperatures", "locator": "Section 3.3, p. 19" }
+        ]
       },
       "nightSetpointC": {
         "label": "Thermostat, night",
@@ -258,16 +275,17 @@
       "otherGainsKW": {
         "label": "Gains from people and sun",
         "unit": "kW",
-        "value": 0.25,
-        "basis": "placeholder",
-        "note": "An all-day average of the warmth given off by people and let in by windows. Heat from appliances is counted separately, from the electricity they use."
+        "value": 0.45,
+        "basis": "derived",
+        "note": "An all-day average of the warmth given off by people and let in by windows. No direct measurement was found, so it is set to make the default home typical: with a gas boiler it burns about 9,500 kWh a year, averaged over 30 synthetic years, against Ofgem's typical 9,500 kWh for a medium user {ofgem-tdcv}. 0.25 kW gave about 11,100 kWh. Changing other defaults moves the gas use away from this. Heat from appliances is counted separately, from the electricity they use.",
+        "sources": [{ "source": "ofgem-tdcv", "locator": "Table 1, p. 7" }]
       },
       "maxPreHeatC": {
         "label": "Most pre-heating above the thermostat",
         "unit": "°C",
         "value": 1,
         "basis": "placeholder",
-        "note": "How far the home may be warmed above the thermostat when electricity is cheap or solar is spare. Chosen by trying 0.5, 1, 1.5 and 2 °C in the simulation: 1 °C gave a heat pump on time-of-use prices the best payback."
+        "note": "How far the home may be warmed above the thermostat when electricity is cheap or solar is spare. Tried at 0.5, 1, 1.5 and 2 °C in the simulation, with a heat pump on time-of-use prices: 1 °C gives nearly all of the saving. 1.5 °C would save about £14 a year more, but leave the home warmer than asked for."
       }
     }
   },

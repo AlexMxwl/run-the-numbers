@@ -41,6 +41,19 @@
     "published": "2022-10-03",
     "accessed": "2026-12-23"
   },
+  "nged-80a": {
+    "title": "Standardisation of fusing to 80A",
+    "publisher": "National Grid Electricity Distribution",
+    "url": "https://connections.nationalgrid.co.uk/news-and-events/latest-news/standardisation-of-fusing-to-80a",
+    "accessed": "2026-12-23"
+  },
+  "ukpn-eds-08-2101": {
+    "title": "EDS 08-2101: LV Customer Supplies up to 100A, version 14.0",
+    "publisher": "UK Power Networks",
+    "url": "https://www.electricalsafetyfirst.org.uk/media/jyrlrrir/eds-08-2101-lv-customer-supplies-up-to-100a_08-12-25.pdf",
+    "published": "2025-12-08",
+    "accessed": "2026-12-23"
+  },
   "energy-made-easy": {
     "title": "Economy 7 Times & Octopus Economy 7 Rates by Region (2026)",
     "publisher": "Energy Made Easy",
@@ -91,7 +104,7 @@
     "accessed": "2026-12-23"
   },
   "desnz-ghg-2026": {
-    "title": "Greenhouse gas reporting: conversion factors 2026",
+    "title": "Greenhouse gas reporting: conversion factors 2026, flat file (revised), sheet Factors by Category",
     "publisher": "Department for Energy Security and Net Zero",
     "url": "https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2026",
     "published": "2026-06-11",
@@ -369,6 +382,74 @@
     "publisher": "NESO",
     "url": "https://www.neso.energy/data-portal/future-energy-scenario-electricity-supply-data-table-es1",
     "published": "2025",
+    "accessed": "2026-12-23"
+  },
+  "mcs-mis-3005-d": {
+    "title": "MIS 3005-D: 2025, MCS Heat Pump: Design Standard, issue 1.0",
+    "publisher": "Microgeneration Certification Scheme",
+    "url": "https://mcscertified.com/wp-content/uploads/2025/01/MIS-3005-D-2025-V1.0.pdf",
+    "published": "2025-01-01",
+    "accessed": "2026-12-23"
+  },
+  "est-heat-pump-sizing": {
+    "title": "Heat pump installers' toolkit: Sizing a heat pump",
+    "publisher": "Energy Saving Trust",
+    "url": "https://greenheattoolkit.energysavingtrust.org.uk/t/heat-pump-installers-toolkit/sizing-a-heat-pump/",
+    "accessed": "2026-12-23"
+  },
+  "hanmer-2026": {
+    "title": "Tracking energy signatures of British homes from 2020 to 2025",
+    "publisher": "Hanmer et al., Buildings & Cities, 7(1)",
+    "url": "https://journal-buildingscities.org/articles/10.5334/bc.670",
+    "published": "2026-02-18",
+    "accessed": "2026-12-23"
+  },
+  "zapata-2024": {
+    "title": "Winter demand falls as fuel bills rise: Understanding the energy impacts of the cost-of-living crisis on British households",
+    "publisher": "Zapata-Webborn et al., Energy and Buildings, 305",
+    "url": "https://www.sciencedirect.com/science/article/pii/S037877882301099X",
+    "published": "2024-01-04",
+    "accessed": "2026-12-23"
+  },
+  "efus-2011-temperatures": {
+    "title": "Energy Follow-Up Survey 2011, Report 2: Mean household temperatures",
+    "publisher": "BRE for the Department of Energy and Climate Change",
+    "url": "https://assets.publishing.service.gov.uk/media/5a75709040f0b6397f35e6ff/2_Mean_Household_Temperatures.pdf",
+    "published": "2013-12",
+    "accessed": "2026-12-23"
+  },
+  "dft-residential-chargepoints": {
+    "title": "Residential charging infrastructure provision: impact assessment DfT00412",
+    "publisher": "Department for Transport",
+    "url": "https://assets.publishing.service.gov.uk/media/61b734ead3bf7f0555071d71/residential-charging-infrastructure-provision-final-impact-assessment.pdf",
+    "published": "2021-09-24",
+    "accessed": "2026-12-23"
+  },
+  "octopus-outgoing": {
+    "title": "Why did Outgoing Octopus export prices fall in March 2026?",
+    "publisher": "Octopus Energy",
+    "url": "https://octopus.energy/help-and-faqs/articles/why-did-outgoing-octopus-export-prices-change-on-march-1st-2026-/",
+    "accessed": "2026-12-23"
+  },
+  "sunsave-export-rates": {
+    "title": "What are the best SEG rates?",
+    "publisher": "Sunsave",
+    "url": "https://www.sunsave.energy/solar-panels-advice/exporting-to-the-grid/best-seg-rates",
+    "published": "2026-12-15",
+    "accessed": "2026-12-23"
+  },
+  "scot-epc-thermal-mass": {
+    "title": "Domestic and non-domestic energy performance certificates review: supplementary notes",
+    "publisher": "Scottish Government",
+    "url": "https://gov.scot/publications/supplementary-topic-notes-review-domestic-non-domestic-energy-performance-certificates-scotland/pages/3",
+    "published": "2019-01-02",
+    "accessed": "2026-12-23"
+  },
+  "ehs-2024-25": {
+    "title": "English Housing Survey headline report 2024-25: demographics and household resilience",
+    "publisher": "Ministry of Housing, Communities and Local Government",
+    "url": "https://assets.publishing.service.gov.uk/media/6930595d4bedc0e762303ffa/2024-25_EHS_Headline_Report.pdf",
+    "published": "2025-12",
     "accessed": "2026-12-23"
   }
 }

@@ -14,7 +14,7 @@ export type Basis =
   | "sourced"
   /** Worked out from sourced figures, as its note explains. */
   | "derived"
-  /** A judgement where no published figure was found, as its note explains. */
+  /** A judgement where no published figure settles it, as its note explains. */
   | "estimate"
   /** Illustrative only, to be replaced by real data. */
   | "placeholder"

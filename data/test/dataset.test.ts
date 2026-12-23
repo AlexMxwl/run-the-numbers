@@ -99,6 +99,13 @@ describe("the bundled dataset", () => {
         expect(sourcesInNote(note ?? ""), key).toEqual((sources ?? []).map((c) => c.source));
   });
 
+  it("cites a source for every value worked out from published figures", () => {
+    for (const group of BUNDLED_DATASET.groups)
+      for (const [name, { basis, sources }] of Object.entries(group.values))
+        if (basis === "derived")
+          expect(sources ?? group.sources, valueKey(group, name)).toBeDefined();
+  });
+
   it("links to every source, and says when it was last checked", () => {
     const incomplete = Object.entries(BUNDLED_DATASET.sources)
       .filter(([, source]) => !source.url || !source.accessed)
