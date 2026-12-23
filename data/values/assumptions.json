@@ -40,7 +40,7 @@
     "id": "pathway-uniform-scaling",
     "area": "Grid pathways",
     "statement": "Every half-hour of a later year is scaled by the same factor, so the shape of the day and the season stays that of the simulated year.",
-    "effect": "In practice the dirtiest hours, gas at the evening peak, clean up last, so moving use away from them may save more carbon in later years than shown.",
+    "effect": "In practice the hours of highest carbon intensity, when gas meets the evening peak, are the last to fall, so moving use away from them may save more carbon in later years than shown.",
     "appliesTo": ["gridPathways"]
   },
   {
@@ -104,7 +104,7 @@
   {
     "id": "embodied-at-todays-carbon",
     "area": "Lifetime carbon",
-    "statement": "Devices made later in the years compared are counted at today's embodied carbon, though a cleaner grid would make some of them cleaner to make.",
+    "statement": "Devices made later in the years compared are counted at today's embodied carbon, though a grid with a lower carbon intensity would reduce it for some of them.",
     "appliesTo": ["embodied"]
   },
   {
