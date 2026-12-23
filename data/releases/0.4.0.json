@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.4.0",
-    "contentHash": "e364f9722fb4437800c8fb81a790987a9c16f8d767bad8b5771e5196d62110da"
+    "contentHash": "5aafedfd39b21179362b1e83a122fd28fbbf528b33dee91134fff39f5ad437ca"
   },
   "scope": {
     "region": "GB"
@@ -412,6 +412,20 @@
       "url": "https://journal-buildingscities.org/articles/10.5334/bc.670",
       "published": "2026-02-18",
       "accessed": "2026-12-23"
+    },
+    "zapata-2024": {
+      "title": "Winter demand falls as fuel bills rise: Understanding the energy impacts of the cost-of-living crisis on British households",
+      "publisher": "Zapata-Webborn et al., Energy and Buildings, 305",
+      "url": "https://www.sciencedirect.com/science/article/pii/S037877882301099X",
+      "published": "2024-01-04",
+      "accessed": "2026-12-23"
+    },
+    "efus-2011-temperatures": {
+      "title": "Energy Follow-Up Survey 2011, Report 2: Mean household temperatures",
+      "publisher": "BRE for the Department of Energy and Climate Change",
+      "url": "https://assets.publishing.service.gov.uk/media/5a75709040f0b6397f35e6ff/2_Mean_Household_Temperatures.pdf",
+      "published": "2013-12",
+      "accessed": "2026-12-23"
     }
   },
   "groups": [
@@ -618,7 +632,7 @@
           "unit": "kW",
           "value": 6,
           "basis": "derived",
-          "note": "MCS-certified installers must fit a heat pump that meets the whole of a home's heat loss, without a backup heater, at the local design temperature: −5.1 °C in Birmingham, which it is colder than for only 0.4% of the time {mcs-mis-3005-d}. The default home, kept at 20 °C, then loses 170 W/K × 25.1 °C = 4.3 kW, and hot water adds about 0.2 kW on average. Where the need falls between two models, the advice is to take the slightly larger {est-heat-pump-sizing}. 6 kW leaves about a third spare, a judgement, to warm the home after a cooler night. It is the output in cold weather, held constant here, though a real unit gives less the colder it is. Change it along with the heat loss.",
+          "note": "MCS-certified installers must fit a heat pump that meets the whole of a home's heat loss, without a backup heater, at the local design temperature: −5.1 °C in Birmingham, which it is colder than for only 0.4% of the time {mcs-mis-3005-d}. At the standard's indoor temperatures, 18 to 22 °C depending on the room and taken here as 20 °C, the default home then loses 170 W/K × 25.1 °C = 4.3 kW, and hot water adds about 0.2 kW on average. Where the need falls between two models, the advice is to take the slightly larger {est-heat-pump-sizing}. 6 kW leaves about a third spare, a judgement, to warm the home after a cooler night. It is the output in cold weather, held constant here, though a real unit gives less the colder it is. Change it along with the heat loss.",
           "sources": [
             {
               "source": "mcs-mis-3005-d",
@@ -646,9 +660,9 @@
         "carnotFraction": {
           "label": "Share of ideal (Carnot) efficiency",
           "unit": "share",
-          "value": 0.35,
+          "value": 0.37,
           "basis": "derived",
-          "note": "Chosen so the default home's seasonal efficiency, including the immersion heater's legionella cycles, is about 2.8 on the default synthetic year: the median found in a trial of 742 heat pumps in British homes {esc-eoh}. 0.45 gave about 3.6. Changing other defaults moves the seasonal efficiency away from 2.8.",
+          "note": "Chosen so the default home's seasonal efficiency, including the immersion heater's legionella cycles, is about 2.8 on the default synthetic year: the median found in a trial of 742 heat pumps in British homes {esc-eoh}. 0.45 gives about 3.4. Changing other defaults moves the seasonal efficiency away from 2.8.",
           "sources": [
             {
               "source": "esc-eoh"
@@ -673,7 +687,7 @@
       "key": "building",
       "title": "Building",
       "usedFor": "Tracks the indoor temperature each half-hour as a single store of heat, losing heat to the outdoors and gaining it from heating, people, sunshine and appliances. The gas boiler baseline heats the same building.",
-      "note": "Illustrative figures for a typical UK home, chosen for the first prototype. No source was recorded for them, other than for the heat loss. A home's own heat loss survey or energy certificate is a better guide.",
+      "note": "Illustrative figures for a typical UK home, chosen for the first prototype. No source was recorded for them, other than for the heat loss, the day temperature and the gains. A home's own heat loss survey or energy certificate is a better guide.",
       "values": {
         "heatLossWPerK": {
           "label": "Heat loss",
@@ -698,9 +712,19 @@
         "daySetpointC": {
           "label": "Thermostat, day",
           "unit": "°C",
-          "value": 20,
-          "basis": "placeholder",
-          "note": "The heating keeps the home at least this warm from the start to the end of the day."
+          "value": 18,
+          "basis": "derived",
+          "note": "The heating keeps the whole home at least this warm from the start to the end of the day. It is an average over all the rooms and hours, so it is lower than the thermostat in a living room, which people set to 19.2 °C on average in early 2023, 1.1 °C lower than before energy prices rose {zapata-2024}. Whole homes in England averaged 19.0 °C from October to April in 2011 {efus-2011-temperatures}; the same fall since gives about 18 °C.",
+          "sources": [
+            {
+              "source": "zapata-2024",
+              "locator": "Section 3.4.4"
+            },
+            {
+              "source": "efus-2011-temperatures",
+              "locator": "Section 3.3, p. 19"
+            }
+          ]
         },
         "nightSetpointC": {
           "label": "Thermostat, night",
@@ -726,9 +750,15 @@
         "otherGainsKW": {
           "label": "Gains from people and sun",
           "unit": "kW",
-          "value": 0.25,
-          "basis": "placeholder",
-          "note": "An all-day average of the warmth given off by people and let in by windows. Heat from appliances is counted separately, from the electricity they use."
+          "value": 0.45,
+          "basis": "derived",
+          "note": "An all-day average of the warmth given off by people and let in by windows. No direct measurement was found, so it is set to make the default home typical: with a gas boiler it burns about 9,600 kWh a year, averaged over 30 synthetic years, against Ofgem's typical 9,500 kWh for a medium user {ofgem-tdcv}. 0.25 kW gave about 11,100 kWh. Changing other defaults moves the gas use away from this. Heat from appliances is counted separately, from the electricity they use.",
+          "sources": [
+            {
+              "source": "ofgem-tdcv",
+              "locator": "Table 1, p. 7"
+            }
+          ]
         },
         "maxPreHeatC": {
           "label": "Most pre-heating above the thermostat",

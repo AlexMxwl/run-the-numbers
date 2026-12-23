@@ -403,5 +403,19 @@
     "url": "https://journal-buildingscities.org/articles/10.5334/bc.670",
     "published": "2026-02-18",
     "accessed": "2026-12-23"
+  },
+  "zapata-2024": {
+    "title": "Winter demand falls as fuel bills rise: Understanding the energy impacts of the cost-of-living crisis on British households",
+    "publisher": "Zapata-Webborn et al., Energy and Buildings, 305",
+    "url": "https://www.sciencedirect.com/science/article/pii/S037877882301099X",
+    "published": "2024-01-04",
+    "accessed": "2026-12-23"
+  },
+  "efus-2011-temperatures": {
+    "title": "Energy Follow-Up Survey 2011, Report 2: Mean household temperatures",
+    "publisher": "BRE for the Department of Energy and Climate Change",
+    "url": "https://assets.publishing.service.gov.uk/media/5a75709040f0b6397f35e6ff/2_Mean_Household_Temperatures.pdf",
+    "published": "2013-12",
+    "accessed": "2026-12-23"
   }
 }
