@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode, createContext, use, useState } from "react";
+import { Fragment, type ReactNode, createContext, use, useId, useState } from "react";
 import { WEEKDAYS_PER_YEAR, gridCarbonFactors } from "@rtn/domain";
 import { type ChartSet, Charts } from "#src/charts/Charts.tsx";
 import {
@@ -14,8 +14,6 @@ import { STRATEGY_NAMES, TARIFF_NAMES } from "#src/inputs/names.ts";
 import { rankingKey } from "./permutations.ts";
 import { recordDrawn, startStep } from "./render-cost.ts";
 import {
-  type EndUse,
-  type EnergyUse,
   type LoadParts,
   type Objective,
   type Parts,
@@ -50,10 +48,8 @@ interface Column {
   readonly sortable?: boolean;
   /** For a saving: whether this row's value is a gain or a loss. */
   readonly tone?: (row: RankedRow) => number;
-  /** What the sort menu calls it, when that is not the heading. */
-  readonly sortName?: string;
-  /** True for a figure too wide to share a line on a card. */
-  readonly wide?: boolean;
+  /** Explains the figure, in a tooltip beside the heading. */
+  readonly hint?: string;
 }
 
 /**
@@ -360,33 +356,26 @@ function LoadsOf({
   );
 }
 
-const shareOf = (use: EnergyUse) =>
-  use.usedKWh > 0 ? formatPercent(use.selfSuppliedKWh / use.usedKWh) : "—";
-
 /**
- * Useful energy by kind, each with the share the home's own solar supplied,
- * then the overall self-sufficiency below a rule.
+ * A small "i" beside a heading that shows what the figure means, on hover,
+ * or on focus for keyboards and a tap on a phone.
  */
-function EndUseFigure({ endUse }: { readonly endUse: EndUse | null }) {
-  if (endUse === null) return <span>—</span>;
-  const kinds: (readonly [string, EnergyUse])[] = [
-    ["Appliances", endUse.appliances],
-    ["Heating", endUse.heating],
-  ];
-  if (endUse.transport !== null) kinds.push(["Transport", endUse.transport]);
+function Hint({ text }: { readonly text: string }) {
+  const id = useId();
   return (
-    <span className="split labelled end-use">
-      {kinds.map(([name, use]) => (
-        <span key={name} className="split-part labelled-line">
-          <span className="split-name">{name}</span>
-          <span>{withKWh(use.usedKWh)}</span>
-          <span className="end-use-share">{shareOf(use)}</span>
-        </span>
-      ))}
-      <span className="split-total labelled-line">
-        <span className="split-name">Overall</span>
-        <span>{withKWh(endUse.total.usedKWh)}</span>
-        <span className="end-use-share">{shareOf(endUse.total)}</span>
+    <span className="hint">
+      <button
+        type="button"
+        className="hint-mark"
+        aria-label="What this means"
+        aria-describedby={id}
+        // Only shows the tip: not a tap on the card, which would open it.
+        onClick={(event) => event.stopPropagation()}
+      >
+        i
+      </button>
+      <span role="tooltip" id={id} className="hint-text">
+        {text}
       </span>
     </span>
   );
@@ -395,13 +384,10 @@ function EndUseFigure({ endUse }: { readonly endUse: EndUse | null }) {
 const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
   {
     key: "selfSufficiency",
-    label: "Energy used",
-    // The rows sort by the overall share: every setup of the home uses the same energy.
-    sortName: "self-sufficiency",
-    wide: true,
+    label: "Self-sufficiency",
+    hint: "The share of the energy the home puts to use that its own solar supplies, directly or through the battery. Energy is counted where it is used, so every setup of the home needs the same: electricity for appliances, heat for heating and hot water, and driving as the kilometres times the EV's energy per km, whichever car is driven. A heat pump's heat and an EV's driving count in the same share as the electricity behind them. Gas, petrol and grid electricity count as none.",
     number: true,
     cell: (row) => (row.selfSufficiency === null ? "—" : formatPercent(row.selfSufficiency)),
-    render: (row) => <EndUseFigure endUse={row.endUse} />,
   },
   {
     key: "gridImportKWh",
@@ -489,7 +475,7 @@ function viewFor(
         columns: SELF_SUFFICIENCY_COLUMNS,
         keyFigures: ["selfSufficiency", "gridImportKWh", "gridExportKWh", "selfConsumedKWh"],
         sort: { key: "selfSufficiency", direction: "descending" },
-        note: `Energy used is counted where it is used, so every setup of the home needs the same: electricity for appliances, heat for heating and hot water${transportShown ? ", and driving as the kilometres times the EV's energy per km, whichever car is driven" : ""}. Each share is the part the home's own solar supplied, directly or through the battery, and the overall share is the setup's self-sufficiency. A heat pump's heat${transportShown ? " and an EV's driving count" : " counts"} in the same share as the electricity behind ${transportShown ? "them" : "it"}, step by step. ${transportShown ? "Gas and petrol count" : "Gas counts"} as none of the home's own, and so does battery charge from the grid.`,
+        note: `Self-sufficiency is the share of all the energy the home puts to use, for appliances, heating${transportShown ? " and driving" : ""}, that its own solar supplies: see the i beside its heading. Self-consumption is the electricity the home's own solar supplied, and grid import and total consumption are the electricity from the grid and in all, each split by use when some goes to heating${transportShown ? " or the EV" : ""}.`,
       };
   }
 }
@@ -517,7 +503,6 @@ function directionLabel(column: Column, direction: SortDirection): string {
 
 /** A column's name in the sort menu: lower case, like the Show menu, with the 2 in CO₂ set small. */
 function sortLabel(column: Column): string {
-  if (column.sortName !== undefined) return column.sortName;
   return (column.label[0].toLowerCase() + column.label.slice(1)).replace("CO2", "CO₂");
 }
 
@@ -862,6 +847,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                                     : "\u00a0⇅"}
                                 </span>
                               </button>
+                              {column.hint !== undefined && <Hint text={column.hint} />}
                             </th>
                           );
                         })}
@@ -950,9 +936,10 @@ function Figures({
       {keys.map((key) => {
         const column = columnFor(key);
         return (
-          <div key={key} className={column.wide ? "figure wide" : "figure"}>
+          <div key={key} className="figure">
             <dt>
               <Subscripted text={column.label} />
+              {column.hint !== undefined && <Hint text={column.hint} />}
             </dt>
             <dd className={cellClass(column, row)}>{column.render?.(row) ?? column.cell(row)}</dd>
           </div>

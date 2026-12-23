@@ -622,15 +622,10 @@ thead th {
   font-weight: 400;
 }
 
-/* Names on the left and figures on the right, in aligned columns: a third for Energy used's shares. */
+/* Names on the left and figures on the right, in aligned columns. */
 .labelled {
   grid-template-columns: auto auto;
   column-gap: 4px;
-}
-
-.labelled.end-use {
-  grid-template-columns: auto auto auto;
-  column-gap: 6px;
 }
 
 .labelled-line {
@@ -643,12 +638,6 @@ thead th {
 
 .labelled-line > .split-name {
   justify-self: start;
-}
-
-.end-use-share {
-  min-width: 3.5em;
-  font-weight: 600;
-  color: var(--text-primary);
 }
 
 .split-total.labelled-line > span {
@@ -1096,10 +1085,6 @@ button.card-head[aria-expanded="true"] .expand-icon {
   min-width: 0;
 }
 
-.card-figures .figure.wide {
-  grid-column: 1 / -1;
-}
-
 .card-figures dt {
   color: var(--text-secondary);
   font-size: 13px;
@@ -1405,4 +1390,80 @@ button.menu-button {
 .ranking-table td {
   padding-left: 6px;
   padding-right: 6px;
+}
+
+/* A heading's "i": its meaning shows on hover, or on focus for keyboards and a tap on a phone. */
+.hint {
+  position: relative;
+  display: inline-block;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+.hint-mark {
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--text-secondary);
+  border-radius: 999px;
+  background: none;
+  color: var(--text-secondary);
+  font:
+    italic 600 11px/14px Georgia,
+    serif;
+  cursor: help;
+}
+
+.hint-text {
+  display: none;
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 6px);
+  right: -8px;
+  width: 280px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-primary);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.15);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
+}
+
+.hint:hover .hint-text,
+.hint:focus-within .hint-text {
+  display: block;
+}
+
+/* On a card the tip spans the card's figures, so it stays on a narrow screen. */
+.card-figures {
+  position: relative;
+}
+
+.card-figures .hint {
+  position: static;
+}
+
+/* The card clips its corners, so it lets the tip out, above the cards below, while it shows. */
+.result-card:has(.hint:hover, .hint:focus-within) {
+  overflow: visible;
+  position: relative;
+  z-index: 5;
+}
+
+.card-figures .hint-text {
+  top: 24px;
+  left: 0;
+  right: 0;
+  width: auto;
 }
