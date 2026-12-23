@@ -63,22 +63,25 @@
         "label": "Panel lifetime",
         "unit": "years",
         "value": 25,
-        "basis": "estimate",
-        "note": "A common figure for how long panels keep working well, chosen as a judgement. The Energy Saving Trust's solar guide, checked since, says 25 years or more."
+        "basis": "sourced",
+        "note": "The Energy Saving Trust says that panels should last 25 years or more {est-solar}.",
+        "sources": [{ "source": "est-solar" }]
       },
       "inverterReplacementPounds": {
         "label": "Replacement inverter, fitted, before VAT",
         "unit": "£",
         "value": 1000,
         "basis": "estimate",
-        "note": "A round figure chosen as a judgement. The Energy Saving Trust's solar guide, checked since, says around £800."
+        "note": "A round figure chosen as a judgement. The Energy Saving Trust says around £800, depending on the size and make {est-solar}.",
+        "sources": [{ "source": "est-solar" }]
       },
       "inverterLifetimeYears": {
         "label": "Inverter lifetime",
         "unit": "years",
         "value": 12,
-        "basis": "estimate",
-        "note": "The middle of the 10 to 15 years usually given, chosen as a judgement. The Energy Saving Trust's solar guide, checked since, says around 12."
+        "basis": "sourced",
+        "note": "The Energy Saving Trust says that an inverter needs replacing after around 12 years {est-solar}.",
+        "sources": [{ "source": "est-solar" }]
       }
     }
   },
@@ -91,7 +94,7 @@
         "label": "Installed price, before VAT",
         "unit": "£",
         "value": 6000,
-        "basis": "sourced",
+        "basis": "derived",
         "note": "The middle of £4,000 to £8,000 fitted for 10 kWh {selectra-battery}. It is for the default size only, so change it along with the capacity.",
         "sources": [{ "source": "selectra-battery" }]
       },

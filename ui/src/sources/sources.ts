@@ -28,7 +28,7 @@ export const BASIS_NAMES: Readonly<Record<Basis, string>> = {
 export const BASIS_DESCRIPTIONS: Readonly<Record<Basis, string>> = {
   sourced: "Taken from a published source, named beside it.",
   derived: "Worked out from published figures, as its note explains.",
-  estimate: "A judgement where no published figure was found, as its note explains.",
+  estimate: "A judgement where no published figure settles it, as its note explains.",
   placeholder: "Illustrative only, until real data replaces it.",
   choice: "A default setting, for you to choose for your own home.",
 };

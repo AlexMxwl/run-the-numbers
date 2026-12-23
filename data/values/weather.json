@@ -240,8 +240,8 @@
         "label": "Longest",
         "unit": "days",
         "value": 35,
-        "basis": "sourced",
-        "note": "About five weeks, as from late November to the end of December 2010, when cold weather arrived on 22 November and lasted through the coldest UK December on record {wikipedia-winter-2010}.",
+        "basis": "derived",
+        "note": "About five weeks, worked out from the dates: cold weather arrived on 22 November 2010 and lasted through the coldest UK December on record {wikipedia-winter-2010}.",
         "sources": [{ "source": "wikipedia-winter-2010" }]
       },
       "minPeak": {

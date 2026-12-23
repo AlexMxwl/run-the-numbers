@@ -8,8 +8,8 @@
         "label": "Import limit (main fuse)",
         "unit": "kW",
         "value": 18.4,
-        "basis": "derived",
-        "note": "An 80 A single-phase supply: 80 A × 230 V. Main fuses are commonly 60 A to 100 A, marked on the fuse or known to the network operator. No source was recorded for the choice of 80 A."
+        "basis": "estimate",
+        "note": "An 80 A single-phase supply: 80 A × 230 V. 80 A is a judgement, as no source was recorded for it: main fuses are commonly 60 A to 100 A, marked on the fuse or known to the network operator."
       },
       "exportKW": {
         "label": "Export limit",
@@ -108,7 +108,7 @@
         "label": "Output change per °C above 25 °C",
         "unit": "per °C",
         "value": -0.004,
-        "basis": "estimate",
+        "basis": "derived",
         "note": "Panels are rated with their cells at 25 °C. Silicon ones lose about 0.4% of that output for each °C hotter, and gain as much for each °C colder. This is a round figure, a little cautious for new panels: PVWatts takes 0.37% for standard panels and 0.35% for premium ones {sam-pvwatts}, and tests give about 0.35% for PERC panels and 0.31% for TOPCon {fraunhofer-topcon}. A panel's datasheet gives its own, as the temperature coefficient of maximum power.",
         "sources": [{ "source": "sam-pvwatts" }, { "source": "fraunhofer-topcon" }]
       },
