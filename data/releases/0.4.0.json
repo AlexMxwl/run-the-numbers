@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.4.0",
-    "contentHash": "2ce273c47613e821f8aacef89dd51c5e9ca97cac1f1f3f2dfabea129fcb974cd"
+    "contentHash": "e364f9722fb4437800c8fb81a790987a9c16f8d767bad8b5771e5196d62110da"
   },
   "scope": {
     "region": "GB"
@@ -113,7 +113,7 @@
       "accessed": "2026-12-23"
     },
     "desnz-ghg-2026": {
-      "title": "Greenhouse gas reporting: conversion factors 2026",
+      "title": "Greenhouse gas reporting: conversion factors 2026, flat file (revised), sheet Factors by Category",
       "publisher": "Department for Energy Security and Net Zero",
       "url": "https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2026",
       "published": "2026-06-11",
@@ -405,6 +405,13 @@
       "publisher": "Energy Saving Trust",
       "url": "https://greenheattoolkit.energysavingtrust.org.uk/t/heat-pump-installers-toolkit/sizing-a-heat-pump/",
       "accessed": "2026-12-23"
+    },
+    "hanmer-2026": {
+      "title": "Tracking energy signatures of British homes from 2020 to 2025",
+      "publisher": "Hanmer et al., Buildings & Cities, 7(1)",
+      "url": "https://journal-buildingscities.org/articles/10.5334/bc.670",
+      "published": "2026-02-18",
+      "accessed": "2026-12-23"
     }
   },
   "groups": [
@@ -611,7 +618,7 @@
           "unit": "kW",
           "value": 6,
           "basis": "derived",
-          "note": "MCS-certified installers must fit a heat pump that meets the whole of a home's heat loss, without a backup heater, at the local design temperature: −5.1 °C in Birmingham, which it is colder than for only 0.4% of the time {mcs-mis-3005-d}. The default home, kept at 20 °C, then loses 180 W/K × 25.1 °C = 4.5 kW, and hot water adds about 0.2 kW on average. Where the need falls between two models, the advice is to take the slightly larger {est-heat-pump-sizing}. 6 kW leaves about a quarter spare, a judgement, to warm the home after a cooler night. It is the output in cold weather, held constant here, though a real unit gives less the colder it is. Change it along with the heat loss.",
+          "note": "MCS-certified installers must fit a heat pump that meets the whole of a home's heat loss, without a backup heater, at the local design temperature: −5.1 °C in Birmingham, which it is colder than for only 0.4% of the time {mcs-mis-3005-d}. The default home, kept at 20 °C, then loses 170 W/K × 25.1 °C = 4.3 kW, and hot water adds about 0.2 kW on average. Where the need falls between two models, the advice is to take the slightly larger {est-heat-pump-sizing}. 6 kW leaves about a third spare, a judgement, to warm the home after a cooler night. It is the output in cold weather, held constant here, though a real unit gives less the colder it is. Change it along with the heat loss.",
           "sources": [
             {
               "source": "mcs-mis-3005-d",
@@ -666,14 +673,20 @@
       "key": "building",
       "title": "Building",
       "usedFor": "Tracks the indoor temperature each half-hour as a single store of heat, losing heat to the outdoors and gaining it from heating, people, sunshine and appliances. The gas boiler baseline heats the same building.",
-      "note": "Illustrative figures for a typical UK home, chosen for the first prototype. No source was recorded for them. A home's own heat loss survey or energy certificate is a better guide.",
+      "note": "Illustrative figures for a typical UK home, chosen for the first prototype. No source was recorded for them, other than for the heat loss. A home's own heat loss survey or energy certificate is a better guide.",
       "values": {
         "heatLossWPerK": {
           "label": "Heat loss",
           "unit": "W/K",
-          "value": 180,
-          "basis": "placeholder",
-          "note": "The heat lost through walls, roof, windows and draughts for each °C between indoors and out: 1.8 kW when it is 10 °C colder outside. The value that most decides the heating bill."
+          "value": 170,
+          "basis": "derived",
+          "note": "The heat lost through walls, roof, windows and draughts for each °C between indoors and out: 1.7 kW when it is 10 °C colder outside. Smart meters in 6,425 gas-heated homes in Great Britain, from 2023 to 2024, show that the middle home burns 197 W more gas for each °C colder {hanmer-2026}. At the default boiler efficiency of 85%, that is about 167 W of heat, rounded here. Homes vary widely, by about 111 W/K either way, so a home's own heat loss survey is a better guide. This value decides the heating bill more than any other.",
+          "sources": [
+            {
+              "source": "hanmer-2026",
+              "locator": "Table 4, p. 186"
+            }
+          ]
         },
         "thermalMassKWhPerK": {
           "label": "Thermal mass",
@@ -1739,10 +1752,11 @@
       "key": "fossil.carbon",
       "title": "Gas and petrol emissions",
       "usedFor": "Works out the carbon emitted by the gas and petrol today's home burns.",
-      "note": "The government's 2026 factors for company reporting {desnz-ghg-2026}.",
+      "note": "The government's 2026 factors, published for companies to report their emissions. They count burning the fuel, not producing and delivering it, which the same spreadsheet puts at a further 0.030 kgCO2e/kWh for gas (17% more) and 0.581 kgCO2e/litre for petrol (28% more) {desnz-ghg-2026}. Grid electricity is counted in the same way, from generation only.",
       "sources": [
         {
-          "source": "desnz-ghg-2026"
+          "source": "desnz-ghg-2026",
+          "locator": "Rows 3477 and 3527"
         }
       ],
       "values": {
@@ -1751,14 +1765,26 @@
           "unit": "kgCO2e/kWh",
           "value": 0.18231,
           "basis": "sourced",
-          "note": "Per kWh of gas as billed, which is on a gross calorific value. Read from a secondary source, as the government spreadsheet could not be opened; a second site gives the same figure for 2026."
+          "note": "Natural gas burned, per kWh as billed, which is on a gross calorific value {desnz-ghg-2026}.",
+          "sources": [
+            {
+              "source": "desnz-ghg-2026",
+              "locator": "Row 83"
+            }
+          ]
         },
         "petrolKgPerLitre": {
           "label": "Petrol",
           "unit": "kgCO2e/litre",
           "value": 2.075,
           "basis": "sourced",
-          "note": "From the exhaust only, for pump petrol with the average biofuel blend. Read from a secondary source, as the government spreadsheet could not be opened; a second site gives the same figure for 2026."
+          "note": "From the exhaust, for pump petrol with the average biofuel blend {desnz-ghg-2026}. Petrol without biofuel gives 2.354 kgCO2e/litre, as the carbon a biofuel's crop took from the air is not counted when it burns.",
+          "sources": [
+            {
+              "source": "desnz-ghg-2026",
+              "locator": "Rows 283 and 299"
+            }
+          ]
         }
       }
     },

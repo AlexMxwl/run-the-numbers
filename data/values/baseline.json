@@ -76,22 +76,24 @@
     "key": "fossil.carbon",
     "title": "Gas and petrol emissions",
     "usedFor": "Works out the carbon emitted by the gas and petrol today's home burns.",
-    "note": "The government's 2026 factors for company reporting {desnz-ghg-2026}.",
-    "sources": [{ "source": "desnz-ghg-2026" }],
+    "note": "The government's 2026 factors, published for companies to report their emissions. They count burning the fuel, not producing and delivering it, which the same spreadsheet puts at a further 0.030 kgCO2e/kWh for gas (17% more) and 0.581 kgCO2e/litre for petrol (28% more) {desnz-ghg-2026}. Grid electricity is counted in the same way, from generation only.",
+    "sources": [{ "source": "desnz-ghg-2026", "locator": "Rows 3477 and 3527" }],
     "values": {
       "gasKgPerKWh": {
         "label": "Natural gas",
         "unit": "kgCO2e/kWh",
         "value": 0.18231,
         "basis": "sourced",
-        "note": "Per kWh of gas as billed, which is on a gross calorific value. Read from a secondary source, as the government spreadsheet could not be opened; a second site gives the same figure for 2026."
+        "note": "Natural gas burned, per kWh as billed, which is on a gross calorific value {desnz-ghg-2026}.",
+        "sources": [{ "source": "desnz-ghg-2026", "locator": "Row 83" }]
       },
       "petrolKgPerLitre": {
         "label": "Petrol",
         "unit": "kgCO2e/litre",
         "value": 2.075,
         "basis": "sourced",
-        "note": "From the exhaust only, for pump petrol with the average biofuel blend. Read from a secondary source, as the government spreadsheet could not be opened; a second site gives the same figure for 2026."
+        "note": "From the exhaust, for pump petrol with the average biofuel blend {desnz-ghg-2026}. Petrol without biofuel gives 2.354 kgCO2e/litre, as the carbon a biofuel's crop took from the air is not counted when it burns.",
+        "sources": [{ "source": "desnz-ghg-2026", "locator": "Rows 283 and 299" }]
       }
     }
   },
