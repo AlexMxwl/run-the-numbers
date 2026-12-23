@@ -159,7 +159,10 @@ describe("SourcesPage", () => {
   });
 
   it("sets the 2 of CO2 as a subscript wherever it is written", () => {
-    const text = html.replaceAll("CO<sub>2</sub>", "CO₂").replace(/<[^>]*>/g, "");
+    // The page's words: the text between its tags, with each subscript 2 read as ₂.
+    const text = [...html.replaceAll("CO<sub>2</sub>", "CO₂").matchAll(/>([^<]+)</g)]
+      .map(([, words]) => words)
+      .join("");
     expect(html).toContain("</a> (CO<sub>2</sub> Intensity of Generation");
     expect(text).toContain("CO₂");
     expect(text).not.toMatch(/CO2/);
