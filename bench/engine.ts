@@ -2,14 +2,18 @@
  * Times the simulation engine in Node, without browsers or workers, to give
  * a baseline for each phase of a run. Run with `vp run bench`.
  */
-import { DEFAULT_REQUEST, generateSyntheticConditions, type TariffKind } from "../api/src/index.ts";
+import {
+  DEFAULT_REQUEST,
+  defaultHousehold,
+  generateSyntheticConditions,
+  type TariffKind,
+} from "../api/src/index.ts";
 import {
   type ControlStrategy,
   SelfConsumptionStrategy,
   TimeOfUseStrategy,
   account,
   createRecord,
-  defaultHousehold,
   deviceCombinations,
   simulate,
 } from "../domain/src/index.ts";

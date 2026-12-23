@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
 import { HeatPump } from "#src/simulation/devices/heat-pump.ts";
-import { DEFAULT_HEATING } from "#src/simulation/household.ts";
+import { TEST_HEATING } from "../../test-household.ts";
 
 describe("heat pump", () => {
-  const heatPump = new HeatPump(DEFAULT_HEATING.heatPump);
+  const heatPump = new HeatPump(TEST_HEATING.heatPump);
 
   it("is less efficient in colder weather and at higher flow temperatures", () => {
     expect(heatPump.spaceCop(-5)).toBeLessThan(heatPump.spaceCop(10));

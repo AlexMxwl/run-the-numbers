@@ -14,15 +14,12 @@ import {
   simulate,
 } from "#src/simulation/engine.ts";
 import {
-  DEFAULT_BATTERY,
-  DEFAULT_DC_BATTERY,
-  DEFAULT_SOLAR,
   type DeviceSelection,
   type HouseholdConfig,
-  defaultHousehold,
   deviceCombinations,
 } from "#src/simulation/household.ts";
 import { ALL_DEVICES, roughYear, smoothYear } from "../test-conditions.ts";
+import { TEST_BATTERY, TEST_DC_BATTERY, TEST_SOLAR, testHousehold } from "../test-household.ts";
 
 /** The rule checks run on both the smooth and the rough year (see test-conditions.ts). */
 const TEST_YEARS = {
@@ -238,7 +235,7 @@ function householdsToCheck(): [string, HouseholdConfig][] {
     const couplings: BatteryCoupling[] = devices.battery && devices.solar ? ["ac", "dc"] : ["ac"];
     for (const coupling of couplings) {
       const name = `${label(devices)}${devices.battery ? `, ${coupling}-coupled` : ""}`;
-      const household = defaultHousehold(devices, coupling);
+      const household = testHousehold(devices, coupling);
       households.push([name, household]);
       households.push([`${name}, tight grid connection`, withTightGrid(household)]);
       if (devices.solar) households.push([`${name}, small inverter`, withSmallInverter(household)]);
@@ -255,11 +252,7 @@ function householdsToCheck(): [string, HouseholdConfig][] {
 
 describe("simulation engine", () => {
   it("records every channel for every step", () => {
-    const record = simulate(
-      defaultHousehold(ALL_DEVICES),
-      conditions,
-      new SelfConsumptionStrategy(),
-    );
+    const record = simulate(testHousehold(ALL_DEVICES), conditions, new SelfConsumptionStrategy());
     for (const channel of CHANNELS) expect(record[channel].length).toBe(conditions.steps);
   });
 
@@ -282,7 +275,7 @@ describe("simulation engine", () => {
 
     it(`keeps the home within a degree or so of its setpoints with a heat pump: ${yearName} year`, () => {
       const record = simulate(
-        defaultHousehold(ALL_DEVICES),
+        testHousehold(ALL_DEVICES),
         conditions,
         new SelfConsumptionStrategy(),
       );
@@ -293,7 +286,7 @@ describe("simulation engine", () => {
 
   it("leaves heat pump channels empty without a heat pump", () => {
     const record = simulate(
-      defaultHousehold({ ...ALL_DEVICES, heatPump: false }),
+      testHousehold({ ...ALL_DEVICES, heatPump: false }),
       conditions,
       new TimeOfUseStrategy(),
     );
@@ -302,7 +295,7 @@ describe("simulation engine", () => {
   });
 
   it("gives identical results on repeat runs and when reusing a record", () => {
-    const household = defaultHousehold(ALL_DEVICES);
+    const household = testHousehold(ALL_DEVICES);
     const first = simulate(household, conditions, new TimeOfUseStrategy());
     const reused = createRecord(conditions.steps);
     simulate(household, conditions, new SelfConsumptionStrategy(), reused);
@@ -311,7 +304,7 @@ describe("simulation engine", () => {
   });
 
   it("refuses a DC-coupled battery without solar panels to share an inverter with", () => {
-    const household = defaultHousehold({ ...ALL_DEVICES, solar: false }, "dc");
+    const household = testHousehold({ ...ALL_DEVICES, solar: false }, "dc");
     expect(() => simulate(household, conditions, new SelfConsumptionStrategy())).toThrow(/solar/);
   });
 });
@@ -323,24 +316,24 @@ describe("battery coupling", () => {
   it("loses the same on a grid-to-grid round trip with either default battery coupling", () => {
     // DC: AC to DC in the rectifier, in and out of the cells, DC to AC in the inverter.
     const dcGridRoundTrip =
-      DEFAULT_SOLAR.rectifierEfficiency *
-      DEFAULT_DC_BATTERY.roundTripEfficiency *
-      DEFAULT_SOLAR.inverterEfficiency;
-    expect(dcGridRoundTrip).toBeCloseTo(DEFAULT_BATTERY.roundTripEfficiency, 9);
+      TEST_SOLAR.rectifierEfficiency *
+      TEST_DC_BATTERY.roundTripEfficiency *
+      TEST_SOLAR.inverterEfficiency;
+    expect(dcGridRoundTrip).toBeCloseTo(TEST_BATTERY.roundTripEfficiency, 9);
   });
 
   for (const [yearName, conditions] of Object.entries(TEST_YEARS)) {
     it(`recovers energy with a DC-coupled battery that an AC-coupled one would clip: ${yearName} year`, () => {
       const strategy = new SelfConsumptionStrategy();
-      const ac = simulate(withSmallInverter(defaultHousehold(devices, "ac")), conditions, strategy);
-      const dc = simulate(withSmallInverter(defaultHousehold(devices, "dc")), conditions, strategy);
+      const ac = simulate(withSmallInverter(testHousehold(devices, "ac")), conditions, strategy);
+      const dc = simulate(withSmallInverter(testHousehold(devices, "dc")), conditions, strategy);
       expect(sum(ac.solarClippedKWh)).toBeGreaterThan(0);
       expect(sum(dc.solarClippedKWh)).toBeLessThan(sum(ac.solarClippedKWh));
     });
 
     it(`clips less with an inverter that stores clipped solar than with one that cannot: ${yearName} year`, () => {
       const strategy = new SelfConsumptionStrategy();
-      const dcHousehold = defaultHousehold(devices, "dc");
+      const dcHousehold = testHousehold(devices, "dc");
       const stores = simulate(withSmallInverter(dcHousehold, true), conditions, strategy);
       const cannot = simulate(withSmallInverter(dcHousehold, false), conditions, strategy);
       expect(sum(stores.solarClippedKWh)).toBeLessThan(sum(cannot.solarClippedKWh));
@@ -350,12 +343,12 @@ describe("battery coupling", () => {
       // An AC-coupled battery stores solar through two conversions (DC to AC, then back
       // to DC inside the battery); a DC-coupled one skips both on the way in.
       const strategy = new SelfConsumptionStrategy();
-      const acHousehold = defaultHousehold(devices, "ac");
-      const dcHousehold = defaultHousehold(devices, "dc");
+      const acHousehold = testHousehold(devices, "ac");
+      const dcHousehold = testHousehold(devices, "dc");
       const ac = account(simulate(acHousehold, conditions, strategy), conditions).annual;
       const dc = account(simulate(dcHousehold, conditions, strategy), conditions).annual;
       expect(dc.gridImportKWh).toBeLessThan(ac.gridImportKWh);
-      expect(DEFAULT_SOLAR.inverterEfficiency).toBeLessThan(1);
+      expect(TEST_SOLAR.inverterEfficiency).toBeLessThan(1);
     });
   }
 });
@@ -363,7 +356,7 @@ describe("battery coupling", () => {
 describe("hot water", () => {
   const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
   const KWH_PER_LITRE_K = 4.186 / 3600;
-  const household = defaultHousehold(ALL_DEVICES);
+  const household = testHousehold(ALL_DEVICES);
   const tank = household.heating!.hotWater;
   const capacityKWh = tank.volumeLitres * KWH_PER_LITRE_K * (tank.setpointC - tank.coldWaterC);
   const boostKWh =
@@ -390,7 +383,7 @@ describe("hot water", () => {
   }
 
   it("moves hot water heating into cheap hours under time of use", () => {
-    const noSolar = defaultHousehold({ ...ALL_DEVICES, solar: false, battery: false, ev: false });
+    const noSolar = testHousehold({ ...ALL_DEVICES, solar: false, battery: false, ev: false });
     const conditions = TEST_YEARS.smooth;
     const pricePaid = (record: SimulationRecord) => {
       const energy: number[] = [];
@@ -419,7 +412,7 @@ describe("hot water", () => {
 
 describe("pre-heating", () => {
   const sum = (values: Float32Array) => values.reduce((total, value) => total + value, 0);
-  const heatPumpOnly = defaultHousehold({
+  const heatPumpOnly = testHousehold({
     solar: false,
     battery: false,
     heatPump: true,
@@ -459,7 +452,7 @@ describe("pre-heating", () => {
   });
 
   it("pre-heats with spare solar under self-consumption", () => {
-    const solar = { ...withMaxPreHeat(1), solar: DEFAULT_SOLAR };
+    const solar = { ...withMaxPreHeat(1), solar: TEST_SOLAR };
     const record = simulate(solar, TEST_YEARS.smooth, new SelfConsumptionStrategy());
     let solarPreHeats = 0;
     for (let step = 0; step < record.heatingKWh.length; step++) {
@@ -478,7 +471,7 @@ describe("grid connection", () => {
     ...household,
     grid: { importKW, exportKW },
   });
-  const solarOnly = defaultHousehold({
+  const solarOnly = testHousehold({
     ...ALL_DEVICES,
     battery: false,
     heatPump: false,
@@ -505,7 +498,7 @@ describe("grid connection", () => {
     const strategy = new SelfConsumptionStrategy();
     const without = simulate(withGrid(solarOnly, 20, 0.5), conditions, strategy);
     const withBattery = simulate(
-      withGrid(defaultHousehold(devices), 20, 0.5),
+      withGrid(testHousehold(devices), 20, 0.5),
       conditions,
       new SelfConsumptionStrategy(),
     );
@@ -513,7 +506,7 @@ describe("grid connection", () => {
   });
 
   it("holds back battery and EV charging from the grid at the import limit", () => {
-    const household = defaultHousehold(ALL_DEVICES);
+    const household = testHousehold(ALL_DEVICES);
     const open = simulate(household, conditions, new TimeOfUseStrategy());
     const tight = simulate(withGrid(household, 6, 3.68), conditions, new TimeOfUseStrategy());
     expect(max(open.gridImportKWh)).toBeGreaterThan(6 * STEP_HOURS);
@@ -522,7 +515,7 @@ describe("grid connection", () => {
   });
 
   it("records import over the limit when fixed loads alone exceed it", () => {
-    const household = withGrid(defaultHousehold(ALL_DEVICES), 0.5, 3.68);
+    const household = withGrid(testHousehold(ALL_DEVICES), 0.5, 3.68);
     const record = simulate(household, conditions, new SelfConsumptionStrategy());
     expect(sum(record.gridImportOverLimitKWh)).toBeGreaterThan(0);
     expect(ruleBreaks(household, conditions, record)).toEqual([]);

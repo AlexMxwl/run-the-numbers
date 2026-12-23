@@ -1,4 +1,3 @@
-import { DEFAULT_BATTERY, DEFAULT_DC_BATTERY } from "@rtn/domain";
 import { describe, expect, it } from "vite-plus/test";
 import { defaultInputs, problems, toHousehold, withBatteryCoupling } from "#src/inputs/inputs.ts";
 import {
@@ -12,6 +11,7 @@ import {
   strategiesFor,
   variants,
 } from "#src/ranking/permutations.ts";
+import { BUNDLED_DEFAULTS } from "@rtn/api";
 
 describe("device sets", () => {
   it("lists 20 distinct sets: 5 power choices, with or without a heat pump and an EV", () => {
@@ -70,7 +70,11 @@ describe("limiting the devices on offer", () => {
   });
 
   it("runs only the offered devices from the page's selection", () => {
-    const inputs = { ...defaultInputs(), weatherYears: 1, devices: { ...none, heatPump: true } };
+    const inputs = {
+      ...defaultInputs(BUNDLED_DEFAULTS),
+      weatherYears: 1,
+      devices: { ...none, heatPump: true },
+    };
     expect(rankingBatch(inputs).map(({ variant }) => variant.deviceSet.key)).toEqual([
       "none",
       // One strategy (time of use) on each tariff it can take (flat, Economy 7 and heat pump):
@@ -155,7 +159,7 @@ describe("variants", () => {
 
   it("turns every variant into inputs the page would accept", () => {
     for (const variant of variants()) {
-      const inputs = inputsFor(defaultInputs(), variant);
+      const inputs = inputsFor(defaultInputs(BUNDLED_DEFAULTS), variant);
       expect(problems(inputs)).toEqual([]);
       const household = toHousehold(inputs);
       expect(household.battery?.coupling ?? null).toBe(variant.deviceSet.batteryCoupling);
@@ -164,7 +168,7 @@ describe("variants", () => {
   });
 
   it("runs every variant once in each year of weather, a year at a time, each on its own seed", () => {
-    const inputs = { ...defaultInputs(), seed: 7, weatherYears: 3 };
+    const inputs = { ...defaultInputs(BUNDLED_DEFAULTS), seed: 7, weatherYears: 3 };
     const batch = rankingBatch(inputs);
     const count = variants(inputs.devices).length;
     expect(batch).toHaveLength(3 * count);
@@ -180,7 +184,7 @@ describe("variants", () => {
   });
 
   it("gives every scenario a baseline and an id from its variant and year", () => {
-    for (const { variant, year, scenario } of rankingBatch(defaultInputs())) {
+    for (const { variant, year, scenario } of rankingBatch(defaultInputs(BUNDLED_DEFAULTS))) {
       expect(scenario.id).toBe(`${variant.id}|year-${year}`);
       expect(scenario.baseline).toBeDefined();
       expect(scenario.conditions.tariff).toBe(variant.tariff);
@@ -190,27 +194,30 @@ describe("variants", () => {
 
 describe("recoupling the battery", () => {
   it("turns the default AC battery into the default DC one and back", () => {
-    const ac = defaultInputs();
+    const ac = defaultInputs(BUNDLED_DEFAULTS);
     expect(batteryFor(ac, "dc").roundTripEfficiency).toBeCloseTo(
-      DEFAULT_DC_BATTERY.roundTripEfficiency,
+      BUNDLED_DEFAULTS.dcBattery.roundTripEfficiency,
       12,
     );
-    const dc = withBatteryCoupling(defaultInputs(), "dc");
+    const dc = withBatteryCoupling(defaultInputs(BUNDLED_DEFAULTS), "dc", BUNDLED_DEFAULTS);
     expect(batteryFor(dc, "ac").roundTripEfficiency).toBeCloseTo(
-      DEFAULT_BATTERY.roundTripEfficiency,
+      BUNDLED_DEFAULTS.battery.roundTripEfficiency,
       12,
     );
   });
 
   it("keeps the page's capacity and power", () => {
-    const inputs = { ...defaultInputs(), battery: { ...DEFAULT_BATTERY, capacityKWh: 13.5 } };
+    const inputs = {
+      ...defaultInputs(BUNDLED_DEFAULTS),
+      battery: { ...BUNDLED_DEFAULTS.battery, capacityKWh: 13.5 },
+    };
     expect(batteryFor(inputs, "dc")).toMatchObject({ capacityKWh: 13.5, coupling: "dc" });
   });
 });
 
 describe("ranking key", () => {
   it("ignores the tariff, strategy and coupling a ranking varies", () => {
-    const inputs = defaultInputs();
+    const inputs = defaultInputs(BUNDLED_DEFAULTS);
     for (const variant of variants()) {
       const varied = { ...inputsFor(inputs, variant), devices: inputs.devices };
       expect(rankingKey(varied)).toBe(rankingKey(inputs));
@@ -218,7 +225,7 @@ describe("ranking key", () => {
   });
 
   it("ignores gas and petrol prices, which are priced again without a run", () => {
-    const inputs = defaultInputs();
+    const inputs = defaultInputs(BUNDLED_DEFAULTS);
     const prices = { ...inputs.fossil.prices, gasPencePerKWh: 5, scrapGasStandingCharge: false };
     expect(rankingKey({ ...inputs, fossil: { ...inputs.fossil, prices } })).toBe(
       rankingKey(inputs),
@@ -231,13 +238,13 @@ describe("ranking key", () => {
   });
 
   it("changes with the devices on offer", () => {
-    const inputs = defaultInputs();
+    const inputs = defaultInputs(BUNDLED_DEFAULTS);
     const fewer = { ...inputs, devices: { ...inputs.devices, ev: false } };
     expect(rankingKey(fewer)).not.toBe(rankingKey(inputs));
   });
 
   it("changes with the household", () => {
-    const inputs = defaultInputs();
+    const inputs = defaultInputs(BUNDLED_DEFAULTS);
     expect(rankingKey({ ...inputs, seed: inputs.seed + 1 })).not.toBe(rankingKey(inputs));
   });
 });

@@ -1,4 +1,4 @@
-import { DEFAULT_BATTERY, DEFAULT_DC_BATTERY, deviceCombinations } from "@rtn/domain";
+import { deviceCombinations } from "@rtn/domain";
 import { describe, expect, it } from "vite-plus/test";
 import {
   type Inputs,
@@ -8,6 +8,7 @@ import {
   toScenario,
   withBatteryCoupling,
 } from "#src/inputs/inputs.ts";
+import { BUNDLED_DEFAULTS } from "@rtn/api";
 
 /** Every device selection, including none, on both battery couplings. */
 function everySelection(): Inputs[] {
@@ -17,7 +18,7 @@ function everySelection(): Inputs[] {
   ];
   return selections.flatMap((devices) =>
     (["ac", "dc"] as const).map((coupling) => ({
-      ...withBatteryCoupling(defaultInputs(), coupling),
+      ...withBatteryCoupling(defaultInputs(BUNDLED_DEFAULTS), coupling, BUNDLED_DEFAULTS),
       devices,
     })),
   );
@@ -35,15 +36,22 @@ describe("inputs to household", () => {
   });
 
   it("takes the battery's coupling from the coupling choice, not the battery settings", () => {
-    const inputs = { ...defaultInputs(), batteryCoupling: "dc" as const };
+    const inputs = { ...defaultInputs(BUNDLED_DEFAULTS), batteryCoupling: "dc" as const };
     expect(inputs.battery.coupling).not.toBe("dc");
     expect(toHousehold(inputs).battery?.coupling).toBe("dc");
   });
 
   it("resets the battery to that coupling's defaults when the coupling changes", () => {
-    const edited = { ...defaultInputs(), battery: { ...DEFAULT_BATTERY, capacityKWh: 3 } };
-    expect(withBatteryCoupling(edited, "dc").battery).toEqual(DEFAULT_DC_BATTERY);
-    expect(withBatteryCoupling(edited, "ac").battery).toEqual(DEFAULT_BATTERY);
+    const edited = {
+      ...defaultInputs(BUNDLED_DEFAULTS),
+      battery: { ...BUNDLED_DEFAULTS.battery, capacityKWh: 3 },
+    };
+    expect(withBatteryCoupling(edited, "dc", BUNDLED_DEFAULTS).battery).toEqual(
+      BUNDLED_DEFAULTS.dcBattery,
+    );
+    expect(withBatteryCoupling(edited, "ac", BUNDLED_DEFAULTS).battery).toEqual(
+      BUNDLED_DEFAULTS.battery,
+    );
   });
 });
 
@@ -57,7 +65,7 @@ describe("problems", () => {
   });
 
   it("flags a tariff the home cannot take", () => {
-    const inputs = defaultInputs();
+    const inputs = defaultInputs(BUNDLED_DEFAULTS);
     const noHeatPump = { ...inputs, devices: { ...inputs.devices, heatPump: false } };
     expect(problems({ ...noHeatPump, tariff: "heat-pump" })).toEqual([
       "The Heat Pump Tariff is only for homes with a heat pump.",
@@ -69,7 +77,7 @@ describe("problems", () => {
 describe("inputs to scenario", () => {
   it("passes the site, tariff, strategy and seed through unchanged", () => {
     const inputs: Inputs = {
-      ...defaultInputs(),
+      ...defaultInputs(BUNDLED_DEFAULTS),
       site: {
         year: 2030,
         latitudeDeg: 57,

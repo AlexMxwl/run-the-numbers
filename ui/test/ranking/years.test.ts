@@ -4,6 +4,7 @@ import { defaultInputs } from "#src/inputs/inputs.ts";
 import { rankingBatch } from "#src/ranking/permutations.ts";
 import { toRow } from "#src/ranking/ranking.ts";
 import { byVariant, meanOf } from "#src/ranking/years.ts";
+import { BUNDLED_DEFAULTS } from "@rtn/api";
 
 describe("the mean of values with one shape", () => {
   it("averages numbers, arrays and objects entry by entry, and keeps the rest", () => {
@@ -32,7 +33,7 @@ describe("the mean of values with one shape", () => {
 describe("a ranking over several years of weather", () => {
   const runner = new ScenarioRunner(() => performance.now());
   const inputs = {
-    ...defaultInputs(),
+    ...defaultInputs(BUNDLED_DEFAULTS),
     devices: { solar: true, battery: false, heatPump: false, ev: false },
     weatherYears: 3,
   };

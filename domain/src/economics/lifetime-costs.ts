@@ -25,7 +25,6 @@
  *   themselves, their finance and their other running costs are outside the
  *   comparison; specialised car cost calculators cover those.
  */
-import { data } from "@rtn/data";
 import type { DeviceSelection } from "#src/simulation/household.ts";
 
 /** The VAT added to a price entered before VAT. */
@@ -183,61 +182,6 @@ export interface LifetimeCostParams {
   /** Money a year from now is worth this much less than money today, in real terms: 0.03 for 3%. */
   readonly discountRate: number;
 }
-
-/**
- * Default figures: typical UK installed prices, late 2026, for the default
- * sizes of each device. They rank setups sensibly; a quote replaces them.
- * Read from the dataset in @rtn/data, where each figure's source or
- * reasoning is recorded (data/values/costs.json).
- */
-export const DEFAULT_LIFETIME_COSTS: LifetimeCostParams = {
-  solar: {
-    pricePounds: data.number("costs.solar.pricePounds"),
-    vatRate: data.oneOf("costs.solar.vatRate", VAT_RATES),
-    lifetimeYears: data.number("costs.solar.lifetimeYears"),
-    inverterReplacementPounds: data.number("costs.solar.inverterReplacementPounds"),
-    inverterLifetimeYears: data.number("costs.solar.inverterLifetimeYears"),
-  },
-  battery: {
-    pricePounds: data.number("costs.battery.pricePounds"),
-    vatRate: data.oneOf("costs.battery.vatRate", VAT_RATES),
-    lifetimeYears: data.number("costs.battery.lifetimeYears"),
-  },
-  heatPump: {
-    pricePounds: data.number("costs.heatPump.pricePounds"),
-    replacementPounds: data.number("costs.heatPump.replacementPounds"),
-    vatRate: data.oneOf("costs.heatPump.vatRate", VAT_RATES),
-    lifetimeYears: data.number("costs.heatPump.lifetimeYears"),
-    grantApplied: data.boolean("costs.heatPump.grantApplied"),
-    grantPounds: data.number("costs.heatPump.grantPounds"),
-  },
-  charger: {
-    pricePounds: data.number("costs.charger.pricePounds"),
-    lifetimeYears: data.number("costs.charger.lifetimeYears"),
-  },
-  ev: {
-    pricePounds: data.number("costs.ev.pricePounds"),
-    petrolPricePounds: data.number("costs.ev.petrolPricePounds"),
-    depreciationRate: data.number("costs.ev.depreciationRate"),
-    petrolDepreciationRate: data.number("costs.ev.petrolDepreciationRate"),
-    bought: data.oneOf("costs.ev.bought", CAR_BOUGHT),
-    ageWhenBoughtYears: data.number("costs.ev.ageWhenBoughtYears"),
-    lifetimeYears: data.number("costs.ev.lifetimeYears"),
-    grantApplied: data.boolean("costs.ev.grantApplied"),
-    grantPounds: data.number("costs.ev.grantPounds"),
-    mileageChargePencePerMile: data.number("costs.ev.mileageChargePencePerMile"),
-    mileageChargeFromYears: data.number("costs.ev.mileageChargeFromYears"),
-  },
-  avoided: {
-    boilerPounds: data.number("costs.avoided.boilerPounds"),
-    boilerLifetimeYears: data.number("costs.avoided.boilerLifetimeYears"),
-    boilerAgeYears: data.number("costs.avoided.boilerAgeYears"),
-  },
-  includeEvPremium: data.boolean("costs.includeEvPremium"),
-  periodYears: data.number("costs.periodYears"),
-  energyPriceRise: data.number("costs.energyPriceRise"),
-  discountRate: data.number("costs.discountRate"),
-};
 
 /** The lines a setup's costs and savings over the period are broken into. */
 export type CostLine =

@@ -1,5 +1,4 @@
-import { DEFAULT_REQUEST } from "@rtn/api";
-import { defaultHousehold } from "@rtn/domain";
+import { DEFAULT_REQUEST, defaultHousehold } from "@rtn/api";
 import { describe, expect, it } from "vite-plus/test";
 import { type PoolResult, WorkerPool } from "#src/pool.ts";
 import type { Scenario } from "#src/protocol.ts";

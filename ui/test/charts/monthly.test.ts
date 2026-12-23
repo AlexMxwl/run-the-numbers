@@ -1,5 +1,5 @@
-import { DEFAULT_REQUEST, type TariffKind } from "@rtn/api";
-import { type Accounts, defaultHousehold, deviceCombinations } from "@rtn/domain";
+import { DEFAULT_REQUEST, type TariffKind, defaultHousehold, BUNDLED_DEFAULTS } from "@rtn/api";
+import { type Accounts, deviceCombinations } from "@rtn/domain";
 import { ScenarioRunner } from "@rtn/worker";
 import { describe, expect, it } from "vite-plus/test";
 import { carbonByMonth, costByMonth, energyByMonth } from "#src/charts/monthly.ts";
@@ -91,7 +91,7 @@ describe("monthly chart rows", () => {
 });
 
 describe("monthly costs for a home that still burns gas", () => {
-  const inputs = defaultInputs();
+  const inputs = defaultInputs(BUNDLED_DEFAULTS);
   const result = new ScenarioRunner(() => performance.now()).run(
     toScenario(
       {

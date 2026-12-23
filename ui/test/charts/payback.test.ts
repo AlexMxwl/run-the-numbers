@@ -1,17 +1,18 @@
-import { DEFAULT_LIFETIME_COSTS, lifetimeCosts } from "@rtn/domain";
+import { lifetimeCosts } from "@rtn/domain";
 import { describe, expect, it } from "vite-plus/test";
 import { paybackRows } from "#src/charts/PaybackChart.tsx";
+import { BUNDLED_DEFAULTS } from "@rtn/api";
 
 describe("payback chart rows", () => {
   const costs = lifetimeCosts(
-    DEFAULT_LIFETIME_COSTS,
+    BUNDLED_DEFAULTS.lifetimeCosts,
     { solar: true, battery: true, heatPump: true, ev: true },
     250_000,
   );
   const rows = paybackRows(costs);
 
   it("has day one and then a row for each year", () => {
-    expect(rows).toHaveLength(DEFAULT_LIFETIME_COSTS.periodYears + 1);
+    expect(rows).toHaveLength(BUNDLED_DEFAULTS.lifetimeCosts.periodYears + 1);
     expect(rows[0]!.year).toBe("Day one");
     expect(rows[1]!.year).toBe("Year 1");
   });

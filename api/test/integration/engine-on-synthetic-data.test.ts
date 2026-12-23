@@ -15,18 +15,17 @@ import {
   type BatteryCoupling,
   type Conditions,
   type ControlStrategy,
-  DEFAULT_EV,
   type DeviceSelection,
   STEP_HOURS,
   SelfConsumptionStrategy,
   TimeOfUseStrategy,
-  defaultHousehold,
   deviceCombinations,
   simulate,
 } from "@rtn/domain";
 import { describe, expect, it } from "vite-plus/test";
 import type { TariffKind } from "#src/provider.ts";
 import { DEFAULT_REQUEST, generateSyntheticConditions } from "#src/synthetic/index.ts";
+import { BUNDLED_DEFAULTS, defaultHousehold } from "#src/defaults.ts";
 
 const TARIFFS: TariffKind[] = ["flat", "heat-pump", "dynamic"];
 /** Two seeds give two different years of weather, carbon and prices. */
@@ -62,8 +61,8 @@ function ruleBreaks(
   const batteryReserveKWh = household.battery
     ? household.battery.capacityKWh * household.battery.reserveFraction
     : 0;
-  const evStepKWh = DEFAULT_EV.chargerKW * STEP_HOURS;
-  const evTargetKWh = DEFAULT_EV.batteryKWh * DEFAULT_EV.targetFraction;
+  const evStepKWh = BUNDLED_DEFAULTS.ev.chargerKW * STEP_HOURS;
+  const evTargetKWh = BUNDLED_DEFAULTS.ev.batteryKWh * BUNDLED_DEFAULTS.ev.targetFraction;
 
   for (let step = 0; step < conditions.steps; step++) {
     // Energy in must equal energy out at every step.

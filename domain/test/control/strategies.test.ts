@@ -5,8 +5,9 @@ import { TimeOfUseStrategy } from "#src/control/time-of-use.ts";
 import type { Conditions } from "#src/shared/conditions.ts";
 import { STEPS_PER_DAY } from "#src/shared/time.ts";
 import { simulate } from "#src/simulation/engine.ts";
-import { defaultHousehold, deviceCombinations } from "#src/simulation/household.ts";
+import { deviceCombinations } from "#src/simulation/household.ts";
 import { ALL_DEVICES, smoothYear, roughYear } from "../test-conditions.ts";
+import { testHousehold } from "../test-household.ts";
 
 /** Tariffs that vary through the day: the smooth two-rate one and the rough dynamic one. */
 const VARYING_TARIFFS = {
@@ -37,7 +38,7 @@ describe("control strategies", () => {
 
       it("never costs more under time-of-use than under self-consumption", () => {
         for (const devices of deviceCombinations()) {
-          const household = defaultHousehold(devices);
+          const household = testHousehold(devices);
           const selfConsumption = account(
             simulate(household, conditions, new SelfConsumptionStrategy()),
             conditions,
@@ -53,7 +54,7 @@ describe("control strategies", () => {
       });
 
       it("charges the battery from the grid only in the day's cheapest half-hours", () => {
-        const record = simulate(defaultHousehold(ALL_DEVICES), conditions, new TimeOfUseStrategy());
+        const record = simulate(testHousehold(ALL_DEVICES), conditions, new TimeOfUseStrategy());
         let gridCharged = 0;
         const wrong: number[] = [];
         for (let step = 0; step < conditions.steps; step++) {
@@ -68,7 +69,7 @@ describe("control strategies", () => {
 
       it("does most EV charging in the day's cheapest half-hours", () => {
         const record = simulate(
-          defaultHousehold({ ...ALL_DEVICES, solar: false }),
+          testHousehold({ ...ALL_DEVICES, solar: false }),
           conditions,
           new TimeOfUseStrategy(),
         );
@@ -88,7 +89,7 @@ describe("control strategies", () => {
   it("never charges the battery from the grid on a flat tariff", () => {
     const conditions = smoothYear("flat");
     for (const strategy of [new SelfConsumptionStrategy(), new TimeOfUseStrategy()]) {
-      const record = simulate(defaultHousehold(ALL_DEVICES), conditions, strategy);
+      const record = simulate(testHousehold(ALL_DEVICES), conditions, strategy);
       for (let step = 0; step < conditions.steps; step++) {
         if (record.batteryChargeKWh[step]! > 0) expect(record.gridImportKWh[step]).toBe(0);
       }
@@ -97,7 +98,7 @@ describe("control strategies", () => {
 
   it("runs the same as self-consumption on a flat tariff with solar and a battery but no EV", () => {
     const conditions = smoothYear("flat");
-    const household = defaultHousehold({ ...ALL_DEVICES, ev: false });
+    const household = testHousehold({ ...ALL_DEVICES, ev: false });
     const selfConsumption = simulate(household, conditions, new SelfConsumptionStrategy());
     const timeOfUse = simulate(household, conditions, new TimeOfUseStrategy());
     expect(timeOfUse.gridImportKWh).toEqual(selfConsumption.gridImportKWh);
@@ -110,7 +111,7 @@ describe("control strategies", () => {
     const isPeak = (slot: number) => slot >= FLUX_PEAK_START && slot < FLUX_PEAK_END;
 
     it("charges the battery from the grid in the three cheap hours, and only then", () => {
-      const record = simulate(defaultHousehold(ALL_DEVICES), conditions, new TimeOfUseStrategy());
+      const record = simulate(testHousehold(ALL_DEVICES), conditions, new TimeOfUseStrategy());
       let gridCharged = 0;
       const wrong: number[] = [];
       for (let step = 0; step < conditions.steps; step++) {
@@ -124,7 +125,7 @@ describe("control strategies", () => {
     });
 
     it("sells from the battery at the peak export rate, and at no other time", () => {
-      const record = simulate(defaultHousehold(ALL_DEVICES), conditions, new TimeOfUseStrategy());
+      const record = simulate(testHousehold(ALL_DEVICES), conditions, new TimeOfUseStrategy());
       let selling = 0;
       const wrong: number[] = [];
       for (let step = 0; step < conditions.steps; step++) {
@@ -141,7 +142,7 @@ describe("control strategies", () => {
     it("keeps the battery for the home's own use at the peak", () => {
       // Without solar the battery only fills in the cheap hours, so it must ration that
       // charge through the day to have enough left for the peak.
-      const household = defaultHousehold({ ...ALL_DEVICES, solar: false, ev: false });
+      const household = testHousehold({ ...ALL_DEVICES, solar: false, ev: false });
       const record = simulate(household, conditions, new TimeOfUseStrategy());
       let peakImport = 0;
       let peakDemand = 0;
@@ -157,7 +158,7 @@ describe("control strategies", () => {
     it("costs less than self-consumption for every set of devices with a battery", () => {
       for (const devices of deviceCombinations()) {
         if (!devices.battery) continue;
-        const household = defaultHousehold(devices);
+        const household = testHousehold(devices);
         const selfConsumption = account(
           simulate(household, conditions, new SelfConsumptionStrategy()),
           conditions,

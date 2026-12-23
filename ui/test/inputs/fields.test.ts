@@ -23,8 +23,9 @@ import {
   slotTime,
 } from "#src/inputs/fields.ts";
 import { defaultInputs } from "#src/inputs/inputs.ts";
+import { BUNDLED_DEFAULTS } from "@rtn/api";
 
-const inputs = defaultInputs();
+const inputs = defaultInputs(BUNDLED_DEFAULTS);
 const GROUPS: [string, object, Record<string, FieldSpec>][] = [
   ["grid connection", inputs.grid, GRID_CONNECTION_FIELDS],
   ["appliance load", inputs.applianceLoad, APPLIANCE_LOAD_FIELDS],

@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
-  DEFAULT_EMBODIED_CARBON,
   type DeviceSizes,
   type EmbodiedCarbonParams,
   carShare,
   lifecycleCarbon,
 } from "#src/economics/lifecycle-carbon.ts";
-import { DEFAULT_LIFETIME_COSTS, type LifetimeCostParams } from "#src/economics/lifetime-costs.ts";
+import { type LifetimeCostParams } from "#src/economics/lifetime-costs.ts";
 import type { DeviceSelection } from "#src/simulation/household.ts";
+import { TEST_EMBODIED_CARBON, TEST_LIFETIME_COSTS } from "../test-household.ts";
 
 const NONE: DeviceSelection = { solar: false, battery: false, heatPump: false, ev: false };
 const SIZES: DeviceSizes = { solarKWp: 4, batteryKWh: 10, evBatteryKWh: 50 };
@@ -29,13 +29,13 @@ const CARBON: EmbodiedCarbonParams = {
 };
 
 const COSTS: LifetimeCostParams = {
-  ...DEFAULT_LIFETIME_COSTS,
-  solar: { ...DEFAULT_LIFETIME_COSTS.solar, lifetimeYears: 25, inverterLifetimeYears: 0 },
-  battery: { ...DEFAULT_LIFETIME_COSTS.battery, lifetimeYears: 10 },
-  heatPump: { ...DEFAULT_LIFETIME_COSTS.heatPump, lifetimeYears: 20 },
-  charger: { ...DEFAULT_LIFETIME_COSTS.charger, lifetimeYears: 20 },
-  ev: { ...DEFAULT_LIFETIME_COSTS.ev, lifetimeYears: 10 },
-  avoided: { ...DEFAULT_LIFETIME_COSTS.avoided, boilerLifetimeYears: 15, boilerAgeYears: 10 },
+  ...TEST_LIFETIME_COSTS,
+  solar: { ...TEST_LIFETIME_COSTS.solar, lifetimeYears: 25, inverterLifetimeYears: 0 },
+  battery: { ...TEST_LIFETIME_COSTS.battery, lifetimeYears: 10 },
+  heatPump: { ...TEST_LIFETIME_COSTS.heatPump, lifetimeYears: 20 },
+  charger: { ...TEST_LIFETIME_COSTS.charger, lifetimeYears: 20 },
+  ev: { ...TEST_LIFETIME_COSTS.ev, lifetimeYears: 10 },
+  avoided: { ...TEST_LIFETIME_COSTS.avoided, boilerLifetimeYears: 15, boilerAgeYears: 10 },
   periodYears: 20,
 };
 
@@ -230,7 +230,7 @@ describe("lifecycleCarbon", () => {
   });
 
   it("has sourced defaults for every device", () => {
-    for (const value of Object.values(DEFAULT_EMBODIED_CARBON)) expect(value).toBeGreaterThan(0);
+    for (const value of Object.values(TEST_EMBODIED_CARBON)) expect(value).toBeGreaterThan(0);
   });
 });
 

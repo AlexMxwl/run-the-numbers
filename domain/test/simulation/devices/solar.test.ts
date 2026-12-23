@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
 import { STEP_HOURS } from "#src/shared/time.ts";
 import { SolarArray } from "#src/simulation/devices/solar.ts";
-import { DEFAULT_SOLAR } from "#src/simulation/household.ts";
+import { TEST_SOLAR } from "../../test-household.ts";
 
 describe("solar array", () => {
-  const solar = new SolarArray(DEFAULT_SOLAR);
+  const solar = new SolarArray(TEST_SOLAR);
 
   it("generates nothing in the dark", () => {
     expect(solar.generateDcKWh(0, 10)).toBe(0);
@@ -12,10 +12,10 @@ describe("solar array", () => {
 
   it("makes its peak rating at 1,000 W/m² with cells at 25 °C", () => {
     // Air at 25 °C minus the cell's rise above air, so the cells sit at 25 °C.
-    const airForCellsAt25 = 25 - (1000 * (DEFAULT_SOLAR.nominalCellTemperatureC - 20)) / 800;
+    const airForCellsAt25 = 25 - (1000 * (TEST_SOLAR.nominalCellTemperatureC - 20)) / 800;
     // Energy = power × time: kWp × hours per step = kWh per step.
     expect(solar.generateDcKWh(1000, airForCellsAt25)).toBeCloseTo(
-      DEFAULT_SOLAR.peakKW * STEP_HOURS,
+      TEST_SOLAR.peakKW * STEP_HOURS,
       6,
     );
   });
@@ -25,6 +25,6 @@ describe("solar array", () => {
   });
 
   it("reports its inverter limit per step", () => {
-    expect(solar.inverterStepKWh).toBeCloseTo(DEFAULT_SOLAR.inverterKW * STEP_HOURS, 9);
+    expect(solar.inverterStepKWh).toBeCloseTo(TEST_SOLAR.inverterKW * STEP_HOURS, 9);
   });
 });

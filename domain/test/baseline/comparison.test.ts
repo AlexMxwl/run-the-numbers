@@ -5,30 +5,24 @@ import {
   compareWithBaseline,
   repriceComparison,
 } from "#src/baseline/comparison.ts";
-import { DEFAULT_FOSSIL } from "#src/baseline/fossil.ts";
 import { account } from "#src/accounting/accounts.ts";
 import { SelfConsumptionStrategy } from "#src/control/self-consumption.ts";
 import { TimeOfUseStrategy } from "#src/control/time-of-use.ts";
 import type { ControlStrategy } from "#src/control/strategy.ts";
 import type { Conditions } from "#src/shared/conditions.ts";
 import { simulate } from "#src/simulation/engine.ts";
-import {
-  DEFAULT_EV,
-  DEFAULT_HEATING,
-  type DeviceSelection,
-  defaultHousehold,
-  deviceCombinations,
-} from "#src/simulation/household.ts";
+import { type DeviceSelection, deviceCombinations } from "#src/simulation/household.ts";
 import { roughYear, smoothYear } from "../test-conditions.ts";
+import { TEST_EV, TEST_FOSSIL, TEST_HEATING, testHousehold } from "../test-household.ts";
 
 const CONFIG: BaselineConfig = {
-  building: DEFAULT_HEATING.building,
-  hotWater: DEFAULT_HEATING.hotWater,
-  weekdayKm: DEFAULT_EV.weekdayKm,
+  building: TEST_HEATING.building,
+  hotWater: TEST_HEATING.hotWater,
+  weekdayKm: TEST_EV.weekdayKm,
   // Kept, so there is a gas standing charge for a heat pump home to keep paying or disconnect.
   fossil: {
-    ...DEFAULT_FOSSIL,
-    prices: { ...DEFAULT_FOSSIL.prices, scrapGasStandingCharge: false },
+    ...TEST_FOSSIL,
+    prices: { ...TEST_FOSSIL.prices, scrapGasStandingCharge: false },
   },
 };
 
@@ -42,7 +36,7 @@ function compare(
   conditions: Conditions,
   strategy: ControlStrategy = new SelfConsumptionStrategy(),
 ) {
-  const household = defaultHousehold(devices);
+  const household = testHousehold(devices);
   const accounts = account(simulate(household, conditions, strategy), conditions);
   return {
     annual: accounts.annual,
@@ -108,7 +102,7 @@ describe.each(YEARS)("baseline comparison: %s year", (_, conditions) => {
   });
 
   it("drops the gas standing charge when a heat pump home disconnects", () => {
-    const household = defaultHousehold({ solar: false, battery: false, heatPump: true, ev: false });
+    const household = testHousehold({ solar: false, battery: false, heatPump: true, ev: false });
     const accounts = account(
       simulate(household, conditions, new SelfConsumptionStrategy()),
       conditions,
@@ -126,7 +120,7 @@ describe.each(YEARS)("baseline comparison: %s year", (_, conditions) => {
   });
 
   it("prices gas and petrol again from the fuel burned, as a comparison at those prices would", () => {
-    const household = defaultHousehold({ solar: true, battery: false, heatPump: true, ev: false });
+    const household = testHousehold({ solar: true, battery: false, heatPump: true, ev: false });
     const accounts = account(
       simulate(household, conditions, new SelfConsumptionStrategy()),
       conditions,
@@ -136,6 +130,7 @@ describe.each(YEARS)("baseline comparison: %s year", (_, conditions) => {
       gasStandingChargePencePerDay: 35,
       scrapGasStandingCharge: true,
       petrolPencePerLitre: 140,
+      typicalGasKWhPerYear: 11_500,
     };
     const repriced = repriceComparison(
       compareWithBaseline(household, accounts, CONFIG, conditions),
@@ -157,7 +152,7 @@ describe.each(YEARS)("baseline comparison: %s year", (_, conditions) => {
   });
 
   it("leaves petrol out of both when driving is not counted", () => {
-    const household = defaultHousehold({ solar: true, battery: false, heatPump: true, ev: false });
+    const household = testHousehold({ solar: true, battery: false, heatPump: true, ev: false });
     const accounts = account(
       simulate(household, conditions, new SelfConsumptionStrategy()),
       conditions,

@@ -35,11 +35,7 @@ importers:
 
   data: {}
 
-  domain:
-    dependencies:
-      '@rtn/data':
-        specifier: workspace:*
-        version: link:../data
+  domain: {}
 
   ui:
     dependencies:

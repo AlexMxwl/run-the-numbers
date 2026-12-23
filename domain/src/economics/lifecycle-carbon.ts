@@ -33,7 +33,6 @@
  * - Refrigerant leaking from a heat pump in use, and recycling at the end of
  *   a device's life, are left out.
  */
-import { data } from "@rtn/data";
 import {
   MONTHS_PER_YEAR,
   type LifetimeCostParams,
@@ -70,26 +69,6 @@ export interface EmbodiedCarbonParams {
    */
   readonly todaysCarAgeYears: number;
 }
-
-/**
- * Default figures, from published life-cycle assessments. Each is uncertain
- * by tens of percent; a figure for the exact product replaces it. Read from
- * the dataset in @rtn/data, where each figure's source is recorded
- * (data/values/carbon.json).
- */
-export const DEFAULT_EMBODIED_CARBON: EmbodiedCarbonParams = {
-  solarKgPerKWp: data.number("embodied.solarKgPerKWp"),
-  inverterKg: data.number("embodied.inverterKg"),
-  batteryKgPerKWh: data.number("embodied.batteryKgPerKWh"),
-  heatPumpKg: data.number("embodied.heatPumpKg"),
-  chargerKg: data.number("embodied.chargerKg"),
-  evKg: data.number("embodied.evKg"),
-  evBatteryKgPerKWh: data.number("embodied.evBatteryKgPerKWh"),
-  boilerKg: data.number("embodied.boilerKg"),
-  petrolCarKg: data.number("embodied.petrolCarKg"),
-  carWorkingLifeYears: data.number("embodied.carWorkingLifeYears"),
-  todaysCarAgeYears: data.number("embodied.todaysCarAgeYears"),
-};
 
 /** How old each car is when the household buys it, new or used, as the costs say: both cars alike. */
 function carAgeWhenBought(costs: LifetimeCostParams): number {

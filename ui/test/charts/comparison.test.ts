@@ -1,11 +1,5 @@
-import { DEFAULT_REQUEST, type TariffKind } from "@rtn/api";
-import {
-  DEFAULT_EV,
-  DEFAULT_FOSSIL,
-  DEFAULT_HEATING,
-  deviceCombinations,
-  defaultHousehold,
-} from "@rtn/domain";
+import { DEFAULT_REQUEST, type TariffKind, BUNDLED_DEFAULTS, defaultHousehold } from "@rtn/api";
+import { deviceCombinations } from "@rtn/domain";
 import { ScenarioRunner } from "@rtn/worker";
 import { describe, expect, it } from "vite-plus/test";
 import { BASELINE_NAME, SYSTEM_NAME, carbonBySetup, costBySetup } from "#src/charts/comparison.ts";
@@ -13,10 +7,10 @@ import { penceToPounds } from "#src/format.ts";
 
 const TARIFFS: TariffKind[] = ["flat", "heat-pump", "dynamic"];
 const baseline = {
-  building: DEFAULT_HEATING.building,
-  hotWater: DEFAULT_HEATING.hotWater,
-  weekdayKm: DEFAULT_EV.weekdayKm,
-  fossil: DEFAULT_FOSSIL,
+  building: BUNDLED_DEFAULTS.heating.building,
+  hotWater: BUNDLED_DEFAULTS.heating.hotWater,
+  weekdayKm: BUNDLED_DEFAULTS.ev.weekdayKm,
+  fossil: BUNDLED_DEFAULTS.fossil,
 };
 
 /** Comparisons from real runs: every device combination on every tariff. */

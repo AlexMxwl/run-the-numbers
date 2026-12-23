@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
-  DEFAULT_FOSSIL,
   type FossilParams,
-  TYPICAL_GAS_KWH_PER_YEAR,
   gasHeating,
   gasUnitPrices,
   petrolDriving,
@@ -10,12 +8,13 @@ import {
 import { SelfConsumptionStrategy } from "#src/control/self-consumption.ts";
 import { STEPS_PER_DAY, isWeekend } from "#src/shared/time.ts";
 import { simulate } from "#src/simulation/engine.ts";
-import {
-  DEFAULT_APPLIANCE_LOAD,
-  DEFAULT_HEATING,
-  defaultHousehold,
-} from "#src/simulation/household.ts";
 import { roughYear, smoothYear } from "../test-conditions.ts";
+import {
+  TEST_APPLIANCE_LOAD,
+  TEST_FOSSIL,
+  TEST_HEATING,
+  testHousehold,
+} from "../test-household.ts";
 
 const YEARS = [
   ["smooth", smoothYear("flat")],
@@ -24,7 +23,7 @@ const YEARS = [
 
 /** Fuel settings to check the rules across, rather than only the defaults. */
 const FOSSIL_VARIANTS: FossilParams[] = [
-  DEFAULT_FOSSIL,
+  TEST_FOSSIL,
   {
     boiler: { efficiency: 0.7, maxOutputKW: 12 },
     car: { litresPer100Km: 9 },
@@ -33,6 +32,7 @@ const FOSSIL_VARIANTS: FossilParams[] = [
       gasStandingChargePencePerDay: 40,
       scrapGasStandingCharge: false,
       petrolPencePerLitre: 140,
+      typicalGasKWhPerYear: 14_000,
     },
     carbon: { gasKgPerKWh: 0.2, petrolKgPerLitre: 2.3 },
   },
@@ -44,18 +44,19 @@ const FOSSIL_VARIANTS: FossilParams[] = [
       gasStandingChargePencePerDay: 20,
       scrapGasStandingCharge: true,
       petrolPencePerLitre: 190,
+      typicalGasKWhPerYear: 9_000,
     },
     carbon: { gasKgPerKWh: 0.18, petrolKgPerLitre: 2 },
   },
 ];
 
 describe.each(YEARS)("gas heating: %s year", (_, conditions) => {
-  const { building, hotWater } = DEFAULT_HEATING;
+  const { building, hotWater } = TEST_HEATING;
   const days = conditions.steps / STEPS_PER_DAY;
 
   it("burns the heat it delivers divided by the boiler's efficiency, and prices and counts carbon on that gas", () => {
     for (const fossil of FOSSIL_VARIANTS) {
-      const heating = gasHeating(DEFAULT_APPLIANCE_LOAD, building, hotWater, fossil, conditions);
+      const heating = gasHeating(TEST_APPLIANCE_LOAD, building, hotWater, fossil, conditions);
       expect(heating.heatDeliveredKWh).toBeGreaterThan(0);
       expect(heating.amount).toBeCloseTo(heating.heatDeliveredKWh / fossil.boiler.efficiency, 6);
       const prices = gasUnitPrices(fossil.prices);
@@ -68,7 +69,7 @@ describe.each(YEARS)("gas heating: %s year", (_, conditions) => {
   });
 
   it("moves a scrapped standing charge onto the unit rate, spread over a typical home's gas", () => {
-    const kept = { ...DEFAULT_FOSSIL.prices, scrapGasStandingCharge: false };
+    const kept = { ...TEST_FOSSIL.prices, scrapGasStandingCharge: false };
     const scrapped = { ...kept, scrapGasStandingCharge: true };
     expect(gasUnitPrices(kept)).toEqual({
       pencePerKWh: kept.gasPencePerKWh,
@@ -77,26 +78,26 @@ describe.each(YEARS)("gas heating: %s year", (_, conditions) => {
     expect(gasUnitPrices(scrapped).standingChargePencePerDay).toBe(0);
     // About 0.94p/kWh at 29.65p a day.
     expect(gasUnitPrices(scrapped).pencePerKWh - kept.gasPencePerKWh).toBeCloseTo(
-      (kept.gasStandingChargePencePerDay * 365) / TYPICAL_GAS_KWH_PER_YEAR,
+      (kept.gasStandingChargePencePerDay * 365) / TEST_FOSSIL.prices.typicalGasKWhPerYear,
       9,
     );
     const heating = gasHeating(
-      DEFAULT_APPLIANCE_LOAD,
+      TEST_APPLIANCE_LOAD,
       building,
       hotWater,
-      { ...DEFAULT_FOSSIL, prices: scrapped },
+      { ...TEST_FOSSIL, prices: scrapped },
       conditions,
     );
     expect(heating.monthlyStandingChargePence.every((pence) => pence === 0)).toBe(true);
   });
 
   it("delivers the same heat as a heat pump with the same output, because both serve the same home", () => {
-    const heatPumpKW = DEFAULT_HEATING.heatPump.maxThermalKW;
-    const boiler = { ...DEFAULT_FOSSIL, boiler: { efficiency: 0.9, maxOutputKW: heatPumpKW } };
-    const gas = gasHeating(DEFAULT_APPLIANCE_LOAD, building, hotWater, boiler, conditions);
+    const heatPumpKW = TEST_HEATING.heatPump.maxThermalKW;
+    const boiler = { ...TEST_FOSSIL, boiler: { efficiency: 0.9, maxOutputKW: heatPumpKW } };
+    const gas = gasHeating(TEST_APPLIANCE_LOAD, building, hotWater, boiler, conditions);
     // No solar, so no top-ups from spare solar, and no legionella cycle: the heat pump then
     // serves only the demand the boiler serves.
-    const withHeatPump = defaultHousehold({
+    const withHeatPump = testHousehold({
       solar: false,
       battery: false,
       heatPump: true,
@@ -119,10 +120,10 @@ describe.each(YEARS)("gas heating: %s year", (_, conditions) => {
     const delivered = [4, 8, 16, 32].map(
       (maxOutputKW) =>
         gasHeating(
-          DEFAULT_APPLIANCE_LOAD,
+          TEST_APPLIANCE_LOAD,
           building,
           hotWater,
-          { ...DEFAULT_FOSSIL, boiler: { efficiency: 0.9, maxOutputKW } },
+          { ...TEST_FOSSIL, boiler: { efficiency: 0.9, maxOutputKW } },
           conditions,
         ).heatDeliveredKWh,
     );

@@ -1,56 +1,39 @@
 /**
  * Everything the page lets you change before a run, and how it becomes a
- * scenario for the worker pool. Starts from the same defaults the engine and
- * the synthetic generators use, so an untouched page runs the default case.
+ * scenario for the worker pool. Starts from the defaults of the dataset the
+ * page loaded, so an untouched page runs the default case.
  */
 import {
-  DEFAULT_CARBON,
-  DEFAULT_DYNAMIC_TARIFF,
-  DEFAULT_ECONOMY_7_TARIFF,
-  DEFAULT_EV_TARIFF,
-  DEFAULT_FLAT_TARIFF,
-  DEFAULT_REQUEST,
-  DEFAULT_SEED,
-  DEFAULT_HEAT_PUMP_TARIFF,
-  DEFAULT_SOLAR_TARIFF,
-  DEFAULT_WEATHER,
-  canTakeTariff,
   type BandedExportTariffParams,
   type CarbonParams,
+  type Defaults,
   type DynamicTariffParams,
   type FlatTariffParams,
   type TariffKind,
   type TimeOfUseTariffParams,
   type WeatherParams,
+  DEFAULT_SEED,
+  canTakeTariff,
 } from "@rtn/api";
 import {
-  DEFAULT_APPLIANCE_LOAD,
-  DEFAULT_BATTERY,
-  DEFAULT_DC_BATTERY,
-  DEFAULT_EMBODIED_CARBON,
-  DEFAULT_EV,
-  DEFAULT_FOSSIL,
-  DEFAULT_GRID_CONNECTION,
-  DEFAULT_HEATING,
-  DEFAULT_LIFETIME_COSTS,
-  DEFAULT_SOLAR,
   type ApplianceLoadParams,
   type BatteryCoupling,
   type BatteryParams,
   type BuildingParams,
   type DeviceSelection,
   type DeviceSizes,
-  type EmbodiedCarbonParams,
-  type GridPathway,
-  DEFAULT_GRID_PATHWAY,
   type ElectricVehicleParams,
+  type EmbodiedCarbonParams,
   type FossilParams,
   type GridConnectionParams,
+  type GridPathway,
+  type GridPathwayData,
   type HeatPumpParams,
   type HotWaterParams,
   type HouseholdConfig,
   type LifetimeCostParams,
   type SolarParams,
+  DEFAULT_GRID_PATHWAY,
 } from "@rtn/domain";
 import type { Scenario, StrategyName } from "@rtn/worker";
 import { TARIFF_NAMES, tariffNeeds } from "./names.ts";
@@ -122,6 +105,8 @@ export interface Inputs {
    * simulated year's. Applied to each run's yearly carbon, so changing it needs no new runs.
    */
   readonly gridPathway: GridPathway;
+  /** Each pathway's carbon intensity, year by year: data, not changed on the page. */
+  readonly gridPathways: GridPathwayData;
   /** The calendar year the years compared start in: the simulated grid is that year's. */
   readonly startYear: number;
 }
@@ -130,54 +115,59 @@ export interface Inputs {
 export const MAX_WEATHER_YEARS = 100;
 
 /** The default household, offered every device, on the default synthetic year. */
-export function defaultInputs(): Inputs {
-  const { latitudeDeg, longitudeDeg, plane, ...weather } = DEFAULT_WEATHER;
+export function defaultInputs(defaults: Defaults): Inputs {
+  const { latitudeDeg, longitudeDeg, plane, ...weather } = defaults.weather;
   return {
     devices: { solar: true, battery: true, heatPump: true, ev: true },
     batteryCoupling: "ac",
-    grid: DEFAULT_GRID_CONNECTION,
-    applianceLoad: DEFAULT_APPLIANCE_LOAD,
-    solar: DEFAULT_SOLAR,
-    battery: DEFAULT_BATTERY,
-    heatPump: DEFAULT_HEATING.heatPump,
-    building: DEFAULT_HEATING.building,
-    hotWater: DEFAULT_HEATING.hotWater,
-    ev: DEFAULT_EV,
-    site: { year: DEFAULT_REQUEST.year, latitudeDeg, longitudeDeg, ...plane },
+    grid: defaults.grid,
+    applianceLoad: defaults.applianceLoad,
+    solar: defaults.solar,
+    battery: defaults.battery,
+    heatPump: defaults.heating.heatPump,
+    building: defaults.heating.building,
+    hotWater: defaults.heating.hotWater,
+    ev: defaults.ev,
+    site: { year: defaults.year, latitudeDeg, longitudeDeg, ...plane },
     weather,
-    carbon: DEFAULT_CARBON,
+    carbon: defaults.carbon,
     tariff: "flat",
-    flatTariff: DEFAULT_FLAT_TARIFF,
-    economy7Tariff: DEFAULT_ECONOMY_7_TARIFF,
-    heatPumpTariff: DEFAULT_HEAT_PUMP_TARIFF,
-    evTariff: DEFAULT_EV_TARIFF,
-    solarTariff: DEFAULT_SOLAR_TARIFF,
-    dynamicTariff: DEFAULT_DYNAMIC_TARIFF,
+    flatTariff: defaults.flatTariff,
+    economy7Tariff: defaults.economy7Tariff,
+    heatPumpTariff: defaults.heatPumpTariff,
+    evTariff: defaults.evTariff,
+    solarTariff: defaults.solarTariff,
+    dynamicTariff: defaults.dynamicTariff,
     strategy: "self-consumption",
-    fossil: DEFAULT_FOSSIL,
+    fossil: defaults.fossil,
     // A heat pump home usually has its gas supply cut off, saving the standing charge. Untick
     // this for one that keeps gas, for cooking say.
     disconnectGas: true,
     seed: DEFAULT_SEED,
     // Enough years for the yearly range and box plots to mean something.
     weatherYears: 20,
-    costs: DEFAULT_LIFETIME_COSTS,
-    embodied: DEFAULT_EMBODIED_CARBON,
+    costs: defaults.lifetimeCosts,
+    embodied: defaults.embodiedCarbon,
     gridPathway: DEFAULT_GRID_PATHWAY,
+    gridPathways: defaults.gridPathways,
     startYear: new Date().getFullYear(),
   };
 }
 
 /**
  * Switch the battery between AC and DC coupling. The round-trip efficiency
- * means something different for each (see DEFAULT_DC_BATTERY), so the
+ * means something different for each (see dcCoupledBattery), so the
  * battery's settings go back to that coupling's defaults.
  */
-export function withBatteryCoupling(inputs: Inputs, coupling: BatteryCoupling): Inputs {
+export function withBatteryCoupling(
+  inputs: Inputs,
+  coupling: BatteryCoupling,
+  defaults: Defaults,
+): Inputs {
   return {
     ...inputs,
     batteryCoupling: coupling,
-    battery: coupling === "dc" ? DEFAULT_DC_BATTERY : DEFAULT_BATTERY,
+    battery: coupling === "dc" ? defaults.dcBattery : defaults.battery,
   };
 }
 

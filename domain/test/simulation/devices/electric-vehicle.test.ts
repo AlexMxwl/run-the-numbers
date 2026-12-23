@@ -4,7 +4,7 @@ import {
   ElectricVehicle,
   type ElectricVehicleParams,
 } from "#src/simulation/devices/electric-vehicle.ts";
-import { DEFAULT_EV } from "#src/simulation/household.ts";
+import { TEST_EV } from "../../test-household.ts";
 
 /**
  * These tests check rules that must hold for any commute, rather than
@@ -12,11 +12,11 @@ import { DEFAULT_EV } from "#src/simulation/household.ts";
  * several parameter sets, and works out what to expect from the parameters.
  */
 const CASES: Record<string, ElectricVehicleParams> = {
-  default: DEFAULT_EV,
-  "early, short commute": { ...DEFAULT_EV, departureSlot: 12, returnSlot: 26, weekdayKm: 10 },
-  "late, long commute": { ...DEFAULT_EV, departureSlot: 20, returnSlot: 44, weekdayKm: 150 },
-  "trip longer than the battery": { ...DEFAULT_EV, batteryKWh: 20, weekdayKm: 300 },
-  "small, slow charger": { ...DEFAULT_EV, chargerKW: 2.3, chargingEfficiency: 0.85 },
+  default: TEST_EV,
+  "early, short commute": { ...TEST_EV, departureSlot: 12, returnSlot: 26, weekdayKm: 10 },
+  "late, long commute": { ...TEST_EV, departureSlot: 20, returnSlot: 44, weekdayKm: 150 },
+  "trip longer than the battery": { ...TEST_EV, batteryKWh: 20, weekdayKm: 300 },
+  "small, slow charger": { ...TEST_EV, chargerKW: 2.3, chargingEfficiency: 0.85 },
 };
 
 /** An ordinary year and a leap year. */

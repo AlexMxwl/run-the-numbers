@@ -31,7 +31,6 @@
  *   only, not CO2e, and leaves out losses in the networks; the factor is a
  *   ratio, so both matter less than they would for an absolute figure.
  */
-import { data } from "@rtn/data";
 
 /** A pathway the grid's carbon intensity may follow. */
 export type GridPathway =
@@ -52,30 +51,25 @@ export const GRID_PATHWAYS: readonly GridPathway[] = [
 /** NESO's central route to net zero. */
 export const DEFAULT_GRID_PATHWAY: GridPathway = "holistic-transition";
 
-/** The first year in the pathway data. */
-export const GRID_PATHWAY_FIRST_YEAR = data.number("gridPathways.firstYear");
-
 /**
- * Average carbon intensity of generation excluding bioenergy with carbon
- * capture (BECCS), gCO2/kWh, for each year from GRID_PATHWAY_FIRST_YEAR to
- * 2050, from the dataset in @rtn/data (data/values/carbon.json).
+ * The pathways' carbon intensity, gCO2/kWh: one figure a year for each,
+ * starting in firstYear. NESO publishes the intensity of generation
+ * excluding bioenergy with carbon capture (BECCS), to 2050.
  */
-export const GRID_PATHWAY_INTENSITY: Readonly<
-  Record<Exclude<GridPathway, "today">, readonly number[]>
-> = {
-  "holistic-transition": data.numbers("gridPathways.holistic-transition"),
-  "electric-engagement": data.numbers("gridPathways.electric-engagement"),
-  "hydrogen-evolution": data.numbers("gridPathways.hydrogen-evolution"),
-  "falling-behind": data.numbers("gridPathways.falling-behind"),
-};
+export interface GridPathwayData {
+  readonly firstYear: number;
+  readonly intensity: Readonly<Record<Exclude<GridPathway, "today">, readonly number[]>>;
+}
 
 /** A pathway's intensity in a year, gCO2/kWh. Years outside the data keep the nearest year's. */
-export function pathwayIntensity(pathway: Exclude<GridPathway, "today">, year: number): number {
-  const series = GRID_PATHWAY_INTENSITY[pathway];
-  const index = Math.min(
-    Math.max(Math.round(year) - GRID_PATHWAY_FIRST_YEAR, 0),
-    series.length - 1,
-  );
+export function pathwayIntensity(
+  data: GridPathwayData,
+  pathway: Exclude<GridPathway, "today">,
+  year: number,
+): number {
+  const series = data.intensity[pathway];
+  if (series.length === 0) throw new RangeError(`The ${pathway} pathway has no data`);
+  const index = Math.min(Math.max(Math.round(year) - data.firstYear, 0), series.length - 1);
   return series[index]!;
 }
 
@@ -87,14 +81,15 @@ export function pathwayIntensity(pathway: Exclude<GridPathway, "today">, year: n
  * @param startYear The calendar year the period starts in.
  */
 export function gridCarbonFactors(
+  data: GridPathwayData,
   pathway: GridPathway,
   startYear: number,
   periodYears: number,
 ): number[] {
   const years = Math.max(1, Math.round(periodYears));
   if (pathway === "today") return Array.from({ length: years }, () => 1);
-  const first = Math.max(0, pathwayIntensity(pathway, startYear));
+  const first = Math.max(0, pathwayIntensity(data, pathway, startYear));
   return Array.from({ length: years }, (_, year) =>
-    first > 0 ? Math.max(0, pathwayIntensity(pathway, startYear + year)) / first : 0,
+    first > 0 ? Math.max(0, pathwayIntensity(data, pathway, startYear + year)) / first : 0,
   );
 }

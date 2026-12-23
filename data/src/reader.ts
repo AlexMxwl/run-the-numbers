@@ -10,23 +10,24 @@ export interface Band {
 /**
  * Typed access to a dataset's values by key. Each read checks the value has
  * the expected shape, so a mistake in the data fails loudly where it is used.
+ * The methods can be taken off the reader and called on their own.
  */
 export interface DatasetReader {
   readonly dataset: Dataset;
-  value(key: string): Value;
-  number(key: string): number;
-  boolean(key: string): boolean;
-  string(key: string): string;
+  readonly value: (key: string) => Value;
+  readonly number: (key: string) => number;
+  readonly boolean: (key: string) => boolean;
+  readonly string: (key: string) => string;
   /** A string that must be one of `options`. */
-  oneOf<T extends string | number>(key: string, options: readonly T[]): T;
-  numbers(key: string): number[];
+  readonly oneOf: <T extends string | number>(key: string, options: readonly T[]) => T;
+  readonly numbers: (key: string) => number[];
   /** A pair of numbers, such as a range of days. */
-  pair(key: string): [number, number];
-  bands(key: string): Band[];
+  readonly pair: (key: string) => [number, number];
+  readonly bands: (key: string) => Band[];
   /** Every key read so far. */
   readonly read: ReadonlySet<string>;
   /** Every key in the dataset that has not been read. */
-  unread(): string[];
+  readonly unread: () => string[];
 }
 
 class ValueError extends Error {
