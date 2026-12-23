@@ -1,14 +1,15 @@
 import { defineConfig, type Plugin } from "vite-plus";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import babel from "@rolldown/plugin-babel";
-import { latestRelease } from "@rtn/data";
+import { latestRelease, publishedVersions } from "@rtn/data";
 import { currentVersion, readRelease, releaseVersions } from "@rtn/data/releases";
 import { PAGE_PATHS } from "./src/pages.ts";
 
 /**
  * Every release of the dataset as read-only JSON: data/v<version>.json for
- * each one kept in data/releases, which never changes once published, and
- * data/latest.json saying which is current. A live API can later serve the
+ * each one kept in data/releases, which never changes once published,
+ * data/versions.json listing them, and data/latest.json saying which is
+ * current. A live API can later serve the
  * same format. Read from the files each time, not from @rtn/data's bundled
  * dataset, which a running dev server keeps as it was when it started.
  */
@@ -23,13 +24,14 @@ function releaseFiles(): Record<string, string> {
     ...Object.fromEntries(
       versions.map((each) => [`data/v${each}.json`, JSON.stringify(readRelease(each))]),
     ),
+    "data/versions.json": JSON.stringify(publishedVersions(versions)),
     "data/latest.json": JSON.stringify(latestRelease(readRelease(current))),
   };
 }
 
 /**
  * Publish the releases with the build, and serve them from the dev server
- * too, so the sources page's JSON link works there.
+ * too, so the sources page can show and link to them there.
  */
 function datasetRelease(): Plugin {
   return {

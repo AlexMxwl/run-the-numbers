@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   type Fetch,
   bundledDatasetProvider,
+  releaseArchive,
   releaseDatasetProvider,
 } from "#src/dataset-provider.ts";
 
@@ -104,5 +105,49 @@ describe("releaseDatasetProvider", () => {
     files["latest.json"] = { schemaVersion, version, path: "v.json" };
     files["v.json"] = BUNDLED_DATASET;
     expect(await provider.getDataset()).toEqual(BUNDLED_DATASET);
+  });
+});
+
+describe("releaseArchive", () => {
+  const release = `/data/v${version}.json`;
+
+  it("lists the versions published", async () => {
+    const versions = [version, "0.0.1"];
+    const { fetch } = fakeFetch({ "/data/versions.json": { schemaVersion, versions } });
+    expect(await releaseArchive("/data/", fetch).getVersions()).toEqual(versions);
+  });
+
+  it("rejects a list for another schema, or of anything but versions", async () => {
+    const list = (file: unknown) =>
+      releaseArchive("/data/", fakeFetch({ "/data/versions.json": file }).fetch).getVersions();
+    await expect(list({ schemaVersion: schemaVersion + 1, versions: [version] })).rejects.toThrow(
+      `is for schema version ${schemaVersion + 1}`,
+    );
+    await expect(list({ schemaVersion, versions: ["latest"] })).rejects.toThrow(
+      "should list versions",
+    );
+  });
+
+  it("fetches a release once, however often it is asked", async () => {
+    const { fetch, requested } = fakeFetch({ [release]: BUNDLED_DATASET });
+    const archive = releaseArchive("/data/", fetch);
+    expect(await archive.getRelease(version)).toEqual(BUNDLED_DATASET);
+    await archive.getRelease(version);
+    expect(requested).toEqual([release]);
+  });
+
+  it("rejects a file that holds another release", async () => {
+    const { fetch } = fakeFetch({ "/data/v0.0.1.json": BUNDLED_DATASET });
+    await expect(releaseArchive("/data/", fetch).getRelease("0.0.1")).rejects.toThrow(
+      `/data/v0.0.1.json is release ${version}`,
+    );
+  });
+
+  it("tries again after a failure", async () => {
+    const files: Record<string, unknown> = {};
+    const archive = releaseArchive("/data/", fakeFetch(files).fetch);
+    await expect(archive.getRelease(version)).rejects.toThrow("failed with status 404");
+    files[release] = BUNDLED_DATASET;
+    expect(await archive.getRelease(version)).toEqual(BUNDLED_DATASET);
   });
 });

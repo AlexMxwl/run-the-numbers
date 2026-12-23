@@ -1,4 +1,4 @@
-import { bundledDatasetProvider, readDefaults } from "@rtn/api";
+import { bundledDatasetProvider, readDefaults, releaseArchive } from "@rtn/api";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider, createBrowserRouter } from "react-router";
@@ -14,8 +14,11 @@ applyTheme(loadPreferences().theme);
 const dataset = await bundledDatasetProvider().getDataset();
 const defaults = readDefaults(dataset);
 
+// Every release published with the site, for the sources page to look back at.
+const releases = releaseArchive(`${import.meta.env.BASE_URL}data/`, (url) => fetch(url));
+
 // Paths are under the site's base, "/run-the-numbers/" on a github.io project page.
-const router = createBrowserRouter(appRoutes(dataset, defaults), {
+const router = createBrowserRouter(appRoutes(dataset, defaults, releases), {
   basename: import.meta.env.BASE_URL,
 });
 
