@@ -15,28 +15,28 @@
         "label": "Latitude",
         "unit": "° N",
         "value": 52.5,
-        "basis": "placeholder",
+        "basis": "choice",
         "note": "About that of Birmingham and Coventry. Further north has shorter winter days and a lower sun."
       },
       "longitudeDeg": {
         "label": "Longitude",
         "unit": "° E",
         "value": -1.5,
-        "basis": "placeholder",
+        "basis": "choice",
         "note": "1.5° west, near Coventry. It sets the time of solar noon, about six minutes after 12:00 UTC on average."
       },
       "tiltDeg": {
         "label": "Panel tilt from flat",
         "unit": "°",
         "value": 35,
-        "basis": "placeholder",
+        "basis": "choice",
         "note": "A common pitch for a UK roof, and close to the angle that catches the most sun in a year."
       },
       "azimuthDeg": {
         "label": "Panel direction from south (west +)",
         "unit": "°",
         "value": 0,
-        "basis": "placeholder",
+        "basis": "choice",
         "note": "Due south, the direction that catches the most sun in a year. East or west-facing panels give less, spread more over the morning or evening."
       },
       "albedo": {

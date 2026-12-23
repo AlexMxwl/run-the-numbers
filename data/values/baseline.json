@@ -15,7 +15,7 @@
         "label": "Maximum heat output",
         "unit": "kW",
         "value": 24,
-        "basis": "placeholder",
+        "basis": "choice",
         "note": "A common size for a gas boiler, and far more than the default home needs, so it seldom limits anything. No source was recorded."
       }
     }

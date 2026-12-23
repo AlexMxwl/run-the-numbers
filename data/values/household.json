@@ -78,14 +78,14 @@
         "label": "Panel peak power",
         "unit": "kWp",
         "value": 4,
-        "basis": "placeholder",
+        "basis": "choice",
         "note": "Around ten modern panels, a common size for a UK home. The panels' rated output in full sun at 25 °C, which they seldom reach."
       },
       "inverterKW": {
         "label": "Inverter limit",
         "unit": "kW",
         "value": 4,
-        "basis": "placeholder",
+        "basis": "choice",
         "note": "The most the inverter can turn into AC at once, set equal to the panels' peak. Output above it is clipped, or stored if there is a DC battery."
       },
       "inverterEfficiency": {
@@ -105,7 +105,7 @@
       "storesClippedSolar": {
         "label": "Stores clipped solar in a DC battery",
         "value": true,
-        "basis": "placeholder",
+        "basis": "choice",
         "note": "Many hybrid inverters can put output above their AC limit into a DC battery, within the battery's charge rate; some cannot. Check the inverter's datasheet."
       },
       "temperatureCoefficientPerC": {
@@ -136,14 +136,14 @@
         "label": "Usable capacity",
         "unit": "kWh",
         "value": 10,
-        "basis": "placeholder",
+        "basis": "choice",
         "note": "A mid-sized home battery, and about a day and a half of the default home's lights and appliances. Usable capacity, which can be less than the headline figure."
       },
       "powerKW": {
         "label": "Charge and discharge power",
         "unit": "kW",
         "value": 5,
-        "basis": "placeholder",
+        "basis": "choice",
         "note": "Fills or empties the battery in about two hours. It limits how much of an evening peak or a cheap window the battery can cover."
       },
       "roundTripEfficiency": {
@@ -157,7 +157,7 @@
         "label": "Reserve kept back",
         "unit": "share",
         "value": 0.1,
-        "basis": "placeholder",
+        "basis": "choice",
         "note": "The battery never discharges below this, 1 kWh of the default 10 kWh, as owners often keep some for a power cut."
       }
     }
@@ -172,21 +172,21 @@
         "label": "Maximum heat output",
         "unit": "kW",
         "value": 8,
-        "basis": "placeholder",
+        "basis": "choice",
         "note": "A common size for a typical UK home. The default home loses about 4 kW at −3 °C, so this leaves room for hot water and warming up. Output is held constant, though a real unit gives less in the cold."
       },
       "spaceFlowTemperatureC": {
         "label": "Flow temperature, heating",
         "unit": "°C",
         "value": 45,
-        "basis": "placeholder",
+        "basis": "choice",
         "note": "The temperature of the water sent to the radiators, typical of a heat pump with some larger radiators. A lower one is more efficient."
       },
       "hotWaterFlowTemperatureC": {
         "label": "Flow temperature, hot water",
         "unit": "°C",
         "value": 55,
-        "basis": "placeholder",
+        "basis": "choice",
         "note": "A little above the 50 °C the cylinder is stored at, so that heat flows into it. Hot water is less efficient to make than heating for this reason."
       },
       "carnotFraction": {
@@ -235,28 +235,28 @@
         "label": "Thermostat, day",
         "unit": "°C",
         "value": 20,
-        "basis": "placeholder",
+        "basis": "choice",
         "note": "The heating keeps the home at least this warm from the start to the end of the day."
       },
       "nightSetpointC": {
         "label": "Thermostat, night",
         "unit": "°C",
         "value": 17,
-        "basis": "placeholder",
+        "basis": "choice",
         "note": "A lower target overnight. The home seldom falls to it, as it cools slowly."
       },
       "dayStartSlot": {
         "label": "Day starts",
         "unit": "half-hour slot",
         "value": 14,
-        "basis": "placeholder",
+        "basis": "choice",
         "note": "07:00, when the thermostat goes from its night to its day setting. The day is counted in 48 half-hours from midnight."
       },
       "dayEndSlot": {
         "label": "Day ends",
         "unit": "half-hour slot",
         "value": 44,
-        "basis": "placeholder",
+        "basis": "choice",
         "note": "22:00, when the thermostat goes from its day to its night setting."
       },
       "otherGainsKW": {
@@ -270,7 +270,7 @@
         "label": "Most pre-heating above the thermostat",
         "unit": "°C",
         "value": 1,
-        "basis": "placeholder",
+        "basis": "choice",
         "note": "How far the home may be warmed above the thermostat when electricity is cheap or solar is spare. Chosen by trying 0.5, 1, 1.5 and 2 °C in the simulation: 1 °C gave a heat pump on time-of-use prices the best payback."
       }
     }
@@ -285,14 +285,14 @@
         "label": "Cylinder volume",
         "unit": "litres",
         "value": 200,
-        "basis": "placeholder",
+        "basis": "choice",
         "note": "A common cylinder size for a family home. Full, it holds about 9 kWh above mains temperature, some two days of the default use."
       },
       "setpointC": {
         "label": "Stored temperature",
         "unit": "°C",
         "value": 50,
-        "basis": "placeholder",
+        "basis": "choice",
         "note": "Hot enough for showers and washing up, and low enough for a heat pump to reach efficiently. The weekly legionella cycle makes up for storing below 60 °C."
       },
       "coldWaterC": {
@@ -320,28 +320,28 @@
         "label": "Reheat below",
         "unit": "share",
         "value": 0.6,
-        "basis": "placeholder",
+        "basis": "choice",
         "note": "Once the cylinder holds less than 60% of its heat, it is reheated to full. This avoids short, frequent runs of the heat pump and still leaves enough for a bath."
       },
       "legionellaTemperatureC": {
         "label": "Legionella cycle temperature",
         "unit": "°C",
         "value": 60,
-        "basis": "placeholder",
+        "basis": "choice",
         "note": "The whole cylinder is heated to this now and then to kill legionella bacteria. The heat pump's 55 °C flow cannot reach it, so the immersion heater does the last part."
       },
       "legionellaIntervalDays": {
         "label": "Days between legionella cycles",
         "unit": "days",
         "value": 7,
-        "basis": "placeholder",
+        "basis": "choice",
         "note": "Once a week, a common default on heat pump controllers. The cycle is moved to a cheap or sunny time within the day before it is due."
       },
       "immersionKW": {
         "label": "Immersion heater power",
         "unit": "kW",
         "value": 3,
-        "basis": "placeholder",
+        "basis": "choice",
         "note": "The usual size of immersion heater in a UK cylinder. It only runs for the legionella cycle, for a little under an hour."
       }
     }
@@ -356,14 +356,14 @@
         "label": "Usable battery",
         "unit": "kWh",
         "value": 60,
-        "basis": "placeholder",
+        "basis": "choice",
         "note": "A common size for a mid-size EV: enough for about 300 km at the default energy per km, or a week of the default driving."
       },
       "chargerKW": {
         "label": "Charger power",
         "unit": "kW",
         "value": 7,
-        "basis": "placeholder",
+        "basis": "choice",
         "note": "The usual home charger on a single-phase supply, 32 A × 230 V. A day's driving takes a little over an hour."
       },
       "chargingEfficiency": {
@@ -392,21 +392,21 @@
         "label": "Leaves on weekdays",
         "unit": "half-hour slot",
         "value": 16,
-        "basis": "placeholder",
+        "basis": "choice",
         "note": "08:00, for a daily commute. The vehicle cannot charge at home until it returns."
       },
       "returnSlot": {
         "label": "Returns on weekdays",
         "unit": "half-hour slot",
         "value": 36,
-        "basis": "placeholder",
+        "basis": "choice",
         "note": "18:00, for a daily commute. It is plugged in from then until it next leaves, and all weekend."
       },
       "targetFraction": {
         "label": "EV charged to by departure",
         "unit": "share",
         "value": 0.8,
-        "basis": "placeholder",
+        "basis": "choice",
         "note": "The charge the vehicle should have by the time it leaves, the everyday limit many manufacturers suggest to look after the battery. 48 kWh of the default 60 kWh, several days of driving."
       }
     }

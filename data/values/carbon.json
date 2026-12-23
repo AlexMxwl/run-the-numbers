@@ -92,7 +92,7 @@
         "label": "Age of today's petrol vehicle",
         "unit": "years",
         "value": 6,
-        "basis": "estimate",
+        "basis": "choice",
         "note": "Halfway through the 12 years a vehicle is kept, as today's boiler is 8 years into its 15."
       }
     }
