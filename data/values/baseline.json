@@ -7,16 +7,21 @@
       "efficiency": {
         "label": "Seasonal efficiency",
         "unit": "share",
-        "value": 0.85,
-        "basis": "placeholder",
-        "note": "Condensing boilers are rated near 90%, but often run hotter than they need to in real homes and achieve less. No source was recorded for the figure."
+        "value": 0.84,
+        "basis": "sourced",
+        "note": "What the government assumes gas boilers achieve in people's homes {beis-boiler-ia-2022}. Condensing boilers are rated near 90%, but often run hotter than they need to: a field trial measured averages of about 83% {est-boiler-trial-2010}.",
+        "sources": [
+          { "source": "beis-boiler-ia-2022", "locator": "Paragraph 43" },
+          { "source": "est-boiler-trial-2010", "locator": "p. 18" }
+        ]
       },
       "maxOutputKW": {
         "label": "Maximum heat output",
         "unit": "kW",
         "value": 24,
-        "basis": "choice",
-        "note": "A common size for a gas boiler, and far more than the default home needs, so it seldom limits anything. No source was recorded."
+        "basis": "sourced",
+        "note": "A 24 to 30 kW boiler suits any home with up to three bedrooms {uswitch-boilers}; the smaller is taken. It is far more than the default home needs, so it seldom limits anything.",
+        "sources": [{ "source": "uswitch-boilers" }]
       }
     }
   },
@@ -28,9 +33,10 @@
       "litresPer100Km": {
         "label": "Fuel use",
         "unit": "L/100 km",
-        "value": 6.5,
-        "basis": "placeholder",
-        "note": "About 43 miles per UK gallon, typical of a mid-size petrol vehicle in everyday driving. No published average for vehicles on the road was found."
+        "value": 7.8,
+        "basis": "derived",
+        "note": "The average petrol car on UK roads emits 0.1615 kgCO2e per km in real-world driving, and pump petrol 2.075 kgCO2e per litre, both from the government's factors for company reporting {desnz-ghg-2026}. Dividing gives 7.8 L/100 km, or about 36 miles per UK gallon. It comes from the same tables as the EV's energy use, so the two are compared alike.",
+        "sources": [{ "source": "desnz-ghg-2026", "locator": "Rows 283 and 1800" }]
       }
     }
   },

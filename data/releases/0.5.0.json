@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.5.0",
-    "contentHash": "78ad99b4b7bbfc7d5470ca84429839c4197917455e7a4db3a91b14bd9c2de11d"
+    "contentHash": "b948ee8e7e562f947356a227f4c6da0c1989fb2ce3cb89857146fb4e7b81dc6a"
   },
   "scope": {
     "region": "GB"
@@ -242,20 +242,6 @@
       "published": "2026-05-07",
       "accessed": "2026-12-23"
     },
-    "fleet-news-ev-prices": {
-      "title": "Electric vehicles now cheaper than petrol cars on average",
-      "publisher": "Fleet News",
-      "url": "https://www.fleetnews.co.uk/news/new-electric-cars-now-cheaper-than-petrol-models",
-      "published": "2026-04",
-      "accessed": "2026-12-23"
-    },
-    "prolific-north-ev-prices": {
-      "title": "Autotrader: EV vs petrol price differential nears zero as Electric Car Grant and Middle East turmoil shift consumer behaviour",
-      "publisher": "Prolific North",
-      "url": "https://www.prolificnorth.co.uk/news/autotrader-ev-vs-petrol-price-differential-nears-zero-as-electric-car-grant-and-middle-east-turmoil-shift-consumer-behaviour/",
-      "published": "2026-07-15",
-      "accessed": "2026-12-23"
-    },
     "ecs-used-ev-prices": {
       "title": "Used Electric Car Prices 2026: Rising or Falling?",
       "publisher": "The Electric Car Scheme",
@@ -301,20 +287,6 @@
       "publisher": "HM Treasury",
       "url": "https://assets.publishing.service.gov.uk/media/6ae0b3a97cf9b2248904678e/Green_Book_Discount_Rate_Review_2026_-_HM_Treasury_response.pdf",
       "published": "2026-10",
-      "accessed": "2026-12-23"
-    },
-    "hoc-energy-prices": {
-      "title": "Domestic energy prices (CBP-9491)",
-      "publisher": "House of Commons Library",
-      "url": "https://researchbriefings.files.parliament.uk/documents/CBP-9491/CBP-9491.pdf",
-      "published": "2022-06-28",
-      "accessed": "2026-12-23"
-    },
-    "desnz-qep": {
-      "title": "Quarterly Energy Prices: UK April to June 2026",
-      "publisher": "Department for Energy Security and Net Zero",
-      "url": "https://assets.publishing.service.gov.uk/media/6aba2810fe72ed1e2b02f0e7/Quarterly_Energy_Prices_September_2026.pdf",
-      "published": "2026-09-29",
       "accessed": "2026-12-23"
     },
     "hmrc-708-6": {
@@ -481,6 +453,266 @@
       "url": "https://assets.publishing.service.gov.uk/media/5a7a479ee5274a319e779234/hot_water_cylinders_buffer_tanks_heat_pumps.pdf",
       "published": "2013-01",
       "accessed": "2026-12-23"
+    },
+    "killinger-2018": {
+      "title": "On the search for representative characteristics of PV systems: Data collection and analysis of PV system azimuth, tilt, capacity, yield and shading",
+      "publisher": "Killinger et al., Solar Energy, 173",
+      "url": "https://doi.org/10.1016/j.solener.2018.08.051",
+      "published": "2018-10",
+      "accessed": "2026-12-23"
+    },
+    "orth-2023": {
+      "title": "Efficiency characterization of 26 residential photovoltaic battery storage systems",
+      "publisher": "Orth et al., Journal of Energy Storage, 65",
+      "url": "https://solar.htw-berlin.de/wp-content/uploads/ORTH-2023-Efficiency-characterization-of-26-residential-photovoltaic-battery-storage-systems.pdf",
+      "published": "2023",
+      "accessed": "2026-12-23"
+    },
+    "desnz-batteries-2026": {
+      "title": "MCS certified domestic battery installation statistics, 2025-26",
+      "publisher": "Department for Energy Security and Net Zero",
+      "url": "https://www.gov.uk/government/statistics/mcs-certified-domestic-battery-installation-statistics",
+      "published": "2026-05-28",
+      "accessed": "2026-12-23"
+    },
+    "heatable-batteries": {
+      "title": "Best Solar Batteries UK 2026: Home Battery Storage Compared",
+      "publisher": "Heatable",
+      "url": "https://heatable.co.uk/solar-advice/best-solar-batteries",
+      "published": "2026-10-27",
+      "accessed": "2026-12-23"
+    },
+    "sunsave-battery-size": {
+      "title": "What size solar battery do I need? [UK, 2026]",
+      "publisher": "Sunsave",
+      "url": "https://www.sunsave.energy/solar-panels-advice/batteries/what-size",
+      "published": "2026-12-22",
+      "accessed": "2026-12-23"
+    },
+    "sunsave-battery-life": {
+      "title": "How long do solar batteries last?",
+      "publisher": "Sunsave",
+      "url": "https://www.sunsave.energy/solar-panels-advice/batteries/lifespan",
+      "published": "2026-12-22",
+      "accessed": "2026-12-23"
+    },
+    "electrical-review-oversizing": {
+      "title": "When PV array oversizing improves output – and when it doesn’t",
+      "publisher": "Electrical Review",
+      "url": "https://www.electricalreview.co.uk/posts/when-pv-array-oversizing-improves-output-and-when-it-doesnt",
+      "published": "2026-05-04",
+      "accessed": "2026-12-23"
+    },
+    "rhpp-mcs-compliance": {
+      "title": "Analysis of Heat Pump data from the Renewable Heat Premium Payment Scheme (RHPP): Compliance with MCS Installation Standards",
+      "publisher": "RAPID-HPC for the Department for Business, Energy and Industrial Strategy",
+      "url": "https://assets.publishing.service.gov.uk/media/5a822f9640f0b62305b92eff/Report_on_compliance_with_MCS_installation_standards_v32.pdf",
+      "published": "2017-02",
+      "accessed": "2026-12-23"
+    },
+    "hem-tp-12": {
+      "title": "Modelling Heat Pumps within the Home Energy Model: A technical explanation of the methodology (HEM-TP-12)",
+      "publisher": "Department for Energy Security and Net Zero",
+      "url": "https://assets.publishing.service.gov.uk/media/69a6cbe7723a61518b9f1395/hem-tp-12-heat-pump-methodology.pdf",
+      "published": "2026-01",
+      "accessed": "2026-12-23"
+    },
+    "vaillant-arotherm-plus": {
+      "title": "aroTHERM plus technical sheet",
+      "publisher": "Vaillant",
+      "url": "https://oceanairuk.com/cdn/shop/files/arotherm-plus-tech-sheet-nov-_0010037212_0010037213_0010037214_0010037215.pdf",
+      "accessed": "2026-12-23"
+    },
+    "selectra-night-setback": {
+      "title": "Turning your heat pump off at night instead of down 2°C: why the morning reheat can cancel out the saving",
+      "publisher": "Selectra",
+      "url": "https://selectra.co.uk/energy/news/heat-pump-off-at-night-or-turn-down-2c",
+      "published": "2026-11-22",
+      "accessed": "2026-12-23"
+    },
+    "huebner-2013": {
+      "title": "Heating patterns in English homes: Comparing results from a national survey against common model assumptions",
+      "publisher": "Huebner et al., Building and Environment, 70",
+      "url": "https://discovery-pp.ucl.ac.uk/1402869/1/1-s2.0-S0360132313002540-main.pdf",
+      "published": "2013",
+      "accessed": "2026-12-23"
+    },
+    "rehva-thermal-comfort": {
+      "title": "European standardisation on thermal environment",
+      "publisher": "Olesen, REHVA Journal, 06/2024",
+      "url": "https://www.rehva.eu/rehva-journal/chapter/european-standardisation-on-thermal-environment",
+      "published": "2024",
+      "accessed": "2026-12-23"
+    },
+    "octopus-hot-water": {
+      "title": "Hot water cylinders: everything you need to know",
+      "publisher": "Octopus Energy",
+      "url": "https://octopus.energy/heat-pump-help/hot-water/",
+      "accessed": "2026-12-23"
+    },
+    "est-hot-water-2008": {
+      "title": "Measurement of Domestic Hot Water Consumption in Dwellings",
+      "publisher": "Energy Monitoring Company for the Energy Saving Trust",
+      "url": "https://assets.publishing.service.gov.uk/media/5a75a29ced915d6faf2b4829/3147-measure-domestic-hot-water-consump.pdf",
+      "published": "2008",
+      "accessed": "2026-12-23"
+    },
+    "autoexpress-id3-neo": {
+      "title": "Volkswagen ID.3 Neo prices announced: full details on VW’s vital Golf-size EV facelift",
+      "publisher": "Auto Express",
+      "url": "https://www.autoexpress.co.uk/volkswagen/id3/365486/volkswagen-id3-neo-prices-announced-full-details-vws-vital-golf-size-ev",
+      "published": "2026-08-11",
+      "accessed": "2026-12-23"
+    },
+    "adac-charging-losses": {
+      "title": "Ladeverluste beim Elektroauto (charging losses of electric cars, in German)",
+      "publisher": "ADAC",
+      "url": "https://www.adac.de/rund-ums-fahrzeug/elektromobilitaet/laden/ladeverluste-elektroauto-studie/",
+      "published": "2026-08-06",
+      "accessed": "2026-12-23"
+    },
+    "desnz-ghg-2026-method": {
+      "title": "2026 Government greenhouse gas conversion factors for company reporting: Methodology paper",
+      "publisher": "Department for Energy Security and Net Zero",
+      "url": "https://assets.publishing.service.gov.uk/media/6a2940543b15d05a7ce3202e/2026-GHG-conversion-factors-methodology-report.pdf",
+      "published": "2026-06",
+      "accessed": "2026-12-23"
+    },
+    "dft-nts0502": {
+      "title": "NTS0502: Trip start time by trip purpose (Monday to Friday only): England, 2002 onwards",
+      "publisher": "Department for Transport",
+      "url": "https://www.gov.uk/government/statistical-data-sets/nts05-trips",
+      "published": "2026-09-10",
+      "accessed": "2026-12-23"
+    },
+    "dft-tsgb-2025": {
+      "title": "Transport Statistics Great Britain: 2025 Domestic Travel",
+      "publisher": "Department for Transport",
+      "url": "https://www.gov.uk/government/statistics/transport-statistics-great-britain-2026/transport-statistics-great-britain-2025-domestic-travel",
+      "published": "2026-12-17",
+      "accessed": "2026-12-23"
+    },
+    "skoda-battery-tips": {
+      "title": "E-mobility battery tips",
+      "publisher": "Škoda Auto",
+      "url": "https://www.skoda-auto.com/emobility/emobility-battery-tips",
+      "accessed": "2026-12-23"
+    },
+    "beis-boiler-ia-2022": {
+      "title": "Improving boiler standards and efficiency: consultation-stage impact assessment",
+      "publisher": "Department for Business, Energy and Industrial Strategy",
+      "url": "https://assets.publishing.service.gov.uk/media/63970d92d3bf7f3f84a7359c/Improving_boiler_standards_and_efficiency_consultation-stage_impact_assessment.pdf",
+      "published": "2022-12-13",
+      "accessed": "2026-12-23"
+    },
+    "est-boiler-trial-2010": {
+      "title": "In-situ monitoring of efficiencies of condensing boilers – TPI control project extension",
+      "publisher": "GASTEC at CRE, AECOM and EA Technology for the Energy Saving Trust",
+      "url": "https://assets.publishing.service.gov.uk/media/5a78c2b0ed915d042206520a/1149-condensing-boilers.pdf",
+      "published": "2010-09",
+      "accessed": "2026-12-23"
+    },
+    "uswitch-boilers": {
+      "title": "UK boiler statistics 2023",
+      "publisher": "Uswitch",
+      "url": "https://www.uswitch.com/boilers/boiler-statistics/",
+      "published": "2024-01-04",
+      "accessed": "2026-12-23"
+    },
+    "checkatrade-boiler": {
+      "title": "New Boiler Costs in 2026: Prices & Installation",
+      "publisher": "Checkatrade",
+      "url": "https://www.checkatrade.com/blog/cost-guides/new-boiler-cost/",
+      "published": "2026-10",
+      "accessed": "2026-12-23"
+    },
+    "ehs-2017-18-energy": {
+      "title": "English Housing Survey: Energy Report, 2017-18",
+      "publisher": "Ministry of Housing, Communities and Local Government",
+      "url": "https://assets.publishing.service.gov.uk/media/5d2ecf5e40f0b64a8099e1b8/EHS_2017-18_Energy_Report.pdf",
+      "published": "2019-07",
+      "accessed": "2026-12-23"
+    },
+    "bus-evaluation-2026": {
+      "title": "Evaluation of the Boiler Upgrade Scheme: 2026 Final Report",
+      "publisher": "Department for Energy Security and Net Zero",
+      "url": "https://assets.publishing.service.gov.uk/media/6ab148ad65fe7986cbeb5412/bus-evaluation-report-2026.pdf",
+      "published": "2026",
+      "accessed": "2026-12-23"
+    },
+    "desnz-valuation-tables": {
+      "title": "Valuation of energy use and greenhouse gas emissions for appraisal: Data tables 1 to 18",
+      "publisher": "Department for Energy Security and Net Zero",
+      "url": "https://www.gov.uk/government/publications/valuation-of-energy-use-and-greenhouse-gas-emissions-for-appraisal",
+      "published": "2026-11-02",
+      "accessed": "2026-12-23"
+    },
+    "wickes-arotherm-5": {
+      "title": "Vaillant aroTHERM plus air to water heat pump, 5 kW",
+      "publisher": "Wickes",
+      "url": "https://www.wickes.co.uk/Vaillant-10037212-Arotherm-Plus-R290-Air-to-Water-Heat-Pump---5kW/p/293921",
+      "accessed": "2026-12-23"
+    },
+    "wickes-arotherm-7": {
+      "title": "Vaillant aroTHERM plus air to water heat pump, 7 kW",
+      "publisher": "Wickes",
+      "url": "https://www.wickes.co.uk/Vaillant-10037213-Arotherm-Plus-R290-Air-to-Water-Heat-Pump---7kW/p/293919",
+      "accessed": "2026-12-23"
+    },
+    "trade2base-heating": {
+      "title": "Heating Engineer Pricing Guide UK",
+      "publisher": "Trade2Base",
+      "url": "https://www.trade2base.com/blog/heating-engineer-pricing-guide-uk",
+      "published": "2026-06-08",
+      "accessed": "2026-12-23"
+    },
+    "autoexpress-golf": {
+      "title": "Volkswagen Golf 1.5 TSI Life 5dr: prices and specs",
+      "publisher": "Auto Express",
+      "url": "https://www.autoexpress.co.uk/volkswagen/golf/prices-specs/105171/1.5-tsi-life-5dr",
+      "published": "2026-11-11",
+      "accessed": "2026-12-23"
+    },
+    "motoring-research-ev-premium": {
+      "title": "EV price premium halves in two years",
+      "publisher": "Motoring Research, from Autotrader figures",
+      "url": "https://www.motoringresearch.com/car-news/ev-price-premium-halves/",
+      "published": "2026-03-13",
+      "accessed": "2026-12-23"
+    },
+    "autotrader-used-ev-ages": {
+      "title": "Used EV “sweet spot” dominates June’s fastest-selling rankings as 3-5-year-old models lead demand",
+      "publisher": "Autotrader",
+      "url": "https://plc.autotrader.co.uk/news-views/press-releases/used-ev-sweet-spot-dominates-junes-fastest-selling-rankings-as-3-5-year-old-models-lead-demand/",
+      "published": "2026-06-19",
+      "accessed": "2026-12-23"
+    },
+    "regit-ownership": {
+      "title": "Cars sold fastest: Tesla tops the list again, but classic brands show long-term loyalty",
+      "publisher": "Regit, from carVertical figures",
+      "url": "https://www.regit.cars/electric-news/cars-sold-fastest-tesla-tops-the-list-again-but-classic-brands-show-long-term-loyalty",
+      "published": "2025-04-22",
+      "accessed": "2026-12-23"
+    },
+    "huawei-inverter-pcf": {
+      "title": "Product Carbon Footprint Report for SUN2000-10KTL-M1",
+      "publisher": "Huawei Technologies",
+      "url": "https://cdn.shopify.com/s/files/1/0611/3335/7108/files/Certificate-Product-Carbon-Footprint-Report-for-Huawei-SUN2000-10KTL-M1.pdf",
+      "published": "2020-12",
+      "accessed": "2026-12-23"
+    },
+    "dorling-population-centre": {
+      "title": "Appleby Parva",
+      "publisher": "Wikipedia, from research by Danny Dorling",
+      "url": "https://en.wikipedia.org/wiki/Appleby_Parva",
+      "accessed": "2026-12-23"
+    },
+    "pvwatts-v1": {
+      "title": "PVWatts Version 1 Technical Reference",
+      "publisher": "Dobos, National Renewable Energy Laboratory",
+      "url": "https://core.ac.uk/download/71267094.pdf",
+      "published": "2013-10",
+      "accessed": "2026-12-23"
     }
   },
   "groups": [
@@ -572,41 +804,68 @@
       "key": "solar",
       "title": "Solar panels",
       "usedFor": "Turns the irradiance on the panels into electricity for the home, each half-hour, allowing for cell temperature and the inverter's limit and losses.",
-      "note": "Illustrative figures for a typical UK rooftop system, chosen for the first prototype without a source. References for the two temperature figures were added later.",
       "values": {
         "peakKW": {
           "label": "Panel peak power",
           "unit": "kWp",
-          "value": 4,
-          "basis": "choice",
-          "note": "Around ten modern panels, a common size for a UK home. The panels' rated output in full sun at 25 °C, which they seldom reach."
+          "value": 4.5,
+          "basis": "sourced",
+          "note": "The size of the average system in the UK, by the Energy Saving Trust {est-solar}, and the size the default price is for. The panels' rated output in full sun at 25 °C, which they seldom reach.",
+          "sources": [
+            {
+              "source": "est-solar"
+            }
+          ]
         },
         "inverterKW": {
           "label": "Inverter limit",
           "unit": "kW",
-          "value": 4,
-          "basis": "choice",
-          "note": "The most the inverter can turn into AC at once, set equal to the panels' peak. Output above it is clipped, or stored if there is a DC battery."
+          "value": 3.68,
+          "basis": "derived",
+          "note": "The most the inverter can turn into AC at once. 16 A × 230 V on a single phase is the most a home can connect by telling the network operator afterwards {ena-g98}. A larger inverter needs its approval first. Output above the limit is clipped, or stored if there is a DC battery.",
+          "sources": [
+            {
+              "source": "ena-g98",
+              "locator": "Sections 2 and 4"
+            }
+          ]
         },
         "inverterEfficiency": {
           "label": "Inverter efficiency, DC to AC",
           "unit": "share",
           "value": 0.96,
-          "basis": "placeholder",
-          "note": "The share of the panels' DC output that comes out as AC, held constant at every power. A real inverter does worse at low power."
+          "basis": "sourced",
+          "note": "The share of the panels' DC output that comes out as AC: the median of 26 home systems tested in a laboratory {orth-2023}. Held constant at every power here, though a real inverter does worse at low power.",
+          "sources": [
+            {
+              "source": "orth-2023",
+              "locator": "Table VI, p. 14"
+            }
+          ]
         },
         "rectifierEfficiency": {
           "label": "Inverter efficiency, AC to DC",
           "unit": "share",
-          "value": 0.96,
-          "basis": "placeholder",
-          "note": "The loss when a DC-coupled battery charges from the grid. Taken to be the same as DC to AC, as the same inverter does both."
+          "value": 0.95,
+          "basis": "sourced",
+          "note": "The share left when a DC-coupled battery charges from the grid. The median of 26 home systems tested in a laboratory was 95.1%, rounded here {orth-2023}.",
+          "sources": [
+            {
+              "source": "orth-2023",
+              "locator": "Table VI, p. 14"
+            }
+          ]
         },
         "storesClippedSolar": {
           "label": "Stores clipped solar in a DC battery",
           "value": true,
           "basis": "choice",
-          "note": "Many hybrid inverters can put output above their AC limit into a DC battery, within the battery's charge rate; some cannot. Check the inverter's datasheet."
+          "note": "On, as a hybrid inverter can send what is above its AC limit to charge the battery {electrical-review-oversizing}, within the battery's charge rate. Some cannot, so check the inverter's datasheet.",
+          "sources": [
+            {
+              "source": "electrical-review-oversizing"
+            }
+          ]
         },
         "temperatureCoefficientPerC": {
           "label": "Output change per °C above 25 °C",
@@ -644,35 +903,57 @@
       "key": "battery",
       "title": "Home battery",
       "usedFor": "Stores electricity and gives it back, each half-hour, within its capacity, power and reserve, losing some each way.",
-      "note": "Illustrative figures for an AC-coupled battery, chosen for the first prototype without a source. A DC-coupled battery has the same cells; its round trip is worked out from this one's by dividing out the two inverter conversions, which it shares with the panels.",
+      "note": "For an AC-coupled battery. A DC-coupled battery has the same cells; its round trip is worked out from this one's by dividing out the two inverter conversions, which it shares with the panels.",
       "values": {
         "capacityKWh": {
           "label": "Usable capacity",
           "unit": "kWh",
           "value": 10,
-          "basis": "choice",
-          "note": "A mid-sized home battery, and about a day and a half of the default home's lights and appliances. Usable capacity, which can be less than the headline figure."
+          "basis": "derived",
+          "note": "The 42,903 batteries that certified installers fitted to existing homes from April 2025 to March 2026, for which figures were kept, held 413,750 kWh, or 9.6 kWh each {desnz-batteries-2026}. Rounded to 10 kWh, the size the default price is for. The figures are for capacity as sold; the reserve below allows for the part that cannot be used.",
+          "sources": [
+            {
+              "source": "desnz-batteries-2026",
+              "locator": "Annual table"
+            }
+          ]
         },
         "powerKW": {
           "label": "Charge and discharge power",
           "unit": "kW",
           "value": 5,
-          "basis": "choice",
-          "note": "Fills or empties the battery in about two hours. It limits how much of an evening peak or a cheap window the battery can cover."
+          "basis": "sourced",
+          "note": "What a 10 kWh AlphaESS battery with the larger of its two inverters, and a Tesla Powerwall 3, can each give continuously {heatable-batteries}. Others give 3 to 3.7 kW. It limits how much of an evening peak or a cheap window the battery can cover.",
+          "sources": [
+            {
+              "source": "heatable-batteries"
+            }
+          ]
         },
         "roundTripEfficiency": {
           "label": "Round-trip efficiency, including its own inverter",
           "unit": "share",
-          "value": 0.9,
-          "basis": "placeholder",
-          "note": "Of every 10 kWh put in, 9 kWh come back out, with the loss split evenly between charging and discharging. For a DC-coupled battery this works out at about 98% for the cells alone."
+          "value": 0.86,
+          "basis": "derived",
+          "note": "Of every 10 kWh put in, 8.6 kWh come back out, with the loss split evenly between charging and discharging. Laboratory tests of 26 home systems give averages of 94.9% to charge from AC, 96.0% in the cells, and 94.6% to give AC back {orth-2023}, which multiply to 86%. For a DC-coupled battery this works out at about 94% for the cells alone.",
+          "sources": [
+            {
+              "source": "orth-2023",
+              "locator": "Table VI, p. 14"
+            }
+          ]
         },
         "reserveFraction": {
           "label": "Reserve kept back",
           "unit": "share",
           "value": 0.1,
-          "basis": "choice",
-          "note": "The battery never discharges below this, 1 kWh of the default 10 kWh, as owners often keep some for a power cut."
+          "basis": "derived",
+          "note": "The battery never discharges below this, 1 kWh of the default 10 kWh. It is what is left with a depth of discharge of 90%, the figure Sunsave uses as its example {sunsave-battery-size}. Some newer batteries can be emptied fully, and some owners keep more for a power cut.",
+          "sources": [
+            {
+              "source": "sunsave-battery-size"
+            }
+          ]
         }
       }
     },
@@ -680,14 +961,14 @@
       "key": "heatPump",
       "title": "Heat pump",
       "usedFor": "Works out the electricity needed for each half-hour's heating and hot water, from an efficiency that falls as the outdoor air gets colder and the flow temperature rises.",
-      "note": "Illustrative figures for an air source heat pump in a typical UK home. No source was recorded for them, other than for the heat output and the seasonal efficiency the share of ideal efficiency is set to match.",
+      "note": "For an air source heat pump in a typical UK home.",
       "values": {
         "maxThermalKW": {
           "label": "Maximum heat output",
           "unit": "kW",
           "value": 6,
           "basis": "derived",
-          "note": "MCS-certified installers must fit a heat pump that meets the whole of a home's heat loss, without a backup heater, at the local design temperature: −5.1 °C in Birmingham, which it is colder than for only 0.4% of the time {mcs-mis-3005-d}. At the standard's indoor temperatures, 18 to 22 °C depending on the room and taken here as 20 °C, the default home then loses 170 W/K × 25.1 °C = 4.3 kW, and hot water adds about 0.2 kW on average. Where the need falls between two models, the advice is to take the slightly larger {est-heat-pump-sizing}. 6 kW leaves about a third spare, a judgement, to warm the home after a cooler night. It is the output in cold weather, held constant here, though a real unit gives less the colder it is. Change it along with the heat loss.",
+          "note": "MCS-certified installers must fit a heat pump that meets the whole of a home's heat loss, without a backup heater, at the local design temperature: −5.1 °C in Birmingham, which it is colder than for only 0.4% of the time {mcs-mis-3005-d}. At the standard's indoor temperatures, 18 to 22 °C depending on the room and taken here as 20 °C, the default home then loses 165 W/K × 25.1 °C = 4.1 kW, and hot water adds about 0.2 kW on average. Where the need falls between two models, the advice is to take the slightly larger {est-heat-pump-sizing}. 6 kW leaves about a third spare, a judgement, to warm the home after a cooler night. It is the output in cold weather, held constant here, though a real unit gives less the colder it is. Change it along with the heat loss.",
           "sources": [
             {
               "source": "mcs-mis-3005-d",
@@ -702,22 +983,34 @@
           "label": "Flow temperature, heating",
           "unit": "°C",
           "value": 45,
-          "basis": "choice",
-          "note": "The temperature of the water sent to the radiators, typical of a heat pump with some larger radiators. A lower one is more efficient."
+          "basis": "derived",
+          "note": "The temperature of the water sent to the radiators, held constant here. In a field study of British heat pumps, the average flow temperature on the coldest days was between 40 and 45 °C {rhpp-mcs-compliance}; the top of that is taken, to be cautious. A lower one is more efficient, and systems that adjust it to the weather run cooler on most days.",
+          "sources": [
+            {
+              "source": "rhpp-mcs-compliance",
+              "locator": "pp. 12 to 13"
+            }
+          ]
         },
         "hotWaterFlowTemperatureC": {
           "label": "Flow temperature, hot water",
           "unit": "°C",
           "value": 55,
-          "basis": "choice",
-          "note": "A little above the 50 °C the cylinder is stored at, so that heat flows into it. Hot water is less efficient to make than heating for this reason."
+          "basis": "derived",
+          "note": "5 °C above the 50 °C the cylinder is stored at, so that heat flows into it. Laboratory tests of heat pump cylinders set to 50 °C fed them at 45, 50 and 55 °C, and at 45 °C the cylinder could not reach its setting {kiwa-cylinders}. Hot water is less efficient to make than heating for this reason.",
+          "sources": [
+            {
+              "source": "kiwa-cylinders",
+              "locator": "p. 23"
+            }
+          ]
         },
         "carnotFraction": {
           "label": "Share of ideal (Carnot) efficiency",
           "unit": "share",
           "value": 0.37,
           "basis": "derived",
-          "note": "Chosen so the default home's seasonal efficiency, including the immersion heater's legionella cycles, is about 2.8 on the default synthetic year: the median found in a trial of 742 heat pumps in British homes {esc-eoh}. 0.45 gives about 3.4. Changing other defaults moves the seasonal efficiency away from 2.8.",
+          "note": "Chosen so the default home's seasonal efficiency, including the immersion heater's legionella cycles, is about 2.8 on the default synthetic year: the median found in a trial of 742 heat pumps in British homes {esc-eoh}. 0.45 gives about 3.3. Changing other defaults moves the seasonal efficiency away from 2.8.",
           "sources": [
             {
               "source": "esc-eoh"
@@ -726,15 +1019,26 @@
         },
         "minCop": {
           "label": "Lowest efficiency (COP)",
-          "value": 1.5,
-          "basis": "placeholder",
-          "note": "A floor on the worked-out efficiency, so that very cold air cannot make it unrealistically low. It rarely applies."
+          "value": 1,
+          "basis": "sourced",
+          "note": "A floor on the worked-out efficiency, so that very cold air cannot make it unrealistically low. The government's Home Energy Model sets the same, as anything less is likely to be an error of extrapolation {hem-tp-12}. It rarely applies.",
+          "sources": [
+            {
+              "source": "hem-tp-12",
+              "locator": "p. 13"
+            }
+          ]
         },
         "maxCop": {
           "label": "Highest efficiency (COP)",
           "value": 5,
-          "basis": "placeholder",
-          "note": "A ceiling on the worked-out efficiency, as the formula gives values no real unit reaches when it is mild outside."
+          "basis": "derived",
+          "note": "A ceiling on the worked-out efficiency, as the formula gives values no real unit reaches when it is mild outside. Rounded from the seasonal efficiency of up to 5.03 that Vaillant gives for its aroTHERM plus range, at a low flow temperature {vaillant-arotherm-plus}.",
+          "sources": [
+            {
+              "source": "vaillant-arotherm-plus"
+            }
+          ]
         }
       }
     },
@@ -742,14 +1046,14 @@
       "key": "building",
       "title": "Building",
       "usedFor": "Tracks the indoor temperature each half-hour as a single store of heat, losing heat to the outdoors and gaining it from heating, people, sunshine and appliances. The gas boiler baseline heats the same building.",
-      "note": "Illustrative figures for a typical UK home, chosen for the first prototype. No source was recorded for them, other than for the heat loss, the thermal mass, the day temperature and the gains. A home's own heat loss survey or energy certificate is a better guide.",
+      "note": "For a typical UK home. A home's own heat loss survey or energy certificate is a better guide.",
       "values": {
         "heatLossWPerK": {
           "label": "Heat loss",
           "unit": "W/K",
-          "value": 170,
+          "value": 165,
           "basis": "derived",
-          "note": "The heat lost through walls, roof, windows and draughts for each °C between indoors and out: 1.7 kW when it is 10 °C colder outside. Smart meters in 6,425 gas-heated homes in Great Britain, from 2023 to 2024, show that the middle home burns 197 W more gas for each °C colder {hanmer-2026}. At the default boiler efficiency of 85%, that is about 167 W of heat, rounded here. Homes vary widely, by about 111 W/K either way, so a home's own heat loss survey is a better guide. This value decides the heating bill more than any other.",
+          "note": "The heat lost through walls, roof, windows and draughts for each °C between indoors and out: 1.65 kW when it is 10 °C colder outside. Smart meters in 6,425 gas-heated homes in Great Britain, from 2023 to 2024, show that the middle home burns 197 W more gas for each °C colder {hanmer-2026}. At the default boiler efficiency of 84%, that is about 165 W of heat. Homes vary widely, by about 111 W/K either way, so a home's own heat loss survey is a better guide. This value decides the heating bill more than any other.",
           "sources": [
             {
               "source": "hanmer-2026",
@@ -794,30 +1098,47 @@
         "nightSetpointC": {
           "label": "Thermostat, night",
           "unit": "°C",
-          "value": 17,
-          "basis": "choice",
-          "note": "A lower target overnight. The home seldom falls to it, as it cools slowly."
+          "value": 16,
+          "basis": "derived",
+          "note": "2 °C below the day setting. Octopus Energy suggests that much for its heat pumps: 20 to 21 °C by day and 18 to 19 °C overnight {selectra-night-setback}. The home seldom falls to it, as it cools slowly.",
+          "sources": [
+            {
+              "source": "selectra-night-setback"
+            }
+          ]
         },
         "dayStartSlot": {
           "label": "Day starts",
           "unit": "half-hour slot",
           "value": 14,
-          "basis": "choice",
-          "note": "07:00, when the thermostat goes from its night to its day setting. The day is counted in 48 half-hours from midnight."
+          "basis": "sourced",
+          "note": "07:00, when the thermostat goes from its night to its day setting. BREDEM, the model behind the government's energy ratings, takes heating to start then, and in English homes it was most often on in the morning between 06:45 and 07:30 {huebner-2013}. The day is counted in 48 half-hours from midnight.",
+          "sources": [
+            {
+              "source": "huebner-2013",
+              "locator": "Sections 1 and 3.1"
+            }
+          ]
         },
         "dayEndSlot": {
           "label": "Day ends",
           "unit": "half-hour slot",
-          "value": 44,
-          "basis": "choice",
-          "note": "22:00, when the thermostat goes from its day to its night setting."
+          "value": 46,
+          "basis": "sourced",
+          "note": "23:00, when the thermostat goes from its day to its night setting, as in BREDEM, the model behind the government's energy ratings {huebner-2013}. BREDEM also turns the heating off from 09:00 to 16:00 on weekdays, but about half of homes had it on then, so it is left on here.",
+          "sources": [
+            {
+              "source": "huebner-2013",
+              "locator": "Sections 1 and 3.1"
+            }
+          ]
         },
         "otherGainsKW": {
           "label": "Gains from people and sun",
           "unit": "kW",
-          "value": 0.45,
+          "value": 0.48,
           "basis": "derived",
-          "note": "An all-day average of the warmth given off by people and let in by windows. No direct measurement was found, so it is set to make the default home typical: with a gas boiler it burns about 9,500 kWh a year, averaged over 30 synthetic years, against Ofgem's typical 9,500 kWh for a medium user {ofgem-tdcv}. 0.25 kW gave about 11,100 kWh. Changing other defaults moves the gas use away from this. Heat from appliances is counted separately, from the electricity they use.",
+          "note": "An all-day average of the warmth given off by people and let in by windows. No direct measurement was found, so it is set to make the default home typical: with a gas boiler it burns about 9,500 kWh a year, averaged over 30 synthetic years, against Ofgem's typical 9,500 kWh for a medium user {ofgem-tdcv}. 0.25 kW gave about 11,200 kWh. Changing other defaults moves the gas use away from this. Heat from appliances is counted separately, from the electricity they use.",
           "sources": [
             {
               "source": "ofgem-tdcv",
@@ -829,8 +1150,14 @@
           "label": "Most pre-heating above the thermostat",
           "unit": "°C",
           "value": 1,
-          "basis": "choice",
-          "note": "How far the home may be warmed above the thermostat when electricity is cheap or solar is spare. Tried at 0.5, 1, 1.5 and 2 °C in the simulation, with a heat pump on time-of-use prices: 1 °C gives nearly all of the saving. 1.5 °C would save about £14 a year more, but leave the home warmer than asked for."
+          "basis": "derived",
+          "note": "How far the home may be warmed above the thermostat when electricity is cheap or solar is spare. The strictest category in the European comfort standard keeps rooms within 1 °C of their target, and lets them drift within that {rehva-thermal-comfort}. In the simulation, with a heat pump on time-of-use prices, 1 °C also cost the least of 0, 0.5, 1, 1.5 and 2 °C.",
+          "sources": [
+            {
+              "source": "rehva-thermal-comfort",
+              "locator": "Table 1"
+            }
+          ]
         }
       }
     },
@@ -838,49 +1165,83 @@
       "key": "hotWater",
       "title": "Hot water cylinder",
       "usedFor": "Tracks the heat stored in the cylinder each half-hour as hot water is used and heat leaks away, and when it must be reheated or given a legionella cycle. The gas boiler baseline heats the same cylinder.",
-      "note": "Illustrative figures for a typical UK home, chosen for the first prototype. No source was recorded for them, other than for the legionella cycle and the immersion heater.",
+      "note": "For a typical UK home. A cylinder's label gives its own size and heat loss.",
       "values": {
         "volumeLitres": {
           "label": "Cylinder volume",
           "unit": "litres",
           "value": 200,
-          "basis": "choice",
-          "note": "A common cylinder size for a family home. Full, it holds about 9 kWh above mains temperature, some two days of the default use."
+          "basis": "sourced",
+          "note": "The size Octopus Energy suggests for two to four people {octopus-hot-water}. Full, it holds about 8 kWh above mains temperature, some two days of the default use.",
+          "sources": [
+            {
+              "source": "octopus-hot-water"
+            }
+          ]
         },
         "setpointC": {
           "label": "Stored temperature",
           "unit": "°C",
           "value": 50,
-          "basis": "choice",
-          "note": "Hot enough for showers and washing up, and low enough for a heat pump to reach efficiently. The weekly legionella cycle makes up for storing below 60 °C."
+          "basis": "sourced",
+          "note": "Cylinders with a heat pump store water most efficiently at 48 to 50 °C {octopus-hot-water}. That is hot enough for showers and washing up, and the weekly legionella cycle makes up for storing below 60 °C.",
+          "sources": [
+            {
+              "source": "octopus-hot-water"
+            }
+          ]
         },
         "coldWaterC": {
           "label": "Mains water temperature",
           "unit": "°C",
-          "value": 10,
-          "basis": "placeholder",
-          "note": "An average for the whole year, close to the average air temperature. Real mains water is colder in winter and warmer in summer."
+          "value": 15,
+          "basis": "sourced",
+          "note": "The average measured in a study of English homes, 15.2 °C, rounded {est-hot-water-2008}. Real mains water is colder in winter and warmer in summer.",
+          "sources": [
+            {
+              "source": "est-hot-water-2008",
+              "locator": "Section 6.3.3, p. 16"
+            }
+          ]
         },
         "dailyUseKWh": {
           "label": "Hot water used per day",
           "unit": "kWh",
-          "value": 4,
-          "basis": "placeholder",
-          "note": "For about 2.4 people, the average UK household. About 85 litres a day heated from 10 to 50 °C, used mostly in the morning and evening."
+          "value": 4.7,
+          "basis": "derived",
+          "note": "The average measured in a study of English homes was 16.8 MJ a day, or 4.7 kWh, for 122 litres {est-hot-water-2008}. It is used mostly in the morning and evening.",
+          "sources": [
+            {
+              "source": "est-hot-water-2008",
+              "locator": "Section 6.2"
+            }
+          ]
         },
         "standingLossKWhPerDay": {
           "label": "Cylinder heat loss per day",
           "unit": "kWh",
-          "value": 1.5,
-          "basis": "placeholder",
-          "note": "What a well insulated cylinder leaks. Taken as the same every day; a cylinder's label gives its own figure."
+          "value": 2,
+          "basis": "derived",
+          "note": "Laboratory tests of heat pump cylinders storing water at 50 °C measured 1.93 kWh a day lost from 180 litres and 2.14 from 250 {kiwa-cylinders}, which gives about 2.0 for 200. That is a little more than the makers stated for the smaller ones. Taken as the same every day.",
+          "sources": [
+            {
+              "source": "kiwa-cylinders",
+              "locator": "Table 14, p. 35"
+            }
+          ]
         },
         "reheatBelowFraction": {
           "label": "Reheat below",
           "unit": "share",
           "value": 0.6,
-          "basis": "choice",
-          "note": "Once the cylinder holds less than 60% of its heat, it is reheated to full. This avoids short, frequent runs of the heat pump and still leaves enough for a bath."
+          "basis": "derived",
+          "note": "Once the cylinder holds less than 60% of its heat, it is reheated to full. That is worked out to leave one average day's hot water: 4.7 kWh {est-hot-water-2008} of the 8.1 kWh the default cylinder holds is 58%, rounded up. It also avoids short, frequent runs of the heat pump.",
+          "sources": [
+            {
+              "source": "est-hot-water-2008",
+              "locator": "Section 6.2"
+            }
+          ]
         },
         "legionellaTemperatureC": {
           "label": "Legionella cycle temperature",
@@ -933,35 +1294,60 @@
       "key": "ev",
       "title": "Electric vehicle",
       "usedFor": "Takes each weekday trip's energy off the vehicle's battery and charges it at home while it is plugged in. The petrol vehicle baseline drives the same trips.",
-      "note": "Illustrative figures for a mid-size electric vehicle used for a daily commute. No source was recorded for them, other than the distance.",
+      "note": "For an EV the size of a Volkswagen Golf, used for a daily commute.",
       "values": {
         "batteryKWh": {
           "label": "Usable battery",
           "unit": "kWh",
-          "value": 60,
-          "basis": "choice",
-          "note": "A common size for a mid-size EV: enough for about 300 km at the default energy per km, or a week of the default driving."
+          "value": 58,
+          "basis": "sourced",
+          "note": "The middle of the three batteries sold in the Volkswagen ID.3 Neo, an EV the size of a Golf: 50, 58 and 79 kWh {autoexpress-id3-neo}. Enough for about 300 km at the default energy per km, or a week of the default driving.",
+          "sources": [
+            {
+              "source": "autoexpress-id3-neo"
+            }
+          ]
         },
         "chargerKW": {
           "label": "Charger power",
           "unit": "kW",
           "value": 7,
-          "basis": "choice",
-          "note": "The usual home charger on a single-phase supply, 32 A × 230 V. A day's driving takes a little over an hour."
+          "basis": "sourced",
+          "note": "The usual home charger. Most homes have a single-phase supply, which allows no more {selectra-charger}. A day's driving takes a little over an hour.",
+          "sources": [
+            {
+              "source": "selectra-charger"
+            }
+          ]
         },
         "chargingEfficiency": {
           "label": "Charging efficiency",
           "unit": "share",
-          "value": 0.9,
-          "basis": "placeholder",
-          "note": "The share of the electricity drawn at the charger that reaches the vehicle's battery. The rest is lost as heat in the vehicle's charger and cables."
+          "value": 0.92,
+          "basis": "derived",
+          "note": "The share of the electricity drawn at the charger that reaches the vehicle's battery. The German motoring club ADAC tested five EVs: on average they lost 10% when charging at 4.1 kW and 6% at 11 kW {adac-charging-losses}. 8% is taken for the 7 kW of a home charger, about halfway between.",
+          "sources": [
+            {
+              "source": "adac-charging-losses"
+            }
+          ]
         },
         "kWhPerKm": {
           "label": "Energy per km",
           "unit": "kWh/km",
           "value": 0.19,
-          "basis": "placeholder",
-          "note": "About 3.3 miles per kWh, typical of a mid-size EV in everyday driving over a year. Taken from the battery, before charging losses. Cold weather and motorways use more."
+          "basis": "derived",
+          "note": "The government's factors for company reporting give 0.204 kWh per km for the average battery electric car on UK roads {desnz-ghg-2026}, adjusted to real-world driving and including charging losses {desnz-ghg-2026-method}. Taking off the default 8% lost in charging leaves 0.19 from the battery, or about 3.3 miles per kWh. Cold weather and motorways use more.",
+          "sources": [
+            {
+              "source": "desnz-ghg-2026",
+              "locator": "Row 3423"
+            },
+            {
+              "source": "desnz-ghg-2026-method",
+              "locator": "Paragraph 5.30, p. 62"
+            }
+          ]
         },
         "weekdayKm": {
           "label": "Distance each weekday",
@@ -978,23 +1364,43 @@
         "departureSlot": {
           "label": "Leaves on weekdays",
           "unit": "half-hour slot",
-          "value": 16,
-          "basis": "choice",
-          "note": "08:00, for a daily commute. The vehicle cannot charge at home until it returns."
+          "value": 15,
+          "basis": "derived",
+          "note": "07:30. Half of the commuting trips that start in the morning on weekdays in England do so before about 07:40 {dft-nts0502}. The vehicle cannot charge at home until it returns.",
+          "sources": [
+            {
+              "source": "dft-nts0502",
+              "locator": "Table NTS0502b, 2025"
+            }
+          ]
         },
         "returnSlot": {
           "label": "Returns on weekdays",
           "unit": "half-hour slot",
-          "value": 36,
-          "basis": "choice",
-          "note": "18:00, for a daily commute. It is plugged in from then until it next leaves, and all weekend."
+          "value": 35,
+          "basis": "derived",
+          "note": "17:30. Half of the commuting trips that start in the afternoon or evening do so before about 17:00 {dft-nts0502}, and the average commute by car takes 26 minutes {dft-tsgb-2025}. The vehicle is plugged in from then until it next leaves, and all weekend.",
+          "sources": [
+            {
+              "source": "dft-nts0502",
+              "locator": "Table NTS0502b, 2025"
+            },
+            {
+              "source": "dft-tsgb-2025"
+            }
+          ]
         },
         "targetFraction": {
           "label": "EV charged to by departure",
           "unit": "share",
           "value": 0.8,
-          "basis": "choice",
-          "note": "The charge the vehicle should have by the time it leaves, the everyday limit many manufacturers suggest to look after the battery. 48 kWh of the default 60 kWh, several days of driving."
+          "basis": "sourced",
+          "note": "The charge the vehicle should have by the time it leaves. Škoda advises charging to no more than 80% for everyday use, to look after the battery {skoda-battery-tips}. 46 kWh of the default 58 kWh, several days of driving.",
+          "sources": [
+            {
+              "source": "skoda-battery-tips"
+            }
+          ]
         }
       }
     },
@@ -1002,48 +1408,75 @@
       "key": "site",
       "title": "Site",
       "usedFor": "Places the sun in the sky for every half-hour of the simulated year, and turns its light into irradiance on the panels.",
-      "note": "A typical site in central England, with south-facing panels, chosen for the first prototype to look like an average UK roof. No source was needed: these are places and angles, not measurements.",
       "values": {
         "year": {
           "label": "Simulated year",
           "value": 2025,
-          "basis": "choice",
+          "basis": "placeholder",
           "note": "Sets the calendar: which days are weekends, and that there are 365 days. The weather is generated, not that of 2025."
         },
         "latitudeDeg": {
           "label": "Latitude",
           "unit": "° N",
-          "value": 52.5,
-          "basis": "choice",
-          "note": "About that of Birmingham and Coventry. Further north has shorter winter days and a lower sun."
+          "value": 52.7,
+          "basis": "sourced",
+          "note": "That of Appleby Parva in Leicestershire, calculated to be the centre of population of Great Britain in 2000 {dorling-population-centre}. Further north has shorter winter days and a lower sun.",
+          "sources": [
+            {
+              "source": "dorling-population-centre"
+            }
+          ]
         },
         "longitudeDeg": {
           "label": "Longitude",
           "unit": "° E",
           "value": -1.5,
-          "basis": "choice",
-          "note": "1.5° west, near Coventry. It sets the time of solar noon, about six minutes after 12:00 UTC on average."
+          "basis": "sourced",
+          "note": "1.5° west, that of Appleby Parva in Leicestershire, the centre of population of Great Britain {dorling-population-centre}. It sets the time of solar noon, about six minutes after 12:00 UTC on average.",
+          "sources": [
+            {
+              "source": "dorling-population-centre"
+            }
+          ]
         },
         "tiltDeg": {
           "label": "Panel tilt from flat",
           "unit": "°",
-          "value": 35,
-          "basis": "choice",
-          "note": "A common pitch for a UK roof, and close to the angle that catches the most sun in a year."
+          "value": 32,
+          "basis": "sourced",
+          "note": "The average of the UK's solar systems in a study of 2.8 million across the world was 31.8°, rounded {killinger-2018}.",
+          "sources": [
+            {
+              "source": "killinger-2018",
+              "locator": "Table 2, p. 1095"
+            }
+          ]
         },
         "azimuthDeg": {
           "label": "Panel direction from south (west +)",
           "unit": "°",
           "value": 0,
-          "basis": "choice",
-          "note": "Due south, the direction that catches the most sun in a year. East or west-facing panels give less, spread more over the morning or evening."
+          "basis": "sourced",
+          "note": "Due south, the direction that catches the most sun in a year. The average of the UK's solar systems was within about 1° of it {killinger-2018}, but that hides those facing east and west, which give less, spread more over the morning or evening.",
+          "sources": [
+            {
+              "source": "killinger-2018",
+              "locator": "Table 2, p. 1095"
+            }
+          ]
         },
         "albedo": {
           "label": "Ground reflectance",
           "unit": "share",
           "value": 0.2,
-          "basis": "placeholder",
-          "note": "The share of sunlight the ground reflects, some of it onto the panels. 0.2 is the figure usually taken for grass and mixed ground. It matters little at this tilt."
+          "basis": "sourced",
+          "note": "The share of sunlight the ground reflects, some of it onto the panels. 0.2 is the figure PVWatts takes by default, unless there is snow {pvwatts-v1}. It matters little at this tilt.",
+          "sources": [
+            {
+              "source": "pvwatts-v1",
+              "locator": "Section 6, p. 3"
+            }
+          ]
         }
       }
     },
@@ -1110,27 +1543,27 @@
           "label": "Month-to-month variation",
           "unit": "°C",
           "value": 1.1,
-          "basis": "estimate",
+          "basis": "placeholder",
           "note": "Makes whole months milder or colder than usual, by half as much again in midwinter and half as much in midsummer. Without it, annual mean temperature varied by only ±0.27 °C from year to year, against about ±0.5 °C in reality."
         },
         "monthlyAnomalyDays": {
           "label": "Mild or cold month length",
           "unit": "days",
           "value": 25,
-          "basis": "estimate",
+          "basis": "placeholder",
           "note": "Close to a month, so that a whole month can stand out. Tuned with the size of the variation, against year-to-year differences."
         },
         "sunshineAnomaly": {
           "label": "Sunny or dull week variation",
           "value": 0.2,
-          "basis": "estimate",
+          "basis": "placeholder",
           "note": "On the same scale as clearer or cloudier skies. Tuned so that a year's sunshine varies by about ±5% between seeds; it was ±4% before."
         },
         "sunshineAnomalyDays": {
           "label": "Sunny or dull run length",
           "unit": "days",
           "value": 20,
-          "basis": "estimate",
+          "basis": "placeholder",
           "note": "Nearly three weeks, for the longer sunny or dull runs that make one summer better than another. Tuned with the size of the variation."
         }
       }
@@ -1155,14 +1588,14 @@
         "perYear": {
           "label": "Heat waves a year",
           "value": 1.2,
-          "basis": "estimate",
+          "basis": "placeholder",
           "note": "An average: some years get none and some two or three. Many are too weak, or too early or late, to reach 27 °C for three days, so they count as heat waves in only about two years in five."
         },
         "season": {
           "label": "Season they start in",
           "unit": "first and last day of year",
           "value": [160, 235],
-          "basis": "estimate",
+          "basis": "placeholder",
           "note": "9 June to 23 August, when it is already warm enough for a hot spell to reach heat wave temperatures."
         },
         "minDays": {
@@ -1181,7 +1614,7 @@
           "label": "Typical extra length",
           "unit": "days",
           "value": 3,
-          "basis": "estimate",
+          "basis": "placeholder",
           "note": "On average a heat wave lasts this much longer than the shortest, about six days in all. Short ones are common and long ones rare."
         },
         "maxDays": {
@@ -1200,21 +1633,21 @@
           "label": "Weakest, at its height",
           "unit": "°C added",
           "value": 5,
-          "basis": "estimate",
+          "basis": "placeholder",
           "note": "Added to the day's average temperature, enough to turn an ordinary summer day into a warm one."
         },
         "maxPeak": {
           "label": "Strongest, at its height",
           "unit": "°C added",
           "value": 12,
-          "basis": "estimate",
+          "basis": "placeholder",
           "note": "Added to the day's average temperature. It takes the very hottest seeds to about 40 °C, near July 2022's record. Strong heat waves are rarer than weak ones."
         },
         "fullStrengthDays": {
           "label": "Longest at full strength",
           "unit": "days",
           "value": 6,
-          "basis": "estimate",
+          "basis": "placeholder",
           "note": "Heat waves longer than this are made weaker, as the most intense heat on record came in short bursts."
         }
       }
@@ -1236,28 +1669,28 @@
         "perYear": {
           "label": "Cold snaps a year",
           "value": 0.8,
-          "basis": "estimate",
+          "basis": "placeholder",
           "note": "An average: rather less than one a year, so some winters have none and a few have two or more."
         },
         "season": {
           "label": "Season they start in",
           "unit": "first and last day of year",
           "value": [335, 60],
-          "basis": "estimate",
+          "basis": "placeholder",
           "note": "1 December to 1 March, across the new year. One that starts late in December is cut short at the end of the simulated year."
         },
         "minDays": {
           "label": "Shortest",
           "unit": "days",
           "value": 4,
-          "basis": "estimate",
+          "basis": "placeholder",
           "note": "A shorter cold spell is already covered by the everyday variation in temperature."
         },
         "extraDays": {
           "label": "Typical extra length",
           "unit": "days",
           "value": 6,
-          "basis": "estimate",
+          "basis": "placeholder",
           "note": "On average a cold snap lasts this much longer than the shortest, about ten days in all, like that of early 2018."
         },
         "maxDays": {
@@ -1276,21 +1709,21 @@
           "label": "Weakest, at its height",
           "unit": "°C added",
           "value": -4,
-          "basis": "estimate",
+          "basis": "placeholder",
           "note": "Taken off the day's average temperature, enough to bring frost to an ordinary winter day."
         },
         "maxPeak": {
           "label": "Strongest, at its height",
           "unit": "°C added",
           "value": -11,
-          "basis": "estimate",
+          "basis": "placeholder",
           "note": "Taken off the day's average temperature. In 300 seeds the coldest half-hour was −15.4 °C. Strong cold snaps are rarer than weak ones."
         },
         "fullStrengthDays": {
           "label": "Longest at full strength",
           "unit": "days",
           "value": 10,
-          "basis": "estimate",
+          "basis": "placeholder",
           "note": "Cold snaps longer than this are made weaker, as the longest cold spells on record were less intense than the sharpest."
         }
       }
@@ -1304,56 +1737,56 @@
         "perYear": {
           "label": "Dull spells a year",
           "value": 1,
-          "basis": "estimate",
+          "basis": "placeholder",
           "note": "An average: some years have none and some two or three."
         },
         "season": {
           "label": "Season they start in",
           "unit": "first and last day of year",
           "value": [1, 365],
-          "basis": "estimate",
+          "basis": "placeholder",
           "note": "Any day of the year. Dull spells in winter matter most to a home, but cost the panels most in summer."
         },
         "minDays": {
           "label": "Shortest",
           "unit": "days",
           "value": 5,
-          "basis": "estimate",
+          "basis": "placeholder",
           "note": "A shorter run of cloud is already covered by the everyday variation in sunshine."
         },
         "extraDays": {
           "label": "Typical extra length",
           "unit": "days",
           "value": 5,
-          "basis": "estimate",
+          "basis": "placeholder",
           "note": "On average a dull spell lasts this much longer than the shortest, about ten days in all."
         },
         "maxDays": {
           "label": "Longest",
           "unit": "days",
           "value": 21,
-          "basis": "estimate",
+          "basis": "placeholder",
           "note": "Three weeks, about as long as a stuck area of high pressure keeps cloud in place."
         },
         "minPeak": {
           "label": "Weakest, at its height",
           "unit": "share of sunshine taken",
           "value": 0.2,
-          "basis": "estimate",
+          "basis": "placeholder",
           "note": "The weakest spells take a fifth of the day's sunshine, hardly more than ordinary cloud."
         },
         "maxPeak": {
           "label": "Strongest, at its height",
           "unit": "share of sunshine taken",
           "value": 0.5,
-          "basis": "estimate",
+          "basis": "placeholder",
           "note": "The strongest take half of the day's sunshine, on top of ordinary cloud. Strong spells are rarer than weak ones."
         },
         "fullStrengthDays": {
           "label": "Longest at full strength",
           "unit": "days",
           "value": 21,
-          "basis": "estimate",
+          "basis": "placeholder",
           "note": "The same as the longest, so long dull spells are not weakened: cloud does not lift as a spell goes on."
         }
       }
@@ -1794,16 +2227,31 @@
         "efficiency": {
           "label": "Seasonal efficiency",
           "unit": "share",
-          "value": 0.85,
-          "basis": "placeholder",
-          "note": "Condensing boilers are rated near 90%, but often run hotter than they need to in real homes and achieve less. No source was recorded for the figure."
+          "value": 0.84,
+          "basis": "sourced",
+          "note": "What the government assumes gas boilers achieve in people's homes {beis-boiler-ia-2022}. Condensing boilers are rated near 90%, but often run hotter than they need to: a field trial measured averages of about 83% {est-boiler-trial-2010}.",
+          "sources": [
+            {
+              "source": "beis-boiler-ia-2022",
+              "locator": "Paragraph 43"
+            },
+            {
+              "source": "est-boiler-trial-2010",
+              "locator": "p. 18"
+            }
+          ]
         },
         "maxOutputKW": {
           "label": "Maximum heat output",
           "unit": "kW",
           "value": 24,
-          "basis": "choice",
-          "note": "A common size for a gas boiler, and far more than the default home needs, so it seldom limits anything. No source was recorded."
+          "basis": "sourced",
+          "note": "A 24 to 30 kW boiler suits any home with up to three bedrooms {uswitch-boilers}; the smaller is taken. It is far more than the default home needs, so it seldom limits anything.",
+          "sources": [
+            {
+              "source": "uswitch-boilers"
+            }
+          ]
         }
       }
     },
@@ -1815,9 +2263,15 @@
         "litresPer100Km": {
           "label": "Fuel use",
           "unit": "L/100 km",
-          "value": 6.5,
-          "basis": "placeholder",
-          "note": "About 43 miles per UK gallon, typical of a mid-size petrol vehicle in everyday driving. No published average for vehicles on the road was found."
+          "value": 7.8,
+          "basis": "derived",
+          "note": "The average petrol car on UK roads emits 0.1615 kgCO2e per km in real-world driving, and pump petrol 2.075 kgCO2e per litre, both from the government's factors for company reporting {desnz-ghg-2026}. Dividing gives 7.8 L/100 km, or about 36 miles per UK gallon. It comes from the same tables as the EV's energy use, so the two are compared alike.",
+          "sources": [
+            {
+              "source": "desnz-ghg-2026",
+              "locator": "Rows 283 and 1800"
+            }
+          ]
         }
       }
     },
@@ -1944,23 +2398,25 @@
           "label": "Years compared",
           "unit": "years",
           "value": 20,
-          "basis": "choice",
-          "note": "Long enough for most devices to wear out and be replaced once, so that replacements are counted. Panels outlast it, and are credited for the life left."
+          "basis": "derived",
+          "note": "Long enough for every device except the panels to wear out and be replaced at least once. The longest-lived of the others is the heat pump, at 18 years {bus-evaluation-2026}, rounded up. Panels outlast it, and are credited for the life left.",
+          "sources": [
+            {
+              "source": "bus-evaluation-2026",
+              "locator": "p. 64"
+            }
+          ]
         },
         "energyPriceRise": {
           "label": "Energy prices rise above inflation each year by",
           "unit": "share a year",
-          "value": 0.02,
-          "basis": "estimate",
-          "note": "A judgement, not a forecast. Household electricity rose 36% in real terms from 2010 to 2021, about 2.8% a year, while gas bills fell from 2014 {hoc-energy-prices}; real electricity prices then fell 8.2% in the year to mid 2026 {desnz-qep}.",
+          "value": 0,
+          "basis": "derived",
+          "note": "Level with inflation. The government's central projections, for use in its own appraisals, have household electricity falling by about 1.5% a year in real terms from 2027 to 2046, gas by 1.3% and petrol by 0.2% {desnz-valuation-tables}. By the same tables electricity rose by 4.3% a year and gas by 3.4% from 2010 to 2025. No rise is taken, between the two and nearer to the projections, as a rise would make every saving look larger.",
           "sources": [
             {
-              "source": "hoc-energy-prices",
-              "locator": "Section 2, p. 12"
-            },
-            {
-              "source": "desnz-qep",
-              "locator": "p. 1"
+              "source": "desnz-valuation-tables",
+              "locator": "Tables 4, 5 and 8"
             }
           ]
         },
@@ -1981,7 +2437,12 @@
           "label": "Include the extra cost of an EV",
           "value": true,
           "basis": "choice",
-          "note": "On, as the more expensive vehicle is part of what choosing an EV costs. Turn it off to compare running costs for an EV that would be bought anyway."
+          "note": "On, as a new EV's list price averages 15% more than a comparable petrol model's {motoring-research-ev-premium}, and that is part of what choosing one costs. Turn it off to compare running costs for an EV that would be bought anyway.",
+          "sources": [
+            {
+              "source": "motoring-research-ev-premium"
+            }
+          ]
         }
       }
     },
@@ -1993,9 +2454,9 @@
         "pricePounds": {
           "label": "Installed price, panels and inverter, before VAT",
           "unit": "£",
-          "value": 6800,
-          "basis": "derived",
-          "note": "The average system costs about £7,600 for 4.5 kWp {est-solar}, scaled here to the default 4 kWp and rounded. The source does not say whether VAT is included, but it is 0% either way.",
+          "value": 7600,
+          "basis": "sourced",
+          "note": "What the average system, 4.5 kWp, costs {est-solar}. The source does not say whether VAT is included, but it is 0% either way. It is for the default size only, so change it along with the panels' peak power.",
           "sources": [
             {
               "source": "est-solar"
@@ -2086,9 +2547,14 @@
         "lifetimeYears": {
           "label": "Lifetime",
           "unit": "years",
-          "value": 12,
-          "basis": "estimate",
-          "note": "The middle of the 10 to 15 years usually given, chosen as a judgement. Warranties are usually for 10 years. No published average was found."
+          "value": 11,
+          "basis": "derived",
+          "note": "The middle of the 10 to 12 years that a lithium-ion home battery typically lasts {sunsave-battery-life}. Warranties are usually for about 10 years.",
+          "sources": [
+            {
+              "source": "sunsave-battery-life"
+            }
+          ]
         }
       }
     },
@@ -2112,12 +2578,21 @@
         "replacementPounds": {
           "label": "Replacement unit when it wears out, fitted, before VAT",
           "unit": "£",
-          "value": 5000,
-          "basis": "estimate",
-          "note": "Replacing a heat pump costs \"a lot less\" than the first installation, provided that was done well, as only the unit and some control wiring change {hbr-heat-pump-replacement}. It gets no grant. No published figure was found: £5,000 is an estimate for an outdoor unit of 6 to 8 kW and a day or two of fitting.",
+          "value": 5300,
+          "basis": "derived",
+          "note": "Replacing a heat pump costs \"a lot less\" than the first installation, provided that was done well, as only the unit and some control wiring change {hbr-heat-pump-replacement}. A Vaillant unit costs £4,100 for 5 kW {wickes-arotherm-5} and £4,610 for 7 kW {wickes-arotherm-7}, so about £4,350 for 6 kW. Two days of a heating engineer, at the middle of £350 to £550 a day {trade2base-heating}, add £900, rounded in all to £5,300. The number of days is assumed. It gets no grant.",
           "sources": [
             {
               "source": "hbr-heat-pump-replacement"
+            },
+            {
+              "source": "wickes-arotherm-5"
+            },
+            {
+              "source": "wickes-arotherm-7"
+            },
+            {
+              "source": "trade2base-heating"
             }
           ]
         },
@@ -2138,14 +2613,25 @@
           "label": "Lifetime",
           "unit": "years",
           "value": 18,
-          "basis": "estimate",
-          "note": "Towards the upper end of the 15 to 20 years usually given, chosen as a judgement. The article cited for the replacement price, read again since, says 20 to 25 years."
+          "basis": "sourced",
+          "note": "What the government now assumes for an air source heat pump, cut from 20 years on the latest evidence {bus-evaluation-2026}.",
+          "sources": [
+            {
+              "source": "bus-evaluation-2026",
+              "locator": "pp. 54 and 64"
+            }
+          ]
         },
         "grantApplied": {
           "label": "Apply a government grant",
           "value": true,
           "basis": "choice",
-          "note": "On, as most homes in England and Wales that replace a gas boiler can get it. Turn it off for Scotland, which has its own scheme, or a home that does not qualify."
+          "note": "On, as most homes in England and Wales that replace a gas boiler can get the Boiler Upgrade Scheme's grant {est-bus}. Turn it off for Scotland, which has its own scheme, or a home that does not qualify.",
+          "sources": [
+            {
+              "source": "est-bus"
+            }
+          ]
         },
         "grantPounds": {
           "label": "Grant (Boiler Upgrade Scheme)",
@@ -2204,34 +2690,42 @@
         "pricePounds": {
           "label": "EV list price new, VAT included",
           "unit": "£",
-          "value": 38500,
-          "basis": "estimate",
-          "note": "10% more expensive than the petrol vehicle at list price, a judgement. After the Electric Car Grant and dealer discounts, the average new EV costs about the same as the average new petrol car: £42,841 against £43,296 in April 2026 {autotrader-april-2026}, when discounts on EVs averaged 11.7% {fleet-news-ev-prices}, and £40 more expensive in July {prolific-north-ev-prices}. List prices are used: lower the EV's price to enter a dealer discount.",
+          "value": 34500,
+          "basis": "derived",
+          "note": "15% more than the petrol vehicle, the average difference in list price between an EV and a comparable petrol model, by Autotrader's figures {motoring-research-ev-premium}. An EV of the same size, the Volkswagen ID.3 Neo, starts at £33,080 before the grant with its smallest battery, and costs about £2,400 more with the default one {autoexpress-id3-neo}. After the Electric Car Grant and dealer discounts, the average new EV costs about the same as the average new petrol car: £42,841 against £43,296 in April 2026 {autotrader-april-2026}. List prices are used: lower the EV's price to enter a dealer discount.",
           "sources": [
             {
+              "source": "motoring-research-ev-premium"
+            },
+            {
+              "source": "autoexpress-id3-neo"
+            },
+            {
               "source": "autotrader-april-2026"
-            },
-            {
-              "source": "fleet-news-ev-prices"
-            },
-            {
-              "source": "prolific-north-ev-prices"
             }
           ]
         },
         "petrolPricePounds": {
           "label": "Equivalent petrol vehicle list price new, VAT included",
           "unit": "£",
-          "value": 35000,
-          "basis": "estimate",
-          "note": "A round figure for a mid-size petrol vehicle, chosen as a judgement. It is below the average new petrol car, about £43,000 on Auto Trader in April 2026, which larger and more expensive models pull up."
+          "value": 30000,
+          "basis": "sourced",
+          "note": "A Volkswagen Golf 1.5 TSI Life, £30,015, rounded {autoexpress-golf}. It is below the average new petrol car, about £43,000 on Autotrader in April 2026 {autotrader-april-2026}, which larger and more expensive models pull up.",
+          "sources": [
+            {
+              "source": "autoexpress-golf"
+            },
+            {
+              "source": "autotrader-april-2026"
+            }
+          ]
         },
         "depreciationRate": {
           "label": "EV value lost each year",
           "unit": "share a year",
           "value": 0.16,
           "basis": "derived",
-          "note": "At this rate an EV loses about 41% of its value in three years, within the 38% to 42% that Cox Automotive found in early 2026 {cie-depreciation}. With the petrol vehicle's rate, that wears the premium down to nothing in about eight years.",
+          "note": "At this rate an EV loses about 41% of its value in three years, within the 38% to 42% that Cox Automotive found in early 2026 {cie-depreciation}. With the petrol vehicle's rate, that wears the premium down to nothing in about twelve years.",
           "sources": [
             {
               "source": "cie-depreciation"
@@ -2254,15 +2748,23 @@
           "label": "Bought new or used",
           "value": "new",
           "basis": "choice",
-          "note": "New, as only a new EV gets the grant and costs more than its petrol equivalent. A used one costs a smaller premium, and none once it is about eight years old."
+          "note": "New, as only a new EV gets the grant {gov-ecg}, and the difference in price from a petrol vehicle is largest then. A used one costs a smaller premium, and none once it is about twelve years old.",
+          "sources": [
+            {
+              "source": "gov-ecg"
+            }
+          ]
         },
         "ageWhenBoughtYears": {
           "label": "Age when bought used",
           "unit": "years",
           "value": 3,
-          "basis": "choice",
-          "note": "At the default prices and rates, a 3-year-old EV costs about £1,300 more than a petrol vehicle of the same age, and gets no grant. Prices of 3 to 5-year-old EVs rose 9.4% in the year to August 2026 {ecs-used-ev-prices}, while used petrol cars fell 1.9% in the year to October {car-dealer-used-prices}, so an EV is never taken to be the cheaper of the two.",
+          "basis": "derived",
+          "note": "The younger end of the 3 to 5-year-old EVs that drew nearly half of all enquiries about used EVs in May 2026 {autotrader-used-ev-ages}. At the default prices and rates, a 3-year-old EV costs about £2,000 more than a petrol vehicle of the same age, and gets no grant. Prices of 3 to 5-year-old EVs rose 9.4% in the year to August 2026 {ecs-used-ev-prices}, while used petrol cars fell 1.9% in the year to October {car-dealer-used-prices}, so an EV is never taken to be the cheaper of the two.",
           "sources": [
+            {
+              "source": "autotrader-used-ev-ages"
+            },
             {
               "source": "ecs-used-ev-prices"
             },
@@ -2274,22 +2776,32 @@
         "lifetimeYears": {
           "label": "Years kept before replacing",
           "unit": "years",
-          "value": 12,
-          "basis": "choice",
-          "note": "How long the household keeps the vehicle, not how long the vehicle lasts. A judgement; keeping it longer spreads the premium over more years."
+          "value": 5,
+          "basis": "sourced",
+          "note": "How long the household keeps the vehicle, not how long the vehicle lasts. The average car checked in the UK in 2024 had been owned for 62 months {regit-ownership}, rounded to 5 years. Keeping it longer spreads the premium over more years.",
+          "sources": [
+            {
+              "source": "regit-ownership"
+            }
+          ]
         },
         "grantApplied": {
           "label": "Apply a government grant",
           "value": true,
           "basis": "choice",
-          "note": "On, as many new EVs up to £37,000 qualify. Turn it off for a more expensive vehicle or one that is not on the list."
+          "note": "On, as many new EVs from up to £37,000 qualify {gov-ecg}, which the default price does. Turn it off for a more expensive vehicle or one that is not on the list.",
+          "sources": [
+            {
+              "source": "gov-ecg"
+            }
+          ]
         },
         "grantPounds": {
           "label": "Grant (Electric Car Grant)",
           "unit": "£",
           "value": 1500,
           "basis": "sourced",
-          "note": "Up to £3,750 for the most sustainably made EVs (band 1) or £1,500 (band 2) {gov-ecg}, for cars from £37,000 or less, funded to 2030. Most eligible models are in band 2. The default £38,500 is a list price: more expensive versions of a car that starts within the limit can qualify, up to £42,000 {rac-ecg}.",
+          "note": "Up to £3,750 for the most sustainably made EVs (band 1) or £1,500 (band 2) {gov-ecg}, for cars from £37,000 or less, funded to 2030. Most eligible models are in band 2. More expensive versions of a car that starts within the limit can qualify too, up to £42,000 {rac-ecg}.",
           "sources": [
             {
               "source": "gov-ecg"
@@ -2334,22 +2846,39 @@
           "label": "Replacement boiler, fitted",
           "unit": "£",
           "value": 3000,
-          "basis": "estimate",
-          "note": "A gas combi boiler fitted, as a round figure. A judgement; no source was recorded."
+          "basis": "sourced",
+          "note": "The average cost of a gas combi boiler, supplied and fitted {checkatrade-boiler}. A like-for-like replacement usually costs £2,500 to £4,000.",
+          "sources": [
+            {
+              "source": "checkatrade-boiler"
+            }
+          ]
         },
         "boilerLifetimeYears": {
           "label": "Boiler lifetime",
           "unit": "years",
           "value": 15,
-          "basis": "estimate",
-          "note": "A common rule of thumb for a gas boiler, chosen as a judgement; no source was recorded."
+          "basis": "sourced",
+          "note": "The average lifetime the government assumes for a gas boiler {beis-boiler-ia-2022}.",
+          "sources": [
+            {
+              "source": "beis-boiler-ia-2022",
+              "locator": "Paragraph 40"
+            }
+          ]
         },
         "boilerAgeYears": {
           "label": "Age of today's boiler",
           "unit": "years",
           "value": 8,
-          "basis": "choice",
-          "note": "About halfway through its life, so the first boiler avoided would have been bought in 7 years' time."
+          "basis": "derived",
+          "note": "In England 29% of homes had a heating system less than 3 years old, 46% one of 3 to 12 years and 25% an older one {ehs-2017-18-energy}. Taking the middle of each band, and 15 years for the oldest, gives an average of about 8. The first boiler avoided would then have been bought in 7 years' time.",
+          "sources": [
+            {
+              "source": "ehs-2017-18-energy",
+              "locator": "Paragraph 3.31"
+            }
+          ]
         }
       }
     },
@@ -2375,13 +2904,12 @@
         "inverterKg": {
           "label": "Each replacement inverter",
           "unit": "kgCO2e",
-          "value": 150,
-          "basis": "estimate",
-          "note": "No study separating a home inverter was found. 150 kgCO2e is within the share of the solar system's figure that is not the panels: 15.6 of the 35.8 g/kWh {iea-pvps-t12}, about 460 kgCO2e/kWp over 30 years.",
+          "value": 160,
+          "basis": "derived",
+          "note": "Huawei reports 2,163 kgCO2e for a 10 kW inverter over its life, of which 20.3% is for making, delivering and disposing of it {huawei-inverter-pcf}: 440 kgCO2e, or 44 for each kW. The default 3.68 kW inverter is then about 160 kgCO2e.",
           "sources": [
             {
-              "source": "iea-pvps-t12",
-              "locator": "Slide 10"
+              "source": "huawei-inverter-pcf"
             }
           ]
         },
@@ -2444,7 +2972,7 @@
           "unit": "kgCO2e/kWh",
           "value": 73,
           "basis": "sourced",
-          "note": "72.8 kgCO2e/kWh, rounded, for NMC622 batteries, one of the common chemistries, as used in the EU {icct-2025}. With the default 60 kWh battery, 4.4 tCO2e. LFP batteries are lower.",
+          "note": "72.8 kgCO2e/kWh, rounded, for NMC622 batteries, one of the common chemistries, as used in the EU {icct-2025}. With the default 58 kWh battery, 4.2 tCO2e. LFP batteries are lower.",
           "sources": [
             {
               "source": "icct-2025",
@@ -2500,9 +3028,14 @@
         "todaysCarAgeYears": {
           "label": "Age of today's petrol vehicle",
           "unit": "years",
-          "value": 6,
-          "basis": "choice",
-          "note": "Halfway through the 12 years a vehicle is kept, as today's boiler is 8 years into its 15."
+          "value": 2.5,
+          "basis": "derived",
+          "note": "How long the household has had it, and so how soon it would replace it. Halfway through the 5 years that a vehicle is kept on average {regit-ownership}, as today's boiler is about halfway through its life.",
+          "sources": [
+            {
+              "source": "regit-ownership"
+            }
+          ]
         }
       }
     },

@@ -16,10 +16,10 @@
       "inverterKg": {
         "label": "Each replacement inverter",
         "unit": "kgCO2e",
-        "value": 150,
-        "basis": "estimate",
-        "note": "No study separating a home inverter was found. 150 kgCO2e is within the share of the solar system's figure that is not the panels: 15.6 of the 35.8 g/kWh {iea-pvps-t12}, about 460 kgCO2e/kWp over 30 years.",
-        "sources": [{ "source": "iea-pvps-t12", "locator": "Slide 10" }]
+        "value": 160,
+        "basis": "derived",
+        "note": "Huawei reports 2,163 kgCO2e for a 10 kW inverter over its life, of which 20.3% is for making, delivering and disposing of it {huawei-inverter-pcf}: 440 kgCO2e, or 44 for each kW. The default 3.68 kW inverter is then about 160 kgCO2e.",
+        "sources": [{ "source": "huawei-inverter-pcf" }]
       },
       "batteryKgPerKWh": {
         "label": "Battery, per kWh of capacity",
@@ -58,7 +58,7 @@
         "unit": "kgCO2e/kWh",
         "value": 73,
         "basis": "sourced",
-        "note": "72.8 kgCO2e/kWh, rounded, for NMC622 batteries, one of the common chemistries, as used in the EU {icct-2025}. With the default 60 kWh battery, 4.4 tCO2e. LFP batteries are lower.",
+        "note": "72.8 kgCO2e/kWh, rounded, for NMC622 batteries, one of the common chemistries, as used in the EU {icct-2025}. With the default 58 kWh battery, 4.2 tCO2e. LFP batteries are lower.",
         "sources": [{ "source": "icct-2025", "locator": "p. 5" }]
       },
       "boilerKg": {
@@ -91,9 +91,10 @@
       "todaysCarAgeYears": {
         "label": "Age of today's petrol vehicle",
         "unit": "years",
-        "value": 6,
-        "basis": "choice",
-        "note": "Halfway through the 12 years a vehicle is kept, as today's boiler is 8 years into its 15."
+        "value": 2.5,
+        "basis": "derived",
+        "note": "How long the household has had it, and so how soon it would replace it. Halfway through the 5 years that a vehicle is kept on average {regit-ownership}, as today's boiler is about halfway through its life.",
+        "sources": [{ "source": "regit-ownership" }]
       }
     }
   },

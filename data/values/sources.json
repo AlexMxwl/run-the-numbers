@@ -233,20 +233,6 @@
     "published": "2026-05-07",
     "accessed": "2026-12-23"
   },
-  "fleet-news-ev-prices": {
-    "title": "Electric vehicles now cheaper than petrol cars on average",
-    "publisher": "Fleet News",
-    "url": "https://www.fleetnews.co.uk/news/new-electric-cars-now-cheaper-than-petrol-models",
-    "published": "2026-04",
-    "accessed": "2026-12-23"
-  },
-  "prolific-north-ev-prices": {
-    "title": "Autotrader: EV vs petrol price differential nears zero as Electric Car Grant and Middle East turmoil shift consumer behaviour",
-    "publisher": "Prolific North",
-    "url": "https://www.prolificnorth.co.uk/news/autotrader-ev-vs-petrol-price-differential-nears-zero-as-electric-car-grant-and-middle-east-turmoil-shift-consumer-behaviour/",
-    "published": "2026-07-15",
-    "accessed": "2026-12-23"
-  },
   "ecs-used-ev-prices": {
     "title": "Used Electric Car Prices 2026: Rising or Falling?",
     "publisher": "The Electric Car Scheme",
@@ -292,20 +278,6 @@
     "publisher": "HM Treasury",
     "url": "https://assets.publishing.service.gov.uk/media/6ae0b3a97cf9b2248904678e/Green_Book_Discount_Rate_Review_2026_-_HM_Treasury_response.pdf",
     "published": "2026-10",
-    "accessed": "2026-12-23"
-  },
-  "hoc-energy-prices": {
-    "title": "Domestic energy prices (CBP-9491)",
-    "publisher": "House of Commons Library",
-    "url": "https://researchbriefings.files.parliament.uk/documents/CBP-9491/CBP-9491.pdf",
-    "published": "2022-06-28",
-    "accessed": "2026-12-23"
-  },
-  "desnz-qep": {
-    "title": "Quarterly Energy Prices: UK April to June 2026",
-    "publisher": "Department for Energy Security and Net Zero",
-    "url": "https://assets.publishing.service.gov.uk/media/6aba2810fe72ed1e2b02f0e7/Quarterly_Energy_Prices_September_2026.pdf",
-    "published": "2026-09-29",
     "accessed": "2026-12-23"
   },
   "hmrc-708-6": {
@@ -471,6 +443,266 @@
     "publisher": "Kiwa GASTEC at CRE for the Department of Energy and Climate Change",
     "url": "https://assets.publishing.service.gov.uk/media/5a7a479ee5274a319e779234/hot_water_cylinders_buffer_tanks_heat_pumps.pdf",
     "published": "2013-01",
+    "accessed": "2026-12-23"
+  },
+  "killinger-2018": {
+    "title": "On the search for representative characteristics of PV systems: Data collection and analysis of PV system azimuth, tilt, capacity, yield and shading",
+    "publisher": "Killinger et al., Solar Energy, 173",
+    "url": "https://doi.org/10.1016/j.solener.2018.08.051",
+    "published": "2018-10",
+    "accessed": "2026-12-23"
+  },
+  "orth-2023": {
+    "title": "Efficiency characterization of 26 residential photovoltaic battery storage systems",
+    "publisher": "Orth et al., Journal of Energy Storage, 65",
+    "url": "https://solar.htw-berlin.de/wp-content/uploads/ORTH-2023-Efficiency-characterization-of-26-residential-photovoltaic-battery-storage-systems.pdf",
+    "published": "2023",
+    "accessed": "2026-12-23"
+  },
+  "desnz-batteries-2026": {
+    "title": "MCS certified domestic battery installation statistics, 2025-26",
+    "publisher": "Department for Energy Security and Net Zero",
+    "url": "https://www.gov.uk/government/statistics/mcs-certified-domestic-battery-installation-statistics",
+    "published": "2026-05-28",
+    "accessed": "2026-12-23"
+  },
+  "heatable-batteries": {
+    "title": "Best Solar Batteries UK 2026: Home Battery Storage Compared",
+    "publisher": "Heatable",
+    "url": "https://heatable.co.uk/solar-advice/best-solar-batteries",
+    "published": "2026-10-27",
+    "accessed": "2026-12-23"
+  },
+  "sunsave-battery-size": {
+    "title": "What size solar battery do I need? [UK, 2026]",
+    "publisher": "Sunsave",
+    "url": "https://www.sunsave.energy/solar-panels-advice/batteries/what-size",
+    "published": "2026-12-22",
+    "accessed": "2026-12-23"
+  },
+  "sunsave-battery-life": {
+    "title": "How long do solar batteries last?",
+    "publisher": "Sunsave",
+    "url": "https://www.sunsave.energy/solar-panels-advice/batteries/lifespan",
+    "published": "2026-12-22",
+    "accessed": "2026-12-23"
+  },
+  "electrical-review-oversizing": {
+    "title": "When PV array oversizing improves output – and when it doesn’t",
+    "publisher": "Electrical Review",
+    "url": "https://www.electricalreview.co.uk/posts/when-pv-array-oversizing-improves-output-and-when-it-doesnt",
+    "published": "2026-05-04",
+    "accessed": "2026-12-23"
+  },
+  "rhpp-mcs-compliance": {
+    "title": "Analysis of Heat Pump data from the Renewable Heat Premium Payment Scheme (RHPP): Compliance with MCS Installation Standards",
+    "publisher": "RAPID-HPC for the Department for Business, Energy and Industrial Strategy",
+    "url": "https://assets.publishing.service.gov.uk/media/5a822f9640f0b62305b92eff/Report_on_compliance_with_MCS_installation_standards_v32.pdf",
+    "published": "2017-02",
+    "accessed": "2026-12-23"
+  },
+  "hem-tp-12": {
+    "title": "Modelling Heat Pumps within the Home Energy Model: A technical explanation of the methodology (HEM-TP-12)",
+    "publisher": "Department for Energy Security and Net Zero",
+    "url": "https://assets.publishing.service.gov.uk/media/69a6cbe7723a61518b9f1395/hem-tp-12-heat-pump-methodology.pdf",
+    "published": "2026-01",
+    "accessed": "2026-12-23"
+  },
+  "vaillant-arotherm-plus": {
+    "title": "aroTHERM plus technical sheet",
+    "publisher": "Vaillant",
+    "url": "https://oceanairuk.com/cdn/shop/files/arotherm-plus-tech-sheet-nov-_0010037212_0010037213_0010037214_0010037215.pdf",
+    "accessed": "2026-12-23"
+  },
+  "selectra-night-setback": {
+    "title": "Turning your heat pump off at night instead of down 2°C: why the morning reheat can cancel out the saving",
+    "publisher": "Selectra",
+    "url": "https://selectra.co.uk/energy/news/heat-pump-off-at-night-or-turn-down-2c",
+    "published": "2026-11-22",
+    "accessed": "2026-12-23"
+  },
+  "huebner-2013": {
+    "title": "Heating patterns in English homes: Comparing results from a national survey against common model assumptions",
+    "publisher": "Huebner et al., Building and Environment, 70",
+    "url": "https://discovery-pp.ucl.ac.uk/1402869/1/1-s2.0-S0360132313002540-main.pdf",
+    "published": "2013",
+    "accessed": "2026-12-23"
+  },
+  "rehva-thermal-comfort": {
+    "title": "European standardisation on thermal environment",
+    "publisher": "Olesen, REHVA Journal, 06/2024",
+    "url": "https://www.rehva.eu/rehva-journal/chapter/european-standardisation-on-thermal-environment",
+    "published": "2024",
+    "accessed": "2026-12-23"
+  },
+  "octopus-hot-water": {
+    "title": "Hot water cylinders: everything you need to know",
+    "publisher": "Octopus Energy",
+    "url": "https://octopus.energy/heat-pump-help/hot-water/",
+    "accessed": "2026-12-23"
+  },
+  "est-hot-water-2008": {
+    "title": "Measurement of Domestic Hot Water Consumption in Dwellings",
+    "publisher": "Energy Monitoring Company for the Energy Saving Trust",
+    "url": "https://assets.publishing.service.gov.uk/media/5a75a29ced915d6faf2b4829/3147-measure-domestic-hot-water-consump.pdf",
+    "published": "2008",
+    "accessed": "2026-12-23"
+  },
+  "autoexpress-id3-neo": {
+    "title": "Volkswagen ID.3 Neo prices announced: full details on VW’s vital Golf-size EV facelift",
+    "publisher": "Auto Express",
+    "url": "https://www.autoexpress.co.uk/volkswagen/id3/365486/volkswagen-id3-neo-prices-announced-full-details-vws-vital-golf-size-ev",
+    "published": "2026-08-11",
+    "accessed": "2026-12-23"
+  },
+  "adac-charging-losses": {
+    "title": "Ladeverluste beim Elektroauto (charging losses of electric cars, in German)",
+    "publisher": "ADAC",
+    "url": "https://www.adac.de/rund-ums-fahrzeug/elektromobilitaet/laden/ladeverluste-elektroauto-studie/",
+    "published": "2026-08-06",
+    "accessed": "2026-12-23"
+  },
+  "desnz-ghg-2026-method": {
+    "title": "2026 Government greenhouse gas conversion factors for company reporting: Methodology paper",
+    "publisher": "Department for Energy Security and Net Zero",
+    "url": "https://assets.publishing.service.gov.uk/media/6a2940543b15d05a7ce3202e/2026-GHG-conversion-factors-methodology-report.pdf",
+    "published": "2026-06",
+    "accessed": "2026-12-23"
+  },
+  "dft-nts0502": {
+    "title": "NTS0502: Trip start time by trip purpose (Monday to Friday only): England, 2002 onwards",
+    "publisher": "Department for Transport",
+    "url": "https://www.gov.uk/government/statistical-data-sets/nts05-trips",
+    "published": "2026-09-10",
+    "accessed": "2026-12-23"
+  },
+  "dft-tsgb-2025": {
+    "title": "Transport Statistics Great Britain: 2025 Domestic Travel",
+    "publisher": "Department for Transport",
+    "url": "https://www.gov.uk/government/statistics/transport-statistics-great-britain-2026/transport-statistics-great-britain-2025-domestic-travel",
+    "published": "2026-12-17",
+    "accessed": "2026-12-23"
+  },
+  "skoda-battery-tips": {
+    "title": "E-mobility battery tips",
+    "publisher": "Škoda Auto",
+    "url": "https://www.skoda-auto.com/emobility/emobility-battery-tips",
+    "accessed": "2026-12-23"
+  },
+  "beis-boiler-ia-2022": {
+    "title": "Improving boiler standards and efficiency: consultation-stage impact assessment",
+    "publisher": "Department for Business, Energy and Industrial Strategy",
+    "url": "https://assets.publishing.service.gov.uk/media/63970d92d3bf7f3f84a7359c/Improving_boiler_standards_and_efficiency_consultation-stage_impact_assessment.pdf",
+    "published": "2022-12-13",
+    "accessed": "2026-12-23"
+  },
+  "est-boiler-trial-2010": {
+    "title": "In-situ monitoring of efficiencies of condensing boilers – TPI control project extension",
+    "publisher": "GASTEC at CRE, AECOM and EA Technology for the Energy Saving Trust",
+    "url": "https://assets.publishing.service.gov.uk/media/5a78c2b0ed915d042206520a/1149-condensing-boilers.pdf",
+    "published": "2010-09",
+    "accessed": "2026-12-23"
+  },
+  "uswitch-boilers": {
+    "title": "UK boiler statistics 2023",
+    "publisher": "Uswitch",
+    "url": "https://www.uswitch.com/boilers/boiler-statistics/",
+    "published": "2024-01-04",
+    "accessed": "2026-12-23"
+  },
+  "checkatrade-boiler": {
+    "title": "New Boiler Costs in 2026: Prices & Installation",
+    "publisher": "Checkatrade",
+    "url": "https://www.checkatrade.com/blog/cost-guides/new-boiler-cost/",
+    "published": "2026-10",
+    "accessed": "2026-12-23"
+  },
+  "ehs-2017-18-energy": {
+    "title": "English Housing Survey: Energy Report, 2017-18",
+    "publisher": "Ministry of Housing, Communities and Local Government",
+    "url": "https://assets.publishing.service.gov.uk/media/5d2ecf5e40f0b64a8099e1b8/EHS_2017-18_Energy_Report.pdf",
+    "published": "2019-07",
+    "accessed": "2026-12-23"
+  },
+  "bus-evaluation-2026": {
+    "title": "Evaluation of the Boiler Upgrade Scheme: 2026 Final Report",
+    "publisher": "Department for Energy Security and Net Zero",
+    "url": "https://assets.publishing.service.gov.uk/media/6ab148ad65fe7986cbeb5412/bus-evaluation-report-2026.pdf",
+    "published": "2026",
+    "accessed": "2026-12-23"
+  },
+  "desnz-valuation-tables": {
+    "title": "Valuation of energy use and greenhouse gas emissions for appraisal: Data tables 1 to 18",
+    "publisher": "Department for Energy Security and Net Zero",
+    "url": "https://www.gov.uk/government/publications/valuation-of-energy-use-and-greenhouse-gas-emissions-for-appraisal",
+    "published": "2026-11-02",
+    "accessed": "2026-12-23"
+  },
+  "wickes-arotherm-5": {
+    "title": "Vaillant aroTHERM plus air to water heat pump, 5 kW",
+    "publisher": "Wickes",
+    "url": "https://www.wickes.co.uk/Vaillant-10037212-Arotherm-Plus-R290-Air-to-Water-Heat-Pump---5kW/p/293921",
+    "accessed": "2026-12-23"
+  },
+  "wickes-arotherm-7": {
+    "title": "Vaillant aroTHERM plus air to water heat pump, 7 kW",
+    "publisher": "Wickes",
+    "url": "https://www.wickes.co.uk/Vaillant-10037213-Arotherm-Plus-R290-Air-to-Water-Heat-Pump---7kW/p/293919",
+    "accessed": "2026-12-23"
+  },
+  "trade2base-heating": {
+    "title": "Heating Engineer Pricing Guide UK",
+    "publisher": "Trade2Base",
+    "url": "https://www.trade2base.com/blog/heating-engineer-pricing-guide-uk",
+    "published": "2026-06-08",
+    "accessed": "2026-12-23"
+  },
+  "autoexpress-golf": {
+    "title": "Volkswagen Golf 1.5 TSI Life 5dr: prices and specs",
+    "publisher": "Auto Express",
+    "url": "https://www.autoexpress.co.uk/volkswagen/golf/prices-specs/105171/1.5-tsi-life-5dr",
+    "published": "2026-11-11",
+    "accessed": "2026-12-23"
+  },
+  "motoring-research-ev-premium": {
+    "title": "EV price premium halves in two years",
+    "publisher": "Motoring Research, from Autotrader figures",
+    "url": "https://www.motoringresearch.com/car-news/ev-price-premium-halves/",
+    "published": "2026-03-13",
+    "accessed": "2026-12-23"
+  },
+  "autotrader-used-ev-ages": {
+    "title": "Used EV “sweet spot” dominates June’s fastest-selling rankings as 3-5-year-old models lead demand",
+    "publisher": "Autotrader",
+    "url": "https://plc.autotrader.co.uk/news-views/press-releases/used-ev-sweet-spot-dominates-junes-fastest-selling-rankings-as-3-5-year-old-models-lead-demand/",
+    "published": "2026-06-19",
+    "accessed": "2026-12-23"
+  },
+  "regit-ownership": {
+    "title": "Cars sold fastest: Tesla tops the list again, but classic brands show long-term loyalty",
+    "publisher": "Regit, from carVertical figures",
+    "url": "https://www.regit.cars/electric-news/cars-sold-fastest-tesla-tops-the-list-again-but-classic-brands-show-long-term-loyalty",
+    "published": "2025-04-22",
+    "accessed": "2026-12-23"
+  },
+  "huawei-inverter-pcf": {
+    "title": "Product Carbon Footprint Report for SUN2000-10KTL-M1",
+    "publisher": "Huawei Technologies",
+    "url": "https://cdn.shopify.com/s/files/1/0611/3335/7108/files/Certificate-Product-Carbon-Footprint-Report-for-Huawei-SUN2000-10KTL-M1.pdf",
+    "published": "2020-12",
+    "accessed": "2026-12-23"
+  },
+  "dorling-population-centre": {
+    "title": "Appleby Parva",
+    "publisher": "Wikipedia, from research by Danny Dorling",
+    "url": "https://en.wikipedia.org/wiki/Appleby_Parva",
+    "accessed": "2026-12-23"
+  },
+  "pvwatts-v1": {
+    "title": "PVWatts Version 1 Technical Reference",
+    "publisher": "Dobos, National Renewable Energy Laboratory",
+    "url": "https://core.ac.uk/download/71267094.pdf",
+    "published": "2013-10",
     "accessed": "2026-12-23"
   }
 }

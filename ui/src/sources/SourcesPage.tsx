@@ -95,6 +95,8 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
 
   const asked = params.get("basis");
   const basis = isBasis(asked) ? asked : undefined;
+  // Only older releases have estimates, so a basis is offered where the release has a value of it.
+  const offered = BASES.filter((each) => counts[each] > 0 || each === basis);
   const setBasis = (next: BasisFilter) => setParam("basis", next === ALL ? undefined : next);
   // The groups with a value to show, under the home page's sections.
   const sections = inSections(groupsWithBasis(dataset.groups, basis), ({ group }) => group);
@@ -154,7 +156,7 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
                 label="Show values that are"
                 options={[
                   { value: ALL, label: `Any (${total})` },
-                  ...BASES.map((each) => ({
+                  ...offered.map((each) => ({
                     value: each,
                     label: `${BASIS_NAMES[each]} (${counts[each]})`,
                   })),
@@ -163,7 +165,7 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
                 onChange={setBasis}
               />
               <dl className="basis-key">
-                {(basis === undefined ? BASES : [basis]).map((each) => (
+                {(basis === undefined ? offered : [basis]).map((each) => (
                   <div key={each}>
                     <dt>
                       <BasisBadge basis={each} />

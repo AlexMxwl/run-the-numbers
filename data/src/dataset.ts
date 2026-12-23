@@ -14,14 +14,18 @@ export type Basis =
   | "sourced"
   /** Worked out from sourced figures, as its note explains. */
   | "derived"
-  /** A judgement where no published figure settles it, as its note explains. */
-  | "estimate"
   /** Illustrative only, to be replaced by real data. */
   | "placeholder"
-  /** A default setting the user is expected to choose for themselves. */
-  | "choice";
+  /** An option rather than a figure, whose note and sources say why the default is set as it is. */
+  | "choice"
+  /**
+   * A judgement where no published figure settles it, as its note explains.
+   * Only in releases up to 0.4.0, which must still be read: every value has
+   * another basis since.
+   */
+  | "estimate";
 
-export const BASES: readonly Basis[] = ["sourced", "derived", "estimate", "placeholder", "choice"];
+export const BASES: readonly Basis[] = ["sourced", "derived", "placeholder", "choice", "estimate"];
 
 export type JsonValue = number | boolean | string | readonly JsonValue[] | JsonObject;
 export interface JsonObject {

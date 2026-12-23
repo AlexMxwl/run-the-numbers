@@ -8,19 +8,17 @@
         "label": "Years compared",
         "unit": "years",
         "value": 20,
-        "basis": "choice",
-        "note": "Long enough for most devices to wear out and be replaced once, so that replacements are counted. Panels outlast it, and are credited for the life left."
+        "basis": "derived",
+        "note": "Long enough for every device except the panels to wear out and be replaced at least once. The longest-lived of the others is the heat pump, at 18 years {bus-evaluation-2026}, rounded up. Panels outlast it, and are credited for the life left.",
+        "sources": [{ "source": "bus-evaluation-2026", "locator": "p. 64" }]
       },
       "energyPriceRise": {
         "label": "Energy prices rise above inflation each year by",
         "unit": "share a year",
-        "value": 0.02,
-        "basis": "estimate",
-        "note": "A judgement, not a forecast. Household electricity rose 36% in real terms from 2010 to 2021, about 2.8% a year, while gas bills fell from 2014 {hoc-energy-prices}; real electricity prices then fell 8.2% in the year to mid 2026 {desnz-qep}.",
-        "sources": [
-          { "source": "hoc-energy-prices", "locator": "Section 2, p. 12" },
-          { "source": "desnz-qep", "locator": "p. 1" }
-        ]
+        "value": 0,
+        "basis": "derived",
+        "note": "Level with inflation. The government's central projections, for use in its own appraisals, have household electricity falling by about 1.5% a year in real terms from 2027 to 2046, gas by 1.3% and petrol by 0.2% {desnz-valuation-tables}. By the same tables electricity rose by 4.3% a year and gas by 3.4% from 2010 to 2025. No rise is taken, between the two and nearer to the projections, as a rise would make every saving look larger.",
+        "sources": [{ "source": "desnz-valuation-tables", "locator": "Tables 4, 5 and 8" }]
       },
       "discountRate": {
         "label": "Discount rate",
@@ -34,7 +32,8 @@
         "label": "Include the extra cost of an EV",
         "value": true,
         "basis": "choice",
-        "note": "On, as the more expensive vehicle is part of what choosing an EV costs. Turn it off to compare running costs for an EV that would be bought anyway."
+        "note": "On, as a new EV's list price averages 15% more than a comparable petrol model's {motoring-research-ev-premium}, and that is part of what choosing one costs. Turn it off to compare running costs for an EV that would be bought anyway.",
+        "sources": [{ "source": "motoring-research-ev-premium" }]
       }
     }
   },
@@ -46,9 +45,9 @@
       "pricePounds": {
         "label": "Installed price, panels and inverter, before VAT",
         "unit": "£",
-        "value": 6800,
-        "basis": "derived",
-        "note": "The average system costs about £7,600 for 4.5 kWp {est-solar}, scaled here to the default 4 kWp and rounded. The source does not say whether VAT is included, but it is 0% either way.",
+        "value": 7600,
+        "basis": "sourced",
+        "note": "What the average system, 4.5 kWp, costs {est-solar}. The source does not say whether VAT is included, but it is 0% either way. It is for the default size only, so change it along with the panels' peak power.",
         "sources": [{ "source": "est-solar" }]
       },
       "vatRate": {
@@ -109,9 +108,10 @@
       "lifetimeYears": {
         "label": "Lifetime",
         "unit": "years",
-        "value": 12,
-        "basis": "estimate",
-        "note": "The middle of the 10 to 15 years usually given, chosen as a judgement. Warranties are usually for 10 years. No published average was found."
+        "value": 11,
+        "basis": "derived",
+        "note": "The middle of the 10 to 12 years that a lithium-ion home battery typically lasts {sunsave-battery-life}. Warranties are usually for about 10 years.",
+        "sources": [{ "source": "sunsave-battery-life" }]
       }
     }
   },
@@ -131,10 +131,15 @@
       "replacementPounds": {
         "label": "Replacement unit when it wears out, fitted, before VAT",
         "unit": "£",
-        "value": 5000,
-        "basis": "estimate",
-        "note": "Replacing a heat pump costs \"a lot less\" than the first installation, provided that was done well, as only the unit and some control wiring change {hbr-heat-pump-replacement}. It gets no grant. No published figure was found: £5,000 is an estimate for an outdoor unit of 6 to 8 kW and a day or two of fitting.",
-        "sources": [{ "source": "hbr-heat-pump-replacement" }]
+        "value": 5300,
+        "basis": "derived",
+        "note": "Replacing a heat pump costs \"a lot less\" than the first installation, provided that was done well, as only the unit and some control wiring change {hbr-heat-pump-replacement}. A Vaillant unit costs £4,100 for 5 kW {wickes-arotherm-5} and £4,610 for 7 kW {wickes-arotherm-7}, so about £4,350 for 6 kW. Two days of a heating engineer, at the middle of £350 to £550 a day {trade2base-heating}, add £900, rounded in all to £5,300. The number of days is assumed. It gets no grant.",
+        "sources": [
+          { "source": "hbr-heat-pump-replacement" },
+          { "source": "wickes-arotherm-5" },
+          { "source": "wickes-arotherm-7" },
+          { "source": "trade2base-heating" }
+        ]
       },
       "vatRate": {
         "label": "VAT",
@@ -148,14 +153,16 @@
         "label": "Lifetime",
         "unit": "years",
         "value": 18,
-        "basis": "estimate",
-        "note": "Towards the upper end of the 15 to 20 years usually given, chosen as a judgement. The article cited for the replacement price, read again since, says 20 to 25 years."
+        "basis": "sourced",
+        "note": "What the government now assumes for an air source heat pump, cut from 20 years on the latest evidence {bus-evaluation-2026}.",
+        "sources": [{ "source": "bus-evaluation-2026", "locator": "pp. 54 and 64" }]
       },
       "grantApplied": {
         "label": "Apply a government grant",
         "value": true,
         "basis": "choice",
-        "note": "On, as most homes in England and Wales that replace a gas boiler can get it. Turn it off for Scotland, which has its own scheme, or a home that does not qualify."
+        "note": "On, as most homes in England and Wales that replace a gas boiler can get the Boiler Upgrade Scheme's grant {est-bus}. Turn it off for Scotland, which has its own scheme, or a home that does not qualify.",
+        "sources": [{ "source": "est-bus" }]
       },
       "grantPounds": {
         "label": "Grant (Boiler Upgrade Scheme)",
@@ -201,28 +208,29 @@
       "pricePounds": {
         "label": "EV list price new, VAT included",
         "unit": "£",
-        "value": 38500,
-        "basis": "estimate",
-        "note": "10% more expensive than the petrol vehicle at list price, a judgement. After the Electric Car Grant and dealer discounts, the average new EV costs about the same as the average new petrol car: £42,841 against £43,296 in April 2026 {autotrader-april-2026}, when discounts on EVs averaged 11.7% {fleet-news-ev-prices}, and £40 more expensive in July {prolific-north-ev-prices}. List prices are used: lower the EV's price to enter a dealer discount.",
+        "value": 34500,
+        "basis": "derived",
+        "note": "15% more than the petrol vehicle, the average difference in list price between an EV and a comparable petrol model, by Autotrader's figures {motoring-research-ev-premium}. An EV of the same size, the Volkswagen ID.3 Neo, starts at £33,080 before the grant with its smallest battery, and costs about £2,400 more with the default one {autoexpress-id3-neo}. After the Electric Car Grant and dealer discounts, the average new EV costs about the same as the average new petrol car: £42,841 against £43,296 in April 2026 {autotrader-april-2026}. List prices are used: lower the EV's price to enter a dealer discount.",
         "sources": [
-          { "source": "autotrader-april-2026" },
-          { "source": "fleet-news-ev-prices" },
-          { "source": "prolific-north-ev-prices" }
+          { "source": "motoring-research-ev-premium" },
+          { "source": "autoexpress-id3-neo" },
+          { "source": "autotrader-april-2026" }
         ]
       },
       "petrolPricePounds": {
         "label": "Equivalent petrol vehicle list price new, VAT included",
         "unit": "£",
-        "value": 35000,
-        "basis": "estimate",
-        "note": "A round figure for a mid-size petrol vehicle, chosen as a judgement. It is below the average new petrol car, about £43,000 on Auto Trader in April 2026, which larger and more expensive models pull up."
+        "value": 30000,
+        "basis": "sourced",
+        "note": "A Volkswagen Golf 1.5 TSI Life, £30,015, rounded {autoexpress-golf}. It is below the average new petrol car, about £43,000 on Autotrader in April 2026 {autotrader-april-2026}, which larger and more expensive models pull up.",
+        "sources": [{ "source": "autoexpress-golf" }, { "source": "autotrader-april-2026" }]
       },
       "depreciationRate": {
         "label": "EV value lost each year",
         "unit": "share a year",
         "value": 0.16,
         "basis": "derived",
-        "note": "At this rate an EV loses about 41% of its value in three years, within the 38% to 42% that Cox Automotive found in early 2026 {cie-depreciation}. With the petrol vehicle's rate, that wears the premium down to nothing in about eight years.",
+        "note": "At this rate an EV loses about 41% of its value in three years, within the 38% to 42% that Cox Automotive found in early 2026 {cie-depreciation}. With the petrol vehicle's rate, that wears the premium down to nothing in about twelve years.",
         "sources": [{ "source": "cie-depreciation" }]
       },
       "petrolDepreciationRate": {
@@ -237,35 +245,42 @@
         "label": "Bought new or used",
         "value": "new",
         "basis": "choice",
-        "note": "New, as only a new EV gets the grant and costs more than its petrol equivalent. A used one costs a smaller premium, and none once it is about eight years old."
+        "note": "New, as only a new EV gets the grant {gov-ecg}, and the difference in price from a petrol vehicle is largest then. A used one costs a smaller premium, and none once it is about twelve years old.",
+        "sources": [{ "source": "gov-ecg" }]
       },
       "ageWhenBoughtYears": {
         "label": "Age when bought used",
         "unit": "years",
         "value": 3,
-        "basis": "choice",
-        "note": "At the default prices and rates, a 3-year-old EV costs about £1,300 more than a petrol vehicle of the same age, and gets no grant. Prices of 3 to 5-year-old EVs rose 9.4% in the year to August 2026 {ecs-used-ev-prices}, while used petrol cars fell 1.9% in the year to October {car-dealer-used-prices}, so an EV is never taken to be the cheaper of the two.",
-        "sources": [{ "source": "ecs-used-ev-prices" }, { "source": "car-dealer-used-prices" }]
+        "basis": "derived",
+        "note": "The younger end of the 3 to 5-year-old EVs that drew nearly half of all enquiries about used EVs in May 2026 {autotrader-used-ev-ages}. At the default prices and rates, a 3-year-old EV costs about £2,000 more than a petrol vehicle of the same age, and gets no grant. Prices of 3 to 5-year-old EVs rose 9.4% in the year to August 2026 {ecs-used-ev-prices}, while used petrol cars fell 1.9% in the year to October {car-dealer-used-prices}, so an EV is never taken to be the cheaper of the two.",
+        "sources": [
+          { "source": "autotrader-used-ev-ages" },
+          { "source": "ecs-used-ev-prices" },
+          { "source": "car-dealer-used-prices" }
+        ]
       },
       "lifetimeYears": {
         "label": "Years kept before replacing",
         "unit": "years",
-        "value": 12,
-        "basis": "choice",
-        "note": "How long the household keeps the vehicle, not how long the vehicle lasts. A judgement; keeping it longer spreads the premium over more years."
+        "value": 5,
+        "basis": "sourced",
+        "note": "How long the household keeps the vehicle, not how long the vehicle lasts. The average car checked in the UK in 2024 had been owned for 62 months {regit-ownership}, rounded to 5 years. Keeping it longer spreads the premium over more years.",
+        "sources": [{ "source": "regit-ownership" }]
       },
       "grantApplied": {
         "label": "Apply a government grant",
         "value": true,
         "basis": "choice",
-        "note": "On, as many new EVs up to £37,000 qualify. Turn it off for a more expensive vehicle or one that is not on the list."
+        "note": "On, as many new EVs from up to £37,000 qualify {gov-ecg}, which the default price does. Turn it off for a more expensive vehicle or one that is not on the list.",
+        "sources": [{ "source": "gov-ecg" }]
       },
       "grantPounds": {
         "label": "Grant (Electric Car Grant)",
         "unit": "£",
         "value": 1500,
         "basis": "sourced",
-        "note": "Up to £3,750 for the most sustainably made EVs (band 1) or £1,500 (band 2) {gov-ecg}, for cars from £37,000 or less, funded to 2030. Most eligible models are in band 2. The default £38,500 is a list price: more expensive versions of a car that starts within the limit can qualify, up to £42,000 {rac-ecg}.",
+        "note": "Up to £3,750 for the most sustainably made EVs (band 1) or £1,500 (band 2) {gov-ecg}, for cars from £37,000 or less, funded to 2030. Most eligible models are in band 2. More expensive versions of a car that starts within the limit can qualify too, up to £42,000 {rac-ecg}.",
         "sources": [{ "source": "gov-ecg" }, { "source": "rac-ecg" }]
       },
       "mileageChargePencePerMile": {
@@ -295,22 +310,25 @@
         "label": "Replacement boiler, fitted",
         "unit": "£",
         "value": 3000,
-        "basis": "estimate",
-        "note": "A gas combi boiler fitted, as a round figure. A judgement; no source was recorded."
+        "basis": "sourced",
+        "note": "The average cost of a gas combi boiler, supplied and fitted {checkatrade-boiler}. A like-for-like replacement usually costs £2,500 to £4,000.",
+        "sources": [{ "source": "checkatrade-boiler" }]
       },
       "boilerLifetimeYears": {
         "label": "Boiler lifetime",
         "unit": "years",
         "value": 15,
-        "basis": "estimate",
-        "note": "A common rule of thumb for a gas boiler, chosen as a judgement; no source was recorded."
+        "basis": "sourced",
+        "note": "The average lifetime the government assumes for a gas boiler {beis-boiler-ia-2022}.",
+        "sources": [{ "source": "beis-boiler-ia-2022", "locator": "Paragraph 40" }]
       },
       "boilerAgeYears": {
         "label": "Age of today's boiler",
         "unit": "years",
         "value": 8,
-        "basis": "choice",
-        "note": "About halfway through its life, so the first boiler avoided would have been bought in 7 years' time."
+        "basis": "derived",
+        "note": "In England 29% of homes had a heating system less than 3 years old, 46% one of 3 to 12 years and 25% an older one {ehs-2017-18-energy}. Taking the middle of each band, and 15 years for the oldest, gives an average of about 8. The first boiler avoided would then have been bought in 7 years' time.",
+        "sources": [{ "source": "ehs-2017-18-energy", "locator": "Paragraph 3.31" }]
       }
     }
   }

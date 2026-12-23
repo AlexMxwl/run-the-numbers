@@ -72,41 +72,45 @@
     "key": "solar",
     "title": "Solar panels",
     "usedFor": "Turns the irradiance on the panels into electricity for the home, each half-hour, allowing for cell temperature and the inverter's limit and losses.",
-    "note": "Illustrative figures for a typical UK rooftop system, chosen for the first prototype without a source. References for the two temperature figures were added later.",
     "values": {
       "peakKW": {
         "label": "Panel peak power",
         "unit": "kWp",
-        "value": 4,
-        "basis": "choice",
-        "note": "Around ten modern panels, a common size for a UK home. The panels' rated output in full sun at 25 °C, which they seldom reach."
+        "value": 4.5,
+        "basis": "sourced",
+        "note": "The size of the average system in the UK, by the Energy Saving Trust {est-solar}, and the size the default price is for. The panels' rated output in full sun at 25 °C, which they seldom reach.",
+        "sources": [{ "source": "est-solar" }]
       },
       "inverterKW": {
         "label": "Inverter limit",
         "unit": "kW",
-        "value": 4,
-        "basis": "choice",
-        "note": "The most the inverter can turn into AC at once, set equal to the panels' peak. Output above it is clipped, or stored if there is a DC battery."
+        "value": 3.68,
+        "basis": "derived",
+        "note": "The most the inverter can turn into AC at once. 16 A × 230 V on a single phase is the most a home can connect by telling the network operator afterwards {ena-g98}. A larger inverter needs its approval first. Output above the limit is clipped, or stored if there is a DC battery.",
+        "sources": [{ "source": "ena-g98", "locator": "Sections 2 and 4" }]
       },
       "inverterEfficiency": {
         "label": "Inverter efficiency, DC to AC",
         "unit": "share",
         "value": 0.96,
-        "basis": "placeholder",
-        "note": "The share of the panels' DC output that comes out as AC, held constant at every power. A real inverter does worse at low power."
+        "basis": "sourced",
+        "note": "The share of the panels' DC output that comes out as AC: the median of 26 home systems tested in a laboratory {orth-2023}. Held constant at every power here, though a real inverter does worse at low power.",
+        "sources": [{ "source": "orth-2023", "locator": "Table VI, p. 14" }]
       },
       "rectifierEfficiency": {
         "label": "Inverter efficiency, AC to DC",
         "unit": "share",
-        "value": 0.96,
-        "basis": "placeholder",
-        "note": "The loss when a DC-coupled battery charges from the grid. Taken to be the same as DC to AC, as the same inverter does both."
+        "value": 0.95,
+        "basis": "sourced",
+        "note": "The share left when a DC-coupled battery charges from the grid. The median of 26 home systems tested in a laboratory was 95.1%, rounded here {orth-2023}.",
+        "sources": [{ "source": "orth-2023", "locator": "Table VI, p. 14" }]
       },
       "storesClippedSolar": {
         "label": "Stores clipped solar in a DC battery",
         "value": true,
         "basis": "choice",
-        "note": "Many hybrid inverters can put output above their AC limit into a DC battery, within the battery's charge rate; some cannot. Check the inverter's datasheet."
+        "note": "On, as a hybrid inverter can send what is above its AC limit to charge the battery {electrical-review-oversizing}, within the battery's charge rate. Some cannot, so check the inverter's datasheet.",
+        "sources": [{ "source": "electrical-review-oversizing" }]
       },
       "temperatureCoefficientPerC": {
         "label": "Output change per °C above 25 °C",
@@ -130,35 +134,39 @@
     "key": "battery",
     "title": "Home battery",
     "usedFor": "Stores electricity and gives it back, each half-hour, within its capacity, power and reserve, losing some each way.",
-    "note": "Illustrative figures for an AC-coupled battery, chosen for the first prototype without a source. A DC-coupled battery has the same cells; its round trip is worked out from this one's by dividing out the two inverter conversions, which it shares with the panels.",
+    "note": "For an AC-coupled battery. A DC-coupled battery has the same cells; its round trip is worked out from this one's by dividing out the two inverter conversions, which it shares with the panels.",
     "values": {
       "capacityKWh": {
         "label": "Usable capacity",
         "unit": "kWh",
         "value": 10,
-        "basis": "choice",
-        "note": "A mid-sized home battery, and about a day and a half of the default home's lights and appliances. Usable capacity, which can be less than the headline figure."
+        "basis": "derived",
+        "note": "The 42,903 batteries that certified installers fitted to existing homes from April 2025 to March 2026, for which figures were kept, held 413,750 kWh, or 9.6 kWh each {desnz-batteries-2026}. Rounded to 10 kWh, the size the default price is for. The figures are for capacity as sold; the reserve below allows for the part that cannot be used.",
+        "sources": [{ "source": "desnz-batteries-2026", "locator": "Annual table" }]
       },
       "powerKW": {
         "label": "Charge and discharge power",
         "unit": "kW",
         "value": 5,
-        "basis": "choice",
-        "note": "Fills or empties the battery in about two hours. It limits how much of an evening peak or a cheap window the battery can cover."
+        "basis": "sourced",
+        "note": "What a 10 kWh AlphaESS battery with the larger of its two inverters, and a Tesla Powerwall 3, can each give continuously {heatable-batteries}. Others give 3 to 3.7 kW. It limits how much of an evening peak or a cheap window the battery can cover.",
+        "sources": [{ "source": "heatable-batteries" }]
       },
       "roundTripEfficiency": {
         "label": "Round-trip efficiency, including its own inverter",
         "unit": "share",
-        "value": 0.9,
-        "basis": "placeholder",
-        "note": "Of every 10 kWh put in, 9 kWh come back out, with the loss split evenly between charging and discharging. For a DC-coupled battery this works out at about 98% for the cells alone."
+        "value": 0.86,
+        "basis": "derived",
+        "note": "Of every 10 kWh put in, 8.6 kWh come back out, with the loss split evenly between charging and discharging. Laboratory tests of 26 home systems give averages of 94.9% to charge from AC, 96.0% in the cells, and 94.6% to give AC back {orth-2023}, which multiply to 86%. For a DC-coupled battery this works out at about 94% for the cells alone.",
+        "sources": [{ "source": "orth-2023", "locator": "Table VI, p. 14" }]
       },
       "reserveFraction": {
         "label": "Reserve kept back",
         "unit": "share",
         "value": 0.1,
-        "basis": "choice",
-        "note": "The battery never discharges below this, 1 kWh of the default 10 kWh, as owners often keep some for a power cut."
+        "basis": "derived",
+        "note": "The battery never discharges below this, 1 kWh of the default 10 kWh. It is what is left with a depth of discharge of 90%, the figure Sunsave uses as its example {sunsave-battery-size}. Some newer batteries can be emptied fully, and some owners keep more for a power cut.",
+        "sources": [{ "source": "sunsave-battery-size" }]
       }
     }
   },
@@ -166,14 +174,14 @@
     "key": "heatPump",
     "title": "Heat pump",
     "usedFor": "Works out the electricity needed for each half-hour's heating and hot water, from an efficiency that falls as the outdoor air gets colder and the flow temperature rises.",
-    "note": "Illustrative figures for an air source heat pump in a typical UK home. No source was recorded for them, other than for the heat output and the seasonal efficiency the share of ideal efficiency is set to match.",
+    "note": "For an air source heat pump in a typical UK home.",
     "values": {
       "maxThermalKW": {
         "label": "Maximum heat output",
         "unit": "kW",
         "value": 6,
         "basis": "derived",
-        "note": "MCS-certified installers must fit a heat pump that meets the whole of a home's heat loss, without a backup heater, at the local design temperature: −5.1 °C in Birmingham, which it is colder than for only 0.4% of the time {mcs-mis-3005-d}. At the standard's indoor temperatures, 18 to 22 °C depending on the room and taken here as 20 °C, the default home then loses 170 W/K × 25.1 °C = 4.3 kW, and hot water adds about 0.2 kW on average. Where the need falls between two models, the advice is to take the slightly larger {est-heat-pump-sizing}. 6 kW leaves about a third spare, a judgement, to warm the home after a cooler night. It is the output in cold weather, held constant here, though a real unit gives less the colder it is. Change it along with the heat loss.",
+        "note": "MCS-certified installers must fit a heat pump that meets the whole of a home's heat loss, without a backup heater, at the local design temperature: −5.1 °C in Birmingham, which it is colder than for only 0.4% of the time {mcs-mis-3005-d}. At the standard's indoor temperatures, 18 to 22 °C depending on the room and taken here as 20 °C, the default home then loses 165 W/K × 25.1 °C = 4.1 kW, and hot water adds about 0.2 kW on average. Where the need falls between two models, the advice is to take the slightly larger {est-heat-pump-sizing}. 6 kW leaves about a third spare, a judgement, to warm the home after a cooler night. It is the output in cold weather, held constant here, though a real unit gives less the colder it is. Change it along with the heat loss.",
         "sources": [
           { "source": "mcs-mis-3005-d", "locator": "Clause 3.4.1 and Table 2, pp. 10 and 12" },
           { "source": "est-heat-pump-sizing" }
@@ -183,35 +191,39 @@
         "label": "Flow temperature, heating",
         "unit": "°C",
         "value": 45,
-        "basis": "choice",
-        "note": "The temperature of the water sent to the radiators, typical of a heat pump with some larger radiators. A lower one is more efficient."
+        "basis": "derived",
+        "note": "The temperature of the water sent to the radiators, held constant here. In a field study of British heat pumps, the average flow temperature on the coldest days was between 40 and 45 °C {rhpp-mcs-compliance}; the top of that is taken, to be cautious. A lower one is more efficient, and systems that adjust it to the weather run cooler on most days.",
+        "sources": [{ "source": "rhpp-mcs-compliance", "locator": "pp. 12 to 13" }]
       },
       "hotWaterFlowTemperatureC": {
         "label": "Flow temperature, hot water",
         "unit": "°C",
         "value": 55,
-        "basis": "choice",
-        "note": "A little above the 50 °C the cylinder is stored at, so that heat flows into it. Hot water is less efficient to make than heating for this reason."
+        "basis": "derived",
+        "note": "5 °C above the 50 °C the cylinder is stored at, so that heat flows into it. Laboratory tests of heat pump cylinders set to 50 °C fed them at 45, 50 and 55 °C, and at 45 °C the cylinder could not reach its setting {kiwa-cylinders}. Hot water is less efficient to make than heating for this reason.",
+        "sources": [{ "source": "kiwa-cylinders", "locator": "p. 23" }]
       },
       "carnotFraction": {
         "label": "Share of ideal (Carnot) efficiency",
         "unit": "share",
         "value": 0.37,
         "basis": "derived",
-        "note": "Chosen so the default home's seasonal efficiency, including the immersion heater's legionella cycles, is about 2.8 on the default synthetic year: the median found in a trial of 742 heat pumps in British homes {esc-eoh}. 0.45 gives about 3.4. Changing other defaults moves the seasonal efficiency away from 2.8.",
+        "note": "Chosen so the default home's seasonal efficiency, including the immersion heater's legionella cycles, is about 2.8 on the default synthetic year: the median found in a trial of 742 heat pumps in British homes {esc-eoh}. 0.45 gives about 3.3. Changing other defaults moves the seasonal efficiency away from 2.8.",
         "sources": [{ "source": "esc-eoh" }]
       },
       "minCop": {
         "label": "Lowest efficiency (COP)",
-        "value": 1.5,
-        "basis": "placeholder",
-        "note": "A floor on the worked-out efficiency, so that very cold air cannot make it unrealistically low. It rarely applies."
+        "value": 1,
+        "basis": "sourced",
+        "note": "A floor on the worked-out efficiency, so that very cold air cannot make it unrealistically low. The government's Home Energy Model sets the same, as anything less is likely to be an error of extrapolation {hem-tp-12}. It rarely applies.",
+        "sources": [{ "source": "hem-tp-12", "locator": "p. 13" }]
       },
       "maxCop": {
         "label": "Highest efficiency (COP)",
         "value": 5,
-        "basis": "placeholder",
-        "note": "A ceiling on the worked-out efficiency, as the formula gives values no real unit reaches when it is mild outside."
+        "basis": "derived",
+        "note": "A ceiling on the worked-out efficiency, as the formula gives values no real unit reaches when it is mild outside. Rounded from the seasonal efficiency of up to 5.03 that Vaillant gives for its aroTHERM plus range, at a low flow temperature {vaillant-arotherm-plus}.",
+        "sources": [{ "source": "vaillant-arotherm-plus" }]
       }
     }
   },
@@ -219,14 +231,14 @@
     "key": "building",
     "title": "Building",
     "usedFor": "Tracks the indoor temperature each half-hour as a single store of heat, losing heat to the outdoors and gaining it from heating, people, sunshine and appliances. The gas boiler baseline heats the same building.",
-    "note": "Illustrative figures for a typical UK home, chosen for the first prototype. No source was recorded for them, other than for the heat loss, the thermal mass, the day temperature and the gains. A home's own heat loss survey or energy certificate is a better guide.",
+    "note": "For a typical UK home. A home's own heat loss survey or energy certificate is a better guide.",
     "values": {
       "heatLossWPerK": {
         "label": "Heat loss",
         "unit": "W/K",
-        "value": 170,
+        "value": 165,
         "basis": "derived",
-        "note": "The heat lost through walls, roof, windows and draughts for each °C between indoors and out: 1.7 kW when it is 10 °C colder outside. Smart meters in 6,425 gas-heated homes in Great Britain, from 2023 to 2024, show that the middle home burns 197 W more gas for each °C colder {hanmer-2026}. At the default boiler efficiency of 85%, that is about 167 W of heat, rounded here. Homes vary widely, by about 111 W/K either way, so a home's own heat loss survey is a better guide. This value decides the heating bill more than any other.",
+        "note": "The heat lost through walls, roof, windows and draughts for each °C between indoors and out: 1.65 kW when it is 10 °C colder outside. Smart meters in 6,425 gas-heated homes in Great Britain, from 2023 to 2024, show that the middle home burns 197 W more gas for each °C colder {hanmer-2026}. At the default boiler efficiency of 84%, that is about 165 W of heat. Homes vary widely, by about 111 W/K either way, so a home's own heat loss survey is a better guide. This value decides the heating bill more than any other.",
         "sources": [{ "source": "hanmer-2026", "locator": "Table 4, p. 186" }]
       },
       "thermalMassKWhPerK": {
@@ -254,38 +266,42 @@
       "nightSetpointC": {
         "label": "Thermostat, night",
         "unit": "°C",
-        "value": 17,
-        "basis": "choice",
-        "note": "A lower target overnight. The home seldom falls to it, as it cools slowly."
+        "value": 16,
+        "basis": "derived",
+        "note": "2 °C below the day setting. Octopus Energy suggests that much for its heat pumps: 20 to 21 °C by day and 18 to 19 °C overnight {selectra-night-setback}. The home seldom falls to it, as it cools slowly.",
+        "sources": [{ "source": "selectra-night-setback" }]
       },
       "dayStartSlot": {
         "label": "Day starts",
         "unit": "half-hour slot",
         "value": 14,
-        "basis": "choice",
-        "note": "07:00, when the thermostat goes from its night to its day setting. The day is counted in 48 half-hours from midnight."
+        "basis": "sourced",
+        "note": "07:00, when the thermostat goes from its night to its day setting. BREDEM, the model behind the government's energy ratings, takes heating to start then, and in English homes it was most often on in the morning between 06:45 and 07:30 {huebner-2013}. The day is counted in 48 half-hours from midnight.",
+        "sources": [{ "source": "huebner-2013", "locator": "Sections 1 and 3.1" }]
       },
       "dayEndSlot": {
         "label": "Day ends",
         "unit": "half-hour slot",
-        "value": 44,
-        "basis": "choice",
-        "note": "22:00, when the thermostat goes from its day to its night setting."
+        "value": 46,
+        "basis": "sourced",
+        "note": "23:00, when the thermostat goes from its day to its night setting, as in BREDEM, the model behind the government's energy ratings {huebner-2013}. BREDEM also turns the heating off from 09:00 to 16:00 on weekdays, but about half of homes had it on then, so it is left on here.",
+        "sources": [{ "source": "huebner-2013", "locator": "Sections 1 and 3.1" }]
       },
       "otherGainsKW": {
         "label": "Gains from people and sun",
         "unit": "kW",
-        "value": 0.45,
+        "value": 0.48,
         "basis": "derived",
-        "note": "An all-day average of the warmth given off by people and let in by windows. No direct measurement was found, so it is set to make the default home typical: with a gas boiler it burns about 9,500 kWh a year, averaged over 30 synthetic years, against Ofgem's typical 9,500 kWh for a medium user {ofgem-tdcv}. 0.25 kW gave about 11,100 kWh. Changing other defaults moves the gas use away from this. Heat from appliances is counted separately, from the electricity they use.",
+        "note": "An all-day average of the warmth given off by people and let in by windows. No direct measurement was found, so it is set to make the default home typical: with a gas boiler it burns about 9,500 kWh a year, averaged over 30 synthetic years, against Ofgem's typical 9,500 kWh for a medium user {ofgem-tdcv}. 0.25 kW gave about 11,200 kWh. Changing other defaults moves the gas use away from this. Heat from appliances is counted separately, from the electricity they use.",
         "sources": [{ "source": "ofgem-tdcv", "locator": "Table 1, p. 7" }]
       },
       "maxPreHeatC": {
         "label": "Most pre-heating above the thermostat",
         "unit": "°C",
         "value": 1,
-        "basis": "choice",
-        "note": "How far the home may be warmed above the thermostat when electricity is cheap or solar is spare. Tried at 0.5, 1, 1.5 and 2 °C in the simulation, with a heat pump on time-of-use prices: 1 °C gives nearly all of the saving. 1.5 °C would save about £14 a year more, but leave the home warmer than asked for."
+        "basis": "derived",
+        "note": "How far the home may be warmed above the thermostat when electricity is cheap or solar is spare. The strictest category in the European comfort standard keeps rooms within 1 °C of their target, and lets them drift within that {rehva-thermal-comfort}. In the simulation, with a heat pump on time-of-use prices, 1 °C also cost the least of 0, 0.5, 1, 1.5 and 2 °C.",
+        "sources": [{ "source": "rehva-thermal-comfort", "locator": "Table 1" }]
       }
     }
   },
@@ -293,49 +309,55 @@
     "key": "hotWater",
     "title": "Hot water cylinder",
     "usedFor": "Tracks the heat stored in the cylinder each half-hour as hot water is used and heat leaks away, and when it must be reheated or given a legionella cycle. The gas boiler baseline heats the same cylinder.",
-    "note": "Illustrative figures for a typical UK home, chosen for the first prototype. No source was recorded for them, other than for the legionella cycle and the immersion heater.",
+    "note": "For a typical UK home. A cylinder's label gives its own size and heat loss.",
     "values": {
       "volumeLitres": {
         "label": "Cylinder volume",
         "unit": "litres",
         "value": 200,
-        "basis": "choice",
-        "note": "A common cylinder size for a family home. Full, it holds about 9 kWh above mains temperature, some two days of the default use."
+        "basis": "sourced",
+        "note": "The size Octopus Energy suggests for two to four people {octopus-hot-water}. Full, it holds about 8 kWh above mains temperature, some two days of the default use.",
+        "sources": [{ "source": "octopus-hot-water" }]
       },
       "setpointC": {
         "label": "Stored temperature",
         "unit": "°C",
         "value": 50,
-        "basis": "choice",
-        "note": "Hot enough for showers and washing up, and low enough for a heat pump to reach efficiently. The weekly legionella cycle makes up for storing below 60 °C."
+        "basis": "sourced",
+        "note": "Cylinders with a heat pump store water most efficiently at 48 to 50 °C {octopus-hot-water}. That is hot enough for showers and washing up, and the weekly legionella cycle makes up for storing below 60 °C.",
+        "sources": [{ "source": "octopus-hot-water" }]
       },
       "coldWaterC": {
         "label": "Mains water temperature",
         "unit": "°C",
-        "value": 10,
-        "basis": "placeholder",
-        "note": "An average for the whole year, close to the average air temperature. Real mains water is colder in winter and warmer in summer."
+        "value": 15,
+        "basis": "sourced",
+        "note": "The average measured in a study of English homes, 15.2 °C, rounded {est-hot-water-2008}. Real mains water is colder in winter and warmer in summer.",
+        "sources": [{ "source": "est-hot-water-2008", "locator": "Section 6.3.3, p. 16" }]
       },
       "dailyUseKWh": {
         "label": "Hot water used per day",
         "unit": "kWh",
-        "value": 4,
-        "basis": "placeholder",
-        "note": "For about 2.4 people, the average UK household. About 85 litres a day heated from 10 to 50 °C, used mostly in the morning and evening."
+        "value": 4.7,
+        "basis": "derived",
+        "note": "The average measured in a study of English homes was 16.8 MJ a day, or 4.7 kWh, for 122 litres {est-hot-water-2008}. It is used mostly in the morning and evening.",
+        "sources": [{ "source": "est-hot-water-2008", "locator": "Section 6.2" }]
       },
       "standingLossKWhPerDay": {
         "label": "Cylinder heat loss per day",
         "unit": "kWh",
-        "value": 1.5,
-        "basis": "placeholder",
-        "note": "What a well insulated cylinder leaks. Taken as the same every day; a cylinder's label gives its own figure."
+        "value": 2,
+        "basis": "derived",
+        "note": "Laboratory tests of heat pump cylinders storing water at 50 °C measured 1.93 kWh a day lost from 180 litres and 2.14 from 250 {kiwa-cylinders}, which gives about 2.0 for 200. That is a little more than the makers stated for the smaller ones. Taken as the same every day.",
+        "sources": [{ "source": "kiwa-cylinders", "locator": "Table 14, p. 35" }]
       },
       "reheatBelowFraction": {
         "label": "Reheat below",
         "unit": "share",
         "value": 0.6,
-        "basis": "choice",
-        "note": "Once the cylinder holds less than 60% of its heat, it is reheated to full. This avoids short, frequent runs of the heat pump and still leaves enough for a bath."
+        "basis": "derived",
+        "note": "Once the cylinder holds less than 60% of its heat, it is reheated to full. That is worked out to leave one average day's hot water: 4.7 kWh {est-hot-water-2008} of the 8.1 kWh the default cylinder holds is 58%, rounded up. It also avoids short, frequent runs of the heat pump.",
+        "sources": [{ "source": "est-hot-water-2008", "locator": "Section 6.2" }]
       },
       "legionellaTemperatureC": {
         "label": "Legionella cycle temperature",
@@ -370,35 +392,42 @@
     "key": "ev",
     "title": "Electric vehicle",
     "usedFor": "Takes each weekday trip's energy off the vehicle's battery and charges it at home while it is plugged in. The petrol vehicle baseline drives the same trips.",
-    "note": "Illustrative figures for a mid-size electric vehicle used for a daily commute. No source was recorded for them, other than the distance.",
+    "note": "For an EV the size of a Volkswagen Golf, used for a daily commute.",
     "values": {
       "batteryKWh": {
         "label": "Usable battery",
         "unit": "kWh",
-        "value": 60,
-        "basis": "choice",
-        "note": "A common size for a mid-size EV: enough for about 300 km at the default energy per km, or a week of the default driving."
+        "value": 58,
+        "basis": "sourced",
+        "note": "The middle of the three batteries sold in the Volkswagen ID.3 Neo, an EV the size of a Golf: 50, 58 and 79 kWh {autoexpress-id3-neo}. Enough for about 300 km at the default energy per km, or a week of the default driving.",
+        "sources": [{ "source": "autoexpress-id3-neo" }]
       },
       "chargerKW": {
         "label": "Charger power",
         "unit": "kW",
         "value": 7,
-        "basis": "choice",
-        "note": "The usual home charger on a single-phase supply, 32 A × 230 V. A day's driving takes a little over an hour."
+        "basis": "sourced",
+        "note": "The usual home charger. Most homes have a single-phase supply, which allows no more {selectra-charger}. A day's driving takes a little over an hour.",
+        "sources": [{ "source": "selectra-charger" }]
       },
       "chargingEfficiency": {
         "label": "Charging efficiency",
         "unit": "share",
-        "value": 0.9,
-        "basis": "placeholder",
-        "note": "The share of the electricity drawn at the charger that reaches the vehicle's battery. The rest is lost as heat in the vehicle's charger and cables."
+        "value": 0.92,
+        "basis": "derived",
+        "note": "The share of the electricity drawn at the charger that reaches the vehicle's battery. The German motoring club ADAC tested five EVs: on average they lost 10% when charging at 4.1 kW and 6% at 11 kW {adac-charging-losses}. 8% is taken for the 7 kW of a home charger, about halfway between.",
+        "sources": [{ "source": "adac-charging-losses" }]
       },
       "kWhPerKm": {
         "label": "Energy per km",
         "unit": "kWh/km",
         "value": 0.19,
-        "basis": "placeholder",
-        "note": "About 3.3 miles per kWh, typical of a mid-size EV in everyday driving over a year. Taken from the battery, before charging losses. Cold weather and motorways use more."
+        "basis": "derived",
+        "note": "The government's factors for company reporting give 0.204 kWh per km for the average battery electric car on UK roads {desnz-ghg-2026}, adjusted to real-world driving and including charging losses {desnz-ghg-2026-method}. Taking off the default 8% lost in charging leaves 0.19 from the battery, or about 3.3 miles per kWh. Cold weather and motorways use more.",
+        "sources": [
+          { "source": "desnz-ghg-2026", "locator": "Row 3423" },
+          { "source": "desnz-ghg-2026-method", "locator": "Paragraph 5.30, p. 62" }
+        ]
       },
       "weekdayKm": {
         "label": "Distance each weekday",
@@ -411,23 +440,29 @@
       "departureSlot": {
         "label": "Leaves on weekdays",
         "unit": "half-hour slot",
-        "value": 16,
-        "basis": "choice",
-        "note": "08:00, for a daily commute. The vehicle cannot charge at home until it returns."
+        "value": 15,
+        "basis": "derived",
+        "note": "07:30. Half of the commuting trips that start in the morning on weekdays in England do so before about 07:40 {dft-nts0502}. The vehicle cannot charge at home until it returns.",
+        "sources": [{ "source": "dft-nts0502", "locator": "Table NTS0502b, 2025" }]
       },
       "returnSlot": {
         "label": "Returns on weekdays",
         "unit": "half-hour slot",
-        "value": 36,
-        "basis": "choice",
-        "note": "18:00, for a daily commute. It is plugged in from then until it next leaves, and all weekend."
+        "value": 35,
+        "basis": "derived",
+        "note": "17:30. Half of the commuting trips that start in the afternoon or evening do so before about 17:00 {dft-nts0502}, and the average commute by car takes 26 minutes {dft-tsgb-2025}. The vehicle is plugged in from then until it next leaves, and all weekend.",
+        "sources": [
+          { "source": "dft-nts0502", "locator": "Table NTS0502b, 2025" },
+          { "source": "dft-tsgb-2025" }
+        ]
       },
       "targetFraction": {
         "label": "EV charged to by departure",
         "unit": "share",
         "value": 0.8,
-        "basis": "choice",
-        "note": "The charge the vehicle should have by the time it leaves, the everyday limit many manufacturers suggest to look after the battery. 48 kWh of the default 60 kWh, several days of driving."
+        "basis": "sourced",
+        "note": "The charge the vehicle should have by the time it leaves. Škoda advises charging to no more than 80% for everyday use, to look after the battery {skoda-battery-tips}. 46 kWh of the default 58 kWh, several days of driving.",
+        "sources": [{ "source": "skoda-battery-tips" }]
       }
     }
   }

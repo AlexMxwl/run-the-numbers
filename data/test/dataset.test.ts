@@ -99,11 +99,20 @@ describe("the bundled dataset", () => {
         expect(sourcesInNote(note ?? ""), key).toEqual((sources ?? []).map((c) => c.source));
   });
 
-  it("cites a source for every value worked out from published figures", () => {
+  it("cites a source for every value but the placeholders", () => {
     for (const group of BUNDLED_DATASET.groups)
       for (const [name, { basis, sources }] of Object.entries(group.values))
-        if (basis === "derived")
+        if (basis !== "placeholder")
           expect(sources ?? group.sources, valueKey(group, name)).toBeDefined();
+  });
+
+  it("has no estimates, which only older releases have", () => {
+    const estimates = BUNDLED_DATASET.groups.flatMap((group) =>
+      Object.entries(group.values)
+        .filter(([, { basis }]) => basis === "estimate")
+        .map(([name]) => valueKey(group, name)),
+    );
+    expect(estimates).toEqual([]);
   });
 
   it("links to every source, and says when it was last checked", () => {
