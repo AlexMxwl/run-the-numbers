@@ -39,8 +39,8 @@ export type ValueView =
   | {
       readonly kind: "series";
       readonly values: readonly number[];
-      readonly min: number;
-      readonly max: number;
+      /** Its lowest and highest values, in the order the line drawn reaches them. */
+      readonly range: readonly [number, number];
     }
   | { readonly kind: "bands"; readonly bands: readonly Band[] };
 
@@ -90,12 +90,10 @@ export function viewValue(value: JsonValue, unit?: string): ValueView {
       const numbers = items as readonly number[];
       if (numbers.length <= LONGEST_LISTED)
         return { kind: "text", text: numbers.map(formatNumber).join(", ") };
-      return {
-        kind: "series",
-        values: numbers,
-        min: Math.min(...numbers),
-        max: Math.max(...numbers),
-      };
+      const min = Math.min(...numbers);
+      const max = Math.max(...numbers);
+      const falls = numbers.indexOf(max) < numbers.indexOf(min);
+      return { kind: "series", values: numbers, range: falls ? [max, min] : [min, max] };
     }
     if (items.length > 0 && items.every(isBand))
       return {

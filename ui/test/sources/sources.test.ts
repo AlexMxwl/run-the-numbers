@@ -50,9 +50,13 @@ describe("viewValue", () => {
     expect(viewValue([3, 1, 4, 1, 5])).toEqual({
       kind: "series",
       values: [3, 1, 4, 1, 5],
-      min: 1,
-      max: 5,
+      range: [1, 5],
     });
+  });
+
+  it("gives a series' range in the order its line runs", () => {
+    expect(viewValue([118, 51, 14, 1, 2])).toMatchObject({ range: [118, 1] });
+    expect(viewValue([0.6, 0.4, 1.7, 1.2, 0.8])).toMatchObject({ range: [0.4, 1.7] });
   });
 
   it("gives tariff bands as bands", () => {

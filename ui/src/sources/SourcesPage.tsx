@@ -399,8 +399,8 @@ function ValueCell({ view, unit }: { readonly view: ValueView; readonly unit?: s
           <summary>
             <Sparkline values={view.values} />
             <span>
-              {view.values.length} values, {formatAmount(view.min, unit)} to{" "}
-              {formatAmount(view.max, unit)}
+              {view.values.length} values, {formatAmount(view.range[0], unit)} to{" "}
+              {formatAmount(view.range[1], unit)}
               {unitText}
             </span>
           </summary>
