@@ -85,6 +85,13 @@
     "appliesTo": ["costs.ev"]
   },
   {
+    "id": "steady-depreciation",
+    "area": "Lifetime costs",
+    "statement": "Each vehicle loses the same percentage of its remaining value every year. In reality, the loss is larger in a new vehicle's first year.",
+    "why": "The rates are set to match the loss over three years, as the UK figures found for the first year do not agree with it.",
+    "appliesTo": ["costs.ev.depreciationRate", "costs.ev.petrolDepreciationRate"]
+  },
+  {
     "id": "ev-no-cheaper-than-petrol",
     "area": "Lifetime costs",
     "statement": "An EV is taken to be worth no less than the equivalent petrol vehicle, however old it is.",
