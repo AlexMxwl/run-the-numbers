@@ -325,8 +325,11 @@
         "label": "Highest efficiency (COP)",
         "value": 5,
         "basis": "derived",
-        "note": "A ceiling on the worked-out efficiency, as the formula gives values no real unit reaches when it is mild outside. Rounded down from the seasonal efficiency of up to 5.03 that Vaillant gives for its aroTHERM plus range, at a low flow temperature {vaillant-arotherm-plus}.",
-        "sources": [{ "source": "vaillant-arotherm-plus" }]
+        "note": "The [Carnot limit](heatPump.carnotFraction) is sound at every temperature, but it climbs steeply as the outdoor air gets close to the temperature of the water, and real heat pumps do not keep up. Their heat exchangers need a gap in temperature to work across, and their compressors can only slow down so far. So the share of the limit that they reach falls in mild weather. The UK Government's Home Energy Model varies the share, using test results for each heat pump {hem-tp-12}. Here the share is held constant, which is simpler, and this ceiling stops it overstating the efficiency. At the defaults, the ceiling is only reached when it is above about 21 °C outside for heating, or 30 °C for hot water, so it rarely applies. It is rounded down from 5.03, the highest seasonal efficiency that Vaillant gives for its aroTHERM plus range, at a low flow temperature {vaillant-arotherm-plus}.",
+        "sources": [
+          { "source": "hem-tp-12", "locator": "pp. 13 to 14" },
+          { "source": "vaillant-arotherm-plus" }
+        ]
       }
     }
   },
