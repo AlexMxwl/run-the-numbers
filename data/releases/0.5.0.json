@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.5.0",
-    "contentHash": "ad346c1a1234742154fdba357744f7316daf44ba83982f30fbf79784853a58a6"
+    "contentHash": "7ade09e39d19df14a607a385a9b864e3cf30e4ad3a1d8862350575ff31b58ae9"
   },
   "scope": {
     "region": "GB"
@@ -799,7 +799,7 @@
     },
     "dorling-population-centre": {
       "title": "Appleby Parva",
-      "publisher": "Wikipedia, from research by Danny Dorling",
+      "publisher": "Wikipedia, from research by Professor Danny Dorling",
       "url": "https://en.wikipedia.org/wiki/Appleby_Parva",
       "accessed": "2026-12-23"
     },
