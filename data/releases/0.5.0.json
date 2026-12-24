@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.5.0",
-    "contentHash": "bcc76dfed29bfb53a1b9654138ad45d5edfa50e190cc33cffe332a976fc09332"
+    "contentHash": "aad81e82810390db3ec7993986b6c8fa2b5ba082d4b89fcb56d8c702f04c4d6b"
   },
   "scope": {
     "region": "GB"
@@ -3344,6 +3344,13 @@
       "statement": "An EV is counted by what it adds over the equivalent petrol vehicle the household would otherwise buy when it next replaces its vehicle: its price premium, and the extra value it loses by the time it is sold.",
       "why": "The vehicles themselves, their finance, servicing and insurance are outside the comparison; specialised calculators cover those.",
       "appliesTo": ["costs.ev"]
+    },
+    {
+      "id": "steady-depreciation",
+      "area": "Lifetime costs",
+      "statement": "Each vehicle loses the same percentage of its remaining value every year. In reality, the loss is larger in a new vehicle's first year.",
+      "why": "The rates are set to match the loss over three years, as the UK figures found for the first year do not agree with it.",
+      "appliesTo": ["costs.ev.depreciationRate", "costs.ev.petrolDepreciationRate"]
     },
     {
       "id": "ev-no-cheaper-than-petrol",
