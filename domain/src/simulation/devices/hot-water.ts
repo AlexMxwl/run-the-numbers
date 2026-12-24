@@ -11,8 +11,8 @@ export interface HotWaterParams {
   readonly dailyUseKWh: number;
   /** Heat lost from the cylinder per day, kWh. */
   readonly standingLossKWhPerDay: number;
-  /** Reheat when stored energy falls below this share of full, 0 to 1. */
-  readonly reheatBelowFraction: number;
+  /** Reheat when the cylinder, averaged from top to bottom, falls below this temperature, °C. */
+  readonly reheatBelowTemperatureC: number;
   /**
    * Temperature the whole cylinder is raised to in a legionella (pasteurisation) cycle, °C.
    * Heat pumps rarely reach it efficiently, so the cycle uses the immersion heater.
@@ -42,9 +42,9 @@ const USE_PROFILE = (() => {
  * water use and standing losses drain it.
  *
  * Reheating comes in three kinds:
- * - Required: once it falls below the reheat threshold, the heat pump tops it
+ * - Required: once it falls below the reheat temperature, the heat pump tops it
  *   back up to full, whatever the strategy wants. This keeps hot water available.
- * - Top-up: above the threshold, a strategy may choose to fill it early, for
+ * - Top-up: above that temperature, a strategy may choose to fill it early, for
  *   example with spare solar or in cheap hours.
  * - Legionella cycle: every so often the immersion heater raises the whole
  *   cylinder to the legionella temperature. A strategy may schedule it at any
@@ -59,6 +59,8 @@ export class HotWaterTank {
   unmetKWh = 0;
   private reheating = false;
   private readonly lossPerStepKWh: number;
+  /** Stored energy below which a required reheat starts, kWh. */
+  readonly reheatBelowKWh: number;
   /** Heat to raise a full cylinder from its setpoint to the legionella temperature, kWh. */
   readonly legionellaBoostKWh: number;
   /** Most heat the immersion heater can add in one step, kWh. */
@@ -76,6 +78,8 @@ export class HotWaterTank {
     this.capacityKWh =
       params.volumeLitres * KWH_PER_LITRE_K * (params.setpointC - params.coldWaterC);
     this.storedKWh = this.capacityKWh;
+    this.reheatBelowKWh =
+      params.volumeLitres * KWH_PER_LITRE_K * (params.reheatBelowTemperatureC - params.coldWaterC);
     this.lossPerStepKWh = (params.standingLossKWhPerDay / 24) * STEP_HOURS;
     this.legionellaBoostKWh =
       params.volumeLitres *
@@ -102,7 +106,7 @@ export class HotWaterTank {
    * heat pump does the bulk of the heating and the immersion heater only the final boost.
    */
   heatWantedKWh(maxKWh: number, step = -1): number {
-    if (this.storedKWh < this.capacityKWh * this.params.reheatBelowFraction) this.reheating = true;
+    if (this.storedKWh < this.reheatBelowKWh) this.reheating = true;
     if (step >= 0 && this.legionellaDue(step)) this.reheating = true;
     if (!this.reheating) return 0;
     return Math.min(maxKWh, this.roomKWh());

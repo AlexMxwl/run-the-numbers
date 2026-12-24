@@ -17,6 +17,7 @@ import {
   BANDED_EXPORT_TARIFF_FIELDS,
   HEAT_PUMP_FIELDS,
   HOT_WATER_FIELDS,
+  hotWaterFields,
   PETROL_CAR_FIELDS,
   SITE_FIELDS,
   SOLAR_FIELDS,
@@ -80,6 +81,20 @@ describe("field specs", () => {
       }
     },
   );
+});
+
+describe("hot water fields", () => {
+  it("only accepts a reheat temperature between the mains and stored temperatures", () => {
+    for (const storedC of [40, 50, 75]) {
+      const { reheatBelowTemperatureC, coldWaterC } = hotWaterFields(storedC) as Record<
+        string,
+        { min: number; max: number }
+      >;
+      expect(reheatBelowTemperatureC!.max).toBeLessThan(storedC);
+      expect(reheatBelowTemperatureC!.min).toBeGreaterThan(coldWaterC!.max);
+      expect(reheatBelowTemperatureC!.min).toBeLessThan(reheatBelowTemperatureC!.max);
+    }
+  });
 });
 
 describe("slot times", () => {
