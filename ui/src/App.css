@@ -1471,9 +1471,9 @@ abbr[data-acronym] {
   max-width: none;
 }
 
-/* While the simulation is not on the current dataset release. */
+/* While the simulation is not on the current dataset release. For development, so in the same red. */
 .release-notice {
-  color: var(--text-secondary);
+  color: var(--perf);
 }
 
 .release-notice p {
