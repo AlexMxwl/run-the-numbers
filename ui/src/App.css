@@ -903,7 +903,18 @@ button.run-button:hover:not(:disabled) {
   border-top: none;
 }
 
+.settings-section > details > summary {
+  cursor: pointer;
+  color: var(--text-secondary);
+}
+
+.settings-section > details[open] > summary {
+  margin-bottom: 10px;
+}
+
+/* Inline, to share a line with the summary's triangle. */
 .settings-heading {
+  display: inline;
   margin: 0;
   font-size: 15px;
   text-transform: uppercase;
@@ -1201,6 +1212,7 @@ button.menu-button {
   }
 
   /* Taller, but still a list item, so the browser's own triangle stays. */
+  .settings-section > details > summary,
   .group summary {
     padding: 11px 0;
   }
