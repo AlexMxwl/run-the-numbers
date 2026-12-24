@@ -12,23 +12,38 @@ import { SourcesPage } from "#src/sources/SourcesPage.tsx";
 const releases = releaseArchive("/data/", () => Promise.reject(new Error("No network")));
 
 /**
- * Acronyms on a page that are not marked as one. A list to choose from and
- * the page's outline are left out: an option cannot hold markup, and the
- * outline repeats the page's headings.
+ * Acronyms that a paragraph, cell or other block of a page uses without
+ * marking any use of them. A list to choose from and the page's outline are
+ * left out: an option cannot hold markup, and the outline repeats the page's
+ * headings.
  */
 function unmarked(html: string): string[] {
-  const text = html
-    .replaceAll(/<(abbr|option|nav|code)\b.*?<\/\1>/gs, " ")
+  return html
+    .replaceAll(/<(option|nav|code)\b.*?<\/\1>/gs, " ")
     .replaceAll(/ href="[^"]*"[^>]*>https?:[^<]*/g, ">")
-    .replaceAll(/<\/?su[bp]>/g, "")
-    .replaceAll(/<[^>]*>/g, " ");
-  return acronymParts(text).flatMap((part) => ("acronym" in part ? [part.text] : []));
+    .split(/<\/?(?:p|td|th|dt|dd|li|h[1-6]|label|legend|summary|div|section)\b[^>]*>/)
+    .flatMap((block) => {
+      const marked = [...block.matchAll(/data-acronym="([^"]*)"/g)].map(([, key]) => key);
+      const text = block
+        .replaceAll(/<abbr\b.*?<\/abbr>/gs, " ")
+        .replaceAll(/<\/?su[bp]>/g, "")
+        .replaceAll(/<[^>]*>/g, " ");
+      return acronymParts(text).flatMap((part) =>
+        "acronym" in part && !marked.includes(part.acronym) ? [part.text] : [],
+      );
+    });
 }
 
 describe("Glossed", () => {
   it("marks each acronym with the entry that defines it, and sets the 2 in CO2 low", () => {
     expect(renderToStaticMarkup(<Glossed>EVs emit 0 kgCO2e</Glossed>)).toBe(
       '<abbr data-acronym="EV">EVs</abbr> emit 0 kg<abbr data-acronym="CO2e">CO<sub>2</sub>e</abbr>',
+    );
+  });
+
+  it("marks only the first use of each acronym", () => {
+    expect(renderToStaticMarkup(<Glossed>EV, EVs, UK{" and an EV"}</Glossed>)).toBe(
+      '<abbr data-acronym="EV">EV</abbr>, EVs, <abbr data-acronym="UK">UK</abbr> and an EV',
     );
   });
 
@@ -52,6 +67,22 @@ describe("the pages", () => {
     );
     expect(html).toContain('<abbr data-acronym="COP">');
     expect(unmarked(html)).toEqual([]);
+  });
+
+  it("mark an acronym once in a note, however many parts the note has", () => {
+    const [group] = BUNDLED_DATASET.groups;
+    const note = `3 kWh [of kWh](${group!.key}.${Object.keys(group!.values)[0]}), then 4 kWh.`;
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <SourcesPage
+          current={{ ...BUNDLED_DATASET, groups: [{ ...group!, note, sources: [] }] }}
+          releases={releases}
+        />
+      </MemoryRouter>,
+    );
+    expect(html).toMatch(
+      /3 <abbr data-acronym="kWh">kWh<\/abbr> <a [^>]*>of kWh<\/a>, then 4 kWh\./,
+    );
   });
 
   it("mark every acronym in the settings", () => {

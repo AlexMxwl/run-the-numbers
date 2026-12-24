@@ -15,7 +15,7 @@ import type { ReleaseArchive } from "@rtn/api";
 import { Fragment, useMemo } from "react";
 import { useSearchParams } from "react-router";
 import { useHashTarget } from "./use-hash-target.ts";
-import { Glossed } from "../Glossed.tsx";
+import { Glossed, acronymsIn } from "../Glossed.tsx";
 import { Choice } from "../inputs/Choice.tsx";
 import { PageOutline } from "./PageOutline.tsx";
 import { ReleasePicker } from "./ReleasePicker.tsx";
@@ -490,14 +490,28 @@ function CitedNote({
   );
   const marked = new Set(sourcesInNote(note));
   const unmarked = citations.filter((citation) => !marked.has(citation.source));
+  const parts = noteParts(note);
+  /** The acronyms in the note before one of its parts: only the first use of each is marked. */
+  const markedBefore = (index: number) =>
+    acronymsIn(
+      parts
+        .slice(0, index)
+        .map((part) => ("text" in part ? part.text : "link" in part ? part.link : ""))
+        .join(" "),
+    );
   return (
     <>
-      {noteParts(note).map((part, i) => {
-        if ("text" in part) return <Glossed key={i}>{part.text}</Glossed>;
+      {parts.map((part, i) => {
+        if ("text" in part)
+          return (
+            <Glossed key={i} marked={markedBefore(i)}>
+              {part.text}
+            </Glossed>
+          );
         if ("link" in part)
           return (
             <a key={i} className="value-link" href={`#${keyAnchor(part.key)}`}>
-              <Glossed>{part.link}</Glossed>
+              <Glossed marked={markedBefore(i)}>{part.link}</Glossed>
             </a>
           );
         const citation = citations.find(({ source }) => source === part.source);

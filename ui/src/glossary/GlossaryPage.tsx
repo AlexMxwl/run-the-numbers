@@ -15,8 +15,8 @@ export function GlossaryPage() {
       <header className="docs-header">
         <h1>Glossary</h1>
         <p className="lead">
-          What each acronym on this site stands for. You can also point at an acronym on any page,
-          or tap it, to see its definition there.
+          What each acronym on this site stands for. Where one is underlined with dots on another
+          page, you can also point at it, or tap it, to see its definition there.
         </p>
       </header>
       <section className="panel" aria-label="Acronyms">
