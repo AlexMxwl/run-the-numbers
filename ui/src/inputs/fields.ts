@@ -392,7 +392,7 @@ export const PERIOD_FIELDS: FieldSpecs<
   Pick<LifetimeCostParams, "periodYears" | "energyPriceRise" | "discountRate">
 > = {
   periodYears: years("Years compared"),
-  energyPriceRise: percent("Energy prices rise above inflation each year by", -0.1, 0.2),
+  energyPriceRise: percent("Yearly energy price rise above inflation", -0.1, 0.2),
   discountRate: percent("Discount rate", 0, 0.2),
 };
 
