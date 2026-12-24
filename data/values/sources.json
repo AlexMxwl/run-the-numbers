@@ -534,6 +534,20 @@
     "published": "2017-02",
     "accessed": "2026-12-23"
   },
+  "openstax-heat-pumps": {
+    "title": "College Physics: Applications of Thermodynamics: Heat Pumps and Refrigerators",
+    "publisher": "Urone and Hinrichs, OpenStax",
+    "url": "https://openstax.org/books/college-physics/pages/15-5-applications-of-thermodynamics-heat-pumps-and-refrigerators",
+    "published": "2012-06-21",
+    "accessed": "2026-12-24"
+  },
+  "openstax-carnot": {
+    "title": "University Physics Volume 2: The Carnot Cycle",
+    "publisher": "Ling et al., OpenStax",
+    "url": "https://openstax.org/books/university-physics-volume-2/pages/4-5-the-carnot-cycle",
+    "published": "2016-10-06",
+    "accessed": "2026-12-24"
+  },
   "hem-tp-12": {
     "title": "Modelling Heat Pumps within the Home Energy Model: A technical explanation of the methodology (HEM-TP-12)",
     "publisher": "Department for Energy Security and Net Zero",
