@@ -4,7 +4,7 @@ import { type ReactNode, useId } from "react";
 import { Glossed } from "../Glossed.tsx";
 import { Choice } from "../inputs/Choice.tsx";
 import { ValueCell } from "./ValueCell.tsx";
-import { type Mark, type ReleaseChanges, tallyText } from "./release-changes.ts";
+import { type Mark, type ReleaseChanges, changeClass, tallyText } from "./release-changes.ts";
 import { viewValue } from "./sources.ts";
 import {
   type Compared,
@@ -172,11 +172,12 @@ export function ChangeFilter({
 
 /** Says that an entry is new, or its figure changed. Nothing for a change to its details. */
 export function ChangeBadge({ mark }: { readonly mark: Mark | undefined }) {
-  if (!mark?.added && !mark?.was) return null;
+  const className = changeClass(mark);
+  if (className === undefined) return null;
   return (
     <>
       {" "}
-      <span className="change-badge">{mark.added ? "Added" : "Changed"}</span>
+      <span className={`change-badge ${className}`}>{mark?.added ? "Added" : "Changed"}</span>
     </>
   );
 }

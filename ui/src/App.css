@@ -1649,8 +1649,8 @@ abbr[data-acronym] {
 }
 
 /*
- * What changed since an earlier release: a solid badge and a bar down the side
- * for a new entry or a changed figure. Changes to details are plainer.
+ * Comparing a release with an earlier one is for development, so its controls
+ * and the summary are in the same red as the other tools for that.
  */
 .compare-picker,
 .compare-picker > * {
@@ -1662,7 +1662,44 @@ abbr[data-acronym] {
 
 .compare-picker {
   column-gap: 24px;
+  width: fit-content;
   margin-top: 12px;
+}
+
+.compare-picker,
+.change-filter {
+  padding: 6px 10px;
+  border: 1px solid var(--perf-border);
+  border-radius: 6px;
+  background: var(--perf-surface);
+  color: var(--perf);
+  accent-color: var(--perf);
+}
+
+.compare-picker {
+  font-weight: 600;
+}
+
+.change-filter legend {
+  color: inherit;
+}
+
+.change-filter .segmented {
+  border-color: var(--perf-border);
+}
+
+.change-filter .segmented label.on {
+  background: var(--perf);
+  color: var(--surface);
+}
+
+.change-filter .segmented label:has(input:focus-visible) {
+  outline-color: var(--perf);
+}
+
+.change-summary,
+.sources-page .change-summary a {
+  color: var(--perf);
 }
 
 .compare-picker select {
@@ -1688,7 +1725,6 @@ abbr[data-acronym] {
   margin: 4px 0 0;
 }
 
-.change-summary dt,
 .previous-value,
 .details-changed {
   color: var(--text-secondary);
@@ -1710,11 +1746,23 @@ abbr[data-acronym] {
   justify-self: start;
 }
 
+/*
+ * A solid badge, and on a row a tint and a bar down the side, in one colour for
+ * what was added and another for a changed figure. Changes to details are plainer.
+ */
+.change-added {
+  --change: var(--added);
+}
+
+.change-changed {
+  --change: var(--changed);
+}
+
 .change-badge {
   display: inline-block;
   padding: 0 6px;
   border-radius: 4px;
-  background: var(--text-primary);
+  background: var(--change);
   color: var(--surface);
   font-size: 12px;
   font-weight: 600;
@@ -1722,9 +1770,9 @@ abbr[data-acronym] {
   white-space: nowrap;
 }
 
-.values-table tr.changed {
-  background: var(--chart-hover);
-  box-shadow: inset 3px 0 var(--text-primary);
+.values-table tr:is(.change-added, .change-changed) {
+  background: color-mix(in srgb, var(--change) 7%, transparent);
+  box-shadow: inset 3px 0 var(--change);
 }
 
 .previous-value {

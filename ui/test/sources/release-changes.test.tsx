@@ -161,9 +161,11 @@ describe("the sources page's changes", () => {
 
   it("marks a changed figure in words, with the old one", () => {
     const solar = row(html, "solar.peakKW");
-    expect(solar).toContain('<span class="change-badge">Changed</span>');
+    expect(solar).toContain('<span class="change-badge change-changed">Changed</span>');
     expect(solar).toMatch(/was <span class="value">4<span class="unit">/);
-    expect(row(html, "applianceLoad.weekdayHalfHourly")).toContain(">Added</span>");
+    expect(row(html, "applianceLoad.weekdayHalfHourly")).toContain(
+      '<span class="change-badge change-added">Added</span>',
+    );
   });
 
   it("opens the old value of tariff bands", () => {

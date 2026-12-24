@@ -196,3 +196,9 @@ export function tallyText({ changed, added, removed, details }: Tally): string |
   const counted = parts.filter(([count]) => count > 0).map(([count, what]) => `${count} ${what}`);
   return counted.length > 0 ? counted.join(", ") : undefined;
 }
+
+/** The class that colours a new entry or a changed figure; none for a change to details. */
+export function changeClass(mark: Mark | undefined): string | undefined {
+  if (mark?.added) return "change-added";
+  return mark?.was && "change-changed";
+}

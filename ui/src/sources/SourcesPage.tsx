@@ -31,7 +31,7 @@ import { PageOutline } from "./PageOutline.tsx";
 import { ReleasePicker } from "./ReleasePicker.tsx";
 import { ValueCell } from "./ValueCell.tsx";
 import { areaAnchor, outline } from "./outline.ts";
-import { type Mark, hasChanged, releaseChanges } from "./release-changes.ts";
+import { type Mark, changeClass, hasChanged, releaseChanges } from "./release-changes.ts";
 import { inSections, sectionAnchor } from "./sections.ts";
 import { usePageTitle } from "../use-page-title.ts";
 import {
@@ -359,11 +359,7 @@ export function ReleaseContents({ dataset, earlier, picker, comparePicker }: Rel
                               const key = valueKey(group, name);
                               const mark = changes?.values.get(key);
                               return (
-                                <tr
-                                  key={name}
-                                  id={keyAnchor(key)}
-                                  className={hasChanged(mark, false) ? "changed" : undefined}
-                                >
+                                <tr key={name} id={keyAnchor(key)} className={changeClass(mark)}>
                                   <th scope="row">
                                     <Glossed>{value.label}</Glossed>
                                     <ChangeBadge mark={mark} />
