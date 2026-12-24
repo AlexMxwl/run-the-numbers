@@ -239,6 +239,8 @@ export function readDefaults(source: Dataset | DatasetReader): Defaults {
         petrolPricePounds: number("costs.ev.petrolPricePounds"),
         depreciationRate: number("costs.ev.depreciationRate"),
         petrolDepreciationRate: number("costs.ev.petrolDepreciationRate"),
+        premiumFalls: boolean("costs.ev.premiumFalls"),
+        priceParityAfterYears: number("costs.ev.priceParityAfterYears"),
         bought: data.oneOf("costs.ev.bought", CAR_BOUGHT),
         ageWhenBoughtYears: number("costs.ev.ageWhenBoughtYears"),
         lifetimeYears: number("costs.ev.lifetimeYears"),

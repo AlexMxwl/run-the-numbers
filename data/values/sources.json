@@ -904,5 +904,33 @@
     "publisher": "Octopus Energy",
     "url": "https://octopus.energy/solar-battery-options/",
     "accessed": "2026-12-24"
+  },
+  "ccc-zev-letter": {
+    "title": "Letter to Rt Hon Heidi Alexander MP on the ZEV Mandate Review",
+    "publisher": "Climate Change Committee",
+    "url": "https://www.theccc.org.uk/wp-content/uploads/2026/11/Letter-to-Rt-Hon-Heidi-Alexander-MP-on-the-ZEV-Mandate-Review-64827y42938u12oeu2o34y2o3.pdf",
+    "published": "2026-11",
+    "accessed": "2026-12-24"
+  },
+  "autotrader-jan-2025": {
+    "title": "Road to 2030: January 2025",
+    "publisher": "Autotrader",
+    "url": "https://autotraderroadto2030.co.uk/live-1-1-1-1-1-1-1",
+    "published": "2025-01",
+    "accessed": "2026-12-24"
+  },
+  "te-ev-progress-2026": {
+    "title": "EV progress report",
+    "publisher": "Transport & Environment",
+    "url": "https://uploads.transportenvironment.org/production/files/2026_03_EV_progress_report.pdf",
+    "published": "2026-03",
+    "accessed": "2026-12-24"
+  },
+  "bnef-parity-2021": {
+    "title": "Hitting the EV inflection point",
+    "publisher": "BloombergNEF for Transport & Environment",
+    "url": "https://uploads.transportenvironment.org/production/files/2021_05_05_Electric_vehicle_price_parity_and_adoption_in_Europe_Final.pdf",
+    "published": "2021-05",
+    "accessed": "2026-12-24"
   }
 }

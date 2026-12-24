@@ -24,6 +24,9 @@ const COOKING = [
   "embodied.ovenKg",
 ];
 
+/** Given first in 0.8.0. The premium it applies to does not fall in older releases, so it changes nothing. */
+const EV_PARITY = "costs.ev.priceParityAfterYears";
+
 describe("readReleaseDefaults", () => {
   it("reads the current dataset as it is", () => {
     expect(read(BUNDLED_DATASET)).toEqual({ defaults: BUNDLED_DEFAULTS, filled: [] });
@@ -39,9 +42,9 @@ describe("readReleaseDefaults", () => {
   });
 
   it("fills in only what a release lacks and cannot be converted", () => {
-    expect(filledKeys(readRelease("0.5.0")).sort()).toEqual([...COOKING].sort());
+    expect(filledKeys(readRelease("0.5.0")).sort()).toEqual([...COOKING, EV_PARITY].sort());
     expect(filledKeys(readRelease("0.1.0")).sort()).toEqual(
-      [...COOKING, "hotWater.legionellaStartSlot"].sort(),
+      [...COOKING, EV_PARITY, "hotWater.legionellaStartSlot"].sort(),
     );
   });
 
@@ -82,6 +85,10 @@ describe("readReleaseDefaults", () => {
       perKWhPounds: 0,
       withSolarSavingPounds: 0,
     });
+  });
+
+  it("keeps an older release's EV premium the same throughout", () => {
+    expect(read(readRelease("0.7.0")).defaults.lifetimeCosts.ev.premiumFalls).toBe(false);
   });
 
   it("does not use a value whose unit has changed since", () => {

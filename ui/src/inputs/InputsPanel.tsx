@@ -38,6 +38,8 @@ import {
   COOKING_EMBODIED_FIELDS,
   COOKING_SWITCH_FIELDS,
   ELECTRIFIED_COOKING_FIELDS,
+  EV_PARITY_FIELDS,
+  EV_PREMIUM_FALLS_FIELDS,
   EV_PRICE_FIELDS,
   EV_USED_FIELDS,
   EV_KEPT_FIELDS,
@@ -167,8 +169,17 @@ function batteryPriceNote(costs: BatteryCosts, capacityKWh: number): string {
     : `${price} on its own, or ${together} when fitted together with solar panels.`;
 }
 
-/** What the EV's settings work out to, over the equivalent petrol vehicle. */
+/** What the EV's settings work out to, over the equivalent petrol vehicle, now and when it is replaced. */
 function premiumNote(ev: ElectricVehicleCosts): string {
+  const first = firstPremiumNote(ev);
+  if (!ev.premiumFalls) return first;
+  const next = evPremium(ev, ev.lifetimeYears).premiumPounds;
+  const more = next > 0 ? `${formatWholePounds(next)} more than` : "the same as";
+  return `${first} When it is replaced, the next EV costs ${more} the petrol vehicle.`;
+}
+
+/** The same for the first EV alone. */
+function firstPremiumNote(ev: ElectricVehicleCosts): string {
   const { premiumPounds, extraValueLostPounds } = evPremium(ev);
   const grant = ev.bought === "used" ? " No grant applies to a used vehicle." : "";
   if (premiumPounds === 0)
@@ -177,7 +188,7 @@ function premiumNote(ev: ElectricVehicleCosts): string {
   const sold =
     left > 0
       ? `${formatWholePounds(left)} of it is left when the EV is sold`
-      : "its faster depreciation wears that down to nothing by the time it is sold";
+      : `${ev.premiumFalls ? "faster depreciation and falling prices wear" : "its faster depreciation wears"} that down to nothing by the time it is sold`;
   return `Bought this way, the EV costs ${formatWholePounds(premiumPounds)} more than the petrol vehicle, and ${sold}.${grant}`;
 }
 
@@ -550,6 +561,14 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
                 onChange={(bought) => setCost("ev")({ bought })}
               />
               <ParamFields values={costs.ev} specs={EV_PRICE_FIELDS} onChange={setCost("ev")} />
+              <ParamFields
+                values={costs.ev}
+                specs={EV_PREMIUM_FALLS_FIELDS}
+                onChange={setCost("ev")}
+              />
+              {costs.ev.premiumFalls && (
+                <ParamFields values={costs.ev} specs={EV_PARITY_FIELDS} onChange={setCost("ev")} />
+              )}
               {costs.ev.bought === "used" && (
                 <ParamFields values={costs.ev} specs={EV_USED_FIELDS} onChange={setCost("ev")} />
               )}

@@ -387,6 +387,14 @@ export const EV_PRICE_FIELDS: FieldSpecs<
   petrolDepreciationRate: percent("Petrol vehicle value lost each year"),
 };
 
+export const EV_PREMIUM_FALLS_FIELDS: FieldSpecs<Pick<ElectricVehicleCosts, "premiumFalls">> = {
+  premiumFalls: toggle("New EVs get closer in price to petrol vehicles"),
+};
+
+export const EV_PARITY_FIELDS: FieldSpecs<Pick<ElectricVehicleCosts, "priceParityAfterYears">> = {
+  priceParityAfterYears: years("Years until they cost the same new"),
+};
+
 export const EV_USED_FIELDS: FieldSpecs<Pick<ElectricVehicleCosts, "ageWhenBoughtYears">> = {
   ageWhenBoughtYears: years("Age when bought", 0),
 };

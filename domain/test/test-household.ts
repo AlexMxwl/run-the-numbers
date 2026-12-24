@@ -178,6 +178,8 @@ export const TEST_LIFETIME_COSTS: LifetimeCostParams = {
     petrolPricePounds: 35000,
     depreciationRate: 0.2,
     petrolDepreciationRate: 0.15,
+    premiumFalls: false,
+    priceParityAfterYears: 4,
     bought: "new",
     ageWhenBoughtYears: 3,
     lifetimeYears: 12,

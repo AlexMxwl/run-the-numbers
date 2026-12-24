@@ -21,9 +21,10 @@
  *   end of the period is credited back, in proportion to its price.
  * - An EV is counted by what it adds over the equivalent petrol car the
  *   household would otherwise buy when it next replaces its car: its price
- *   premium, and the extra value it loses by the time it is sold. The cars
- *   themselves, their finance and their other running costs are outside the
- *   comparison; specialised car cost calculators cover those.
+ *   premium, which can shrink as new EVs get cheaper, and the extra value it
+ *   loses by the time it is sold. The cars themselves, their finance and
+ *   their other running costs are outside the comparison; specialised car
+ *   cost calculators cover those.
  */
 import { type Cooker, gasParts } from "#src/simulation/devices/cooking.ts";
 import type { DeviceSelection } from "#src/simulation/household.ts";
@@ -130,6 +131,13 @@ export interface ElectricVehicleCosts {
   readonly depreciationRate: number;
   /** The same for the petrol car. */
   readonly petrolDepreciationRate: number;
+  /** New EVs get closer in price to petrol cars as the years go by. Off, the gap stays as it is on day one. */
+  readonly premiumFalls: boolean;
+  /**
+   * Years from day one until a new EV costs the same as the petrol car. The
+   * gap narrows in a straight line until then, and stays closed after.
+   */
+  readonly priceParityAfterYears: number;
   readonly bought: CarBought;
   /** Used: how old each car is when bought. */
   readonly ageWhenBoughtYears: number;
@@ -166,22 +174,40 @@ export interface EvPremium {
 const valueAfter = (pricePounds: number, rate: number, years: number) =>
   pricePounds * (1 - rate) ** years;
 
+/** The share of day one's gap between the two new prices that is left after a number of years. */
+function newPremiumLeft(ev: ElectricVehicleCosts, years: number): number {
+  if (!ev.premiumFalls || years <= 0) return 1;
+  return Math.max(0, 1 - years / ev.priceParityAfterYears);
+}
+
 /**
  * The EV's premium over the petrol car, from their prices, depreciation and
- * ages. The EV's faster depreciation wears its premium down until the two
- * cars are worth the same, and no further: an EV is never taken to be worth
- * less than the equivalent petrol car.
+ * ages, for a car bought a number of years from day one. The EV's faster
+ * depreciation wears its premium down until the two cars are worth the same,
+ * and no further: an EV is never taken to be worth less than the equivalent
+ * petrol car.
+ *
+ * When new EVs get cheaper, so do used ones: a used EV is worth its share of
+ * what a new one costs at the time. An EV bought before prices fell therefore
+ * loses more of its premium by the time it is sold.
  */
-export function evPremium(ev: ElectricVehicleCosts): EvPremium {
+export function evPremium(ev: ElectricVehicleCosts, boughtAfterYears = 0): EvPremium {
   const age = ev.bought === "used" ? ev.ageWhenBoughtYears : 0;
   const sold = age + ev.lifetimeYears;
-  const premiumAt = (years: number) =>
-    Math.max(
+  /** How much more an EV of an age is worth than the petrol car, some years from day one. */
+  const premiumAt = (carAge: number, years: number) => {
+    const newPricePounds =
+      ev.petrolPricePounds + (ev.pricePounds - ev.petrolPricePounds) * newPremiumLeft(ev, years);
+    return Math.max(
       0,
-      valueAfter(ev.pricePounds, ev.depreciationRate, years) -
-        valueAfter(ev.petrolPricePounds, ev.petrolDepreciationRate, years),
+      valueAfter(newPricePounds, ev.depreciationRate, carAge) -
+        valueAfter(ev.petrolPricePounds, ev.petrolDepreciationRate, carAge),
     );
-  return { premiumPounds: premiumAt(age), extraValueLostPounds: -premiumAt(sold) };
+  };
+  return {
+    premiumPounds: premiumAt(age, boughtAfterYears),
+    extraValueLostPounds: -premiumAt(sold, boughtAfterYears + ev.lifetimeYears),
+  };
 }
 
 /**
@@ -296,7 +322,6 @@ function repeated(
   payments: Purchase["payments"],
   firstPayments: Purchase["payments"] = payments,
   startMonth = 0,
-  valueLostPounds?: number,
 ): Purchase[] {
   const lifetimeMonths = Math.max(1, Math.round(lifetimeYears * MONTHS_PER_YEAR));
   const purchases: Purchase[] = [];
@@ -308,7 +333,6 @@ function repeated(
       payments: first ? firstPayments : payments,
       lifetimeMonths,
       first,
-      ...(valueLostPounds !== undefined && { valueLostPounds }),
     });
   }
   return purchases;
@@ -389,17 +413,18 @@ function purchasesFor(
     );
   }
   if (devices.ev && params.includeEvPremium) {
-    const { premiumPounds, extraValueLostPounds } = evPremium(ev);
     purchases.push(
-      ...repeated(
-        "ev",
-        ev.lifetimeYears,
-        periodMonths,
-        once(premiumPounds),
-        once(premiumPounds),
-        0,
-        extraValueLostPounds,
-      ),
+      ...repeated("ev", ev.lifetimeYears, periodMonths, once(0)).map((purchase) => {
+        const { premiumPounds, extraValueLostPounds } = evPremium(
+          ev,
+          purchase.month / MONTHS_PER_YEAR,
+        );
+        return {
+          ...purchase,
+          payments: once(premiumPounds),
+          valueLostPounds: extraValueLostPounds,
+        };
+      }),
     );
   }
   return purchases;
