@@ -211,7 +211,9 @@ export function readDefaults(source: Dataset | DatasetReader): Defaults {
         inverterLifetimeYears: number("costs.solar.inverterLifetimeYears"),
       },
       battery: {
-        pricePounds: number("costs.battery.pricePounds"),
+        fixedPounds: number("costs.battery.fixedPounds"),
+        perKWhPounds: number("costs.battery.perKWhPounds"),
+        withSolarSavingPounds: number("costs.battery.withSolarSavingPounds"),
         vatRate: data.oneOf("costs.battery.vatRate", VAT_RATES),
         lifetimeYears: number("costs.battery.lifetimeYears"),
       },

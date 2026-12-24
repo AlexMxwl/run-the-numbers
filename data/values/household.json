@@ -245,7 +245,7 @@
         "unit": "kWh",
         "value": 10,
         "basis": "derived",
-        "note": "The 42,903 batteries that certified installers fitted to existing homes from April 2025 to March 2026, for which figures were kept, held 413,750 kWh, or 9.6 kWh each {desnz-batteries-2026}. Rounded up to 10 kWh, the size the [default price](costs.battery.pricePounds) is for. This is the battery's total capacity. What can be used is less, as the [reserve](battery.reserveFraction) is always left in it.",
+        "note": "The 42,903 batteries that certified installers fitted to existing homes from April 2025 to March 2026, for which figures were kept, held 413,750 kWh, or 9.6 kWh each {desnz-batteries-2026}. Rounded up to 10 kWh. The [price](costs.battery.fixedPounds) follows the size. This is the battery's total capacity. What can be used is less, as the [reserve](battery.reserveFraction) is always left in it.",
         "sources": [{ "source": "desnz-batteries-2026", "locator": "Annual table" }]
       },
       "powerKW": {

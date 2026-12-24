@@ -2,9 +2,11 @@ import { type ReactNode, useId } from "react";
 import { Glossed } from "#src/Glossed.tsx";
 import type { BandedExportTariffParams, TimeOfUseBand, TimeOfUseTariffParams } from "@rtn/api";
 import {
+  batteryPricePounds,
   VAT_RATES,
   evPremium,
   gasUnitPrices,
+  type BatteryCosts,
   type CarBought,
   type Cooker,
   type CookerEnergy,
@@ -153,6 +155,16 @@ function cookingNote({ electrifyCooking }: Inputs): string {
   return electrifyCooking
     ? "A setup with a heat pump pays for the switch and cooks with electricity. Without a heat pump, today's cooker stays."
     : "A setup with a heat pump then keeps its gas supply for cooking, and pays any gas standing charge.";
+}
+
+/** What the battery's prices work out to at the size set. */
+function batteryPriceNote(costs: BatteryCosts, capacityKWh: number): string {
+  const alone = formatWholePounds(batteryPricePounds(costs, capacityKWh));
+  const together = formatWholePounds(batteryPricePounds(costs, capacityKWh, true));
+  const price = `Before VAT, a ${capacityKWh} kWh battery costs ${alone} fitted`;
+  return alone === together
+    ? `${price}.`
+    : `${price} on its own, or ${together} when fitted together with solar panels.`;
 }
 
 /** What the EV's settings work out to, over the equivalent petrol vehicle. */
@@ -349,6 +361,9 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
               specs={BATTERY_COST_FIELDS}
               onChange={setCost("battery")}
             />
+            <p className="unit">
+              <Glossed>{batteryPriceNote(costs.battery, inputs.battery.capacityKWh)}</Glossed>
+            </p>
             <VatChoice
               value={costs.battery.vatRate}
               onChange={(vatRate) => setCost("battery")({ vatRate })}

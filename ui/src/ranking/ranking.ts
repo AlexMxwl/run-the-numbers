@@ -190,6 +190,7 @@ const consumption = (result: YearFigures): number => consumptionKWh(result.accou
  * compared, from its yearly saving against the baseline. Run after
  * againstBaseline, so every row is measured from the same starting point.
  *
+ * @param batteryKWh The battery's capacity, which its price depends on.
  * @param cookerReplaced Today's cooker, if a set of devices also moves the home
  *   from it to electric cooking, and so pays for that. Null if it does not: see
  *   switchesCooking.
@@ -197,6 +198,7 @@ const consumption = (result: YearFigures): number => consumptionKWh(result.accou
 export function withLifetimeCosts(
   rows: readonly RankedRow[],
   params: LifetimeCostParams,
+  batteryKWh: number,
   drivingKmPerYear = 0,
   cookerReplaced: (devices: DeviceSelection) => Cooker | null = () => null,
 ): RankedRow[] {
@@ -205,6 +207,7 @@ export function withLifetimeCosts(
     lifetime: lifetimeCosts(
       params,
       row.variant.deviceSet.devices,
+      batteryKWh,
       row.savingPence,
       drivingKmPerYear,
       cookerReplaced(row.variant.deviceSet.devices),
