@@ -8,7 +8,7 @@ import {
   groupsWithBasis,
   indexDataset,
   nameOf,
-  ieeeCitation,
+  sharedPlace,
   ieeeDate,
   ieeeReference,
   sourceNumbers,
@@ -239,15 +239,34 @@ describe("assumptions and sources", () => {
       url: "https://example.org/fes",
     });
   });
+
+  it("gives the place cited after the date", () => {
+    expect(
+      ieeeReference(
+        { title: "TDCV", publisher: "Ofgem", published: "2026", accessed: "2026-12-01" },
+        "Table 1, p. 7",
+      ).text,
+    ).toBe("Ofgem, \u201cTDCV,\u201d 2026, Table 1, p. 7. Accessed: Dec. 1, 2026.");
+    expect(ieeeReference({ title: "Cap", publisher: "Ofgem" }, "p. 2").text).toBe(
+      "Ofgem, \u201cCap,\u201d p. 2.",
+    );
+  });
 });
 
-describe("ieeeCitation", () => {
-  const numbers = new Map([["a", 1]]);
+describe("sharedPlace", () => {
+  const group = dataset.groups[0]!;
+  const uses = (...places: (string | undefined)[]) =>
+    places.map((locator) => ({ group, citation: { source: "a", ...(locator && { locator }) } }));
 
-  it("cites by number in brackets, with the place in the source after it", () => {
-    expect(ieeeCitation({ source: "a" }, numbers)).toBe("[1]");
-    expect(ieeeCitation({ source: "a", locator: "table 1, p. 7" }, numbers)).toBe(
-      "[1, table 1, p. 7]",
-    );
+  it("is the place cited when every use gives the same one", () => {
+    expect(sharedPlace(uses("p. 2"))).toBe("p. 2");
+    expect(sharedPlace(uses("p. 2", "p. 2"))).toBe("p. 2");
+  });
+
+  it("is undefined when the places differ, or none is given", () => {
+    expect(sharedPlace(uses("p. 2", "p. 3"))).toBeUndefined();
+    expect(sharedPlace(uses("p. 2", undefined))).toBeUndefined();
+    expect(sharedPlace(uses(undefined))).toBeUndefined();
+    expect(sharedPlace([])).toBeUndefined();
   });
 });
