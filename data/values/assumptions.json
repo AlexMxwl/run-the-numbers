@@ -74,7 +74,7 @@
   {
     "id": "replace-at-todays-price",
     "area": "Lifetime costs",
-    "statement": "A device that wears out within the years compared is bought again at today's price, without the grant. Life left in any device at the end is credited back, in proportion to its price.",
+    "statement": "A device that wears out within the years compared is bought again, without the grant. Its price is taken to rise at the same rate as general inflation, so in today's money it costs the same as a replacement would today. Life left in any device at the end is credited back, in proportion to its price.",
     "appliesTo": ["costs.solar", "costs.battery", "costs.heatPump", "costs.charger"]
   },
   {
