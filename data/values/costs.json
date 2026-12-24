@@ -13,7 +13,7 @@
         "sources": [{ "source": "bus-evaluation-2026", "locator": "p. 64" }]
       },
       "energyPriceRise": {
-        "label": "Energy prices rise above inflation each year by",
+        "label": "Yearly energy price rise above inflation",
         "unit": "share a year",
         "value": 0,
         "basis": "derived",
