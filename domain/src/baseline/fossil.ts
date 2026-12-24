@@ -57,7 +57,7 @@ export interface GasUnitPrices {
 /**
  * The gas prices a home pays. With the standing charge scrapped, a year of
  * it is spread over a typical home's gas use and added to every kWh instead:
- * today's 29.65p a day, about £108 a year, adds about 0.94p/kWh. A home that
+ * today's 29.65p a day, about £108 a year, adds about 1.14p/kWh. A home that
  * burns less than a typical one then pays less, one that burns more pays
  * more, and a supply kept for cooking alone costs nothing.
  */
