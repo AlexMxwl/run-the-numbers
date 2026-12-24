@@ -649,11 +649,25 @@ thead th {
   margin: 0;
 }
 
-/* Worker count and theme switch, top right beside the title. */
+/*
+ * The tools with the release notice under them, starting level with the release list. The notice
+ * takes the tools' width and wraps within it, so that it does not move them.
+ */
+.page-tools-column .release-notice {
+  width: 0;
+  min-width: 100%;
+  font-size: 13px;
+}
+
+/* Beside the tools, the title stays level with them when the notice opens below. */
+.title-row:has(.page-tools-column) {
+  align-items: flex-start;
+}
+
+/* Dataset release, worker count and theme switch, top right beside the title. */
 .page-tools {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
   align-items: center;
   gap: 8px 20px;
   font-size: 13px;
@@ -1457,7 +1471,7 @@ abbr[data-acronym] {
   max-width: none;
 }
 
-/* Under the page's title, while the simulation is not on the current dataset release. */
+/* While the simulation is not on the current dataset release. */
 .release-notice {
   color: var(--text-secondary);
 }

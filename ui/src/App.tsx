@@ -85,15 +85,19 @@ export function App({ release }: AppProps) {
               release={release}
             />
           ) : (
-            <PageTools
-              preferences={preferences}
-              workers={workers}
-              onChange={changePreferences}
-              release={release}
-            />
+            <div className="page-tools-column">
+              <PageTools
+                preferences={preferences}
+                workers={workers}
+                onChange={changePreferences}
+                release={release}
+              />
+              <ReleaseNotice release={release} />
+            </div>
           )}
         </div>
-        <ReleaseNotice release={release} />
+        {/* The list is in the menu on a phone, so what it says goes under the title. */}
+        {narrow && <ReleaseNotice release={release} />}
       </header>
 
       <DevicePicker
