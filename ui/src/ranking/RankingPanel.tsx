@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode, createContext, use, useState } from "react";
-import { WEEKDAYS_PER_YEAR, gridCarbonFactors } from "@rtn/domain";
+import { type DeviceSelection, WEEKDAYS_PER_YEAR, gridCarbonFactors } from "@rtn/domain";
 import { type ChartSet, Charts } from "#src/charts/Charts.tsx";
 import {
   formatDecimal,
@@ -484,13 +484,16 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   // Costs are worked out here too, from the costs as they are now, so changing a price needs no new
   // run. Device sets with an EV are only run when it is on offer; without one, driving is left out.
   const transportShown = priced.rows.some((row) => row.variant.deviceSet.devices.ev);
+  /** Today's cooker, for the setups that switch from it to electric cooking. */
+  const cookerReplaced = (devices: DeviceSelection) =>
+    switchesCooking(inputs, devices) ? inputs.applianceLoad.cooking.today : null;
   // Embodied carbon too: it is counted over the same years as the costs.
   const rows = withLifecycleCarbon(
     withLifetimeCosts(
       priced.rows,
       inputs.costs,
       inputs.ev.weekdayKm * WEEKDAYS_PER_YEAR,
-      (devices) => switchesCooking(inputs, devices),
+      cookerReplaced,
     ),
     inputs.embodied,
     inputs.costs,
@@ -502,6 +505,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
       inputs.startYear,
       inputs.costs.periodYears,
     ),
+    cookerReplaced,
   );
   const periodYears = Math.max(1, Math.round(inputs.costs.periodYears));
   const [priority, setPriority] = useState<Priority>("costs");

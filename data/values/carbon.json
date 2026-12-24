@@ -71,6 +71,22 @@
         "note": "72.8 kgCO2e/kWh, rounded up to 73 kgCO2e/kWh, for NMC622 batteries, one of the common chemistries, as used in the EU {icct-2025}. With the default [58 kWh battery](ev.batteryKWh), that comes to 4,234 kgCO2e. LFP batteries are lower.",
         "sources": [{ "source": "icct-2025", "locator": "p. 5" }]
       },
+      "hobKg": {
+        "label": "New electric hob",
+        "unit": "kgCO2e",
+        "value": 100,
+        "basis": "derived",
+        "note": "Counted only for a setup that switches from a gas hob. Making an induction hob emits 95.9 kgCO2e, mostly for its electronics and copper coils, and disposing of it 1.3 kgCO2e {favi-2018}. Together that is 97.2 kgCO2e, rounded up to 100 kgCO2e, to be cautious. Transport is not included. It is counted once, as a gas hob would need replacing in time as well.",
+        "sources": [{ "source": "favi-2018", "locator": "Table 6, p. 437" }]
+      },
+      "ovenKg": {
+        "label": "New electric oven",
+        "unit": "kgCO2e",
+        "value": 430,
+        "basis": "derived",
+        "note": "Counted only for a setup that switches from a gas oven. No figure was found for making a built-in oven, so this comes from a freestanding electric cooker with an oven and a hob, sold in the USA and weighing about 70 kg. Making and transporting it emits 487 kgCO2e, of which the hob's parts are 62 kgCO2e {brahem-2024}. Without them, 425 kgCO2e is left, rounded up to 430 kgCO2e. A built-in oven is smaller, so this is likely to be on the high side. It is counted once, as a gas oven would need replacing in time as well.",
+        "sources": [{ "source": "brahem-2024", "locator": "Table 1" }]
+      },
       "boilerKg": {
         "label": "Replacement boiler",
         "unit": "kgCO2e",

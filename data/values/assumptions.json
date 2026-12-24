@@ -16,12 +16,12 @@
     "appliesTo": ["cooking"]
   },
   {
-    "id": "cooking-no-embodied-carbon",
+    "id": "cooking-switch-once",
     "area": "Cooking",
-    "statement": "The carbon of making the new cooker is not counted.",
-    "why": "Today's cooker would be replaced in time too, and no figure for one has been found yet.",
-    "effect": "The embodied carbon of a setup that switches to electric cooking is slightly understated.",
-    "appliesTo": ["costs.cooking"]
+    "statement": "The cost of the new electric hob or oven, and the carbon of making it, are counted once, when the home switches. Replacing it later is not counted, and nor is replacing the gas hob or oven of a home that keeps one.",
+    "why": "Gas and electric cookers both wear out, and a new one costs about the same.",
+    "effect": "A home that switches replaces its hob or oven earlier than it would have needed to. Its cost and embodied carbon may be slightly overstated.",
+    "appliesTo": ["costs.cooking", "embodied"]
   },
   {
     "id": "utc-all-year",

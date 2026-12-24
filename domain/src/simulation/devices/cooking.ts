@@ -40,6 +40,11 @@ export interface CookingParams {
   readonly shareOfLoadShape: number;
 }
 
+/** Which parts of a cooker burn gas, and so are replaced when it switches to electric cooking. */
+export function gasParts(cooker: Cooker): { readonly hob: boolean; readonly oven: boolean } {
+  return { hob: cooker !== "electric", oven: cooker === "gas" };
+}
+
 /** What the home cooks on: today's cooker, or an electric one once it has switched. */
 export function cookerFor(cooking: CookingParams, electricCooking = false): Cooker {
   return electricCooking ? "electric" : cooking.today;

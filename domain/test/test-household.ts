@@ -166,7 +166,7 @@ export const TEST_LIFETIME_COSTS: LifetimeCostParams = {
     grantApplied: true,
     grantPounds: 7500,
   },
-  cooking: { pricePounds: 1100 },
+  cooking: { hobPounds: 1100, ovenPounds: 500 },
   charger: {
     pricePounds: 1000,
     lifetimeYears: 10,
@@ -203,6 +203,8 @@ export const TEST_EMBODIED_CARBON: EmbodiedCarbonParams = {
   chargerKg: 65,
   evKg: 6500,
   evBatteryKgPerKWh: 73,
+  hobKg: 100,
+  ovenKg: 430,
   boilerKg: 300,
   petrolCarKg: 7200,
   carWorkingLifeYears: 16,

@@ -313,6 +313,20 @@
     "published": "2024-04-20",
     "accessed": "2026-12-23"
   },
+  "favi-2018": {
+    "title": "Comparative life cycle assessment of cooking appliances in Italian kitchens (Journal of Cleaner Production 186, 430–449)",
+    "publisher": "Favi, Germani, Landi, Mengarelli and Rossi",
+    "url": "https://www.sciencedirect.com/science/article/abs/pii/S0959652618308011",
+    "published": "2018",
+    "accessed": "2026-12-24"
+  },
+  "brahem-2024": {
+    "title": "LCA analysis of a freestanding cooker: environmental assessment and comparison with other cooking appliances (Procedia CIRP 122, 819–824)",
+    "publisher": "Brahem, Boix Rodríguez and Favi",
+    "url": "https://doi.org/10.1016/j.procir.2024.02.025",
+    "published": "2024",
+    "accessed": "2026-12-24"
+  },
   "fett-2022": {
     "title": "Life cycle greenhouse gas emissions of residential battery storage systems: A German case study (Journal of Industrial Ecology)",
     "publisher": "Fett, Fraunholz and Schneider",
@@ -841,6 +855,13 @@
     "publisher": "Whitegoods Help",
     "url": "https://www.whitegoodshelp.co.uk/gas-vs-electric-hobs-buying-guide/",
     "published": "2026-05-09",
+    "accessed": "2026-12-24"
+  },
+  "fantastic-cooker": {
+    "title": "How Much Does Electric Cooker Installation Cost?",
+    "publisher": "Fantastic Services",
+    "url": "https://www.fantasticservices.com/cost-guides/appliance-repair/cooker-installation/",
+    "published": "2026-09-24",
     "accessed": "2026-12-24"
   },
   "tre-hob-installation": {
