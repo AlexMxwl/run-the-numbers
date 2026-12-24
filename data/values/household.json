@@ -36,7 +36,7 @@
         "unit": "kWh",
         "value": 2500,
         "basis": "sourced",
-        "note": "Ofgem's typical value for a medium user on a single-rate meter, in use since 1 July 2026 {ofgem-tdcv}. It was 2,700 kWh before. It suits a home without electric heating or an EV, as those are counted separately.",
+        "note": "Ofgem's typical value for a medium user on a single-rate meter, in use since 1 July 2026 {ofgem-tdcv}. It was 2,700 kWh a year before. It suits a home without electric heating or an EV, as those are counted separately.",
         "sources": [{ "source": "ofgem-tdcv", "locator": "Table 1, p. 7" }]
       },
       "seasonalSwing": {
@@ -125,7 +125,7 @@
         "unit": "per °C",
         "value": -0.004,
         "basis": "derived",
-        "note": "Panels are rated with their cells at 25 °C. Silicon ones lose about 0.4% of that output for each °C hotter, and gain as much for each °C colder. This is rounded up from the figures for new panels, so that slightly less is generated: PVWatts takes 0.37% for standard panels and 0.35% for premium ones {sam-pvwatts}, and tests give about 0.35% for PERC panels and 0.31% for TOPCon {fraunhofer-topcon}. The exact figure varies between panels. To use the one for yours, look on its datasheet for \"temperature coefficient of Pmax\", where Pmax means maximum power.",
+        "note": "Panels are rated with their cells at 25 °C. Silicon ones lose about 0.4% of that output for each °C hotter, and gain as much for each °C colder. This is rounded up from the figures for new panels, so that slightly less is generated: PVWatts takes 0.37% per °C for standard panels and 0.35% per °C for premium ones {sam-pvwatts}, and tests give about 0.35% per °C for PERC panels and 0.31% per °C for TOPCon {fraunhofer-topcon}. The exact figure varies between panels. To use the one for yours, look on its datasheet for \"temperature coefficient of Pmax\", where Pmax means maximum power.",
         "sources": [{ "source": "sam-pvwatts" }, { "source": "fraunhofer-topcon" }]
       },
       "nominalCellTemperatureC": {
@@ -133,7 +133,7 @@
         "unit": "°C",
         "value": 49,
         "basis": "sourced",
-        "note": "Found by test: the temperature a panel's cells settle at in 800 W/m² of sun, 20 °C air and a 1 m/s wind, on an open rack {pveducation-noct}. Each half-hour, cell temperature = air temperature + (nominal − 20) ÷ 800 × sunshine in W/m². At 49 °C, cells in full sun (1,000 W/m²) and 20 °C air reach about 56 °C, and make about 12.5% less than their rating. Changes in the wind are left out. PVWatts takes 49 °C for panels fixed to a roof, which are cooled less, and 45 °C for open racks {sam-pvwatts}. The roof figure is used here because it is the more cautious: panels on the ground run cooler, so they would make slightly more.",
+        "note": "Found by test: the temperature a panel's cells settle at in 800 W/m² of sun, 20 °C air and a 1 m/s wind, on an open rack {pveducation-noct}. Each half-hour, cell temperature = air temperature + (nominal cell temperature − 20 °C) ÷ 800 W/m² × sunshine in W/m². At 49 °C, cells in full sun (1,000 W/m²) and 20 °C air reach about 56 °C, and make about 12.5% less than their rating. Changes in the wind are left out. PVWatts takes 49 °C for panels fixed to a roof, which are cooled less, and 45 °C for open racks {sam-pvwatts}. The roof figure is used here because it is the more cautious: panels on the ground run cooler, so they would make slightly more.",
         "sources": [{ "source": "pveducation-noct" }, { "source": "sam-pvwatts" }]
       }
     }
@@ -189,7 +189,7 @@
         "unit": "kW",
         "value": 6,
         "basis": "derived",
-        "note": "Sized as an MCS-certified installer must: to meet all of the home's heat loss at a cold outdoor temperature set by the standard, without a backup heater {mcs-mis-3005-d}. The standard lists that temperature for eight UK cities. Birmingham is the nearest to the [default location](site.latitudeDeg), at −5.1 °C, and is colder than that for only 0.4% of the year. Indoors, the standard asks for 18 to 22 °C depending on the room, taken here as 20 °C. The difference between 20 °C inside and −5.1 °C outside is 25.1 °C, so a home with a heat loss of [166 W/K](building.heatLossWPerK) loses 166 × 25.1 = 4.2 kW, or 100 kWh over a day that cold. The heat pump also heats the water, which takes 6.7 kWh a day: [4.7 kWh used](hotWater.dailyUseKWh) and [2 kWh lost from the cylinder](hotWater.standingLossKWhPerDay). It does this at full output, for a little over an hour a day at 6 kW, and the rooms cool slightly while they wait. It then has the rest of the day to warm them again, so its size depends on the heat needed over the whole day: 107 kWh, an average of 4.4 kW. Where the need falls between two models, the advice is to take the slightly larger {est-heat-pump-sizing}. 6 kW leaves about a third spare, a judgement, to catch up after heating water or a cooler night. It is the output in cold weather, held constant here, though a real unit gives less the colder it is. Change it along with the heat loss.",
+        "note": "Sized as an MCS-certified installer must: to meet all of the home's heat loss at a cold outdoor temperature set by the standard, without a backup heater {mcs-mis-3005-d}. The standard lists that temperature for eight UK cities. Birmingham is the nearest to the [default location](site.latitudeDeg), at −5.1 °C, and is colder than that for only 0.4% of the year. Indoors, the standard asks for 18 to 22 °C depending on the room, taken here as 20 °C. The difference between 20 °C inside and −5.1 °C outside is 25.1 °C, so a home with a heat loss of [166 W/K](building.heatLossWPerK) loses 166 W/K × 25.1 °C = 4.2 kW, or 100 kWh over a day that cold. The heat pump also heats the water, which takes 6.7 kWh a day: [4.7 kWh used](hotWater.dailyUseKWh) and [2 kWh lost from the cylinder](hotWater.standingLossKWhPerDay). It does this at full output, for a little over an hour a day at 6 kW, and the rooms cool slightly while they wait. It then has the rest of the day to warm them again, so its size depends on the heat needed over the whole day: 107 kWh, an average of 4.4 kW. Where the need falls between two models, the advice is to take the slightly larger {est-heat-pump-sizing}. 6 kW leaves about a third spare, a judgement, to catch up after heating water or a cooler night. It is the output in cold weather, held constant here, though a real unit gives less the colder it is. Change it along with the heat loss.",
         "sources": [
           { "source": "mcs-mis-3005-d", "locator": "Clause 3.4.1 and Table 2, pp. 10 and 12" },
           { "source": "est-heat-pump-sizing" }
@@ -216,7 +216,7 @@
         "unit": "share",
         "value": 0.37,
         "basis": "derived",
-        "note": "The laws of thermodynamics set a limit on how efficient any heat pump can be, known as the Carnot efficiency {openstax-heat-pumps}. It depends on only two temperatures: the smaller the gap between the outdoor air and the water being heated, the higher the limit. It is the temperature of the water, counted from absolute zero (−273 °C), divided by that gap {openstax-carnot}. With air at 7 °C and water at [45 °C](heatPump.spaceFlowTemperatureC), that is (45 + 273) ÷ (45 − 7) = 8.4 kWh of heat for each 1 kWh of electricity. Real heat pumps fall well short of it, through losses in the compressor and other parts. This value is the share they reach: 37% of 8.4 is 3.1 kWh of heat. The UK Government's Home Energy Model starts from the same limit {hem-tp-12}. The share is chosen to match real homes. In a trial of 742 heat pumps in British homes, the middle one gave about 2.8 kWh of heat for each 1 kWh of electricity over a year {esc-eoh}. With this value the default home gets 2.77 over the default synthetic year, counting the electricity its immersion heater uses to prevent legionella. The share is rounded down, to be cautious. Changing other defaults, such as the flow temperatures, changes the yearly figure too.",
+        "note": "The laws of thermodynamics set a limit on how efficient any heat pump can be, known as the Carnot efficiency {openstax-heat-pumps}. It depends on only two temperatures: the smaller the gap between the outdoor air and the water being heated, the higher the limit. It is the temperature of the water, counted from absolute zero (−273 °C), divided by that gap {openstax-carnot}. With air at 7 °C and water at [45 °C](heatPump.spaceFlowTemperatureC), that is (45 + 273) ÷ (45 − 7) = 8.4 kWh of heat for each 1 kWh of electricity. Real heat pumps fall well short of it, through losses in the compressor and other parts. This value is the share they reach: 37% of 8.4 kWh is 3.1 kWh of heat. The UK Government's Home Energy Model starts from the same limit {hem-tp-12}. The share is chosen to match real homes. In a trial of 742 heat pumps in British homes, the middle one gave about 2.8 kWh of heat for each 1 kWh of electricity over a year {esc-eoh}. With this value the default home gets 2.77 kWh of heat for each 1 kWh of electricity over the default synthetic year, counting the electricity its immersion heater uses to prevent legionella. The share is rounded down, to be cautious. Changing other defaults, such as the flow temperatures, changes the yearly figure too.",
         "sources": [
           { "source": "openstax-heat-pumps", "locator": "Section 15.5" },
           { "source": "openstax-carnot", "locator": "Section 4.5" },
@@ -235,7 +235,7 @@
         "label": "Highest efficiency (COP)",
         "value": 5,
         "basis": "derived",
-        "note": "The [Carnot limit](heatPump.carnotFraction) is sound at every temperature, but it climbs steeply as the outdoor air gets close to the temperature of the water, and real heat pumps do not keep up. Their heat exchangers need a gap in temperature to work across, and their compressors can only slow down so far. So the share of the limit that they reach falls in the mildest weather. The UK Government's Home Energy Model varies the share, using test results for each heat pump {hem-tp-12}. Here the share is held constant, which is simpler, and this ceiling stops it overstating the efficiency. At the defaults, the ceiling is only reached when it is above about 21 °C outside for heating, or 30 °C for hot water, so it rarely applies. It is rounded down from 5.03, the highest seasonal efficiency that Vaillant gives for its aroTHERM plus range, at a low flow temperature {vaillant-arotherm-plus}.",
+        "note": "The [Carnot limit](heatPump.carnotFraction) is sound at every temperature, but it climbs steeply as the outdoor air gets close to the temperature of the water, and real heat pumps do not keep up. Their heat exchangers need a gap in temperature to work across, and their compressors can only slow down so far. So the share of the limit that they reach falls in the mildest weather. The UK Government's Home Energy Model varies the share, using test results for each heat pump {hem-tp-12}. Here the share is held constant, which is simpler, and this ceiling stops it overstating the efficiency. At the defaults, the ceiling is only reached when it is above about 21 °C outside for heating, or 30 °C for hot water, so it rarely applies. It is rounded down from 5.03 kWh of heat for each 1 kWh of electricity, the highest seasonal efficiency that Vaillant gives for its aroTHERM plus range, at a low flow temperature {vaillant-arotherm-plus}.",
         "sources": [
           { "source": "hem-tp-12", "locator": "pp. 13 to 14" },
           { "source": "vaillant-arotherm-plus" }
@@ -262,7 +262,7 @@
         "unit": "kWh/K",
         "value": 6.6,
         "basis": "derived",
-        "note": "The heat it takes to warm the whole building by 1 °C. The UK Government's method for rating existing homes, as described by the Scottish Government, takes 250 kJ/K for each m² of floor, a medium level between 100 for a light building and 450 for a heavy one {scot-epc-thermal-mass}. The average home in England has 96 m² {ehs-2024-25}, which gives 24,000 kJ/K, or 6.67 kWh/K. That is rounded down, to be cautious. With the default [heat loss](building.heatLossWPerK) and no heating, a home 10 °C warmer than outdoors cools by about 0.25 °C an hour.",
+        "note": "The heat it takes to warm the whole building by 1 °C. The UK Government's method for rating existing homes, as described by the Scottish Government, takes 250 kJ/K for each m² of floor, a medium level between 100 kJ/K for each m² in a light building and 450 kJ/K for each m² in a heavy one {scot-epc-thermal-mass}. The average home in England has 96 m² {ehs-2024-25}, which gives 24,000 kJ/K, or 6.67 kWh/K. That is rounded down to 6.6 kWh/K, to be cautious. With the default [heat loss](building.heatLossWPerK) and no heating, a home 10 °C warmer than outdoors cools by about 0.25 °C an hour.",
         "sources": [
           { "source": "scot-epc-thermal-mass", "locator": "Section 3" },
           { "source": "ehs-2024-25", "locator": "p. 19" }
@@ -308,7 +308,7 @@
         "unit": "kW",
         "value": 0.48,
         "basis": "derived",
-        "note": "The average warmth given off by people and let in by windows, over every hour of the year. No measurement of the two together was found, so it was worked backwards from a typical gas bill: the more warmth a home gets for free, the less gas it burns. The default home was simulated over 30 synthetic years with one value after another, until its gas use matched Ofgem's typical 9,500 kWh a year for a medium user {ofgem-tdcv}. With a gas boiler, it burns 13,279 kWh a year at 0 kW, 11,185 at 0.25 kW, 9,550 at 0.47 kW and 9,480 at 0.48 kW. The last is used, the first that comes out below Ofgem's figure, so the value is rounded up, to be cautious. As a check on its size, BREDEM, the model behind the UK Government's energy ratings, takes 60 W for each person {bredem-2012}, or 0.14 kW for the average household of 2.36 people {ons-household-size}. That leaves about 0.34 kW for the sun, averaged over day and night, summer and winter. That share also makes up for anything else the model gets wrong about the default home, so it is a balancing figure, not a measurement. It is held constant here, though real warmth from the sun comes by day and mostly in summer. Heat from appliances is counted separately, from [the electricity they use](applianceLoad.annualKWh). Changing other defaults moves the gas use away from Ofgem's figure.",
+        "note": "The average warmth given off by people and let in by windows, over every hour of the year. No measurement of the two together was found, so it was worked backwards from a typical gas bill: the more warmth a home gets for free, the less gas it burns. The default home was simulated over 30 synthetic years with one value after another, until its gas use matched Ofgem's typical 9,500 kWh a year for a medium user {ofgem-tdcv}. With a gas boiler, it burns 13,279 kWh a year at 0 kW, 11,185 kWh a year at 0.25 kW, 9,550 kWh a year at 0.47 kW and 9,480 kWh a year at 0.48 kW. The last is used, the first that comes out below Ofgem's figure, so the value is rounded up, to be cautious. As a check on its size, BREDEM, the model behind the UK Government's energy ratings, takes 60 W for each person {bredem-2012}, or 0.14 kW for the average household of 2.36 people {ons-household-size}. That leaves about 0.34 kW for the sun, averaged over day and night, summer and winter. That share also makes up for anything else the model gets wrong about the default home, so it is a balancing figure, not a measurement. It is held constant here, though real warmth from the sun comes by day and mostly in summer. Heat from appliances is counted separately, from [the electricity they use](applianceLoad.annualKWh). Changing other defaults moves the gas use away from Ofgem's figure.",
         "sources": [
           { "source": "ofgem-tdcv", "locator": "Table 1, p. 7" },
           { "source": "bredem-2012", "locator": "Section 6, p. 23" },
@@ -360,7 +360,7 @@
         "unit": "kWh",
         "value": 4.7,
         "basis": "derived",
-        "note": "The average measured in a study of English homes was 16.8 MJ a day, or 4.67 kWh, for 122 litres {est-hot-water-2008}. It is rounded up, so that the use is not understated. It is used mostly in the morning and evening.",
+        "note": "The average measured in a study of English homes was 16.8 MJ a day, or 4.67 kWh a day, for 122 litres a day {est-hot-water-2008}. It is rounded up to 4.7 kWh a day, so that the use is not understated. It is used mostly in the morning and evening.",
         "sources": [{ "source": "est-hot-water-2008", "locator": "Section 6.2" }]
       },
       "standingLossKWhPerDay": {
@@ -368,7 +368,7 @@
         "unit": "kWh",
         "value": 2,
         "basis": "derived",
-        "note": "Laboratory tests of heat pump cylinders storing water at 50 °C measured 1.93 kWh a day lost from 180 litres and 2.14 from 250 {kiwa-cylinders}, which gives 1.99 for 200. That is rounded up, so that the loss is not understated. Taken as the same every day.",
+        "note": "Laboratory tests of heat pump cylinders storing water at 50 °C measured 1.93 kWh a day lost from 180 litres and 2.14 kWh a day from 250 litres {kiwa-cylinders}, which gives 1.99 kWh a day for 200 litres. That is rounded up to 2 kWh a day, so that the loss is not understated. Taken as the same every day.",
         "sources": [{ "source": "kiwa-cylinders", "locator": "Table 14, p. 35" }]
       },
       "reheatBelowTemperatureC": {
@@ -411,7 +411,7 @@
         "unit": "kW",
         "value": 2.8,
         "basis": "derived",
-        "note": "Immersion heaters are typically sold as 3 kW {which-immersion}. Most are rated at 240 V {iet-immersion}, but the UK's nominal voltage is 230 V. Power falls with the square of the voltage, so there they give 3 × (230 ÷ 240)² = 2.76 kW, rounded up. It only runs for the [legionella cycle](hotWater.legionellaTemperatureC), for a little under an hour.",
+        "note": "Immersion heaters are typically sold as 3 kW {which-immersion}. Most are rated at 240 V {iet-immersion}, but the UK's nominal voltage is 230 V. Power falls with the square of the voltage, so there they give 3 kW × (230 V ÷ 240 V)² = 2.76 kW, rounded up to 2.8 kW. It only runs for the [legionella cycle](hotWater.legionellaTemperatureC), for a little under an hour.",
         "sources": [{ "source": "which-immersion" }, { "source": "iet-immersion" }]
       }
     }
@@ -435,7 +435,7 @@
         "unit": "kW",
         "value": 7.36,
         "basis": "derived",
-        "note": "Home chargers are sold as 7 kW or 7.4 kW, which are names for the same thing. Most UK homes have a single-phase supply, which limits them to about 7.4 kW {which-home-charging}. A charger of this size draws at most 32 A at the UK's nominal 230 V {ohme-epod}, and 32 × 230 = 7.36 kW. A day's driving takes a little over an hour.",
+        "note": "Home chargers are sold as 7 kW or 7.4 kW, which are names for the same thing. Most UK homes have a single-phase supply, which limits them to about 7.4 kW {which-home-charging}. A charger of this size draws at most 32 A at the UK's nominal 230 V {ohme-epod}, and 32 A × 230 V = 7.36 kW. A day's driving takes a little over an hour.",
         "sources": [{ "source": "which-home-charging" }, { "source": "ohme-epod" }]
       },
       "chargingEfficiency": {
@@ -451,7 +451,7 @@
         "unit": "kWh/km",
         "value": 0.19,
         "basis": "derived",
-        "note": "The UK Government's factors for company reporting give 0.204 kWh per km for the average battery electric car on UK roads {desnz-ghg-2026}, adjusted to real-world driving and including charging losses {desnz-ghg-2026-method}. Taking off the default [9% lost in charging](ev.chargingEfficiency) leaves 0.186 from the battery, rounded up to 0.19, or about 3.3 miles per kWh. Cold weather and motorways use more.",
+        "note": "The UK Government's factors for company reporting give 0.204 kWh per km for the average battery electric car on UK roads {desnz-ghg-2026}, adjusted to real-world driving and including charging losses {desnz-ghg-2026-method}. Taking off the default [9% lost in charging](ev.chargingEfficiency) leaves 0.186 kWh per km from the battery, rounded up to 0.19 kWh per km, or about 3.3 miles per kWh. Cold weather and motorways use more.",
         "sources": [
           { "source": "desnz-ghg-2026", "locator": "Row 3423" },
           { "source": "desnz-ghg-2026-method", "locator": "Paragraph 5.30, p. 62" }
@@ -462,7 +462,7 @@
         "unit": "km",
         "value": 43,
         "basis": "derived",
-        "note": "An average car in England was driven 7,100 miles in 2025, by the UK Department for Transport's figures (National Travel Survey Table NTS0901) as the RAC Foundation reports them {rac-foundation-mobility}. All of it is taken to fall on weekdays: about 11,430 km over 261 weekdays is 43.8 km, rounded down, to be cautious.",
+        "note": "An average car in England was driven 7,100 miles in 2025, by the UK Department for Transport's figures (National Travel Survey Table NTS0901) as the RAC Foundation reports them {rac-foundation-mobility}. All of it is taken to fall on weekdays: about 11,430 km a year over 261 weekdays is 43.8 km a day, rounded down to 43 km a day, to be cautious.",
         "sources": [{ "source": "rac-foundation-mobility" }]
       },
       "departureSlot": {
