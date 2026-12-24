@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.5.0",
-    "contentHash": "ab8905d56ed0f219691e939808247cb9625ab345e2fd2bcf0a996b9c0a21dd56"
+    "contentHash": "7ebcda4f7a7a491bf8357fb5c693334ecc7c3b47904d7298a115c6bc88f4c135"
   },
   "scope": {
     "region": "GB"
@@ -1508,7 +1508,7 @@
           "unit": "°",
           "value": 0,
           "basis": "sourced",
-          "note": "Due south, the direction that catches the most sun in a year. The average of the UK's solar PV systems was within about 1° of it {killinger-2018}, but that hides those facing east and west, which give less, spread more over the morning or evening.",
+          "note": "Due south, the direction that catches the most sun in a year. Many roofs do not face south, so set this to match yours: panels facing east or west generate less over the year, with more of it in the morning or the evening. The average of the UK's solar PV systems is within about 1° of south {killinger-2018}, because those facing east and those facing west balance out.",
           "sources": [
             {
               "source": "killinger-2018",
@@ -1521,7 +1521,7 @@
           "unit": "share",
           "value": 0.2,
           "basis": "sourced",
-          "note": "The share of sunlight the ground reflects, some of it onto the panels. 20% is the figure PVWatts takes by default, unless there is snow {pvwatts-v1}. It matters little at this tilt.",
+          "note": "The share of sunlight the ground reflects, some of it onto the panels. 20% is the figure PVWatts takes by default, unless there is snow {pvwatts-v1}. It matters little at the default [panel tilt](site.tiltDeg).",
           "sources": [
             {
               "source": "pvwatts-v1",
