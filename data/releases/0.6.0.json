@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.6.0",
-    "contentHash": "eb63accadbbc5a18360b330a7126e1f91b249fd9b8cb9a3b0d256d257a307f03"
+    "contentHash": "3178d47752d778c2e678c69c443f52bcea52a19fab6fa65af2c02482cdc833a1"
   },
   "scope": {
     "region": "GB"
@@ -3053,7 +3053,7 @@
       "usedFor": "Adds what it costs to move from gas to electric cooking, for a setup that does.",
       "values": {
         "hobPounds": {
-          "label": "New electric hob, fitted, VAT included",
+          "label": "New electric hob, with wiring and capping the gas, VAT included",
           "unit": "£",
           "value": 1100,
           "basis": "derived",

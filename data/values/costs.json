@@ -186,7 +186,7 @@
     "usedFor": "Adds what it costs to move from gas to electric cooking, for a setup that does.",
     "values": {
       "hobPounds": {
-        "label": "New electric hob, fitted, VAT included",
+        "label": "New electric hob, with wiring and capping the gas, VAT included",
         "unit": "£",
         "value": 1100,
         "basis": "derived",
