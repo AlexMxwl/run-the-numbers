@@ -69,13 +69,14 @@ export interface HeatPumpCosts {
 
 export interface CookingCosts {
   /**
-   * Replacing a gas hob with an electric one: the hob, its wiring and capping
-   * the gas, VAT included. Paid once, like the oven: later ones are taken to
-   * cost what replacing today's cooker would have.
+   * An electric hob, VAT included. Paid once, like the oven: later ones are
+   * taken to cost what replacing today's cooker would have.
    */
   readonly hobPounds: number;
   /** An electric oven, fitted, VAT included. Only a home with a gas oven pays for it. */
   readonly ovenPounds: number;
+  /** The work of moving off gas: a cooker circuit, fitting the hob and capping the gas, VAT included. */
+  readonly workPounds: number;
 }
 
 export interface ChargerCosts {
@@ -399,10 +400,10 @@ function emptyBreakdown(): Record<CostLine, number> {
 
 const KM_PER_MILE = 1.609344;
 
-/** What it costs to replace the parts of a cooker that burn gas with electric ones. */
-function cookingSwitchPounds({ hobPounds, ovenPounds }: CookingCosts, today: Cooker): number {
+/** What it costs to replace the parts of a cooker that burn gas with electric ones, work included. */
+function cookingSwitchPounds(costs: CookingCosts, today: Cooker): number {
   const { hob, oven } = gasParts(today);
-  return (hob ? hobPounds : 0) + (oven ? ovenPounds : 0);
+  return (hob ? costs.hobPounds + costs.workPounds : 0) + (oven ? costs.ovenPounds : 0);
 }
 
 /**

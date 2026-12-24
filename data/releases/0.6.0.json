@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.6.0",
-    "contentHash": "3178d47752d778c2e678c69c443f52bcea52a19fab6fa65af2c02482cdc833a1"
+    "contentHash": "38de3c30482429a85af9e73d8de0f25b8db94a80742f9fabb9a8cad7241db93b"
   },
   "scope": {
     "region": "GB"
@@ -3053,17 +3053,14 @@
       "usedFor": "Adds what it costs to move from gas to electric cooking, for a setup that does.",
       "values": {
         "hobPounds": {
-          "label": "New electric hob, with wiring and capping the gas, VAT included",
+          "label": "New electric hob, VAT included",
           "unit": "£",
-          "value": 1100,
-          "basis": "derived",
-          "note": "About £400 for the hob, the least a typical induction hob costs {whitegoods-hobs}, and £680 for the work, midway between the £400 and £960 quoted for the whole job without the hob: a new cooker circuit, connecting the hob, changing the worktop opening and capping the gas {tre-hob-installation}. Rounded up to £1,100, to be cautious. A home that also has a gas oven pays for a [new electric oven](costs.cooking.ovenPounds) as well. It is paid once, as a gas hob would need replacing in time as well, at a similar price.",
+          "value": 400,
+          "basis": "sourced",
+          "note": "The price of the hob alone. Induction hobs typically cost from £400 to more than £1,500, and ceramic ones £250 to £700 {whitegoods-hobs}. The lowest price for induction is taken. Fitting it is part of the [one-off work](costs.cooking.workPounds). It is paid once, as a gas hob would need replacing in time as well.",
           "sources": [
             {
               "source": "whitegoods-hobs"
-            },
-            {
-              "source": "tre-hob-installation"
             }
           ]
         },
@@ -3072,10 +3069,22 @@
           "unit": "£",
           "value": 500,
           "basis": "derived",
-          "note": "Paid only by a home that has a gas oven today. A built-in single electric oven costs £200 to £500, and fitting it £90 to £130 outside London {fantastic-cooker}. The middle of each is £350 and £110, or £460 together, rounded up to £500, to be cautious. The new cooker circuit and capping the gas are already in the [cost of the hob](costs.cooking.hobPounds). It is paid once, as a gas oven would need replacing in time as well.",
+          "note": "Paid only by a home that has a gas oven today. A built-in single electric oven costs £200 to £500, and fitting it £90 to £130 outside London {fantastic-cooker}. The middle of each is £350 and £110, or £460 together, rounded up to £500, to be cautious. The new cooker circuit and capping the gas are part of the [one-off work](costs.cooking.workPounds). It is paid once, as a gas oven would need replacing in time as well.",
           "sources": [
             {
               "source": "fantastic-cooker"
+            }
+          ]
+        },
+        "workPounds": {
+          "label": "Wiring, fitting the hob and capping the gas, VAT included",
+          "unit": "£",
+          "value": 700,
+          "basis": "derived",
+          "note": "The one-off work of moving from gas to electric cooking: a new cooker circuit, connecting the hob, changing the worktop opening and capping the gas. It is quoted at £400 to £960 without the hob {tre-hob-installation}. The middle, £680, is rounded up to £700, to be cautious.",
+          "sources": [
+            {
+              "source": "tre-hob-installation"
             }
           ]
         }

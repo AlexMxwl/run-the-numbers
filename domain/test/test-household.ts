@@ -166,7 +166,7 @@ export const TEST_LIFETIME_COSTS: LifetimeCostParams = {
     grantApplied: true,
     grantPounds: 7500,
   },
-  cooking: { hobPounds: 1100, ovenPounds: 500 },
+  cooking: { hobPounds: 400, ovenPounds: 500, workPounds: 700 },
   charger: {
     pricePounds: 1000,
     lifetimeYears: 10,

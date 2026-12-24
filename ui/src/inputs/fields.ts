@@ -332,13 +332,14 @@ export const FUEL_CARBON_FIELDS: FieldSpecs<FuelCarbon> = {
 const pounds = (label: string, max = 100_000) => numeric(label, "£", 0, max);
 const years = (label: string, min = 1) => numeric(label, "years", min, 50);
 
-const hobPounds = pounds("New electric hob, with wiring and capping the gas, VAT included", 20_000);
+const hobPounds = pounds("New electric hob, VAT included", 20_000);
+const workPounds = pounds("Wiring, fitting the hob and capping the gas, VAT included", 20_000);
 const ovenPounds = pounds("New electric oven, fitted, VAT included", 20_000);
 /** What switching from each cooker costs: only a home with a gas oven needs a new one. */
 export const COOKING_COST_FIELDS: Readonly<Record<Cooker, Partial<FieldSpecs<CookingCosts>>>> = {
   electric: {},
-  mixed: { hobPounds },
-  gas: { hobPounds, ovenPounds },
+  mixed: { hobPounds, workPounds },
+  gas: { hobPounds, ovenPounds, workPounds },
 };
 
 export const SOLAR_COST_FIELDS: FieldSpecs<Omit<SolarCosts, "vatRate">> = {

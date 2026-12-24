@@ -226,6 +226,7 @@ export function readDefaults(source: Dataset | DatasetReader): Defaults {
       cooking: {
         hobPounds: number("costs.cooking.hobPounds"),
         ovenPounds: number("costs.cooking.ovenPounds"),
+        workPounds: number("costs.cooking.workPounds"),
       },
       charger: {
         pricePounds: number("costs.charger.pricePounds"),
