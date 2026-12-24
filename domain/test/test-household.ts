@@ -108,6 +108,7 @@ export const TEST_HEATING: HeatingParams = {
     reheatBelowTemperatureC: 34,
     legionellaTemperatureC: 60,
     legionellaIntervalDays: 7,
+    legionellaStartSlot: 6,
     immersionKW: 3,
   },
 };

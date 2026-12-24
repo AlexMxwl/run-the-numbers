@@ -171,35 +171,46 @@ describe("legionella cycle", () => {
     expect(tank.legionellaBoostKWh).toBeCloseTo(expected, 9);
   });
 
-  it("is due only in the last day before its deadline", () => {
-    const tank = new HotWaterTank(params);
-    expect(tank.legionellaDue(intervalSteps - STEPS_PER_DAY - 1)).toBe(false);
-    expect(tank.legionellaDue(intervalSteps - STEPS_PER_DAY)).toBe(true);
+  /** Run the tank with no hot water drawn, as at night, and record when the immersion heater runs. */
+  function runCycles(tankParams: HotWaterParams, heaterKWh: number, steps: number) {
+    const tank = new HotWaterTank(tankParams);
+    const ran: { step: number; heatKWh: number; filled: boolean }[] = [];
+    for (let step = 0; step < steps; step++) {
+      tank.draw(0);
+      tank.apply(tank.heatWantedKWh(heaterKWh, step));
+      const heatKWh = tank.legionellaWantedKWh();
+      if (heatKWh > 0) ran.push({ step, heatKWh, filled: tank.isFull() });
+      tank.applyLegionella(heatKWh);
+    }
+    return { tank, ran };
+  }
+
+  it("starts at the same time of day, once every interval", () => {
+    for (const legionellaStartSlot of [0, 6, 47]) {
+      const { ran } = runCycles({ ...params, legionellaStartSlot }, 4, 4 * intervalSteps);
+      const starts = ran.filter((run, i) => run.step - (ran[i - 1]?.step ?? -2) > 1);
+      expect(starts.map((run) => run.step)).toEqual(
+        [1, 2, 3, 4].map((n) => n * intervalSteps - STEPS_PER_DAY + legionellaStartSlot),
+      );
+    }
   });
 
-  it("must run only when it would otherwise miss its deadline", () => {
-    const tank = new HotWaterTank(params);
-    const stepsNeeded = Math.ceil(tank.legionellaRemainingKWh() / tank.immersionStepKWh) + 1;
-    expect(tank.legionellaMustRun(intervalSteps - stepsNeeded - 1)).toBe(false);
-    expect(tank.legionellaMustRun(intervalSteps - stepsNeeded)).toBe(true);
+  it("waits for the heat pump to fill the cylinder, then boosts it to temperature", () => {
+    const { tank, ran } = runCycles(params, 0.5, intervalSteps);
+    expect(ran.length).toBeGreaterThan(0);
+    expect(ran[0]!.step).toBeGreaterThan(
+      intervalSteps - STEPS_PER_DAY + params.legionellaStartSlot,
+    );
+    expect(ran.every((run) => run.filled && run.heatKWh <= tank.immersionStepKWh)).toBe(true);
+    expect(tank.legionellaRunning).toBe(false);
+    const heat = ran.reduce((total, run) => total + run.heatKWh, 0);
+    expect(heat).toBeGreaterThanOrEqual(tank.legionellaBoostKWh - TOLERANCE);
   });
 
-  it("raises a full cylinder by the boost, then sets the next deadline an interval later", () => {
-    const tank = new HotWaterTank(params);
-    const start = intervalSteps - STEPS_PER_DAY;
-    let heat = 0;
-    let step = start;
-    do heat += tank.runLegionella(step++);
-    while (tank.legionellaRunning);
-    expect(heat).toBeCloseTo(tank.legionellaBoostKWh, 9);
-    expect(tank.storedKWh).toBeCloseTo(tank.capacityKWh + tank.legionellaBoostKWh, 9);
-    expect(tank.legionellaDueStep).toBe(step + intervalSteps);
-    expect(heat / (step - start)).toBeLessThanOrEqual(tank.immersionStepKWh + TOLERANCE);
-  });
-
-  it("is never due when turned off", () => {
-    const tank = new HotWaterTank({ ...params, legionellaIntervalDays: 0 });
-    expect(tank.legionellaDue(1_000_000)).toBe(false);
-    expect(tank.legionellaMustRun(1_000_000)).toBe(false);
+  it("never runs when turned off, or without an immersion heater", () => {
+    for (const off of [{ legionellaIntervalDays: 0 }, { immersionKW: 0 }]) {
+      const { ran } = runCycles({ ...params, ...off }, 4, 2 * intervalSteps);
+      expect(ran).toEqual([]);
+    }
   });
 });

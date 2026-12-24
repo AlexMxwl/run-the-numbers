@@ -11,10 +11,14 @@ import { testHousehold } from "../test-household.ts";
  * test year. A model change that moves these should be deliberate: update
  * the numbers in the same change and say why.
  *
- * Last changed when cooking got its own times of day within the appliance
+ * Last changed when the weekly legionella cycle moved to a set time, 03:00, whatever the
+ * strategy. The heat pump now always fills the cylinder before the immersion heater starts, so
+ * the immersion heater uses 12% less. Self-consumption used to run the cycle by day, mostly
+ * around 08:00 at the day rate, and 03:00 is in the cheap hours, so its cost fell by 2%.
+ * (Before that: cooking got its own times of day within the appliance
  * load: the same electricity over the year, a little more of it at meal times.
  * Imports, cost and carbon each moved by under 0.6%, and exports by up to 2.5%.
- * (Before that: time of use learned to hold the battery for more expensive
+ * Before that: time of use learned to hold the battery for more expensive
  * half-hours and to sell what the home will not need when the export price
  * beats the next cheap import price after losses. On the smooth year it now
  * sells at 15 p/kWh what it bought at 7 p/kWh: its cost fell by 16%, its
@@ -36,25 +40,25 @@ import { testHousehold } from "../test-household.ts";
 const GOLDEN: Record<string, Partial<PeriodTotals>> = {
   "Self-consumption": {
     solarKWh: 4475,
-    gridImportKWh: 5787,
-    gridExportKWh: 532,
+    gridImportKWh: 5815,
+    gridExportKWh: 562.2,
     heatingKWh: 3561,
-    hotWaterKWh: 732,
-    legionellaKWh: 140,
+    hotWaterKWh: 746.3,
+    legionellaKWh: 122.6,
     evKWh: 2424,
-    netCostPence: 177694,
-    carbonKg: 981.3,
+    netCostPence: 173730,
+    carbonKg: 984.2,
   },
   "Time of use": {
     solarKWh: 4475,
-    gridImportKWh: 9065,
-    gridExportKWh: 3392,
+    gridImportKWh: 9051,
+    gridExportKWh: 3390,
     heatingKWh: 3797,
-    hotWaterKWh: 734,
-    legionellaKWh: 139,
+    hotWaterKWh: 740.5,
+    legionellaKWh: 122.6,
     evKWh: 2419,
-    netCostPence: 56826,
-    carbonKg: 1406,
+    netCostPence: 56823,
+    carbonKg: 1404,
   },
 };
 
