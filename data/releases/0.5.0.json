@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.5.0",
-    "contentHash": "5c42f3580a4a44a25908ded885d7457e214e2d887064a9419cfdf6f4a997a91f"
+    "contentHash": "bcc76dfed29bfb53a1b9654138ad45d5edfa50e190cc33cffe332a976fc09332"
   },
   "scope": {
     "region": "GB"
@@ -542,6 +542,20 @@
       "url": "https://assets.publishing.service.gov.uk/media/5a822f9640f0b62305b92eff/Report_on_compliance_with_MCS_installation_standards_v32.pdf",
       "published": "2017-02",
       "accessed": "2026-12-23"
+    },
+    "openstax-heat-pumps": {
+      "title": "College Physics: Applications of Thermodynamics: Heat Pumps and Refrigerators",
+      "publisher": "Urone and Hinrichs, OpenStax",
+      "url": "https://openstax.org/books/college-physics/pages/15-5-applications-of-thermodynamics-heat-pumps-and-refrigerators",
+      "published": "2012-06-21",
+      "accessed": "2026-12-24"
+    },
+    "openstax-carnot": {
+      "title": "University Physics Volume 2: The Carnot Cycle",
+      "publisher": "Ling et al., OpenStax",
+      "url": "https://openstax.org/books/university-physics-volume-2/pages/4-5-the-carnot-cycle",
+      "published": "2016-10-06",
+      "accessed": "2026-12-24"
     },
     "hem-tp-12": {
       "title": "Modelling Heat Pumps within the Home Energy Model: A technical explanation of the methodology (HEM-TP-12)",
@@ -1095,8 +1109,16 @@
           "unit": "share",
           "value": 0.37,
           "basis": "derived",
-          "note": "Physics sets a limit on how efficient any heat pump can be, known as the Carnot efficiency. It depends on only two temperatures: the smaller the gap between the outdoor air and the water being heated, the higher the limit. With air at 7 °C and water at [45 °C](heatPump.spaceFlowTemperatureC), the limit is 8.4 kWh of heat for each 1 kWh of electricity. Real heat pumps fall well short of it, through losses in the compressor and other parts. This value is the share they reach: 37% of 8.4 is 3.1 kWh of heat. The UK Government's Home Energy Model starts from the same limit {hem-tp-12}. The share is chosen to match real homes. In a trial of 742 heat pumps in British homes, the middle one gave about 2.8 kWh of heat for each 1 kWh of electricity over a year {esc-eoh}. With this value the default home gets 2.77 over the default synthetic year, counting the electricity its immersion heater uses to prevent legionella. The share is rounded down, to be cautious. Changing other defaults, such as the flow temperatures, changes the yearly figure too.",
+          "note": "The laws of thermodynamics set a limit on how efficient any heat pump can be, known as the Carnot efficiency {openstax-heat-pumps}. It depends on only two temperatures: the smaller the gap between the outdoor air and the water being heated, the higher the limit. It is the temperature of the water, counted from absolute zero (−273 °C), divided by that gap {openstax-carnot}. With air at 7 °C and water at [45 °C](heatPump.spaceFlowTemperatureC), that is (45 + 273) ÷ (45 − 7) = 8.4 kWh of heat for each 1 kWh of electricity. Real heat pumps fall well short of it, through losses in the compressor and other parts. This value is the share they reach: 37% of 8.4 is 3.1 kWh of heat. The UK Government's Home Energy Model starts from the same limit {hem-tp-12}. The share is chosen to match real homes. In a trial of 742 heat pumps in British homes, the middle one gave about 2.8 kWh of heat for each 1 kWh of electricity over a year {esc-eoh}. With this value the default home gets 2.77 over the default synthetic year, counting the electricity its immersion heater uses to prevent legionella. The share is rounded down, to be cautious. Changing other defaults, such as the flow temperatures, changes the yearly figure too.",
           "sources": [
+            {
+              "source": "openstax-heat-pumps",
+              "locator": "Section 15.5"
+            },
+            {
+              "source": "openstax-carnot",
+              "locator": "Section 4.5"
+            },
             {
               "source": "hem-tp-12",
               "locator": "p. 13"
