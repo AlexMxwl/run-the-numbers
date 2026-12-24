@@ -7,6 +7,7 @@ const render = (props: Partial<Parameters<typeof ReleasePicker>[0]> = {}) =>
   renderToStaticMarkup(
     <ReleasePicker
       current="0.10.0"
+      simulated="0.10.0"
       asked="0.10.0"
       shown="0.10.0"
       status="ready"
@@ -37,6 +38,13 @@ describe("ReleasePicker", () => {
     expect(status(render({ asked: "0.2.0", shown: "0.2.0" }))).toBe(
       "You are looking at release 0.2.0. The simulation uses release 0.10.0.",
     );
+  });
+
+  it("goes by the release the simulation uses, not the current one", () => {
+    expect(status(render({ simulated: "0.2.0" }))).toBe(
+      "You are looking at release 0.10.0. The simulation uses release 0.2.0.",
+    );
+    expect(status(render({ simulated: "0.2.0", asked: "0.2.0", shown: "0.2.0" }))).toBe("");
   });
 
   it("says when a release is loading or could not be loaded", () => {

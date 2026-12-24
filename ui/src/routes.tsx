@@ -1,4 +1,4 @@
-import type { Defaults, ReleaseArchive } from "@rtn/api";
+import type { ReleaseArchive } from "@rtn/api";
 import type { Dataset } from "@rtn/data";
 import type { RouteObject } from "react-router";
 import { Layout } from "./Layout.tsx";
@@ -10,15 +10,11 @@ import { SourcesPage } from "./sources/SourcesPage.tsx";
  * so it keeps running behind the others; every other path in PAGE_PATHS
  * has a route here.
  */
-export function appRoutes(
-  dataset: Dataset,
-  defaults: Defaults,
-  releases: ReleaseArchive,
-): RouteObject[] {
+export function appRoutes(dataset: Dataset, releases: ReleaseArchive): RouteObject[] {
   return [
     {
       path: "/",
-      element: <Layout defaults={defaults} />,
+      element: <Layout current={dataset} releases={releases} />,
       children: [
         { index: true, element: null },
         { path: "data-sources", element: <SourcesPage current={dataset} releases={releases} /> },

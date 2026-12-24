@@ -660,8 +660,8 @@ thead th {
   color: var(--text-secondary);
 }
 
-/* The worker count is performance data, so it shares that muted red. */
-.page-tools .workers {
+/* The dataset release and worker count are for development, in the performance data's muted red. */
+.page-tools .dev-tool {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -673,11 +673,11 @@ thead th {
   font-weight: 600;
 }
 
-.page-tools .workers select {
+.page-tools .dev-tool select {
   width: auto;
 }
 
-.page-tools .workers .unit {
+.page-tools .dev-tool .unit {
   color: inherit;
   font-weight: 400;
 }
@@ -1141,13 +1141,13 @@ button.menu-button {
   font-size: 15px;
 }
 
-.page-menu-panel .page-tools .workers {
+.page-menu-panel .page-tools .dev-tool {
   justify-content: space-between;
   min-height: 48px;
   padding: 6px 12px;
 }
 
-.page-menu-panel .page-tools .workers select {
+.page-menu-panel .page-tools .dev-tool select {
   min-width: 72px;
   margin-left: auto;
 }
@@ -1378,6 +1378,25 @@ button.menu-button {
 /* Explanations on this page fill the width they have, like the tables beside them. */
 .sources-page .note {
   max-width: none;
+}
+
+/* Under the page's title, while the simulation is not on the current dataset release. */
+.release-notice {
+  color: var(--text-secondary);
+}
+
+.release-notice p {
+  margin: 0;
+}
+
+/* The line is always there, so that a screen reader hears it change, but takes no room when empty. */
+.release-notice p:not(:empty) {
+  margin-top: 8px;
+}
+
+.release-notice ul {
+  margin: 4px 0 0;
+  padding-left: 20px;
 }
 
 /* The release chosen, and beside it whether it is the one the simulation uses. */

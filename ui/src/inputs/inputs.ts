@@ -160,6 +160,29 @@ export function defaultInputs(defaults: Defaults): Inputs {
   };
 }
 
+const isRecord = (x: unknown): x is Record<string, unknown> =>
+  typeof x === "object" && x !== null && !Array.isArray(x);
+
+/** `after`, but with whatever in `now` is no longer as it was in `before`. A list counts as one value. */
+function keepChanges(before: unknown, now: unknown, after: unknown): unknown {
+  if (isRecord(before) && isRecord(now) && isRecord(after))
+    return Object.fromEntries(
+      Object.entries(after).map(([key, value]) => [
+        key,
+        key in before && key in now ? keepChanges(before[key], now[key], value) : value,
+      ]),
+    );
+  return JSON.stringify(now) === JSON.stringify(before) ? after : now;
+}
+
+/**
+ * Move the inputs from one set of defaults to another, such as another
+ * release's. Whatever was changed on the page stays as it was set.
+ */
+export function withDefaults(inputs: Inputs, before: Defaults, after: Defaults): Inputs {
+  return keepChanges(defaultInputs(before), inputs, defaultInputs(after)) as Inputs;
+}
+
 /**
  * Switch the battery between AC and DC coupling. The round-trip efficiency
  * means something different for each (see dcCoupledBattery), so the

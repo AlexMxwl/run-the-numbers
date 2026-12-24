@@ -18,12 +18,12 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
  * keys of an object and the shape of an array's items. Not a list's length
  * or the numbers in it, which are data.
  */
-function shape(value: JsonValue): string {
-  if (Array.isArray(value)) return `[${[...new Set(value.map(shape))].sort().join("|")}]`;
+export function valueShape(value: JsonValue): string {
+  if (Array.isArray(value)) return `[${[...new Set(value.map(valueShape))].sort().join("|")}]`;
   if (typeof value === "object")
     return `{${Object.entries(value)
       .sort(([a], [b]) => a.localeCompare(b))
-      .map(([key, item]) => `${key}:${shape(item)}`)
+      .map(([key, item]) => `${key}:${valueShape(item)}`)
       .join(",")}}`;
   return typeof value;
 }
@@ -64,7 +64,7 @@ function groupChanges(before: Group, after: Group): Change[] {
       continue;
     }
     if (old.unit !== now.unit) changes.push({ level: "major", what: `${key}: unit` });
-    else if (shape(old.value) !== shape(now.value))
+    else if (valueShape(old.value) !== valueShape(now.value))
       changes.push({ level: "major", what: `${key}: shape of the value` });
     else if (!same(old.value, now.value)) changes.push({ level: "minor", what: `${key}: value` });
     if (old.basis !== now.basis) changes.push({ level: "minor", what: `${key}: basis` });

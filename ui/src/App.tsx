@@ -1,9 +1,8 @@
-import type { Defaults } from "@rtn/api";
 import { defaultPoolSize } from "@rtn/worker";
 import { type FormEvent, useEffect, useState } from "react";
 import { DevicePicker } from "./inputs/DevicePicker.tsx";
 import { InputsPanel } from "./inputs/InputsPanel.tsx";
-import { defaultInputs } from "./inputs/inputs.ts";
+import { defaultInputs, withDefaults } from "./inputs/inputs.ts";
 import { PageTools, PageToolsMenu } from "./preferences/PageTools.tsx";
 import {
   type Preferences,
@@ -14,7 +13,9 @@ import {
 import { PerformancePanel } from "./ranking/PerformancePanel.tsx";
 import { RankingPanel } from "./ranking/RankingPanel.tsx";
 import { useRanking } from "./ranking/use-ranking.ts";
+import { ReleaseNotice } from "./simulation/ReleaseNotice.tsx";
 import { setSharedPoolSize } from "./simulation/pool.ts";
+import type { SimulatedRelease } from "./simulation/use-simulated-release.ts";
 import { useNarrow } from "./use-narrow.ts";
 import "./App.css";
 
@@ -26,12 +27,19 @@ const SETTINGS_FORM = "settings";
 const workersFor = (preferences: Preferences) => preferences.workers ?? defaultPoolSize();
 
 interface AppProps {
-  /** The defaults of the dataset the page loaded, which the settings start from. */
-  readonly defaults: Defaults;
+  /** The dataset release whose defaults the settings start from. */
+  readonly release: SimulatedRelease;
 }
 
-export function App({ defaults }: AppProps) {
+export function App({ release }: AppProps) {
+  const { defaults, version } = release;
   const [inputs, setInputs] = useState(() => defaultInputs(defaults));
+  // On another release the settings move to its defaults, except those changed on the page.
+  const [startedFrom, setStartedFrom] = useState({ version, defaults });
+  if (startedFrom.version !== version) {
+    setStartedFrom({ version, defaults });
+    setInputs(withDefaults(inputs, startedFrom.defaults, defaults));
+  }
   const ranking = useRanking();
   const [preferences, setPreferences] = useState(loadPreferences);
   const workers = workersFor(preferences);
@@ -50,7 +58,7 @@ export function App({ defaults }: AppProps) {
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    void ranking.rank(inputs);
+    void ranking.rank(inputs, version);
   }
 
   const settings = (
@@ -74,11 +82,18 @@ export function App({ defaults }: AppProps) {
               preferences={preferences}
               workers={workers}
               onChange={changePreferences}
+              release={release}
             />
           ) : (
-            <PageTools preferences={preferences} workers={workers} onChange={changePreferences} />
+            <PageTools
+              preferences={preferences}
+              workers={workers}
+              onChange={changePreferences}
+              release={release}
+            />
           )}
         </div>
+        <ReleaseNotice release={release} />
       </header>
 
       <DevicePicker

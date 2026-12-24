@@ -5,5 +5,6 @@
  */
 export * from "./dataset-provider.ts";
 export * from "./defaults.ts";
+export * from "./older-release.ts";
 export * from "./provider.ts";
 export * from "./synthetic/index.ts";
