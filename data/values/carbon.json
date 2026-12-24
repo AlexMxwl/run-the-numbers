@@ -127,7 +127,7 @@
         "label": "First year in the data",
         "value": 2024,
         "basis": "sourced",
-        "note": "The first number in each pathway is for this year, the second for the next, and so on. 2024 is what happened; later years are modelled."
+        "note": "The year each pathway starts from. Each has one figure for every year from then to 2050. The figure for 2024 is what really happened, and those for later years are modelled."
       },
       "holistic-transition": {
         "label": "Holistic Transition",

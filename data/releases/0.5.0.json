@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.5.0",
-    "contentHash": "61a9d9134513e3610e7b26aee0e581abdc85c9bf5d0ec75442a91dab682da0b8"
+    "contentHash": "d1f5ed81b4b9d977556bc41cb6e12a842ca5ec4d179ced16498e8354d3c85897"
   },
   "scope": {
     "region": "GB"
@@ -3247,7 +3247,7 @@
           "label": "First year in the data",
           "value": 2024,
           "basis": "sourced",
-          "note": "The first number in each pathway is for this year, the second for the next, and so on. 2024 is what happened; later years are modelled."
+          "note": "The year each pathway starts from. Each has one figure for every year from then to 2050. The figure for 2024 is what really happened, and those for later years are modelled."
         },
         "holistic-transition": {
           "label": "Holistic Transition",
@@ -3348,7 +3348,7 @@
     {
       "id": "pathway-ends-2050",
       "area": "Grid pathways",
-      "statement": "Years past the last in the data keep its intensity. 2024 is outturn and later years are modelled, so the years compared start in 2025 at the earliest.",
+      "statement": "Years past the last in the data keep its intensity. The figure for 2024 is what really happened and those for later years are modelled, so the years compared start in 2025 at the earliest.",
       "appliesTo": ["gridPathways.firstYear"]
     },
     {
