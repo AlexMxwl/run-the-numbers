@@ -139,7 +139,7 @@
     "id": "scrapped-standing-charge",
     "area": "Baseline",
     "statement": "With the gas standing charge scrapped, a year of it is spread over a typical home's gas use and added to every kWh instead.",
-    "effect": "If the standing charge is scrapped, a home that uses less gas than a typical one pays less for its gas over a year than it would today, and a home that uses more pays more. A home that switches to a heat pump but keeps its gas supply just for cooking then pays nothing for that supply.",
+    "effect": "If the standing charge is scrapped, a home that uses less gas than a typical one pays less for its gas over a year than it would today, and a home that uses more pays more. A home that switches to a heat pump but keeps its gas supply just for cooking no longer pays to keep that supply, only for the gas it cooks with, which is not counted here.",
     "appliesTo": ["fossil.prices.scrapGasStandingCharge", "fossil.typical.gasKWhPerYear"]
   }
 ]
