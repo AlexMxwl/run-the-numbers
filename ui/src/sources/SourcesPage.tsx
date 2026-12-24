@@ -273,8 +273,8 @@ export function ReleaseContents({ dataset, earlier, picker, comparePicker }: Rel
               onWithDetails={(show) => setParam("details", show ? "shown" : undefined)}
             />
           )}
+          <ChangeSummary version={dataset.release.version} earlier={earlier} changes={changes} />
         </div>
-        <ChangeSummary version={dataset.release.version} earlier={earlier} changes={changes} />
       </header>
 
       {/* The outline and the page's sections side by side, below the full-width introduction. */}

@@ -1653,8 +1653,6 @@ abbr[data-acronym] {
  * and the summary are in the same red as the other tools for that.
  */
 .change-controls {
-  display: grid;
-  gap: 8px;
   width: fit-content;
   margin-top: 12px;
   padding: 6px 10px;
@@ -1726,6 +1724,8 @@ abbr[data-acronym] {
   margin: 0;
 }
 
+/* Spaced from what is above only when there, as the summary is empty while changes are not shown. */
+.change-filter,
 .change-summary p:not(:empty) {
   margin-top: 8px;
 }

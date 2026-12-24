@@ -37,7 +37,7 @@ export function ComparePicker({ version, compared, published, onChange }: Compar
           checked={compared !== undefined}
           onChange={(event) => onChange(event.target.checked ? "previous" : undefined)}
         />
-        Show changes with previous version
+        Show changes since previous version
       </label>
       {chosen && (
         <span>
