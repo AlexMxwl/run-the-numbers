@@ -7,6 +7,7 @@ import {
 } from "#src/economics/lifecycle-carbon.ts";
 import { type LifetimeCostParams } from "#src/economics/lifetime-costs.ts";
 import type { DeviceSelection } from "#src/simulation/household.ts";
+import type { Cooker } from "#src/simulation/devices/cooking.ts";
 import { TEST_EMBODIED_CARBON, TEST_LIFETIME_COSTS } from "../test-household.ts";
 
 const NONE: DeviceSelection = { solar: false, battery: false, heatPump: false, ev: false };
@@ -21,6 +22,8 @@ const CARBON: EmbodiedCarbonParams = {
   chargerKg: 50,
   evKg: 6_000,
   evBatteryKgPerKWh: 80,
+  hobKg: 100,
+  ovenKg: 400,
   boilerKg: 300,
   petrolCarKg: 7_000,
   // As long as either car is kept, both bought new: each household carries the whole car.
@@ -57,6 +60,20 @@ describe("lifecycleCarbon", () => {
     const result = lifecycleCarbon(CARBON, COSTS, NONE, SIZES, 4_000, 4_000, false);
     expect(result.breakdown.petrolCar).toBe(0);
     expect(result.baselineLifetimeKg).toBeCloseTo(300 + 80_000);
+  });
+
+  it("makes a new hob once when a setup switches cooking, and an oven only if today's burns gas", () => {
+    const switchFrom = (cooker: Cooker | null) =>
+      lifecycleCarbon(CARBON, COSTS, NONE, SIZES, 4_000, 4_000, false, undefined, cooker);
+    expect(switchFrom(null).upfrontKg).toBe(0);
+    expect(switchFrom("electric").upfrontKg).toBe(0);
+    expect(switchFrom("mixed").upfrontKg).toBe(100);
+    const gas = switchFrom("gas");
+    expect(gas.upfrontKg).toBe(500);
+    expect(gas.breakdown.cooking).toBe(500);
+    expect(gas.reductionKg).toBeCloseTo(-500);
+    expect(gas.yearlyEmissions[0]!.system.cooking).toBe(500);
+    expect(gas.yearlyEmissions[0]!.baseline.cooking).toBe(0);
   });
 
   it("scales solar by its peak power and a battery by its capacity", () => {

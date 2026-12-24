@@ -9,14 +9,17 @@ import { SelfConsumptionStrategy } from "#src/control/self-consumption.ts";
 import type { Conditions } from "#src/shared/conditions.ts";
 import type { BuildingParams } from "#src/simulation/devices/building.ts";
 import type { HotWaterParams } from "#src/simulation/devices/hot-water.ts";
+import { cookerFor } from "#src/simulation/devices/cooking.ts";
 import { simulate } from "#src/simulation/engine.ts";
 import type { HouseholdConfig } from "#src/simulation/household.ts";
 import {
   type FossilParams,
   type FuelPrices,
   type FuelUse,
-  type GasHeating,
+  type GasUse,
   gasHeating,
+  gasUse,
+  monthlyCookingGasKWh,
   petrolDriving,
   priceGas,
   pricePetrol,
@@ -37,8 +40,9 @@ export interface BaselineConfig {
   readonly drives?: boolean;
   /**
    * True if a household with a heat pump has its gas supply cut off, so no
-   * longer pays the gas standing charge. False if left out: the supply stays,
-   * for cooking say, and its standing charge is still paid.
+   * longer pays the gas standing charge. A home that still cooks with gas
+   * keeps its supply whatever this says. False if left out: the supply stays,
+   * and its standing charge is still paid.
    */
   readonly disconnectGas?: boolean;
   readonly fossil: FossilParams;
@@ -47,8 +51,8 @@ export interface BaselineConfig {
 /** A year's cost (pence) and carbon (kgCO2e) for each fuel the home uses. */
 export interface WholeHomeTotals {
   readonly electricity: FuelUse;
-  /** Null when the home has no gas supply. A heat pump home that keeps one pays its standing charge alone. */
-  readonly gas: GasHeating | null;
+  /** Null when the home has no gas supply. A heat pump home that keeps one pays its standing charge, and for any cooking. */
+  readonly gas: GasUse | null;
   /** Null when the home drives electric. */
   readonly petrol: FuelUse | null;
   readonly totalCostPence: number;
@@ -77,27 +81,33 @@ function electricity({ annual, monthly }: Accounts): FuelUse {
   };
 }
 
-/** A gas supply kept connected but burning nothing: the standing charge alone. */
-function standingChargeOnly(gas: GasHeating): GasHeating {
-  const none = gas.monthlyCarbonKg.map(() => 0);
-  return {
-    amount: 0,
-    monthlyAmount: none,
-    heatDeliveredKWh: 0,
-    monthlyDays: gas.monthlyDays,
-    costPence: gas.monthlyStandingChargePence.reduce((total, pence) => total + pence, 0),
-    carbonKg: 0,
-    monthlyCarbonKg: none,
-    monthlyCostPence: gas.monthlyStandingChargePence,
-    monthlyStandingChargePence: gas.monthlyStandingChargePence,
-  };
+/**
+ * The gas the system uses, from the baseline's: without the boiler once there
+ * is a heat pump, and with whatever its own cooker burns. Null once nothing in
+ * the home burns gas and the supply is cut off. A supply kept without burning
+ * any still pays its standing charge.
+ */
+function systemGas(
+  household: HouseholdConfig,
+  baseline: GasUse,
+  config: BaselineConfig,
+): GasUse | null {
+  const { cooking } = household.applianceLoad;
+  const cooker = cookerFor(cooking, household.electricCooking);
+  const heatsWithGas = household.heating === null;
+  if (heatsWithGas && cooker === cooking.today) return baseline;
+  const cooksWithGas = cooking.energy[cooker].gasKWh > 0;
+  if (!heatsWithGas && !cooksWithGas && config.disconnectGas) return null;
+  return gasUse(
+    heatsWithGas ? baseline.heatDeliveredKWh : 0,
+    heatsWithGas ? baseline.monthlyBoilerKWh : baseline.monthlyBoilerKWh.map(() => 0),
+    monthlyCookingGasKWh(cooking, cooker, baseline.monthlyDays),
+    baseline.monthlyDays,
+    config.fossil,
+  );
 }
 
-function wholeHome(
-  electric: FuelUse,
-  gas: GasHeating | null,
-  petrol: FuelUse | null,
-): WholeHomeTotals {
+function wholeHome(electric: FuelUse, gas: GasUse | null, petrol: FuelUse | null): WholeHomeTotals {
   const fuels = [electric, gas, petrol].filter((fuel): fuel is FuelUse => fuel !== null);
   return {
     electricity: electric,
@@ -129,10 +139,10 @@ export function baselineInputs(household: HouseholdConfig, config: BaselineConfi
   };
 }
 
-/** Today's typical setup for the same home: grid electricity for everyday use, a gas boiler and a petrol car. */
+/** Today's typical setup for the same home: grid electricity for everyday use, a gas boiler, today's cooker and a petrol car. */
 export interface FossilBaseline extends WholeHomeTotals {
   /** The baseline always heats with gas. */
-  readonly gas: GasHeating;
+  readonly gas: GasUse;
 }
 
 /**
@@ -186,7 +196,7 @@ export function compareWithBaseline(
   const { gas, petrol } = baseline;
   const system = wholeHome(
     electricity(systemAccounts),
-    household.heating === null ? gas : config.disconnectGas ? null : standingChargeOnly(gas),
+    systemGas(household, gas, config),
     household.ev === null ? petrol : null,
   );
   return {

@@ -181,6 +181,37 @@
     }
   },
   {
+    "key": "costs.cooking",
+    "title": "Electric cooking costs",
+    "usedFor": "Adds what it costs to move from gas to electric cooking, for a setup that does.",
+    "values": {
+      "hobPounds": {
+        "label": "New electric hob, VAT included",
+        "unit": "£",
+        "value": 500,
+        "basis": "derived",
+        "note": "The price of the hob alone. Ceramic hobs typically cost £250 to £700, and induction ones from £400 to more than £1,500 {whitegoods-hobs}. The middle for a ceramic hob, £475, is rounded up to £500, to be cautious. That is also enough for a basic induction hob. Fitting it is part of the [one-off work](costs.cooking.workPounds). It is paid once, as a gas hob would need replacing in time as well.",
+        "sources": [{ "source": "whitegoods-hobs" }]
+      },
+      "ovenPounds": {
+        "label": "New electric oven, fitted, VAT included",
+        "unit": "£",
+        "value": 500,
+        "basis": "derived",
+        "note": "Paid only by a home that has a gas oven today. A built-in single electric oven costs £200 to £500, and fitting it £90 to £130 outside London {fantastic-cooker}. The middle of each is £350 and £110, or £460 together, rounded up to £500, to be cautious. The new cooker circuit and capping the gas are part of the [one-off work](costs.cooking.workPounds). It is paid once, as a gas oven would need replacing in time as well.",
+        "sources": [{ "source": "fantastic-cooker" }]
+      },
+      "workPounds": {
+        "label": "Wiring, fitting the hob and capping the gas, VAT included",
+        "unit": "£",
+        "value": 700,
+        "basis": "derived",
+        "note": "The one-off work of moving from gas to electric cooking: a new cooker circuit, connecting the hob, changing the worktop opening and capping the gas. It is quoted at £400 to £960 without the hob {tre-hob-installation}. The middle, £680, is rounded up to £700, to be cautious.",
+        "sources": [{ "source": "tre-hob-installation" }]
+      }
+    }
+  },
+  {
     "key": "costs.charger",
     "title": "EV charger costs",
     "usedFor": "What a home charger costs to buy, and to replace when it wears out, over the years compared.",

@@ -16,6 +16,7 @@ import {
   lifetimeCosts,
   selfSuppliedKWh,
 } from "@rtn/domain";
+import type { Cooker, DeviceSelection } from "@rtn/domain";
 import type { Variant } from "./permutations.ts";
 import { type YearFigures, type YearsResult, repriceYears } from "./years.ts";
 
@@ -188,11 +189,16 @@ const consumption = (result: YearFigures): number => consumptionKWh(result.accou
  * Each row with its upfront cost, payback and savings over the years
  * compared, from its yearly saving against the baseline. Run after
  * againstBaseline, so every row is measured from the same starting point.
+ *
+ * @param cookerReplaced Today's cooker, if a set of devices also moves the home
+ *   from it to electric cooking, and so pays for that. Null if it does not: see
+ *   switchesCooking.
  */
 export function withLifetimeCosts(
   rows: readonly RankedRow[],
   params: LifetimeCostParams,
   drivingKmPerYear = 0,
+  cookerReplaced: (devices: DeviceSelection) => Cooker | null = () => null,
 ): RankedRow[] {
   return rows.map((row) => ({
     ...row,
@@ -201,6 +207,7 @@ export function withLifetimeCosts(
       row.variant.deviceSet.devices,
       row.savingPence,
       drivingKmPerYear,
+      cookerReplaced(row.variant.deviceSet.devices),
     ),
   }));
 }
@@ -214,6 +221,7 @@ export function withLifetimeCosts(
  * @param drives Whether driving is counted: only when an EV is on offer.
  * @param gridFactors The factor on the grid's carbon for each year compared:
  *   see gridCarbonFactors. Gas and petrol stay as they are.
+ * @param cookerReplaced As for withLifetimeCosts.
  */
 export function withLifecycleCarbon(
   rows: readonly RankedRow[],
@@ -222,6 +230,7 @@ export function withLifecycleCarbon(
   sizes: DeviceSizes,
   drives: boolean,
   gridFactors: readonly number[],
+  cookerReplaced: (devices: DeviceSelection) => Cooker | null = () => null,
 ): RankedRow[] {
   return rows.map((row) => ({
     ...row,
@@ -234,6 +243,7 @@ export function withLifecycleCarbon(
       row.totalCarbonKg + row.carbonSavedKg,
       drives,
       { gridKg: row.gridCarbonKg, baselineGridKg: row.baselineGridCarbonKg, factors: gridFactors },
+      cookerReplaced(row.variant.deviceSet.devices),
     ),
   }));
 }

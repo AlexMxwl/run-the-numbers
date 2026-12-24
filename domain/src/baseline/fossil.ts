@@ -10,6 +10,7 @@
  */
 import type { Conditions } from "#src/shared/conditions.ts";
 import { STEP_HOURS, STEPS_PER_DAY, isWeekend, monthOfStep } from "#src/shared/time.ts";
+import type { Cooker, CookingParams } from "#src/simulation/devices/cooking.ts";
 import { ApplianceLoad, type ApplianceLoadParams } from "#src/simulation/devices/appliance-load.ts";
 import { Building, type BuildingParams } from "#src/simulation/devices/building.ts";
 import { HotWaterTank, type HotWaterParams } from "#src/simulation/devices/hot-water.ts";
@@ -59,7 +60,7 @@ export interface GasUnitPrices {
  * it is spread over a typical home's gas use and added to every kWh instead:
  * today's 29.65p a day, about £108 a year, adds about 1.14p/kWh. A home that
  * burns less than a typical one then pays less, one that burns more pays
- * more, and a supply kept for cooking alone costs nothing.
+ * more, and a supply kept for cooking pays only for the gas it cooks with.
  */
 export function gasUnitPrices(prices: FuelPrices): GasUnitPrices {
   if (!prices.scrapGasStandingCharge)
@@ -107,9 +108,12 @@ export interface FuelUse {
   readonly monthlyCostPence: readonly number[];
 }
 
-/** Heat delivered by a gas boiler, and the gas it burned to do it. */
-export interface GasHeating extends FuelUse {
+/** The gas a home burns, in its boiler and for cooking. */
+export interface GasUse extends FuelUse {
+  /** Heat the boiler delivered. */
   readonly heatDeliveredKWh: number;
+  /** The part of monthlyAmount the boiler burned. The rest is cooking. */
+  readonly monthlyBoilerKWh: readonly number[];
   /** Days in each month the home had a gas supply, so paid any standing charge. */
   readonly monthlyDays: readonly number[];
   /** The part of monthlyCostPence that is the standing charge, month by month. */
@@ -121,7 +125,7 @@ export function priceGas(
   monthlyKWh: readonly number[],
   monthlyDays: readonly number[],
   fuelPrices: FuelPrices,
-): Pick<GasHeating, "costPence" | "monthlyCostPence" | "monthlyStandingChargePence"> {
+): Pick<GasUse, "costPence" | "monthlyCostPence" | "monthlyStandingChargePence"> {
   const prices = gasUnitPrices(fuelPrices);
   const monthlyStandingChargePence = monthlyDays.map(
     (days) => days * prices.standingChargePencePerDay,
@@ -148,10 +152,43 @@ export function pricePetrol(
   };
 }
 
+/** What a home's gas costs and emits, from what its boiler and its cooker burn each month. */
+export function gasUse(
+  heatDeliveredKWh: number,
+  monthlyBoilerKWh: readonly number[],
+  monthlyCookingKWh: readonly number[],
+  monthlyDays: readonly number[],
+  fossil: Pick<FossilParams, "prices" | "carbon">,
+): GasUse {
+  const monthlyAmount = monthlyBoilerKWh.map((kWh, month) => kWh + monthlyCookingKWh[month]!);
+  const amount = monthlyAmount.reduce((total, kWh) => total + kWh, 0);
+  const { gasKgPerKWh } = fossil.carbon;
+  return {
+    heatDeliveredKWh,
+    amount,
+    monthlyAmount,
+    monthlyBoilerKWh,
+    monthlyDays,
+    carbonKg: amount * gasKgPerKWh,
+    monthlyCarbonKg: monthlyAmount.map((kWh) => kWh * gasKgPerKWh),
+    ...priceGas(monthlyAmount, monthlyDays, fossil.prices),
+  };
+}
+
+/** Gas a cooker burns each month: the same every day of the year. */
+export function monthlyCookingGasKWh(
+  cooking: CookingParams,
+  cooker: Cooker,
+  monthlyDays: readonly number[],
+): number[] {
+  return monthlyDays.map((days) => (cooking.energy[cooker].gasKWh * days) / 365);
+}
+
 /**
  * Heat the home and its hot water with a gas boiler for a year. The boiler
  * serves hot water first, then space heating with what output is left, as
- * the heat pump does, so the two meet the same demand.
+ * the heat pump does, so the two meet the same demand. Today's cooker burns
+ * gas too, unless it is all electric.
  */
 export function gasHeating(
   applianceLoad: ApplianceLoadParams,
@@ -159,15 +196,15 @@ export function gasHeating(
   hotWater: HotWaterParams,
   fossil: FossilParams,
   conditions: Conditions,
-): GasHeating {
-  const { boiler, carbon } = fossil;
+): GasUse {
+  const { boiler } = fossil;
   const home = new Building(building);
   // A boiler can store water hot enough to keep bacteria down, so its cylinder needs no
   // separate legionella cycle and the immersion heater stays off.
   const tank = new HotWaterTank({ ...hotWater, legionellaIntervalDays: 0 });
-  // Electricity used indoors ends up as heat, so it counts towards warming the home.
-  const indoorElectricity = new ApplianceLoad(applianceLoad, conditions.year, conditions.steps)
-    .perStepKWh;
+  // Energy used indoors ends up as heat, so it counts towards warming the home.
+  const indoorGains = new ApplianceLoad(applianceLoad, conditions.year, conditions.steps)
+    .gainsPerStepKWh;
   const maxStepKWh = boiler.maxOutputKW * STEP_HOURS;
 
   const months = monthOfStep(conditions.year);
@@ -177,7 +214,7 @@ export function gasHeating(
   let slot = 0;
   for (let step = 0; step < conditions.steps; step++) {
     const outdoorC = conditions.temperatureC[step]!;
-    const gains = indoorElectricity[step]!;
+    const gains = indoorGains[step]!;
     tank.draw(slot);
     const hotWaterHeat = tank.heatWantedKWh(maxStepKWh, step);
     const spaceHeat = Math.min(
@@ -192,17 +229,14 @@ export function gasHeating(
     if (++slot === STEPS_PER_DAY) slot = 0;
   }
 
-  const monthlyGasKWh = monthlyHeatKWh.map((heatKWh) => heatKWh / boiler.efficiency);
-  const gasKWh = heatDeliveredKWh / boiler.efficiency;
-  return {
+  const { cooking } = applianceLoad;
+  return gasUse(
     heatDeliveredKWh,
-    amount: gasKWh,
-    monthlyAmount: monthlyGasKWh,
+    monthlyHeatKWh.map((heatKWh) => heatKWh / boiler.efficiency),
+    monthlyCookingGasKWh(cooking, cooking.today, monthlyDays),
     monthlyDays,
-    carbonKg: gasKWh * carbon.gasKgPerKWh,
-    monthlyCarbonKg: monthlyGasKWh.map((kWh) => kWh * carbon.gasKgPerKWh),
-    ...priceGas(monthlyGasKWh, monthlyDays, fossil.prices),
-  };
+    fossil,
+  );
 }
 
 /** Drive `weekdayKm` on every weekday of the year in a petrol car. Amount is litres. */

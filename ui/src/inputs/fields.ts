@@ -18,6 +18,9 @@ import type {
   AvoidedCosts,
   BatteryCosts,
   ChargerCosts,
+  Cooker,
+  CookerEnergy,
+  CookingCosts,
   ElectricVehicleCosts,
   EmbodiedCarbonParams,
   HeatPumpCosts,
@@ -102,6 +105,23 @@ export const GRID_CONNECTION_FIELDS: FieldSpecs<GridConnectionParams> = {
 export const APPLIANCE_LOAD_FIELDS: FieldSpecs<ApplianceLoadParams> = {
   annualKWh: numeric("Annual use", "kWh", 0, 20_000),
   seasonalSwing: percent("Winter rise and summer fall"),
+};
+
+/** Each cooker's energy that the page lets be changed: the fuels it uses. */
+const cookingElectricity = numeric("Electricity for cooking", "kWh a year", 0, 5_000);
+const cookingGas = numeric("Gas for cooking", "kWh a year", 0, 5_000);
+export const COOKER_FIELDS: Readonly<Record<Cooker, Partial<FieldSpecs<CookerEnergy>>>> = {
+  electric: { electricKWh: cookingElectricity },
+  mixed: { electricKWh: cookingElectricity, gasKWh: cookingGas },
+  gas: { gasKWh: cookingGas },
+};
+
+export const ELECTRIFIED_COOKING_FIELDS: FieldSpecs<Pick<CookerEnergy, "electricKWh">> = {
+  electricKWh: numeric("Electricity once switched", "kWh a year", 0, 5_000),
+};
+
+export const COOKING_SWITCH_FIELDS: FieldSpecs<{ readonly electrifyCooking: boolean }> = {
+  electrifyCooking: toggle("Switch to electric cooking with a heat pump"),
 };
 
 export const SOLAR_FIELDS: FieldSpecs<SolarParams> = {
@@ -312,6 +332,16 @@ export const FUEL_CARBON_FIELDS: FieldSpecs<FuelCarbon> = {
 const pounds = (label: string, max = 100_000) => numeric(label, "£", 0, max);
 const years = (label: string, min = 1) => numeric(label, "years", min, 50);
 
+const hobPounds = pounds("New electric hob, VAT included", 20_000);
+const workPounds = pounds("Wiring, fitting the hob and capping the gas, VAT included", 20_000);
+const ovenPounds = pounds("New electric oven, fitted, VAT included", 20_000);
+/** What switching from each cooker costs: only a home with a gas oven needs a new one. */
+export const COOKING_COST_FIELDS: Readonly<Record<Cooker, Partial<FieldSpecs<CookingCosts>>>> = {
+  electric: {},
+  mixed: { hobPounds, workPounds },
+  gas: { hobPounds, ovenPounds, workPounds },
+};
+
 export const SOLAR_COST_FIELDS: FieldSpecs<Omit<SolarCosts, "vatRate">> = {
   pricePounds: pounds("Installed price, panels and inverter, before VAT"),
   lifetimeYears: years("Panel lifetime"),
@@ -427,6 +457,17 @@ export const EV_EMBODIED_FIELDS: FieldSpecs<
   evKg: kgCO2e("EV, without its battery"),
   evBatteryKgPerKWh: kgCO2e("EV battery, per kWh of capacity", "kgCO2e/kWh", 1_000),
   chargerKg: kgCO2e("Charger", "kgCO2e", 5_000),
+};
+
+const hobKg = kgCO2e("New electric hob", "kgCO2e", 5_000);
+const ovenKg = kgCO2e("New electric oven", "kgCO2e", 5_000);
+/** The carbon of switching from each cooker: only a home with a gas oven needs a new one. */
+export const COOKING_EMBODIED_FIELDS: Readonly<
+  Record<Cooker, Partial<FieldSpecs<EmbodiedCarbonParams>>>
+> = {
+  electric: {},
+  mixed: { hobKg },
+  gas: { hobKg, ovenKg },
 };
 
 export const BOILER_EMBODIED_FIELDS: FieldSpecs<Pick<EmbodiedCarbonParams, "boilerKg">> = {

@@ -1,5 +1,29 @@
 [
   {
+    "id": "cooking-switches-with-heat-pump",
+    "area": "Cooking",
+    "statement": "A home that is set to switch to electric cooking does so when it gets a heat pump. Setups without a heat pump keep today's cooker.",
+    "why": "Gas cooking is then the last thing keeping the gas supply, and its standing charge, in place.",
+    "effect": "A setup with a heat pump pays for the new cooker and no longer pays the gas standing charge. In a setup without one, cooking costs and emits the same as it does today.",
+    "appliesTo": ["cooking", "costs.cooking"]
+  },
+  {
+    "id": "cooking-heat-any-fuel",
+    "area": "Cooking",
+    "statement": "Cooking warms the home by the same amount whatever the cooker runs on: the heat an electric one gives off.",
+    "why": "A gas cooker releases more heat, but more of it leaves with the fumes and steam.",
+    "effect": "The heating demand is the same before and after switching. With gas cooking it may be slightly overstated.",
+    "appliesTo": ["cooking"]
+  },
+  {
+    "id": "cooking-switch-once",
+    "area": "Cooking",
+    "statement": "The cost of the new electric hob or oven, and the carbon of making it, are counted once, when the home switches. Replacing it later is not counted, and nor is replacing the gas hob or oven of a home that keeps one.",
+    "why": "Gas and electric cookers both wear out, and a new one costs about the same.",
+    "effect": "A home that switches replaces its hob or oven earlier than it would have needed to. Its cost and embodied carbon may be slightly overstated.",
+    "appliesTo": ["costs.cooking", "embodied"]
+  },
+  {
     "id": "utc-all-year",
     "area": "Simulation",
     "statement": "UK clock changes are ignored: every day has 48 half-hours in UTC, and tariff band times are read as UTC all year.",

@@ -25,6 +25,7 @@
  *   themselves, their finance and their other running costs are outside the
  *   comparison; specialised car cost calculators cover those.
  */
+import { type Cooker, gasParts } from "#src/simulation/devices/cooking.ts";
 import type { DeviceSelection } from "#src/simulation/household.ts";
 
 /** The VAT added to a price entered before VAT. */
@@ -64,6 +65,18 @@ export interface HeatPumpCosts {
   /** Take a UK Government grant off the first installation. */
   readonly grantApplied: boolean;
   readonly grantPounds: number;
+}
+
+export interface CookingCosts {
+  /**
+   * An electric hob, VAT included. Paid once, like the oven: later ones are
+   * taken to cost what replacing today's cooker would have.
+   */
+  readonly hobPounds: number;
+  /** An electric oven, fitted, VAT included. Only a home with a gas oven pays for it. */
+  readonly ovenPounds: number;
+  /** The work of moving off gas: a cooker circuit, fitting the hob and capping the gas, VAT included. */
+  readonly workPounds: number;
 }
 
 export interface ChargerCosts {
@@ -166,6 +179,7 @@ export interface LifetimeCostParams {
   readonly solar: SolarCosts;
   readonly battery: BatteryCosts;
   readonly heatPump: HeatPumpCosts;
+  readonly cooking: CookingCosts;
   readonly charger: ChargerCosts;
   readonly ev: ElectricVehicleCosts;
   readonly avoided: AvoidedCosts;
@@ -190,6 +204,7 @@ export type CostLine =
   | "battery"
   | "heatPump"
   | "grant"
+  | "cooking"
   | "charger"
   | "ev"
   | "evGrant"
@@ -371,6 +386,7 @@ function emptyBreakdown(): Record<CostLine, number> {
     battery: 0,
     heatPump: 0,
     grant: 0,
+    cooking: 0,
     charger: 0,
     ev: 0,
     evGrant: 0,
@@ -384,16 +400,26 @@ function emptyBreakdown(): Record<CostLine, number> {
 
 const KM_PER_MILE = 1.609344;
 
+/** What it costs to replace the parts of a cooker that burn gas with electric ones, work included. */
+function cookingSwitchPounds(costs: CookingCosts, today: Cooker): number {
+  const { hob, oven } = gasParts(today);
+  return (hob ? costs.hobPounds + costs.workPounds : 0) + (oven ? costs.ovenPounds : 0);
+}
+
 /**
  * A setup's costs and savings over the period, given the devices it has, the
  * yearly saving its simulated year made against the baseline, and how far the
  * household drives in a year (for the EV's mileage charge).
+ *
+ * @param cookerReplaced Today's cooker, if the setup also switches from it to
+ *   electric cooking, and so pays for that on day one. Null if it does not.
  */
 export function lifetimeCosts(
   params: LifetimeCostParams,
   devices: DeviceSelection,
   yearlySavingPence: number,
   drivingKmPerYear = 0,
+  cookerReplaced: Cooker | null = null,
 ): LifetimeCosts {
   const periodYears = Math.max(1, Math.round(params.periodYears));
   const periodMonths = periodYears * MONTHS_PER_YEAR;
@@ -417,6 +443,8 @@ export function lifetimeCosts(
     yearly[Math.ceil(month / MONTHS_PER_YEAR)]![line] += pounds * discount(month);
   };
   record(0, "grant", grant);
+  const cookingPounds = cookerReplaced ? cookingSwitchPounds(params.cooking, cookerReplaced) : 0;
+  record(0, "cooking", cookingPounds);
   const evGrant =
     devices.ev && params.includeEvPremium && params.ev.bought === "new" && params.ev.grantApplied
       ? -params.ev.grantPounds
@@ -481,7 +509,8 @@ export function lifetimeCosts(
         0,
       ) +
     grant +
-    evGrant;
+    evGrant +
+    cookingPounds;
 
   return {
     upfrontPounds,

@@ -313,6 +313,20 @@
     "published": "2024-04-20",
     "accessed": "2026-12-23"
   },
+  "favi-2018": {
+    "title": "Comparative life cycle assessment of cooking appliances in Italian kitchens (Journal of Cleaner Production 186, 430–449)",
+    "publisher": "Favi, Germani, Landi, Mengarelli and Rossi",
+    "url": "https://www.sciencedirect.com/science/article/abs/pii/S0959652618308011",
+    "published": "2018",
+    "accessed": "2026-12-24"
+  },
+  "brahem-2024": {
+    "title": "LCA analysis of a freestanding cooker: environmental assessment and comparison with other cooking appliances (Procedia CIRP 122, 819–824)",
+    "publisher": "Brahem, Boix Rodríguez and Favi",
+    "url": "https://doi.org/10.1016/j.procir.2024.02.025",
+    "published": "2024",
+    "accessed": "2026-12-24"
+  },
   "fett-2022": {
     "title": "Life cycle greenhouse gas emissions of residential battery storage systems: A German case study (Journal of Industrial Ecology)",
     "publisher": "Fett, Fraunholz and Schneider",
@@ -596,20 +610,6 @@
     "published": "2026-11-22",
     "accessed": "2026-12-23"
   },
-  "bredem-2012": {
-    "title": "BREDEM 2012: A technical description of the BRE Domestic Energy Model, Version 1.1",
-    "publisher": "Henderson and Hart, BRE",
-    "url": "https://files.bregroup.com/bre-co-uk-file-library-copy/filelibrary/bredem/BREDEM-2012-specification.pdf",
-    "published": "2015-01",
-    "accessed": "2026-12-24"
-  },
-  "ons-household-size": {
-    "title": "Families and households in the UK: 2025",
-    "publisher": "Office for National Statistics",
-    "url": "https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/families/bulletins/familiesandhouseholds/2025",
-    "published": "2026-04-17",
-    "accessed": "2026-12-24"
-  },
   "huebner-2013": {
     "title": "Heating patterns in English homes: Comparing results from a national survey against common model assumptions",
     "publisher": "Huebner et al., Building and Environment, 70",
@@ -813,6 +813,67 @@
     "publisher": "Few et al., University College London",
     "url": "https://discovery.ucl.ac.uk/id/eprint/10189780/7/SERL_Stats_Report_Vol_2_rev.pdf",
     "published": "2024-03",
+    "accessed": "2026-12-24"
+  },
+  "hem-appliances": {
+    "title": "Lighting, cooking, electrical appliances, and incidental heat losses in the Home Energy Model: FHS assessment",
+    "publisher": "Department for Energy Security and Net Zero",
+    "url": "https://assets.publishing.service.gov.uk/media/69c29b88b920af63be1c7771/hemfhs-tp-05-fhs-appliances-assumptions.pdf",
+    "published": "2026-03",
+    "accessed": "2026-12-24"
+  },
+  "efus-2017-appliances": {
+    "title": "Energy Follow Up Survey: lights, appliances and smart technologies",
+    "publisher": "Department for Business, Energy and Industrial Strategy",
+    "url": "https://assets.publishing.service.gov.uk/media/61449c3cd3bf7f05b2ac20a4/efus-light-appliances-smart-tech.pdf",
+    "published": "2021",
+    "accessed": "2026-12-24"
+  },
+  "bredem-2012": {
+    "title": "BREDEM 2012: A technical description of the BRE Domestic Energy Model, Version 1.1",
+    "publisher": "Henderson and Hart, BRE",
+    "url": "https://files.bregroup.com/bre-co-uk-file-library-copy/filelibrary/bredem/BREDEM-2012-specification.pdf",
+    "published": "2015-01",
+    "accessed": "2026-12-24"
+  },
+  "ons-household-size": {
+    "title": "Families and households in the UK: 2025",
+    "publisher": "Office for National Statistics",
+    "url": "https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/families/bulletins/familiesandhouseholds/2025",
+    "published": "2026-04-17",
+    "accessed": "2026-12-24"
+  },
+  "hes-2012": {
+    "title": "Household Electricity Survey: A study of domestic electrical product usage",
+    "publisher": "Zimmermann et al., Intertek, for the UK Government",
+    "url": "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/208097/10043_R66141HouseholdElectricitySurveyFinalReportissue4.pdf",
+    "published": "2012-05",
+    "accessed": "2026-12-24"
+  },
+  "calmta-induction": {
+    "title": "Induction Cooking Market Transformation Initiative, Appendix C: Product Assessment Report",
+    "publisher": "CalMTA",
+    "url": "https://calmta.org/wp-content/uploads/2025/09/Induction-Cooking-Appendix-C-Product-Assessment-Report-051426.pdf",
+    "accessed": "2026-12-24"
+  },
+  "whitegoods-hobs": {
+    "title": "Gas vs Electric vs Induction Hobs",
+    "publisher": "Whitegoods Help",
+    "url": "https://www.whitegoodshelp.co.uk/gas-vs-electric-hobs-buying-guide/",
+    "published": "2026-05-09",
+    "accessed": "2026-12-24"
+  },
+  "fantastic-cooker": {
+    "title": "How Much Does Electric Cooker Installation Cost?",
+    "publisher": "Fantastic Services",
+    "url": "https://www.fantasticservices.com/cost-guides/appliance-repair/cooker-installation/",
+    "published": "2026-09-24",
+    "accessed": "2026-12-24"
+  },
+  "tre-hob-installation": {
+    "title": "Electric Cooker and Induction Hob Installation Costs",
+    "publisher": "Top Rated Electricians",
+    "url": "https://topratedelectricians.co.uk/guides/electric-cooker-and-induction-hob-installation-cost/",
     "accessed": "2026-12-24"
   }
 }

@@ -34,6 +34,8 @@ export interface GridConnectionParams {
 export interface HouseholdConfig {
   readonly grid: GridConnectionParams;
   readonly applianceLoad: ApplianceLoadParams;
+  /** True once the home cooks with electricity alone. Left out, it keeps today's cooker. */
+  readonly electricCooking?: boolean;
   readonly solar: SolarParams | null;
   readonly battery: BatteryParams | null;
   readonly heating: HeatingParams | null;
