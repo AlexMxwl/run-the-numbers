@@ -140,6 +140,7 @@ export const ACRONYMS: Readonly<Record<string, Acronym>> = {
     meaning: "tunnel oxide passivated contact",
     explanation: "A newer type of solar panel.",
   },
+  TWh: { meaning: "terawatt-hour", explanation: "A unit of energy. 1 TWh is a billion kWh." },
   UK: {
     meaning: "United Kingdom",
     explanation: "England, Scotland, Wales and Northern Ireland.",
