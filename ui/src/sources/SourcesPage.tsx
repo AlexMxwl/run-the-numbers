@@ -33,7 +33,6 @@ import {
   sourceNumbers,
   assumptionsByArea,
   basisCounts,
-  ieeeCitation,
   ieeeReference,
   formatAmount,
   formatNumber,
@@ -41,6 +40,7 @@ import {
   indexDataset,
   keyAnchor,
   nameOf,
+  sharedPlace,
   sourcesInCitationOrder,
   sourceAnchor,
   unitAfter,
@@ -327,20 +327,27 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
             <ol className="sources">
               {sources.map(([key, source]) => {
                 const uses = index.uses.get(key) ?? [];
+                // The place cited goes in the reference, or after each use where they differ.
+                const place = sharedPlace(uses);
+                const placeOfUse = new Map(
+                  uses.map(({ group, name, citation }) => [
+                    name === undefined ? group.key : valueKey(group, name),
+                    place === undefined ? citation.locator : undefined,
+                  ]),
+                );
                 return (
                   <li key={key} id={sourceAnchor(key)}>
                     <p className="reference">
                       <span className="list-number">[{sourceNumber.get(key)}]</span>{" "}
-                      <Reference source={source} />
+                      <Reference source={source} place={place} />
                     </p>
                     {uses.length > 0 && (
                       <p className="note used-for-links">
                         Used for{" "}
                         <KeyLinks
-                          keys={uses.map(({ group, name }) =>
-                            name === undefined ? group.key : valueKey(group, name),
-                          )}
+                          keys={[...placeOfUse.keys()]}
                           index={index}
+                          placeOf={(used) => placeOfUse.get(used)}
                         />
                         .
                       </p>
@@ -357,8 +364,8 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
 }
 
 /** A source as an IEEE reference, its address linked to open in a new tab. */
-function Reference({ source }: { readonly source: Source }) {
-  const { text, url } = ieeeReference(source);
+function Reference({ source, place }: { readonly source: Source; readonly place?: string }) {
+  const { text, url } = ieeeReference(source, place);
   return (
     <>
       <Glossed>{text}</Glossed>
@@ -461,7 +468,8 @@ function Sparkline({ values }: { readonly values: readonly number[] }) {
 
 /**
  * A note with its citations in IEEE style where it marks them, "… for
- * 4.5 kWp [2], scaled …", each linked to its reference. Any it does not
+ * 4.5 kWp [2], scaled …", each linked to its reference, which says where in
+ * the source to look. Any it does not
  * mark follow at its end. Its links to other values go to their places on the page.
  */
 function CitedNote({
@@ -477,7 +485,7 @@ function CitedNote({
 }) {
   const cite = (citation: Citation) => (
     <a href={`#${sourceAnchor(citation.source)}`} title={dataset.sources[citation.source]?.title}>
-      <Glossed>{ieeeCitation(citation, numbers)}</Glossed>
+      [{numbers.get(citation.source)}]
     </a>
   );
   const marked = new Set(sourcesInNote(note));
@@ -546,13 +554,22 @@ function AssumptionLinks({
   );
 }
 
-/** Links to groups and values by key, each once, named by title and label. */
-function KeyLinks({ keys, index }: { readonly keys: readonly string[]; readonly index: Index }) {
+/** Links to groups and values by key, each once, named by title and label, with any place given for it after it. */
+function KeyLinks({
+  keys,
+  index,
+  placeOf,
+}: {
+  readonly keys: readonly string[];
+  readonly index: Index;
+  readonly placeOf?: (key: string) => string | undefined;
+}) {
   const unique = [...new Set(keys)];
   return (
     <>
       {unique.map((key, i) => {
         const named = index.keys.get(key);
+        const place = placeOf?.(key);
         return (
           <Fragment key={key}>
             {i > 0 && ", "}
@@ -562,6 +579,12 @@ function KeyLinks({ keys, index }: { readonly keys: readonly string[]; readonly 
               </a>
             ) : (
               <code>{key}</code>
+            )}
+            {place && (
+              <>
+                {" "}
+                (<Glossed>{place}</Glossed>)
+              </>
             )}
           </Fragment>
         );

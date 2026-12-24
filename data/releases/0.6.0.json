@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.6.0",
-    "contentHash": "f4e8901104232638a5e7e375ba11f0c761777a9ffd805f83442e6d4523b8564e"
+    "contentHash": "13cfc3de015a6f05e8c58767622fe2e52e0ceb982b55a3ce203f2c6970ec6fef"
   },
   "scope": {
     "region": "GB"
@@ -1700,7 +1700,7 @@
           "sources": [
             {
               "source": "rac-foundation-mobility",
-              "locator": "From National Travel Survey Table NTS0901"
+              "locator": "National Travel Survey Table NTS0901"
             }
           ]
         },
