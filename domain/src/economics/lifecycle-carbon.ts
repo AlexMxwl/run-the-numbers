@@ -33,6 +33,9 @@
  * - Disposing of or recycling a device at the end of its life is counted only
  *   where the published figure for it includes that. The heat pump's includes
  *   the refrigerant that leaks out in use.
+ * - A setup that switches to electric cooking makes a new hob, and an oven if
+ *   today's burns gas, once: later ones are taken to emit what replacing
+ *   today's cooker would have, as in the costs.
  */
 import {
   MONTHS_PER_YEAR,
@@ -40,6 +43,7 @@ import {
   monthsLeft,
   paybackYears,
 } from "./lifetime-costs.ts";
+import { type Cooker, gasParts } from "#src/simulation/devices/cooking.ts";
 import type { DeviceSelection } from "#src/simulation/household.ts";
 
 /** The carbon of making each device, kgCO2e: per unit, or per unit of size where it scales. */
@@ -58,6 +62,10 @@ export interface EmbodiedCarbonParams {
   readonly evKg: number;
   /** The EV's traction battery, per kWh of its capacity. */
   readonly evBatteryKgPerKWh: number;
+  /** An electric hob, for a setup that switches from a gas one. */
+  readonly hobKg: number;
+  /** An electric oven, for a setup that switches from a gas one. */
+  readonly ovenKg: number;
   /** A gas combi boiler. */
   readonly boilerKg: number;
   /** A comparable petrol car. */
@@ -106,6 +114,7 @@ export type CarbonLine =
   | "inverter"
   | "battery"
   | "heatPump"
+  | "cooking"
   | "charger"
   | "ev"
   | "boiler"
@@ -257,6 +266,7 @@ function newDevices(
   devices: DeviceSelection,
   sizes: DeviceSizes,
   periodMonths: number,
+  cookerReplaced: Cooker | null,
 ): Made[] {
   const { solar, battery, heatPump, charger, ev } = costs;
   const made: Made[] = [];
@@ -297,6 +307,11 @@ function newDevices(
   if (devices.heatPump) {
     made.push(...repeated("heatPump", carbon.heatPumpKg, heatPump.lifetimeYears, periodMonths));
   }
+  if (cookerReplaced !== null) {
+    const { hob, oven } = gasParts(cookerReplaced);
+    const kg = (hob ? carbon.hobKg : 0) + (oven ? carbon.ovenKg : 0);
+    if (kg > 0) made.push({ line: "cooking", month: 0, kg, lifetimeMonths: periodMonths });
+  }
   if (devices.ev) {
     made.push(
       ...repeated(
@@ -318,6 +333,7 @@ function emptyEmissions(): Record<EmissionLine, number> {
     inverter: 0,
     battery: 0,
     heatPump: 0,
+    cooking: 0,
     charger: 0,
     ev: 0,
     boiler: 0,
@@ -334,6 +350,7 @@ function emptyBreakdown(): Record<CarbonLine, number> {
     inverter: 0,
     battery: 0,
     heatPump: 0,
+    cooking: 0,
     charger: 0,
     ev: 0,
     boiler: 0,
@@ -354,6 +371,8 @@ function emptyBreakdown(): Record<CarbonLine, number> {
  *   bought, by the baseline or by the setup.
  * @param grid The grid's part of each simulated year, and how it changes over
  *   the period. Without it, every year emits the same as the simulated year.
+ * @param cookerReplaced Today's cooker, if the setup also switches from it to
+ *   electric cooking. Null if it does not.
  */
 export function lifecycleCarbon(
   carbon: EmbodiedCarbonParams,
@@ -364,10 +383,11 @@ export function lifecycleCarbon(
   baselineYearlyCarbonKg: number,
   drives: boolean,
   grid?: GridCarbon,
+  cookerReplaced: Cooker | null = null,
 ): LifecycleCarbon {
   const periodYears = Math.max(1, Math.round(costs.periodYears));
   const periodMonths = periodYears * MONTHS_PER_YEAR;
-  const own = newDevices(carbon, costs, devices, sizes, periodMonths);
+  const own = newDevices(carbon, costs, devices, sizes, periodMonths, cookerReplaced);
   const system = [
     ...own,
     ...fossilDevices(carbon, costs, periodMonths, !devices.heatPump, drives && !devices.ev),

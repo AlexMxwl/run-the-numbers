@@ -223,7 +223,10 @@ export function readDefaults(source: Dataset | DatasetReader): Defaults {
         grantApplied: boolean("costs.heatPump.grantApplied"),
         grantPounds: number("costs.heatPump.grantPounds"),
       },
-      cooking: { pricePounds: number("costs.cooking.pricePounds") },
+      cooking: {
+        hobPounds: number("costs.cooking.hobPounds"),
+        ovenPounds: number("costs.cooking.ovenPounds"),
+      },
       charger: {
         pricePounds: number("costs.charger.pricePounds"),
         lifetimeYears: number("costs.charger.lifetimeYears"),
@@ -259,6 +262,8 @@ export function readDefaults(source: Dataset | DatasetReader): Defaults {
       chargerKg: number("embodied.chargerKg"),
       evKg: number("embodied.evKg"),
       evBatteryKgPerKWh: number("embodied.evBatteryKgPerKWh"),
+      hobKg: number("embodied.hobKg"),
+      ovenKg: number("embodied.ovenKg"),
       boilerKg: number("embodied.boilerKg"),
       petrolCarKg: number("embodied.petrolCarKg"),
       carWorkingLifeYears: number("embodied.carWorkingLifeYears"),

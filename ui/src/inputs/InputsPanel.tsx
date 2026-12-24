@@ -33,6 +33,7 @@ import {
   CHARGER_COST_FIELDS,
   COOKER_FIELDS,
   COOKING_COST_FIELDS,
+  COOKING_EMBODIED_FIELDS,
   COOKING_SWITCH_FIELDS,
   ELECTRIFIED_COOKING_FIELDS,
   EV_PRICE_FIELDS,
@@ -288,11 +289,20 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
                   />
                   <Costs>
                     <ParamFields
+                      key={cooking.today}
                       values={costs.cooking}
-                      specs={COOKING_COST_FIELDS}
+                      specs={COOKING_COST_FIELDS[cooking.today]}
                       onChange={setCost("cooking")}
                     />
                   </Costs>
+                  <Embodied>
+                    <ParamFields
+                      key={cooking.today}
+                      values={embodied}
+                      specs={COOKING_EMBODIED_FIELDS[cooking.today]}
+                      onChange={setEmbodied}
+                    />
+                  </Embodied>
                 </>
               )}
             </>

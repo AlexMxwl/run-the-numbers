@@ -25,6 +25,7 @@
  *   themselves, their finance and their other running costs are outside the
  *   comparison; specialised car cost calculators cover those.
  */
+import { type Cooker, gasParts } from "#src/simulation/devices/cooking.ts";
 import type { DeviceSelection } from "#src/simulation/household.ts";
 
 /** The VAT added to a price entered before VAT. */
@@ -68,11 +69,13 @@ export interface HeatPumpCosts {
 
 export interface CookingCosts {
   /**
-   * Switching from gas to electric cooking: the appliance, its wiring and
-   * capping the gas, VAT included. Paid once: later ones are taken to cost
-   * what replacing today's cooker would have.
+   * Replacing a gas hob with an electric one: the hob, its wiring and capping
+   * the gas, VAT included. Paid once, like the oven: later ones are taken to
+   * cost what replacing today's cooker would have.
    */
-  readonly pricePounds: number;
+  readonly hobPounds: number;
+  /** An electric oven, fitted, VAT included. Only a home with a gas oven pays for it. */
+  readonly ovenPounds: number;
 }
 
 export interface ChargerCosts {
@@ -396,20 +399,26 @@ function emptyBreakdown(): Record<CostLine, number> {
 
 const KM_PER_MILE = 1.609344;
 
+/** What it costs to replace the parts of a cooker that burn gas with electric ones. */
+function cookingSwitchPounds({ hobPounds, ovenPounds }: CookingCosts, today: Cooker): number {
+  const { hob, oven } = gasParts(today);
+  return (hob ? hobPounds : 0) + (oven ? ovenPounds : 0);
+}
+
 /**
  * A setup's costs and savings over the period, given the devices it has, the
  * yearly saving its simulated year made against the baseline, and how far the
  * household drives in a year (for the EV's mileage charge).
  *
- * @param electrifiesCooking Whether the setup also switches from gas to
- *   electric cooking, and so pays for it on day one.
+ * @param cookerReplaced Today's cooker, if the setup also switches from it to
+ *   electric cooking, and so pays for that on day one. Null if it does not.
  */
 export function lifetimeCosts(
   params: LifetimeCostParams,
   devices: DeviceSelection,
   yearlySavingPence: number,
   drivingKmPerYear = 0,
-  electrifiesCooking = false,
+  cookerReplaced: Cooker | null = null,
 ): LifetimeCosts {
   const periodYears = Math.max(1, Math.round(params.periodYears));
   const periodMonths = periodYears * MONTHS_PER_YEAR;
@@ -433,7 +442,7 @@ export function lifetimeCosts(
     yearly[Math.ceil(month / MONTHS_PER_YEAR)]![line] += pounds * discount(month);
   };
   record(0, "grant", grant);
-  const cookingPounds = electrifiesCooking ? params.cooking.pricePounds : 0;
+  const cookingPounds = cookerReplaced ? cookingSwitchPounds(params.cooking, cookerReplaced) : 0;
   record(0, "cooking", cookingPounds);
   const evGrant =
     devices.ev && params.includeEvPremium && params.ev.bought === "new" && params.ev.grantApplied

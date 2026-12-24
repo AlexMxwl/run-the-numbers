@@ -185,13 +185,21 @@
     "title": "Electric cooking costs",
     "usedFor": "Adds what it costs to move from gas to electric cooking, for a setup that does.",
     "values": {
-      "pricePounds": {
-        "label": "Cost to switch, fitted, VAT included",
+      "hobPounds": {
+        "label": "New electric hob, fitted, VAT included",
         "unit": "£",
         "value": 1100,
         "basis": "derived",
-        "note": "About £400 for the hob, the least a typical induction hob costs {whitegoods-hobs}, and £680 for the work, midway between the £400 and £960 quoted for the whole job without the hob: a new cooker circuit, connecting the hob, changing the worktop opening and capping the gas {tre-hob-installation}. Rounded up, to be cautious. A home that also has a gas oven would need a new oven too. It is paid once, as a gas hob would need replacing in time as well, at a similar price.",
+        "note": "About £400 for the hob, the least a typical induction hob costs {whitegoods-hobs}, and £680 for the work, midway between the £400 and £960 quoted for the whole job without the hob: a new cooker circuit, connecting the hob, changing the worktop opening and capping the gas {tre-hob-installation}. Rounded up to £1,100, to be cautious. A home that also has a gas oven pays for a [new electric oven](costs.cooking.ovenPounds) as well. It is paid once, as a gas hob would need replacing in time as well, at a similar price.",
         "sources": [{ "source": "whitegoods-hobs" }, { "source": "tre-hob-installation" }]
+      },
+      "ovenPounds": {
+        "label": "New electric oven, fitted, VAT included",
+        "unit": "£",
+        "value": 500,
+        "basis": "derived",
+        "note": "Paid only by a home that has a gas oven today. A built-in single electric oven costs £200 to £500, and fitting it £90 to £130 outside London {fantastic-cooker}. The middle of each is £350 and £110, or £460 together, rounded up to £500, to be cautious. The new cooker circuit and capping the gas are already in the [cost of the hob](costs.cooking.hobPounds). It is paid once, as a gas oven would need replacing in time as well.",
+        "sources": [{ "source": "fantastic-cooker" }]
       }
     }
   },

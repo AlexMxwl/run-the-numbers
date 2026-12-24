@@ -5,6 +5,7 @@ import {
   evPremium,
   lifetimeCosts,
 } from "#src/economics/lifetime-costs.ts";
+import type { Cooker } from "#src/simulation/devices/cooking.ts";
 import type { DeviceSelection } from "#src/simulation/household.ts";
 import { TEST_LIFETIME_COSTS } from "../test-household.ts";
 
@@ -53,13 +54,22 @@ describe("lifetime costs", () => {
   });
 
   it("pays for electric cooking once, on day one, and only when the setup switches", () => {
-    const params = { ...SIMPLE, cooking: { pricePounds: 1_100 } };
+    const params = { ...SIMPLE, cooking: { hobPounds: 1_100, ovenPounds: 500 } };
     const without = lifetimeCosts(params, SOLAR, 50_000);
-    const switched = lifetimeCosts(params, SOLAR, 50_000, 0, true);
+    const switched = lifetimeCosts(params, SOLAR, 50_000, 0, "mixed");
     expect(without.breakdown.cooking).toBe(0);
     expect(switched.breakdown.cooking).toBe(1_100);
     expect(switched.upfrontPounds - without.upfrontPounds).toBe(1_100);
     expect(without.netSavingPounds - switched.netSavingPounds).toBeCloseTo(1_100, 6);
+  });
+
+  it("pays for a new oven as well only when today's oven burns gas", () => {
+    const params = { ...SIMPLE, cooking: { hobPounds: 1_100, ovenPounds: 500 } };
+    const switchFrom = (today: Cooker) =>
+      lifetimeCosts(params, SOLAR, 50_000, 0, today).breakdown.cooking;
+    expect(switchFrom("gas")).toBe(1_600);
+    expect(switchFrom("mixed")).toBe(1_100);
+    expect(switchFrom("electric")).toBe(0);
   });
 
   it("puts day one's purchases in year 0 and the saving in the years after", () => {
