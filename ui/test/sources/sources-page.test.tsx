@@ -198,7 +198,7 @@ describe("SourcesPage", () => {
     const text = [...html.replaceAll("CO<sub>2</sub>", "CO₂").matchAll(/>([^<]+)</g)]
       .map(([, words]) => words)
       .join("");
-    expect(html).toContain(", CO<sub>2</sub> Intensity of Generation");
+    expect(html).toContain("CO<sub>2</sub></abbr> Intensity of Generation");
     expect(text).toContain("CO₂");
     expect(text).not.toMatch(/CO2/);
   });

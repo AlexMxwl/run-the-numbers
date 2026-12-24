@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Subscripted } from "#src/Subscripted.tsx";
+import { Glossed } from "#src/Glossed.tsx";
 
 /** A series drawn in a chart and listed in its table. */
 export interface Series<Row> {
@@ -95,10 +95,10 @@ export function ChartFrame<Row>({
 
 function Heading({ label, unit }: { readonly label: string; readonly unit: string | undefined }) {
   return unit === undefined ? (
-    <>{label}</>
+    <Glossed>{label}</Glossed>
   ) : (
     <>
-      {label}, <Subscripted text={unit} />
+      <Glossed>{label}</Glossed>, <Glossed>{unit}</Glossed>
     </>
   );
 }

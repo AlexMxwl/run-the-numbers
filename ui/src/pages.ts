@@ -4,4 +4,4 @@
  * GitHub Pages serves the app there instead of a 404, and the router then
  * shows the page.
  */
-export const PAGE_PATHS = ["data-sources"] as const;
+export const PAGE_PATHS = ["data-sources", "glossary"] as const;

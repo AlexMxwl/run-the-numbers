@@ -12,7 +12,7 @@ import {
   YAxis,
 } from "recharts";
 import { formatTonnes } from "#src/format.ts";
-import { Subscripted } from "#src/Subscripted.tsx";
+import { Glossed } from "#src/Glossed.tsx";
 import { ChartFrame, type Series } from "./ChartFrame.tsx";
 import { BASELINE_NAME, SYSTEM_NAME } from "./comparison.ts";
 import {
@@ -174,7 +174,7 @@ function tonnesTick(kg: number): string {
 function Tonnes({ kg }: { readonly kg: number }) {
   return (
     <span>
-      <Subscripted text={`${formatTonnes(kg)} tCO2e`} />
+      <Glossed>{`${formatTonnes(kg)} tCO2e`}</Glossed>
     </span>
   );
 }
@@ -304,7 +304,7 @@ export function EmissionsChart({ lifecycle, periodYears }: EmissionsChartProps) 
   });
   return (
     <ChartFrame
-      title={<Subscripted text={`Cumulative emissions over ${periodYears} years (tCO2e)`} />}
+      title={<Glossed>{`Cumulative emissions over ${periodYears} years (tCO2e)`}</Glossed>}
       rows={rows}
       labelKey="year"
       labelHeading="Year"

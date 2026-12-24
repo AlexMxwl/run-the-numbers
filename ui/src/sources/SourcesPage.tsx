@@ -15,7 +15,7 @@ import type { ReleaseArchive } from "@rtn/api";
 import { Fragment, useMemo } from "react";
 import { useSearchParams } from "react-router";
 import { useHashTarget } from "./use-hash-target.ts";
-import { Subscripted } from "../Subscripted.tsx";
+import { Glossed } from "../Glossed.tsx";
 import { Choice } from "../inputs/Choice.tsx";
 import { PageOutline } from "./PageOutline.tsx";
 import { ReleasePicker } from "./ReleasePicker.tsx";
@@ -136,13 +136,15 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
           onChange={setVersion}
         />
         <p className="note">
-          Release {dataset.release.version} is for Great Britain ({dataset.scope.region}).{" "}
+          Release {dataset.release.version} is for Great Britain (
+          <Glossed>{dataset.scope.region}</Glossed>).{" "}
           <a
             href={`${import.meta.env.BASE_URL}data/v${dataset.release.version}.json`}
             target="_blank"
             rel="noopener noreferrer"
           >
-            View it as JSON<span className="visually-hidden"> (opens in a new tab)</span>
+            <Glossed>View it as JSON</Glossed>
+            <span className="visually-hidden"> (opens in a new tab)</span>
           </a>
           .
         </p>
@@ -195,10 +197,10 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
                     aria-labelledby={`${keyAnchor(group.key)}-heading`}
                   >
                     <h4 id={`${keyAnchor(group.key)}-heading`}>
-                      <Subscripted text={group.title} />
+                      <Glossed>{group.title}</Glossed>
                     </h4>
                     <p className="used-for">
-                      <Subscripted text={group.usedFor} />
+                      <Glossed>{group.usedFor}</Glossed>
                     </p>
                     {(group.note || group.sources) && (
                       <p className="note">
@@ -231,7 +233,7 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
                             return (
                               <tr key={name} id={keyAnchor(key)}>
                                 <th scope="row">
-                                  <Subscripted text={value.label} />
+                                  <Glossed>{value.label}</Glossed>
                                   <code className="value-key">{key}</code>
                                 </th>
                                 <td>
@@ -285,14 +287,14 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
                     <li key={assumption.id} id={assumptionAnchor(assumption.id)}>
                       <p className="statement">
                         <span className="list-number">{numbers.get(assumption.id)}.</span>{" "}
-                        <Subscripted text={assumption.statement} />
+                        <Glossed>{assumption.statement}</Glossed>
                       </p>
                       <dl>
                         {assumption.why && (
                           <div>
                             <dt>Why</dt>
                             <dd>
-                              <Subscripted text={assumption.why} />
+                              <Glossed>{assumption.why}</Glossed>
                             </dd>
                           </div>
                         )}
@@ -300,7 +302,7 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
                           <div>
                             <dt>Effect</dt>
                             <dd>
-                              <Subscripted text={assumption.effect} />
+                              <Glossed>{assumption.effect}</Glossed>
                             </dd>
                           </div>
                         )}
@@ -359,7 +361,7 @@ function Reference({ source }: { readonly source: Source }) {
   const { text, url } = ieeeReference(source);
   return (
     <>
-      <Subscripted text={text} />
+      <Glossed>{text}</Glossed>
       {url && (
         <>
           {" "}
@@ -383,7 +385,7 @@ function ValueCell({ view, unit }: { readonly view: ValueView; readonly unit?: s
   const unitText = after && (
     <span className="unit">
       {" "}
-      <Subscripted text={after} />
+      <Glossed>{after}</Glossed>
     </span>
   );
   switch (view.kind) {
@@ -475,7 +477,7 @@ function CitedNote({
 }) {
   const cite = (citation: Citation) => (
     <a href={`#${sourceAnchor(citation.source)}`} title={dataset.sources[citation.source]?.title}>
-      <Subscripted text={ieeeCitation(citation, numbers)} />
+      <Glossed>{ieeeCitation(citation, numbers)}</Glossed>
     </a>
   );
   const marked = new Set(sourcesInNote(note));
@@ -483,11 +485,11 @@ function CitedNote({
   return (
     <>
       {noteParts(note).map((part, i) => {
-        if ("text" in part) return <Subscripted key={i} text={part.text} />;
+        if ("text" in part) return <Glossed key={i}>{part.text}</Glossed>;
         if ("link" in part)
           return (
             <a key={i} className="value-link" href={`#${keyAnchor(part.key)}`}>
-              <Subscripted text={part.link} />
+              <Glossed>{part.link}</Glossed>
             </a>
           );
         const citation = citations.find(({ source }) => source === part.source);
@@ -518,7 +520,7 @@ function AssumptionLinks({
   const numberOf = (assumption: Assumption) => numbers.get(assumption.id) ?? 0;
   const link = (assumption: Assumption) => (
     <a href={`#${assumptionAnchor(assumption.id)}`}>
-      <Subscripted text={assumption.statement} />
+      <Glossed>{assumption.statement}</Glossed>
     </a>
   );
   if (assumptions.length === 1) {
@@ -556,7 +558,7 @@ function KeyLinks({ keys, index }: { readonly keys: readonly string[]; readonly 
             {i > 0 && ", "}
             {named ? (
               <a href={`#${keyAnchor(key)}`}>
-                <Subscripted text={nameOf(named)} />
+                <Glossed>{nameOf(named)}</Glossed>
               </a>
             ) : (
               <code>{key}</code>

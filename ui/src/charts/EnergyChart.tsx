@@ -10,6 +10,7 @@ import {
   YAxis,
 } from "recharts";
 import { formatPercent, formatWhole } from "#src/format.ts";
+import { Glossed } from "#src/Glossed.tsx";
 import { ChartFrame, type Series } from "./ChartFrame.tsx";
 import {
   AXIS_PROPS,
@@ -102,7 +103,7 @@ export function EnergyChart({ accounts }: { readonly accounts: Accounts }) {
             formatter={(value) => `${formatWhole(Number(value))} kWh`}
             labelFormatter={(label, payload) => selfSufficiencyLabel(label, payload[0]?.payload)}
           />
-          <Legend {...LEGEND_PROPS} />
+          <Legend {...LEGEND_PROPS} formatter={(name: string) => <Glossed>{name}</Glossed>} />
           {drawn(use, "use")}
           {drawn(solar, "solar")}
         </BarChart>
