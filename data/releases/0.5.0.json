@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.5.0",
-    "contentHash": "611011ac9e6f997f2c5b56f1ef08235f180d2aa6740a6542f2c24d76ac48273d"
+    "contentHash": "0d493a216cd77be4b5cdbaa2672a800fffd85937e49d569b22837b46695d2306"
   },
   "scope": {
     "region": "GB"
@@ -2653,7 +2653,7 @@
           "unit": "£",
           "value": 5300,
           "basis": "derived",
-          "note": "Replacing a heat pump costs \"a lot less\" than the first installation, provided that was done well, as only the unit and some control wiring change {hbr-heat-pump-replacement}. A Vaillant unit costs £4,100 for 5 kW {wickes-arotherm-5} and £4,610 for 7 kW {wickes-arotherm-7}, so about £4,350 for 6 kW. Two days of a heating engineer, at the middle of £350 to £550 a day {trade2base-heating}, add £900. The total of £5,250 is rounded up to £5,300. The number of days is assumed. It gets no grant.",
+          "note": "This covers the heat pump unit and the work to fit it. If the first system was designed and installed well, the pipework and radiators can stay, and little else needs to change apart from some wiring for the controls. If it was not, a replacement could cost about as much as a first installation {hbr-heat-pump-replacement}. A Vaillant unit costs £4,100 for 5 kW {wickes-arotherm-5} and £4,610 for 7 kW {wickes-arotherm-7}, so about £4,350 for 6 kW. Two days of a heating engineer, at the middle of £350 to £550 a day {trade2base-heating}, add £900. The total of £5,250 is rounded up to £5,300. The number of days is assumed. It gets no grant.",
           "sources": [
             {
               "source": "hbr-heat-pump-replacement"
