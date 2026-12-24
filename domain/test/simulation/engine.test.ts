@@ -102,7 +102,7 @@ function ruleBreaks(
     )
       fail("import over its limit not recorded");
     if (overLimit > TOLERANCE_KWH) {
-      // Over the limit, any legionella step is a forced one, so it counts as fixed load.
+      // The legionella cycle runs at a set time, so it counts as fixed load.
       const fixedLoad =
         record.applianceLoadKWh[step]! +
         record.heatingKWh[step]! +
@@ -366,18 +366,22 @@ describe("hot water", () => {
   for (const [yearName, conditions] of Object.entries(TEST_YEARS)) {
     for (const makeStrategy of strategies) {
       const strategy = makeStrategy();
-      it(`completes a legionella cycle at least once every interval: ${yearName} year, ${strategy.name}`, () => {
+      it(`completes a legionella cycle from its set time, once every interval: ${yearName} year, ${strategy.name}`, () => {
         const record = simulate(household, conditions, strategy);
         // A cycle ends when the whole cylinder reaches the legionella temperature.
-        const ends: number[] = [];
+        const starts: number[] = [];
+        let ends = 0;
         for (let step = 0; step < conditions.steps; step++) {
-          const atTemperature =
-            record.hotWaterStoredKWh[step]! >= capacityKWh + boostKWh - TOLERANCE_KWH;
-          if (atTemperature && record.legionellaKWh[step]! > 0) ends.push(step);
+          if (record.legionellaKWh[step]! === 0) continue;
+          if (step === 0 || record.legionellaKWh[step - 1]! === 0) starts.push(step);
+          if (record.hotWaterStoredKWh[step]! >= capacityKWh + boostKWh - TOLERANCE_KWH) ends++;
         }
-        const gaps = ends.map((end, i) => end - (i === 0 ? -1 : ends[i - 1]!));
-        expect(ends.length).toBeGreaterThanOrEqual(Math.floor(conditions.steps / intervalSteps));
-        expect(Math.max(...gaps)).toBeLessThanOrEqual(intervalSteps);
+        expect(starts.map((step) => step % STEPS_PER_DAY)).toEqual(
+          starts.map(() => tank.legionellaStartSlot),
+        );
+        expect(starts.slice(1).every((step, i) => step - starts[i]! === intervalSteps)).toBe(true);
+        expect(starts.length).toBe(Math.floor(conditions.steps / intervalSteps));
+        expect(ends).toBe(starts.length);
       });
     }
   }

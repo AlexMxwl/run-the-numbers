@@ -150,6 +150,7 @@ export const HOT_WATER_FIELDS: FieldSpecs<HotWaterParams> = {
   reheatBelowTemperatureC: numeric("Reheat below", "°C", 30, 74),
   legionellaTemperatureC: numeric("Legionella cycle temperature", "°C", 50, 75),
   legionellaIntervalDays: numeric("Days between legionella cycles (0 for none)", "days", 0, 60),
+  legionellaStartSlot: slot("Legionella cycle starts"),
   immersionKW: numeric("Immersion heater power", "kW", 0, 6),
 };
 

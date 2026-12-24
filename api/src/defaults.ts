@@ -155,6 +155,7 @@ export function readDefaults(source: Dataset | DatasetReader): Defaults {
         reheatBelowTemperatureC: number("hotWater.reheatBelowTemperatureC"),
         legionellaTemperatureC: number("hotWater.legionellaTemperatureC"),
         legionellaIntervalDays: number("hotWater.legionellaIntervalDays"),
+        legionellaStartSlot: number("hotWater.legionellaStartSlot"),
         immersionKW: number("hotWater.immersionKW"),
       },
     },
