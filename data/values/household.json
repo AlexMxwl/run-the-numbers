@@ -462,8 +462,13 @@
         "unit": "km",
         "value": 43,
         "basis": "derived",
-        "note": "An average car in England was driven 7,100 miles in 2025, by the UK Department for Transport's figures (National Travel Survey Table NTS0901) as the RAC Foundation reports them {rac-foundation-mobility}. All of it is taken to fall on weekdays: about 11,430 km a year over 261 weekdays is 43.8 km a day, rounded down to 43 km a day, to be cautious.",
-        "sources": [{ "source": "rac-foundation-mobility" }]
+        "note": "An average car in England was driven 7,100 miles in 2025, by the UK Department for Transport's figures as the RAC Foundation reports them {rac-foundation-mobility}. All of it is taken to fall on weekdays: about 11,430 km a year over 261 weekdays is 43.8 km a day, rounded down to 43 km a day, to be cautious.",
+        "sources": [
+          {
+            "source": "rac-foundation-mobility",
+            "locator": "From National Travel Survey Table NTS0901"
+          }
+        ]
       },
       "departureSlot": {
         "label": "Leaves on weekdays",
