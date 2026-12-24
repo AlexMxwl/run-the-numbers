@@ -75,6 +75,7 @@ describe("ACRONYMS", () => {
 const NAMES = [
   "AlphaESS",
   "aroTHERM",
+  "BloombergNEF",
   "ID",
   "JavaScript",
   "NTS0901",

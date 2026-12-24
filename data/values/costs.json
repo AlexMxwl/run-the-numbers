@@ -325,6 +325,45 @@
         "note": "At this rate a petrol vehicle loses about 39% of its value in three years, within the 35% to 40% that Cox Automotive found in early 2026 {cie-depreciation}.",
         "sources": [{ "source": "cie-depreciation" }]
       },
+      "premiumFalls": {
+        "label": "New EVs get closer in price to petrol vehicles",
+        "value": true,
+        "basis": "choice",
+        "note": "On, as the gap has been closing quickly. By Autotrader's figures for list prices, a new EV cost 37% more than a comparable petrol model at the end of 2023 and 16% more at the end of 2025 {ccc-zev-letter}, passing 24% at the start of 2025 {autotrader-jan-2025}. By March 2026 it was 15% {motoring-research-ev-premium}; no later figure was found. Discounts and grants are not in these figures. Turn it off to charge the full difference each time the vehicle is replaced.",
+        "sources": [
+          {
+            "source": "ccc-zev-letter",
+            "locator": "Annex, Section 1 and Figure 2"
+          },
+          {
+            "source": "autotrader-jan-2025"
+          },
+          {
+            "source": "motoring-research-ev-premium"
+          }
+        ]
+      },
+      "priceParityAfterYears": {
+        "label": "Years until new EVs and petrol vehicles cost the same",
+        "unit": "years",
+        "value": 4,
+        "basis": "derived",
+        "note": "Day one is taken as January 2027, so this is the end of 2030. Transport & Environment, which campaigns for EVs, expects small and medium EVs in Europe, the size of the default one, to reach the same price by 2030, or two years or more later if the EU weakens its CO2 targets {te-ev-progress-2026}. The UK's Climate Change Committee expects it sooner, around 2027 on average {ccc-zev-letter}. The later is taken, to be cautious, as such forecasts have been early before: in 2021 BloombergNEF expected it in 2026 for this size {bnef-parity-2021}. The gap is taken to close evenly until then.",
+        "sources": [
+          {
+            "source": "te-ev-progress-2026",
+            "locator": "Slides 2 and 14"
+          },
+          {
+            "source": "ccc-zev-letter",
+            "locator": "Annex, Figure 2"
+          },
+          {
+            "source": "bnef-parity-2021",
+            "locator": "Table 4"
+          }
+        ]
+      },
       "bought": {
         "label": "Bought new or used",
         "value": "new",

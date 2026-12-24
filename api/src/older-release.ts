@@ -55,6 +55,8 @@ const CONVERSIONS: Readonly<Record<string, Conversion>> = {
     // Rounded so that no floating-point remainder shows in the settings.
     return Number((cold + share * (setpoint - cold)).toFixed(6));
   },
+  // Up to 0.7.0, an EV's premium was the same however far ahead it was bought.
+  "costs.ev.premiumFalls": () => false,
   // Up to 0.6.0, one price whatever the battery's size, and nothing off for fitting it with solar.
   "costs.battery.fixedPounds": (old) => old("costs.battery.pricePounds"),
   "costs.battery.perKWhPounds": (old) => (hasOneBatteryPrice(old) ? 0 : undefined),

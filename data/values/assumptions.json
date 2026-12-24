@@ -136,6 +136,14 @@
     "appliesTo": ["costs.ev.depreciationRate", "costs.ev.petrolDepreciationRate"]
   },
   {
+    "id": "used-evs-follow-new",
+    "area": "Lifetime costs",
+    "statement": "When new EVs get closer in price to petrol vehicles, used EVs do too, by the same share. The gap closes evenly up to the year the two cost the same, and new EVs never become the cheaper of the two.",
+    "why": "A buyer can choose between a used EV and a new one, so the price of one holds down the price of the other. How the gap will close from year to year is not known.",
+    "effect": "An EV bought before prices fall is worth less when it is sold, so the first one costs more to own than it would if prices stayed the same. If new EVs do become cheaper than petrol vehicles, later ones cost less than shown.",
+    "appliesTo": ["costs.ev.premiumFalls", "costs.ev.priceParityAfterYears"]
+  },
+  {
     "id": "ev-no-cheaper-than-petrol",
     "area": "Lifetime costs",
     "statement": "An EV is taken to be worth no less than the equivalent petrol vehicle, however old it is.",

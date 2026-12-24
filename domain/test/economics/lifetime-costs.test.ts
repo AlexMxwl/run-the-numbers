@@ -35,6 +35,8 @@ const EV: ElectricVehicleCosts = {
   petrolPricePounds: 0,
   depreciationRate: 0,
   petrolDepreciationRate: 0,
+  premiumFalls: false,
+  priceParityAfterYears: 0,
   bought: "new",
   ageWhenBoughtYears: 0,
   lifetimeYears: 20,
@@ -396,6 +398,64 @@ describe("lifetime costs", () => {
       expect(evPremium({ ...used, ageWhenBoughtYears: 3 }).premiumPounds).toBe(0);
       // The age only counts for a used car.
       expect(evPremium({ ...used, bought: "new" }).premiumPounds).toBeCloseTo(3_500, 6);
+    });
+  });
+
+  describe("an EV premium that falls", () => {
+    // £4,000 more on day one, the same price new after 8 years, and no depreciation to blur it.
+    const ev: ElectricVehicleCosts = {
+      ...EV,
+      pricePounds: 24_000,
+      petrolPricePounds: 20_000,
+      lifetimeYears: 4,
+      premiumFalls: true,
+      priceParityAfterYears: 8,
+    };
+    const params: LifetimeCostParams = {
+      ...SIMPLE,
+      ev,
+      charger: { pricePounds: 0, lifetimeYears: 20 },
+    };
+    const EV_ONLY: DeviceSelection = { ...NONE, ev: true };
+
+    it("narrows in a straight line, then stays closed", () => {
+      const premiums = [0, 2, 4, 8, 12].map((years) => evPremium(ev, years).premiumPounds);
+      expect(premiums).toEqual([4_000, 3_000, 2_000, 0, 0]);
+    });
+
+    it("takes the fall off what the EV is worth when sold", () => {
+      expect(evPremium(ev).extraValueLostPounds).toBe(-2_000);
+      expect(evPremium({ ...ev, premiumFalls: false }).extraValueLostPounds).toBe(-4_000);
+    });
+
+    it("applies to a used EV too", () => {
+      const used = { ...ev, bought: "used" as const, ageWhenBoughtYears: 3 };
+      expect(evPremium(used, 4).premiumPounds).toBe(2_000);
+    });
+
+    it("prices each replacement at the time it is bought", () => {
+      const { yearlyBreakdown } = lifetimeCosts(params, EV_ONLY, BATTERY_KWH, 0);
+      expect(yearlyBreakdown[0]!.ev).toBe(4_000);
+      expect(yearlyBreakdown[4]!.ev).toBe(2_000);
+      expect(yearlyBreakdown[4]!.evValueLost).toBe(-2_000);
+      expect(yearlyBreakdown[8]!.ev).toBe(0);
+      expect(yearlyBreakdown[12]!.ev).toBe(0);
+    });
+
+    it("changes nothing on day one, or when it is switched off", () => {
+      const off = { ...params, ev: { ...ev, premiumFalls: false } };
+      const falling = lifetimeCosts(params, EV_ONLY, BATTERY_KWH, 0);
+      const steady = lifetimeCosts(off, EV_ONLY, BATTERY_KWH, 0);
+      expect(falling.upfrontPounds).toBe(steady.upfrontPounds);
+      expect([0, 4, 8].map((year) => steady.yearlyBreakdown[year]!.ev)).toEqual([
+        4_000, 4_000, 4_000,
+      ]);
+    });
+
+    it("closes at once when parity is no years away", () => {
+      const now = { ...ev, priceParityAfterYears: 0 };
+      expect(evPremium(now).premiumPounds).toBe(4_000);
+      expect(evPremium(now, 1).premiumPounds).toBe(0);
     });
   });
 
