@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.5.0",
-    "contentHash": "77882f2856bc431861a064ac3c89fde3f1da6a3c84a8d2237fd3d073817b1742"
+    "contentHash": "745bafd736e24236bc8958310697d9e3a3c937063255b09035fec7fad4f2a830"
   },
   "scope": {
     "region": "GB"
@@ -1019,7 +1019,7 @@
           "unit": "kW",
           "value": 6,
           "basis": "derived",
-          "note": "Sized as an MCS-certified installer must: to meet all of the home's heat loss at a cold outdoor temperature set by the standard, without a backup heater {mcs-mis-3005-d}. The standard lists that temperature for eight UK cities. Birmingham is the nearest to the [default location](site.latitudeDeg), at −5.1 °C, and is colder than that for only 0.4% of the year. Indoors, the standard asks for 18 to 22 °C depending on the room, taken here as 20 °C. The difference between 20 °C inside and −5.1 °C outside is 25.1 °C, so a home with a heat loss of [165 W/K](building.heatLossWPerK) loses 165 × 25.1 = 4.1 kW. The heat pump also heats the water, which takes 6.5 kWh a day: [4.6 kWh used](hotWater.dailyUseKWh) and [1.9 kWh lost from the cylinder](hotWater.standingLossKWhPerDay). Spread over 24 hours, that is about 0.3 kW, making 4.4 kW in all. Where the need falls between two models, the advice is to take the slightly larger {est-heat-pump-sizing}. 6 kW leaves about a third spare, a judgement, to warm the home after a cooler night. It is the output in cold weather, held constant here, though a real unit gives less the colder it is. Change it along with the heat loss.",
+          "note": "Sized as an MCS-certified installer must: to meet all of the home's heat loss at a cold outdoor temperature set by the standard, without a backup heater {mcs-mis-3005-d}. The standard lists that temperature for eight UK cities. Birmingham is the nearest to the [default location](site.latitudeDeg), at −5.1 °C, and is colder than that for only 0.4% of the year. Indoors, the standard asks for 18 to 22 °C depending on the room, taken here as 20 °C. The difference between 20 °C inside and −5.1 °C outside is 25.1 °C, so a home with a heat loss of [165 W/K](building.heatLossWPerK) loses 165 × 25.1 = 4.1 kW, or 99 kWh over a day that cold. The heat pump also heats the water, which takes 6.5 kWh a day: [4.6 kWh used](hotWater.dailyUseKWh) and [1.9 kWh lost from the cylinder](hotWater.standingLossKWhPerDay). It does this at full output, for a little over an hour a day at 6 kW, and the rooms cool slightly while they wait. It then has the rest of the day to warm them again, so its size depends on the heat needed over the whole day: 106 kWh, an average of 4.4 kW. Where the need falls between two models, the advice is to take the slightly larger {est-heat-pump-sizing}. 6 kW leaves about a third spare, a judgement, to catch up after heating water or a cooler night. It is the output in cold weather, held constant here, though a real unit gives less the colder it is. Change it along with the heat loss.",
           "sources": [
             {
               "source": "mcs-mis-3005-d",
