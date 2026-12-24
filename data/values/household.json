@@ -523,17 +523,17 @@
       "chargerKW": {
         "label": "Charger power",
         "unit": "kW",
-        "value": 7,
-        "basis": "sourced",
-        "note": "The usual home charger. Most homes have a single-phase supply, which allows no more {selectra-charger}. A day's driving takes a little over an hour.",
-        "sources": [{ "source": "selectra-charger" }]
+        "value": 7.36,
+        "basis": "derived",
+        "note": "Home chargers are sold as 7 kW or 7.4 kW, which are names for the same thing. Most UK homes have a single-phase supply, which limits them to about 7.4 kW {which-home-charging}. A charger of this size draws at most 32 A at the UK's nominal 230 V {ohme-epod}, and 32 × 230 = 7.36 kW. A day's driving takes a little over an hour.",
+        "sources": [{ "source": "which-home-charging" }, { "source": "ohme-epod" }]
       },
       "chargingEfficiency": {
         "label": "Charging efficiency",
         "unit": "share",
         "value": 0.91,
         "basis": "derived",
-        "note": "The share of the electricity drawn at the charger that reaches the vehicle's battery. The German motoring club ADAC tested five EVs: on average they lost 10% when charging at 4.1 kW and 6% at 11 kW {adac-charging-losses}. In proportion, that is 8.3% at the 7 kW of a home charger, rounded up to 9%, which leaves 91%.",
+        "note": "The share of the electricity drawn at the charger that reaches the vehicle's battery. The German motoring club ADAC tested five EVs: on average they lost 10% when charging at 4.1 kW and 6% at 11 kW {adac-charging-losses}. In proportion, that is 8.1% at the [7.36 kW of a home charger](ev.chargerKW), rounded up to 9%, which leaves 91%.",
         "sources": [{ "source": "adac-charging-losses" }]
       },
       "kWhPerKm": {

@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.5.0",
-    "contentHash": "591bc8b3f96b3c3117d7fdb980d5b63afb60227ea03d175273469805c6ab5fff"
+    "contentHash": "8e840314cb6e92b81329d756374e78154f8ed4cc24c56c7a4bccb241863513dd"
   },
   "scope": {
     "region": "GB"
@@ -240,6 +240,19 @@
       "url": "https://selectra.co.uk/energy/guides/environment/electric-car-home-charger",
       "published": "2026",
       "accessed": "2026-12-23"
+    },
+    "which-home-charging": {
+      "title": "Electric car charging at home",
+      "publisher": "Which?",
+      "url": "https://www.which.co.uk/reviews/new-and-used-cars/article/electric-car-charging-guide/electric-car-charging-at-home-aPmMW7E7bVCn",
+      "published": "2026-10-20",
+      "accessed": "2026-12-24"
+    },
+    "ohme-epod": {
+      "title": "Ohme ePod data sheet",
+      "publisher": "Ohme",
+      "url": "https://ohme-ev.com/wp-content/uploads/2023/08/ePod-data-sheet.pdf",
+      "accessed": "2026-12-24"
     },
     "autotrader-april-2026": {
       "title": "Electric most popular fuel type as EV fuel cost savings highest since records began amid petrol price spike",
@@ -1412,12 +1425,15 @@
         "chargerKW": {
           "label": "Charger power",
           "unit": "kW",
-          "value": 7,
-          "basis": "sourced",
-          "note": "The usual home charger. Most homes have a single-phase supply, which allows no more {selectra-charger}. A day's driving takes a little over an hour.",
+          "value": 7.36,
+          "basis": "derived",
+          "note": "Home chargers are sold as 7 kW or 7.4 kW, which are names for the same thing. Most UK homes have a single-phase supply, which limits them to about 7.4 kW {which-home-charging}. A charger of this size draws at most 32 A at the UK's nominal 230 V {ohme-epod}, and 32 × 230 = 7.36 kW. A day's driving takes a little over an hour.",
           "sources": [
             {
-              "source": "selectra-charger"
+              "source": "which-home-charging"
+            },
+            {
+              "source": "ohme-epod"
             }
           ]
         },
@@ -1426,7 +1442,7 @@
           "unit": "share",
           "value": 0.91,
           "basis": "derived",
-          "note": "The share of the electricity drawn at the charger that reaches the vehicle's battery. The German motoring club ADAC tested five EVs: on average they lost 10% when charging at 4.1 kW and 6% at 11 kW {adac-charging-losses}. In proportion, that is 8.3% at the 7 kW of a home charger, rounded up to 9%, which leaves 91%.",
+          "note": "The share of the electricity drawn at the charger that reaches the vehicle's battery. The German motoring club ADAC tested five EVs: on average they lost 10% when charging at 4.1 kW and 6% at 11 kW {adac-charging-losses}. In proportion, that is 8.1% at the [7.36 kW of a home charger](ev.chargerKW), rounded up to 9%, which leaves 91%.",
           "sources": [
             {
               "source": "adac-charging-losses"
