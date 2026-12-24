@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.5.0",
-    "contentHash": "745bafd736e24236bc8958310697d9e3a3c937063255b09035fec7fad4f2a830"
+    "contentHash": "e8c360bfc7ace2220df1c0c86d3339285097c43dbccf400af03ce772623e1c83"
   },
   "scope": {
     "region": "GB"
@@ -1048,7 +1048,7 @@
           "unit": "°C",
           "value": 55,
           "basis": "derived",
-          "note": "5 °C above the [50 °C the cylinder is stored at](hotWater.setpointC), so that heat flows into it. Laboratory tests of heat pump cylinders set to 50 °C fed them at 45, 50 and 55 °C, and at 45 °C the cylinder could not reach its setting {kiwa-cylinders}. Hot water is less efficient to make than heating for this reason.",
+          "note": "5 °C above the [50 °C the cylinder is stored at](hotWater.setpointC), so that heat flows into it. Laboratory tests of heat pump cylinders set to 50 °C fed them at up to 55 °C {kiwa-cylinders}. Hot water is less efficient to make than heating, as the heat pump has to reach a higher temperature.",
           "sources": [
             {
               "source": "kiwa-cylinders",
