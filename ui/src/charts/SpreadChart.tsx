@@ -1,4 +1,5 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Glossed } from "#src/Glossed.tsx";
 import { ChartFrame, type Series } from "./ChartFrame.tsx";
 import { AXIS_PROPS, GRID_PROPS, PAIRED_CHART_HEIGHT, TOOLTIP_PROPS } from "./chart-style.ts";
 import type { Spread, SpreadRow } from "./spread.ts";
@@ -273,7 +274,7 @@ export function SpreadChart({
   const axes = spreadAxes(rows);
   return (
     <ChartFrame
-      title={title}
+      title={<Glossed>{title}</Glossed>}
       unit={unit}
       rows={rows}
       labelKey="label"

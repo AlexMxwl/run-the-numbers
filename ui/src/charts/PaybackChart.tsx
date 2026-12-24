@@ -12,7 +12,7 @@ import {
   YAxis,
 } from "recharts";
 import { formatWholePounds } from "#src/format.ts";
-import { Subscripted } from "#src/Subscripted.tsx";
+import { Glossed } from "#src/Glossed.tsx";
 import { ChartFrame, type Series } from "./ChartFrame.tsx";
 import {
   AXIS_PROPS,
@@ -141,7 +141,7 @@ function Amount({ amount, wording }: { readonly amount: number; readonly wording
   // One span, so the tooltip's row keeps the figure together at its right.
   return (
     <span>
-      <Subscripted text={wording.unit === undefined ? text : `${text} ${wording.unit}`} />
+      <Glossed>{wording.unit === undefined ? text : `${text} ${wording.unit}`}</Glossed>
     </span>
   );
 }

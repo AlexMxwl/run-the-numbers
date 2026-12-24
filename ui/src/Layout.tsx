@@ -1,5 +1,7 @@
 import type { Defaults } from "@rtn/api";
 import { type Location, Link, Outlet, ScrollRestoration, useMatch } from "react-router";
+import { Glossed } from "./Glossed.tsx";
+import { AcronymTip } from "./glossary/AcronymTip.tsx";
 import { App, sourceUrl } from "./App.tsx";
 
 interface LayoutProps {
@@ -21,10 +23,15 @@ export function Layout({ defaults }: LayoutProps) {
       </div>
       {!planner && <Outlet />}
       <footer className="site-footer">
-        Open source under <a href={`${sourceUrl}/blob/main/LICENSE`}>AGPL-3.0</a> ·{" "}
-        <a href={sourceUrl}>View source</a> ·{" "}
-        <Link to="/data-sources">Data sources and assumptions</Link>
+        Open source under{" "}
+        <a href={`${sourceUrl}/blob/main/LICENSE`}>
+          <Glossed>AGPL-3.0</Glossed>
+        </a>{" "}
+        · <a href={sourceUrl}>View source</a> ·{" "}
+        <Link to="/data-sources">Data sources and assumptions</Link> ·{" "}
+        <Link to="/glossary">Glossary</Link>
       </footer>
+      <AcronymTip />
       <ScrollRestoration getKey={scrollKey} />
     </>
   );

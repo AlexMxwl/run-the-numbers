@@ -1,9 +1,10 @@
+import { Glossed } from "#src/Glossed.tsx";
 import { formatWhole, formatWholePounds } from "#src/format.ts";
 import { BASELINE_NAME } from "./comparison.ts";
 import type { Spread, SpreadRow } from "./spread.ts";
 
 const kWh = (value: number) => `${formatWhole(value)} kWh`;
-const kg = (value: number) => `${formatWhole(value)} kgCO₂e`;
+const kg = (value: number) => `${formatWhole(value)} kgCO2e`;
 
 /**
  * The typical year and its range, in a sentence, for cost or carbon: the
@@ -23,12 +24,18 @@ export function SetupRangeNote({
   const verb = measure === "cost" ? "costs" : "emits";
   return (
     <p className="range-note">
-      In a typical year this setup {verb} <strong>{format(setup.mean)}</strong>.{" "}
-      {format(setup.min) === format(setup.max)
-        ? `That is the same in each of the ${setup.years} years of weather.`
-        : `Across ${setup.years} years of weather it ranged from ${format(setup.min)} in the best year to ${format(setup.max)} in the worst.`}
-      {baseline !== undefined &&
-        ` The baseline ranged from ${format(baseline.min)} to ${format(baseline.max)}.`}
+      In a typical year this setup {verb}{" "}
+      <strong>
+        <Glossed>{format(setup.mean)}</Glossed>
+      </strong>
+      .{" "}
+      <Glossed>
+        {format(setup.min) === format(setup.max)
+          ? `That is the same in each of the ${setup.years} years of weather.`
+          : `Across ${setup.years} years of weather it ranged from ${format(setup.min)} in the best year to ${format(setup.max)} in the worst.`}
+        {baseline !== undefined &&
+          ` The baseline ranged from ${format(baseline.min)} to ${format(baseline.max)}.`}
+      </Glossed>
     </p>
   );
 }
@@ -43,15 +50,25 @@ export function ElectricityRangeNote({
 }) {
   return (
     <p className="range-note">
-      In a typical year the home uses <strong>{kWh(use.mean)}</strong>
-      {kWh(use.min) === kWh(use.max)
-        ? `, the same in each of the ${use.years} years of weather.`
-        : `, from ${kWh(use.min)} to ${kWh(use.max)} across ${use.years} years of weather.`}
+      In a typical year the home uses{" "}
+      <strong>
+        <Glossed>{kWh(use.mean)}</Glossed>
+      </strong>
+      <Glossed>
+        {kWh(use.min) === kWh(use.max)
+          ? `, the same in each of the ${use.years} years of weather.`
+          : `, from ${kWh(use.min)} to ${kWh(use.max)} across ${use.years} years of weather.`}
+      </Glossed>
       {generation !== undefined && (
         <>
           {" "}
-          The solar panels generate <strong>{kWh(generation.mean)}</strong>, from{" "}
-          {kWh(generation.min)} in the dullest year to {kWh(generation.max)} in the sunniest.
+          The solar panels generate{" "}
+          <strong>
+            <Glossed>{kWh(generation.mean)}</Glossed>
+          </strong>
+          <Glossed>
+            {`, from ${kWh(generation.min)} in the dullest year to ${kWh(generation.max)} in the sunniest.`}
+          </Glossed>
         </>
       )}
     </p>
