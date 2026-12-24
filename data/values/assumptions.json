@@ -34,8 +34,8 @@
   {
     "id": "no-ev-tariff-extra-slots",
     "area": "Tariffs",
-    "statement": "The EV tariff's extra cheap slots, which the supplier can add when it schedules the vehicle's charging, are left out.",
-    "why": "The supplier decides when to add them and how many, so there is no fixed pattern to follow.",
+    "statement": "On the EV tariff, the cheap rate applies only during its fixed overnight hours. In practice, the supplier can also choose to charge the vehicle at other times of day, and the whole home then pays the cheap rate for those half-hours. These extra half-hours are left out.",
+    "why": "The supplier decides when the extra half-hours happen and how many there are, so there is no fixed pattern to follow.",
     "effect": "The EV tariff may be a little cheaper in practice.",
     "appliesTo": ["tariffs.ev"]
   },
