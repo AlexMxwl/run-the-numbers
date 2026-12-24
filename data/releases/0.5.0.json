@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.5.0",
-    "contentHash": "8e840314cb6e92b81329d756374e78154f8ed4cc24c56c7a4bccb241863513dd"
+    "contentHash": "5c42f3580a4a44a25908ded885d7457e214e2d887064a9419cfdf6f4a997a91f"
   },
   "scope": {
     "region": "GB"
@@ -2378,7 +2378,7 @@
       "usedFor": "Works out the petrol today's vehicle burns on the same weekday trips the EV would drive.",
       "values": {
         "litresPer100Km": {
-          "label": "Fuel use",
+          "label": "Fuel consumption",
           "unit": "L/100 km",
           "value": 7.7,
           "basis": "derived",
