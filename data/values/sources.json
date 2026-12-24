@@ -534,6 +534,20 @@
     "published": "2026-11-22",
     "accessed": "2026-12-23"
   },
+  "bredem-2012": {
+    "title": "BREDEM 2012: A technical description of the BRE Domestic Energy Model, Version 1.1",
+    "publisher": "Henderson and Hart, BRE",
+    "url": "https://files.bregroup.com/bre-co-uk-file-library-copy/filelibrary/bredem/BREDEM-2012-specification.pdf",
+    "published": "2015-01",
+    "accessed": "2026-12-24"
+  },
+  "ons-household-size": {
+    "title": "Families and households in the UK: 2025",
+    "publisher": "Office for National Statistics",
+    "url": "https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/families/bulletins/familiesandhouseholds/2025",
+    "published": "2026-04-17",
+    "accessed": "2026-12-24"
+  },
   "huebner-2013": {
     "title": "Heating patterns in English homes: Comparing results from a national survey against common model assumptions",
     "publisher": "Huebner et al., Building and Environment, 70",

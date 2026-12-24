@@ -303,8 +303,12 @@
         "unit": "kW",
         "value": 0.46,
         "basis": "derived",
-        "note": "An all-day average of the warmth given off by people and let in by windows. No direct measurement was found, so it is set to make the default home typical: with a gas boiler it burns about 9,460 kWh a year, averaged over 30 synthetic years, against Ofgem's typical 9,500 kWh for a medium user {ofgem-tdcv}. It is rounded up, so that gas use comes out just below that figure and not above it. 0.25 kW gave about 11,000 kWh. Changing other defaults moves the gas use away from this. Heat from appliances is counted separately, from [the electricity they use](applianceLoad.annualKWh).",
-        "sources": [{ "source": "ofgem-tdcv", "locator": "Table 1, p. 7" }]
+        "note": "The average warmth given off by people and let in by windows, over every hour of the year. No measurement of the two together was found, so it was worked backwards from a typical gas bill: the more warmth a home gets for free, the less gas it burns. The default home was simulated over 30 synthetic years with one value after another, until its gas use matched Ofgem's typical 9,500 kWh a year for a medium user {ofgem-tdcv}. With a gas boiler, it burns 13,112 kWh a year at 0 kW, 11,020 at 0.25 kW, 9,529 at 0.45 kW and 9,458 at 0.46 kW. The last is used, the first that comes out below Ofgem's figure, so the value is rounded up, to be cautious. As a check on its size, BREDEM, the model behind the UK Government's energy ratings, takes 60 W for each person {bredem-2012}, or 0.14 kW for the average household of 2.36 people {ons-household-size}. That leaves about 0.32 kW for the sun, averaged over day and night, summer and winter. That share also makes up for anything else the model gets wrong about the default home, so it is a balancing figure, not a measurement. It is held constant here, though real warmth from the sun comes by day and mostly in summer. Heat from appliances is counted separately, from [the electricity they use](applianceLoad.annualKWh). Changing other defaults moves the gas use away from Ofgem's figure.",
+        "sources": [
+          { "source": "ofgem-tdcv", "locator": "Table 1, p. 7" },
+          { "source": "bredem-2012", "locator": "Section 6, p. 23" },
+          { "source": "ons-household-size", "locator": "Section 2" }
+        ]
       },
       "maxPreHeatC": {
         "label": "Most pre-heating above the thermostat",
