@@ -91,7 +91,7 @@ function Section({
 }) {
   return (
     <section className="settings-section" aria-label={title}>
-      <details open>
+      <details>
         <summary>
           <h3 className="settings-heading">{title}</h3>
         </summary>
