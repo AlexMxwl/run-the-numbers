@@ -105,7 +105,7 @@ export const TEST_HEATING: HeatingParams = {
     coldWaterC: 10,
     dailyUseKWh: 4,
     standingLossKWhPerDay: 1.5,
-    reheatBelowFraction: 0.6,
+    reheatBelowTemperatureC: 34,
     legionellaTemperatureC: 60,
     legionellaIntervalDays: 7,
     immersionKW: 3,

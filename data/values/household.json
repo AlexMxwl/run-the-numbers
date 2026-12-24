@@ -284,7 +284,7 @@
         "unit": "kW",
         "value": 6,
         "basis": "derived",
-        "note": "Sized as an MCS-certified installer must: to meet all of the home's heat loss at a cold outdoor temperature set by the standard, without a backup heater {mcs-mis-3005-d}. The standard lists that temperature for eight UK cities. Birmingham is the nearest to the [default location](site.latitudeDeg), at −5.1 °C, and is colder than that for only 0.4% of the year. Indoors, the standard asks for 18 to 22 °C depending on the room, taken here as 20 °C. The difference between 20 °C inside and −5.1 °C outside is 25.1 °C, so a home with a heat loss of [165 W/K](building.heatLossWPerK) loses 165 × 25.1 = 4.1 kW, or 99 kWh over a day that cold. The heat pump also heats the water, which takes 6.6 kWh a day: [4.6 kWh used](hotWater.dailyUseKWh) and [2 kWh lost from the cylinder](hotWater.standingLossKWhPerDay). It does this at full output, for a little over an hour a day at 6 kW, and the rooms cool slightly while they wait. It then has the rest of the day to warm them again, so its size depends on the heat needed over the whole day: 106 kWh, an average of 4.4 kW. Where the need falls between two models, the advice is to take the slightly larger {est-heat-pump-sizing}. 6 kW leaves about a third spare, a judgement, to catch up after heating water or a cooler night. It is the output in cold weather, held constant here, though a real unit gives less the colder it is. Change it along with the heat loss.",
+        "note": "Sized as an MCS-certified installer must: to meet all of the home's heat loss at a cold outdoor temperature set by the standard, without a backup heater {mcs-mis-3005-d}. The standard lists that temperature for eight UK cities. Birmingham is the nearest to the [default location](site.latitudeDeg), at −5.1 °C, and is colder than that for only 0.4% of the year. Indoors, the standard asks for 18 to 22 °C depending on the room, taken here as 20 °C. The difference between 20 °C inside and −5.1 °C outside is 25.1 °C, so a home with a heat loss of [166 W/K](building.heatLossWPerK) loses 166 × 25.1 = 4.2 kW, or 100 kWh over a day that cold. The heat pump also heats the water, which takes 6.7 kWh a day: [4.7 kWh used](hotWater.dailyUseKWh) and [2 kWh lost from the cylinder](hotWater.standingLossKWhPerDay). It does this at full output, for a little over an hour a day at 6 kW, and the rooms cool slightly while they wait. It then has the rest of the day to warm them again, so its size depends on the heat needed over the whole day: 107 kWh, an average of 4.4 kW. Where the need falls between two models, the advice is to take the slightly larger {est-heat-pump-sizing}. 6 kW leaves about a third spare, a judgement, to catch up after heating water or a cooler night. It is the output in cold weather, held constant here, though a real unit gives less the colder it is. Change it along with the heat loss.",
         "sources": [
           { "source": "mcs-mis-3005-d", "locator": "Clause 3.4.1 and Table 2, pp. 10 and 12" },
           { "source": "est-heat-pump-sizing" }
@@ -342,9 +342,9 @@
       "heatLossWPerK": {
         "label": "Heat loss",
         "unit": "W/K",
-        "value": 165,
+        "value": 166,
         "basis": "derived",
-        "note": "The heat lost through walls, roof, windows and draughts for each °C between indoors and out: 1.65 kW when it is 10 °C colder outside. Smart meters in 6,425 gas-heated homes in Great Britain, from 2023 to 2024, show that the middle home burns 197 W more gas for each °C colder {hanmer-2026}. At the default [boiler efficiency](fossil.boiler.efficiency) of 84%, that is 165.5 W of heat, rounded down, to be cautious. Homes vary widely, by about 111 W/K either way, so a home's own heat loss survey is a better guide. This value decides the heating bill more than any other.",
+        "note": "The heat lost through walls, roof, windows and draughts for each °C between indoors and out: 1.66 kW when it is 10 °C colder outside. Smart meters in 6,425 gas-heated homes in Great Britain, from 2023 to 2024, show that the middle home burns 197 W more gas for each °C colder {hanmer-2026}. At the default [boiler efficiency](fossil.boiler.efficiency) of 84%, that is 165.5 W of heat, rounded up, so that the loss is not understated. Homes vary widely, by about 111 W/K either way, so a home's own heat loss survey is a better guide. This value decides the heating bill more than any other.",
         "sources": [{ "source": "hanmer-2026", "locator": "Table 4, p. 186" }]
       },
       "thermalMassKWhPerK": {
@@ -396,9 +396,9 @@
       "otherGainsKW": {
         "label": "Gains from people and sun",
         "unit": "kW",
-        "value": 0.49,
+        "value": 0.51,
         "basis": "derived",
-        "note": "The average warmth given off by people and let in by windows, over every hour of the year. No measurement of the two together was found, so it was worked backwards from a typical gas bill: the more warmth a home gets for free, the less gas it burns. The default home was simulated over 30 synthetic years with one value after another, until its gas use matched Ofgem's typical 9,500 kWh a year for a medium user {ofgem-tdcv}. With a gas boiler and [hob](cooking.today), it burns 13,298 kWh a year at 0 kW, 11,230 at 0.25 kW, 9,551 at 0.48 kW and 9,483 at 0.49 kW. The last is used, the first that comes out below Ofgem's figure, so the value is rounded up, to be cautious. As a check on its size, BREDEM, the model behind the UK Government's energy ratings, takes 60 W for each person {bredem-2012}, or 0.14 kW for the average household of 2.36 people {ons-household-size}. That leaves about 0.35 kW for the sun, averaged over day and night, summer and winter. That share also makes up for anything else the model gets wrong about the default home, so it is a balancing figure, not a measurement. It is held constant here, though real warmth from the sun comes by day and mostly in summer. Heat from appliances and cooking is counted separately, from [the electricity they use](applianceLoad.annualKWh). Changing other defaults moves the gas use away from Ofgem's figure.",
+        "note": "The average warmth given off by people and let in by windows, over every hour of the year. No measurement of the two together was found, so it was worked backwards from a typical gas bill: the more warmth a home gets for free, the less gas it burns. The default home was simulated over 30 synthetic years with one value after another, until its gas use matched Ofgem's typical 9,500 kWh a year for a medium user {ofgem-tdcv}. With a gas boiler and [hob](cooking.today), it burns 13,418 kWh a year at 0 kW, 11,347 at 0.25 kW, 9,529 at 0.5 kW and 9,461 at 0.51 kW. The last is used, the first that comes out below Ofgem's figure, so the value is rounded up, to be cautious. As a check on its size, BREDEM, the model behind the UK Government's energy ratings, takes 60 W for each person {bredem-2012}, or 0.14 kW for the average household of 2.36 people {ons-household-size}. That leaves about 0.37 kW for the sun, averaged over day and night, summer and winter. That share also makes up for anything else the model gets wrong about the default home, so it is a balancing figure, not a measurement. It is held constant here, though real warmth from the sun comes by day and mostly in summer. Heat from appliances and cooking is counted separately, from [the electricity they use](applianceLoad.annualKWh). Changing other defaults moves the gas use away from Ofgem's figure.",
         "sources": [
           { "source": "ofgem-tdcv", "locator": "Table 1, p. 7" },
           { "source": "bredem-2012", "locator": "Section 6, p. 23" },
@@ -448,9 +448,9 @@
       "dailyUseKWh": {
         "label": "Hot water used per day",
         "unit": "kWh",
-        "value": 4.6,
+        "value": 4.7,
         "basis": "derived",
-        "note": "The average measured in a study of English homes was 16.8 MJ a day, or 4.67 kWh, for 122 litres {est-hot-water-2008}. It is rounded down, to be cautious. It is used mostly in the morning and evening.",
+        "note": "The average measured in a study of English homes was 16.8 MJ a day, or 4.67 kWh, for 122 litres {est-hot-water-2008}. It is rounded up, so that the use is not understated. It is used mostly in the morning and evening.",
         "sources": [{ "source": "est-hot-water-2008", "locator": "Section 6.2" }]
       },
       "standingLossKWhPerDay": {
@@ -461,20 +461,20 @@
         "note": "Laboratory tests of heat pump cylinders storing water at 50 °C measured 1.93 kWh a day lost from 180 litres and 2.14 from 250 {kiwa-cylinders}, which gives 1.99 for 200. That is rounded up, so that the loss is not understated. Taken as the same every day.",
         "sources": [{ "source": "kiwa-cylinders", "locator": "Table 14, p. 35" }]
       },
-      "reheatBelowFraction": {
+      "reheatBelowTemperatureC": {
         "label": "Reheat below",
-        "unit": "share",
-        "value": 0.6,
-        "basis": "derived",
-        "note": "Once the cylinder holds less than 60% of its heat, it is reheated to full. That is worked out to leave one average [day's hot water](hotWater.dailyUseKWh): 4.6 kWh {est-hot-water-2008} of the 8.1 kWh the default cylinder holds is 57%, rounded up so that the hot water does not run out. It also avoids short, frequent runs of the heat pump.",
-        "sources": [{ "source": "est-hot-water-2008", "locator": "Section 6.2" }]
+        "unit": "°C",
+        "value": 40,
+        "basis": "sourced",
+        "note": "Once the water in the cylinder falls below 40 °C on average, it is all reheated to its [stored temperature](hotWater.setpointC). Heat pump cylinders from Mitsubishi Electric come set to store water at 50 °C and to start reheating after a drop of 10 °C, which the installer can change to anything from 5 to 30 °C {mitsubishi-ecodan-cylinder}. At 40 °C, the default cylinder still holds 5.8 kWh above the temperature of [mains water](hotWater.coldWaterC), more than the 4.7 kWh used on an average [day](hotWater.dailyUseKWh). In a real cylinder the hottest water rises to the top, where it is drawn off, so the water at the tap is hotter than the average for the whole cylinder.",
+        "sources": [{ "source": "mitsubishi-ecodan-cylinder", "locator": "p. 25" }]
       },
       "legionellaTemperatureC": {
         "label": "Legionella cycle temperature",
         "unit": "°C",
         "value": 60,
         "basis": "sourced",
-        "note": "Heat pump systems that store water at a lower temperature are generally set to raise it to 60 °C, for one to three hours, to prevent legionella, usually with the immersion heater {kiwa-cylinders}. The heat pump's 55 °C flow cannot reach it, so the immersion heater does the last part here too. The cycle ends as soon as the cylinder is at 60 °C, as holding it there would take little more heat.",
+        "note": "Heat pump systems that store water at a lower temperature are generally set to raise it to 60 °C, for one to three hours, to prevent legionella, usually with the immersion heater {kiwa-cylinders}. Here the heat pump heats the water to its [stored temperature](hotWater.setpointC) of 50 °C, and the immersion heater raises it the last 10 °C, as the heat pump's [55 °C flow](heatPump.hotWaterFlowTemperatureC) cannot reach 60 °C. The cycle ends as soon as the cylinder is at 60 °C, as holding it there would take little more heat.",
         "sources": [{ "source": "kiwa-cylinders", "locator": "p. 28" }]
       },
       "legionellaIntervalDays": {
