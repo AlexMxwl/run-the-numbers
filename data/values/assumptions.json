@@ -180,7 +180,7 @@
     "area": "Lifetime carbon",
     "statement": "The carbon of disposing of or recycling a device at the end of its life is counted only where the published figure for that device includes it.",
     "why": "Some figures, such as the battery's, stop at the factory gate.",
-    "effect": "The embodied carbon of some devices is slightly understated, and the figures for different devices are not all on quite the same basis.",
+    "effect": "The figures for different devices are not all on quite the same basis. The difference is likely to be a few percent at most for solar panels and home batteries. It could go either way, as recycling takes energy but also saves making some new materials.",
     "appliesTo": ["embodied"]
   },
   {
