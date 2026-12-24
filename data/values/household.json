@@ -268,7 +268,7 @@
         "unit": "share",
         "value": 0.1,
         "basis": "derived",
-        "note": "The battery never discharges below this share of its [total capacity](battery.capacityKWh): 1 kWh of the default 10 kWh, which leaves 9 kWh that can be used. It is what is left with a depth of discharge of 90%, the figure Sunsave uses as its example {sunsave-battery-size}. Some newer batteries can be emptied fully, and some owners keep more for a power cut.",
+        "note": "The battery never discharges below this share of its [total capacity](battery.capacityKWh): 1 kWh of the default 10 kWh, which leaves 9 kWh that can be used. It is what is left with a depth of discharge of 90%, the figure Sunsave uses as its example {sunsave-battery-size}. Some newer batteries can be emptied fully, and some owners keep more in reserve for a power cut.",
         "sources": [{ "source": "sunsave-battery-size" }]
       }
     }
