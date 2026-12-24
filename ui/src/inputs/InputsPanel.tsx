@@ -79,7 +79,7 @@ function Group({ title, children }: { readonly title: string; readonly children:
   );
 }
 
-/** A run of related groups under a heading, set apart by a line above. */
+/** A run of related groups under a heading that folds them away, set apart by a line above. */
 function Section({
   title,
   note,
@@ -91,9 +91,13 @@ function Section({
 }) {
   return (
     <section className="settings-section" aria-label={title}>
-      <h3 className="settings-heading">{title}</h3>
-      {note !== undefined && <p className="note">{note}</p>}
-      {children}
+      <details open>
+        <summary>
+          <h3 className="settings-heading">{title}</h3>
+        </summary>
+        {note !== undefined && <p className="note">{note}</p>}
+        {children}
+      </details>
     </section>
   );
 }
