@@ -188,9 +188,9 @@
       "hobPounds": {
         "label": "New electric hob, VAT included",
         "unit": "£",
-        "value": 400,
-        "basis": "sourced",
-        "note": "The price of the hob alone. Induction hobs typically cost from £400 to more than £1,500, and ceramic ones £250 to £700 {whitegoods-hobs}. The lowest price for induction is taken. Fitting it is part of the [one-off work](costs.cooking.workPounds). It is paid once, as a gas hob would need replacing in time as well.",
+        "value": 500,
+        "basis": "derived",
+        "note": "The price of the hob alone. Ceramic hobs typically cost £250 to £700, and induction ones from £400 to more than £1,500 {whitegoods-hobs}. The middle for a ceramic hob, £475, is rounded up to £500, to be cautious. That is also enough for a basic induction hob. Fitting it is part of the [one-off work](costs.cooking.workPounds). It is paid once, as a gas hob would need replacing in time as well.",
         "sources": [{ "source": "whitegoods-hobs" }]
       },
       "ovenPounds": {
