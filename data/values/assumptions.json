@@ -76,7 +76,7 @@
   {
     "id": "pathway-ends-2050",
     "area": "Grid pathways",
-    "statement": "Years past the last in the data keep its intensity. 2024 is outturn and later years are modelled, so the years compared start in 2025 at the earliest.",
+    "statement": "Years past the last in the data keep its intensity. The figure for 2024 is what really happened and those for later years are modelled, so the years compared start in 2025 at the earliest.",
     "appliesTo": ["gridPathways.firstYear"]
   },
   {
