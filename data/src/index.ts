@@ -3,6 +3,7 @@
  * each comes from, and the assumptions made in using them, in the format
  * published as a read-only JSON release.
  */
+export * from "./acronyms.ts";
 export * from "./bundled.ts";
 export * from "./changes.ts";
 export * from "./dataset.ts";

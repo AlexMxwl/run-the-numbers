@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { Glossed } from "#src/Glossed.tsx";
 
 interface ChoiceProps<T extends string | number> {
   readonly label: string;
@@ -17,7 +18,9 @@ export function Choice<T extends string | number>({
   const name = useId();
   return (
     <fieldset className="field field-choice">
-      <legend>{label}</legend>
+      <legend>
+        <Glossed>{label}</Glossed>
+      </legend>
       <span className="segmented">
         {options.map((option) => (
           <label key={option.value} className={option.value === value ? "on" : undefined}>
@@ -28,7 +31,7 @@ export function Choice<T extends string | number>({
               checked={option.value === value}
               onChange={() => onChange(option.value)}
             />
-            {option.label}
+            <Glossed>{option.label}</Glossed>
           </label>
         ))}
       </span>

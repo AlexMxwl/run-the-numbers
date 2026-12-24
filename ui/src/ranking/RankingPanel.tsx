@@ -30,7 +30,7 @@ import {
   withLifetimeCosts,
 } from "./ranking.ts";
 import type { Ranking } from "./use-ranking.ts";
-import { Subscripted } from "#src/Subscripted.tsx";
+import { Glossed } from "#src/Glossed.tsx";
 import { useNarrow } from "#src/use-narrow.ts";
 
 type Show = "all" | Objective;
@@ -68,8 +68,12 @@ function Setup({ row }: { readonly row: RankedRow }) {
   const strategy = strategyOf(row);
   return (
     <span className="setup">
-      <span className="setup-devices">{devicesOf(row)}</span>
-      <span className="setup-detail">Tariff: {tariffOf(row)}</span>
+      <span className="setup-devices">
+        <Glossed>{devicesOf(row)}</Glossed>
+      </span>
+      <span className="setup-detail">
+        Tariff: <Glossed>{tariffOf(row)}</Glossed>
+      </span>
       {strategy !== undefined && <span className="setup-detail">Strategy: {strategy}</span>}
     </span>
   );
@@ -104,7 +108,7 @@ function SplitFigure({
       {unit !== undefined && (
         <span className="split-unit">
           {" "}
-          <Subscripted text={unit} />
+          <Glossed>{unit}</Glossed>
         </span>
       )}
     </>
@@ -221,7 +225,7 @@ function ReductionFigure({ row }: { readonly row: RankedRow }) {
   const { reductionKg, reductionShare } = row.lifecycle;
   return (
     <span>
-      {formatTonnes(reductionKg)} <Subscripted text="tCO2e" />
+      {formatTonnes(reductionKg)} <Glossed>tCO2e</Glossed>
       {reductionShare !== null && <> ({formatPercent(reductionShare)})</>}
     </span>
   );
@@ -241,7 +245,7 @@ function emissionsColumns(periodYears: number): Column[] {
           "—"
         ) : (
           <span>
-            {formatTonnes(row.lifecycle.upfrontKg)} <Subscripted text="tCO2e" />
+            {formatTonnes(row.lifecycle.upfrontKg)} <Glossed>tCO2e</Glossed>
           </span>
         ),
     },
@@ -663,7 +667,9 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                 </button>
               ))}
             </div>
-            <p className="note full-width">{view.note}</p>
+            <p className="note full-width">
+              <Glossed>{view.note}</Glossed>
+            </p>
             <div className="ranking-controls">
               <label>
                 Show{" "}
@@ -793,7 +799,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                                 className="sort"
                                 onClick={() => sortBy(column.key)}
                               >
-                                <Subscripted text={column.label} />
+                                <Glossed>{column.label}</Glossed>
                                 <span aria-hidden="true" className="sort-mark">
                                   {active
                                     ? sort.direction === "ascending"
@@ -892,7 +898,7 @@ function Figures({
         return (
           <div key={key} className="figure">
             <dt>
-              <Subscripted text={column.label} />
+              <Glossed>{column.label}</Glossed>
             </dt>
             <dd className={cellClass(column, row)}>{column.render?.(row) ?? column.cell(row)}</dd>
           </div>

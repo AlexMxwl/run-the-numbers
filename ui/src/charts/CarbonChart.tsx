@@ -20,7 +20,7 @@ import {
   TOOLTIP_PROPS,
 } from "./chart-style.ts";
 import { type CarbonRow, carbonByMonth } from "./monthly.ts";
-import { Subscripted } from "#src/Subscripted.tsx";
+import { Glossed } from "#src/Glossed.tsx";
 
 /** The same fuels, in the same colours, as the comparison with the baseline. */
 const FUELS: readonly Series<CarbonRow>[] = [
@@ -42,7 +42,7 @@ export function CarbonChart({ accounts, home }: CarbonChartProps) {
   const top = fuels.at(-1)?.key;
   return (
     <ChartFrame
-      title={<Subscripted text="Carbon emissions per month (kgCO2e)" />}
+      title={<Glossed>Carbon emissions per month (kgCO2e)</Glossed>}
       unit="kgCO2e"
       rows={rows}
       labelKey="month"
