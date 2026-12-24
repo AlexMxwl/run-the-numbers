@@ -101,6 +101,67 @@ describe.each(YEARS)("baseline comparison: %s year", (_, conditions) => {
     }
   });
 
+  describe("with a gas hob", () => {
+    const home = (devices: Partial<DeviceSelection>, electricCooking: boolean) => {
+      const base = testHousehold({
+        solar: false,
+        battery: false,
+        heatPump: false,
+        ev: false,
+        ...devices,
+      });
+      const { cooking } = base.applianceLoad;
+      const household = {
+        ...base,
+        electricCooking,
+        applianceLoad: {
+          ...base.applianceLoad,
+          cooking: { ...cooking, today: "mixed" as const },
+        },
+      };
+      const accounts = account(
+        simulate(household, conditions, new SelfConsumptionStrategy()),
+        conditions,
+      );
+      return compareWithBaseline(
+        household,
+        accounts,
+        { ...CONFIG, disconnectGas: true },
+        conditions,
+      );
+    };
+
+    it("counts the gas cooked with in the baseline", () => {
+      const { baseline } = home({}, false);
+      const boilerKWh = baseline.gas!.monthlyBoilerKWh.reduce((sum, kWh) => sum + kWh, 0);
+      expect(baseline.gas!.amount - boilerKWh).toBeCloseTo((350 * conditions.steps) / 17_520, 6);
+      expectTotalsAddUp(baseline);
+    });
+
+    it("keeps the gas supply of a heat pump home that still cooks with gas", () => {
+      const { system } = home({ heatPump: true }, false);
+      expect(system.gas!.amount).toBeCloseTo((350 * conditions.steps) / 17_520, 6);
+      expect(system.gas!.heatDeliveredKWh).toBe(0);
+      expect(system.gas!.costPence).toBeGreaterThan(
+        system.gas!.monthlyStandingChargePence.reduce((sum, pence) => sum + pence, 0),
+      );
+      expectTotalsAddUp(system);
+    });
+
+    it("lets a heat pump home disconnect once it cooks with electricity", () => {
+      expect(home({ heatPump: true }, true).system.gas).toBeNull();
+    });
+
+    it("leaves only the boiler on gas when cooking alone switches", () => {
+      const { baseline, system } = home({}, true);
+      expect(system.gas!.monthlyAmount).toEqual(baseline.gas!.monthlyBoilerKWh);
+      expect(system.electricity.amount - baseline.electricity.amount).toBeCloseTo(
+        (200 * conditions.steps) / 17_520,
+        0,
+      );
+    });
+  });
+
   it("drops the gas standing charge when a heat pump home disconnects", () => {
     const household = testHousehold({ solar: false, battery: false, heatPump: true, ev: false });
     const accounts = account(

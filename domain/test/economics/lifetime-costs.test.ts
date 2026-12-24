@@ -52,6 +52,16 @@ describe("lifetime costs", () => {
     expect(costs.paybackYears).toBeCloseTo(10, 6);
   });
 
+  it("pays for electric cooking once, on day one, and only when the setup switches", () => {
+    const params = { ...SIMPLE, cooking: { pricePounds: 1_100 } };
+    const without = lifetimeCosts(params, SOLAR, 50_000);
+    const switched = lifetimeCosts(params, SOLAR, 50_000, 0, true);
+    expect(without.breakdown.cooking).toBe(0);
+    expect(switched.breakdown.cooking).toBe(1_100);
+    expect(switched.upfrontPounds - without.upfrontPounds).toBe(1_100);
+    expect(without.netSavingPounds - switched.netSavingPounds).toBeCloseTo(1_100, 6);
+  });
+
   it("puts day one's purchases in year 0 and the saving in the years after", () => {
     const costs = lifetimeCosts(SIMPLE, SOLAR, 50_000);
     expect(costs.yearlyBreakdown[0]!.solar).toBe(5_000);

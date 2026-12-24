@@ -1,5 +1,27 @@
 [
   {
+    "id": "cooking-switches-with-heat-pump",
+    "area": "Cooking",
+    "statement": "A home that is set to switch to electric cooking does so when it gets a heat pump. Setups without a heat pump keep today's cooker.",
+    "why": "Gas cooking is then the last thing keeping the gas supply, and its standing charge, in place.",
+    "appliesTo": ["cooking", "costs.cooking"]
+  },
+  {
+    "id": "cooking-heat-any-fuel",
+    "area": "Cooking",
+    "statement": "Cooking warms the home by the same amount whatever the cooker runs on: the heat an electric one gives off.",
+    "why": "A gas cooker releases more heat, but more of it leaves with the fumes and steam.",
+    "effect": "The heating demand is the same before and after switching. With gas cooking it may be slightly overstated.",
+    "appliesTo": ["cooking"]
+  },
+  {
+    "id": "cooking-no-embodied-carbon",
+    "area": "Cooking",
+    "statement": "The carbon of making the new cooker is not counted.",
+    "why": "Today's cooker would be replaced in time too, and no figure for one has been found yet.",
+    "appliesTo": ["costs.cooking"]
+  },
+  {
     "id": "utc-all-year",
     "area": "Simulation",
     "statement": "UK clock changes are ignored: every day has 48 half-hours in UTC, and tariff band times are read as UTC all year.",
@@ -131,7 +153,7 @@
     "id": "scrapped-standing-charge",
     "area": "Baseline",
     "statement": "With the gas standing charge scrapped, a year of it is spread over a typical home's gas use and added to every kWh instead.",
-    "effect": "A home that burns less than a typical one then pays less, one that burns more pays more, and a supply kept for cooking alone costs nothing.",
+    "effect": "A home that burns less than a typical one then pays less, one that burns more pays more, and a supply kept for cooking pays only for the gas it cooks with.",
     "appliesTo": ["fossil.prices.scrapGasStandingCharge", "fossil.typical.gasKWhPerYear"]
   }
 ]

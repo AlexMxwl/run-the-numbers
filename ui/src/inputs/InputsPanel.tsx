@@ -5,6 +5,8 @@ import {
   evPremium,
   gasUnitPrices,
   type CarBought,
+  type Cooker,
+  type CookerEnergy,
   type ElectricVehicleCosts,
   type FuelPrices,
   type LifetimeCostParams,
@@ -28,6 +30,10 @@ import {
   BOILER_COST_FIELDS,
   BOILER_FIELDS,
   CHARGER_COST_FIELDS,
+  COOKER_FIELDS,
+  COOKING_COST_FIELDS,
+  COOKING_SWITCH_FIELDS,
+  ELECTRIFIED_COOKING_FIELDS,
   EV_PRICE_FIELDS,
   EV_USED_FIELDS,
   EV_KEPT_FIELDS,
@@ -124,6 +130,19 @@ const BOUGHT_OPTIONS: readonly { value: CarBought; label: string }[] = [
   { value: "used", label: "Used" },
 ];
 
+const COOKER_OPTIONS: readonly { value: Cooker; label: string }[] = [
+  { value: "electric", label: "Electric" },
+  { value: "mixed", label: "Gas hob, electric oven" },
+  { value: "gas", label: "Gas" },
+];
+
+/** What the cooking settings mean for the gas supply of a home with a heat pump. */
+function cookingNote({ electrifyCooking }: Inputs): string {
+  return electrifyCooking
+    ? "A setup with a heat pump pays for the switch and cooks with electricity. Without a heat pump, today's cooker stays."
+    : "A setup with a heat pump then keeps its gas supply for cooking, and pays any gas standing charge.";
+}
+
 /** What the EV's settings work out to, over the equivalent petrol vehicle. */
 function premiumNote(ev: ElectricVehicleCosts): string {
   const { premiumPounds, extraValueLostPounds } = evPremium(ev);
@@ -144,7 +163,7 @@ function gasStandingChargeNote(prices: FuelPrices): string {
     return "The standing charge is paid by any home with a gas supply, a heat pump home that keeps one included.";
   const yearlyPence = prices.gasStandingChargePencePerDay * 365;
   const risePence = gasUnitPrices(prices).pencePerKWh - prices.gasPencePerKWh;
-  return `The UK Government plans to scrap the standing charge and move its cost onto the unit rate. Spread over a typical home's ${prices.typicalGasKWhPerYear.toLocaleString("en-GB")} kWh, ${formatWholePounds(yearlyPence / 100)} a year adds ${risePence.toFixed(2)}p to each kWh. A heat pump home that keeps its gas supply then pays nothing for it.`;
+  return `The UK Government plans to scrap the standing charge and move its cost onto the unit rate. Spread over a typical home's ${prices.typicalGasKWhPerYear.toLocaleString("en-GB")} kWh, ${formatWholePounds(yearlyPence / 100)} a year adds ${risePence.toFixed(2)}p to each kWh. A heat pump home that keeps its gas supply then pays only for the gas it burns.`;
 }
 
 function VatChoice({
@@ -200,6 +219,14 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
     <K extends keyof LifetimeCostParams>(key: K) =>
     (value: Partial<LifetimeCostParams[K]>) =>
       set("costs")({ ...costs, [key]: { ...(costs[key] as object), ...value } });
+  const { cooking } = inputs.applianceLoad;
+  const setCooking = (value: Partial<typeof cooking>) =>
+    set("applianceLoad")({ ...inputs.applianceLoad, cooking: { ...cooking, ...value } });
+  /** Change what one cooker uses. */
+  const setCookerEnergy = (cooker: Cooker) => (value: Partial<CookerEnergy>) =>
+    setCooking({
+      energy: { ...cooking.energy, [cooker]: { ...cooking.energy[cooker], ...value } },
+    });
   const setEmbodied = (value: Partial<typeof embodied>) =>
     set("embodied")({ ...embodied, ...value });
 
@@ -218,6 +245,49 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
             specs={APPLIANCE_LOAD_FIELDS}
             onChange={set("applianceLoad")}
           />
+          <p className="unit">
+            Annual use includes the electricity of today&apos;s cooker, as a bill does.
+          </p>
+        </Group>
+        <Group title="Cooking">
+          <Choice
+            label="Today's cooker"
+            options={COOKER_OPTIONS}
+            value={cooking.today}
+            onChange={(today) => setCooking({ today })}
+          />
+          <ParamFields
+            key={cooking.today}
+            values={cooking.energy[cooking.today]}
+            specs={COOKER_FIELDS[cooking.today]}
+            onChange={setCookerEnergy(cooking.today)}
+          />
+          {cooking.today !== "electric" && (
+            <>
+              <ParamFields
+                values={inputs}
+                specs={COOKING_SWITCH_FIELDS}
+                onChange={({ electrifyCooking }) => set("electrifyCooking")(electrifyCooking)}
+              />
+              <p className="unit">{cookingNote(inputs)}</p>
+              {inputs.electrifyCooking && (
+                <>
+                  <ParamFields
+                    values={cooking.energy.electric}
+                    specs={ELECTRIFIED_COOKING_FIELDS}
+                    onChange={setCookerEnergy("electric")}
+                  />
+                  <Costs>
+                    <ParamFields
+                      values={costs.cooking}
+                      specs={COOKING_COST_FIELDS}
+                      onChange={setCost("cooking")}
+                    />
+                  </Costs>
+                </>
+              )}
+            </>
+          )}
         </Group>
       </Section>
 
@@ -277,6 +347,14 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
             specs={GAS_SUPPLY_FIELDS}
             onChange={({ disconnectGas }) => set("disconnectGas")(disconnectGas)}
           />
+          {inputs.disconnectGas &&
+            !inputs.electrifyCooking &&
+            cooking.energy[cooking.today].gasKWh > 0 && (
+              <p className="unit">
+                The supply stays while the home cooks with gas. Turn on Switch to electric cooking,
+                under Cooking, to disconnect it.
+              </p>
+            )}
           <Costs>
             <ParamFields
               values={costs.heatPump}

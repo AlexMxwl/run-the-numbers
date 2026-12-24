@@ -80,7 +80,12 @@ export interface Inputs {
   readonly strategy: StrategyName;
   /** The gas boiler and petrol vehicle each run is compared against. */
   readonly fossil: FossilParams;
-  /** A home with a heat pump has its gas supply cut off, saving the standing charge. */
+  /** A home that cooks with gas switches to electric cooking when it gets a heat pump. */
+  readonly electrifyCooking: boolean;
+  /**
+   * A home with a heat pump has its gas supply cut off, saving the standing
+   * charge, unless it still cooks with gas.
+   */
   readonly disconnectGas: boolean;
   /** Same seed, same year of weather and carbon. The first of the years run. */
   readonly seed: number;
@@ -140,8 +145,9 @@ export function defaultInputs(defaults: Defaults): Inputs {
     dynamicTariff: defaults.dynamicTariff,
     strategy: "self-consumption",
     fossil: defaults.fossil,
-    // A heat pump home usually has its gas supply cut off, saving the standing charge. Untick
-    // this for one that keeps gas, for cooking say.
+    // Cooking would otherwise be all that keeps a heat pump home on gas.
+    electrifyCooking: true,
+    // A heat pump home usually has its gas supply cut off, saving the standing charge.
     disconnectGas: true,
     seed: DEFAULT_SEED,
     // Enough years for the yearly range and box plots to mean something.
@@ -193,11 +199,23 @@ export function deviceSizes(inputs: Inputs): DeviceSizes {
   };
 }
 
+/** Whether a setup with these devices moves the home from gas to electric cooking. */
+export function switchesCooking(
+  {
+    electrifyCooking,
+    applianceLoad: { cooking },
+  }: Pick<Inputs, "electrifyCooking" | "applianceLoad">,
+  devices: DeviceSelection,
+): boolean {
+  return devices.heatPump && electrifyCooking && cooking.energy[cooking.today].gasKWh > 0;
+}
+
 export function toHousehold(inputs: Inputs): HouseholdConfig {
   const { devices } = inputs;
   return {
     grid: inputs.grid,
     applianceLoad: inputs.applianceLoad,
+    electricCooking: switchesCooking(inputs, devices),
     solar: devices.solar ? inputs.solar : null,
     battery: devices.battery ? { ...inputs.battery, coupling: inputs.batteryCoupling } : null,
     heating: devices.heatPump

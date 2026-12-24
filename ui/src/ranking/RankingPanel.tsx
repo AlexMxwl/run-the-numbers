@@ -9,7 +9,7 @@ import {
   formatWhole,
   formatWholePounds,
 } from "#src/format.ts";
-import { type Inputs, deviceSizes } from "#src/inputs/inputs.ts";
+import { type Inputs, deviceSizes, switchesCooking } from "#src/inputs/inputs.ts";
 import { STRATEGY_NAMES, TARIFF_NAMES } from "#src/inputs/names.ts";
 import { rankingKey } from "./permutations.ts";
 import { recordDrawn, startStep } from "./render-cost.ts";
@@ -486,7 +486,12 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   const transportShown = priced.rows.some((row) => row.variant.deviceSet.devices.ev);
   // Embodied carbon too: it is counted over the same years as the costs.
   const rows = withLifecycleCarbon(
-    withLifetimeCosts(priced.rows, inputs.costs, inputs.ev.weekdayKm * WEEKDAYS_PER_YEAR),
+    withLifetimeCosts(
+      priced.rows,
+      inputs.costs,
+      inputs.ev.weekdayKm * WEEKDAYS_PER_YEAR,
+      (devices) => switchesCooking(inputs, devices),
+    ),
     inputs.embodied,
     inputs.costs,
     deviceSizes(inputs),

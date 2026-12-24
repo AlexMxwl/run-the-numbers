@@ -44,6 +44,18 @@ export const TEST_APPLIANCE_LOAD: ApplianceLoadParams = {
     0.55, 0.45, 0.42, 0.4, 0.4, 0.42, 0.5, 0.7, 1, 1.2, 1.2, 1.2, 1.3, 1.2, 1.1, 1, 1.1, 1.4, 1.6,
     1.5, 1.35, 1.2, 1, 0.7,
   ]),
+  // An all-electric cooker, so the home burns gas for heating alone unless a test says otherwise.
+  cooking: {
+    today: "electric",
+    energy: {
+      electric: { electricKWh: 400, gasKWh: 0 },
+      mixed: { electricKWh: 200, gasKWh: 350 },
+      gas: { electricKWh: 0, gasKWh: 700 },
+    },
+    weekdayHourly: [0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 2, 1, 0, 0, 2, 5, 4, 2, 0, 0, 0, 0],
+    weekendHourly: [0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 1, 2, 4, 2, 0, 0, 2, 5, 4, 2, 0, 0, 0, 0],
+    shareOfLoadShape: 0.08,
+  },
 };
 
 export const TEST_SOLAR: SolarParams = {
@@ -153,6 +165,7 @@ export const TEST_LIFETIME_COSTS: LifetimeCostParams = {
     grantApplied: true,
     grantPounds: 7500,
   },
+  cooking: { pricePounds: 1100 },
   charger: {
     pricePounds: 1000,
     lifetimeYears: 10,

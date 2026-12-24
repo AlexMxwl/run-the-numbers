@@ -11,6 +11,7 @@ import {
   type BatteryCoupling,
   type BatteryParams,
   CAR_BOUGHT,
+  COOKERS,
   type DeviceSelection,
   type ElectricVehicleParams,
   type EmbodiedCarbonParams,
@@ -123,6 +124,20 @@ export function readDefaults(source: Dataset | DatasetReader): Defaults {
       seasonalSwing: number("applianceLoad.seasonalSwing"),
       weekdayHalfHourly: data.numbers("applianceLoad.weekdayHalfHourly"),
       weekendHalfHourly: data.numbers("applianceLoad.weekendHalfHourly"),
+      cooking: {
+        today: data.oneOf("cooking.today", COOKERS),
+        energy: {
+          electric: { electricKWh: number("cooking.electricCookerKWh"), gasKWh: 0 },
+          mixed: {
+            electricKWh: number("cooking.mixedCookerElectricKWh"),
+            gasKWh: number("cooking.mixedCookerGasKWh"),
+          },
+          gas: { electricKWh: 0, gasKWh: number("cooking.gasCookerKWh") },
+        },
+        weekdayHourly: data.numbers("cooking.weekdayHourly"),
+        weekendHourly: data.numbers("cooking.weekendHourly"),
+        shareOfLoadShape: number("cooking.shareOfLoadShape"),
+      },
     },
     solar,
     battery,
@@ -207,6 +222,7 @@ export function readDefaults(source: Dataset | DatasetReader): Defaults {
         grantApplied: boolean("costs.heatPump.grantApplied"),
         grantPounds: number("costs.heatPump.grantPounds"),
       },
+      cooking: { pricePounds: number("costs.cooking.pricePounds") },
       charger: {
         pricePounds: number("costs.charger.pricePounds"),
         lifetimeYears: number("costs.charger.lifetimeYears"),

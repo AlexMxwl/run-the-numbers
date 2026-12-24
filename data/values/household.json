@@ -36,7 +36,7 @@
         "unit": "kWh",
         "value": 2500,
         "basis": "sourced",
-        "note": "Ofgem's typical value for a medium user on a single-rate meter, in use since 1 July 2026 {ofgem-tdcv}. It was 2,700 kWh before. It suits a home without electric heating or an EV, as those are counted separately.",
+        "note": "Ofgem's typical value for a medium user on a single-rate meter, in use since 1 July 2026 {ofgem-tdcv}. It was 2,700 kWh before. It suits a home without electric heating or an EV, as those are counted separately. It includes the electricity of [today's cooker](cooking.today).",
         "sources": [{ "source": "ofgem-tdcv", "locator": "Table 1, p. 7" }]
       },
       "seasonalSwing": {
@@ -73,6 +73,101 @@
         "basis": "derived",
         "note": "The average for Saturdays and Sundays in 2023, worked out in the same way {serl-tables-v2}. Mornings start later and more is used during the day. It is scaled together with the [weekday shape](applianceLoad.weekdayHalfHourly), so a weekend day uses about 5% more in all.",
         "sources": [{ "source": "serl-tables-v2", "locator": "Figures 39 and 40" }]
+      }
+    }
+  },
+  {
+    "key": "cooking",
+    "title": "Cooking",
+    "usedFor": "Splits the home's cooking from the rest of its electricity, adds the gas a gas cooker burns to the baseline, and works out what an electric cooker would use instead.",
+    "note": "Kettles, microwaves and toasters are not included here. They are electric in every home, so they stay in the [annual use](applianceLoad.annualKWh) of lights and appliances.",
+    "values": {
+      "today": {
+        "label": "Today's cooker",
+        "value": "mixed",
+        "basis": "choice",
+        "note": "An electric oven with a gas hob, which is what the UK Government's Home Energy Model assumes for a home with both fuels {hem-appliances}. In 2017, 33% of homes in England had this pairing, 37% were all electric and 20% all gas {efus-2017-appliances}. Homes with gas heating are more likely to cook with gas than those figures suggest, as they include homes without a gas supply.",
+        "sources": [
+          { "source": "hem-appliances", "locator": "Section 2.9" },
+          { "source": "efus-2017-appliances", "locator": "Figure 4.5, p. 24" }
+        ]
+      },
+      "electricCookerKWh": {
+        "label": "Electric oven and hob, electricity",
+        "unit": "kWh a year",
+        "value": 410,
+        "basis": "derived",
+        "note": "275 kWh plus 55 kWh for each person, from BREDEM, the model behind the UK Government's energy ratings {bredem-2012}. For the average household of 2.36 people {ons-household-size} that is 405 kWh, rounded up to be cautious. In a separate study, homes with gas heating that cooked with electricity used 430 kWh a year more than those that cooked with gas {hem-appliances}.",
+        "sources": [
+          { "source": "bredem-2012", "locator": "Table 5, p. 7" },
+          { "source": "ons-household-size", "locator": "Section 2" },
+          { "source": "hem-appliances", "locator": "Table C1" }
+        ]
+      },
+      "mixedCookerElectricKWh": {
+        "label": "Electric oven with gas hob, electricity",
+        "unit": "kWh a year",
+        "value": 200,
+        "basis": "derived",
+        "note": "138 kWh plus 28 kWh for each person {bredem-2012}. For the average household of 2.36 people {ons-household-size} that is 204 kWh, rounded down to be cautious, so that switching adds slightly more electricity.",
+        "sources": [
+          { "source": "bredem-2012", "locator": "Table 5, p. 7" },
+          { "source": "ons-household-size", "locator": "Section 2" }
+        ]
+      },
+      "mixedCookerGasKWh": {
+        "label": "Electric oven with gas hob, gas",
+        "unit": "kWh a year",
+        "value": 350,
+        "basis": "derived",
+        "note": "241 kWh plus 48 kWh for each person {bredem-2012}. For the average household of 2.36 people {ons-household-size} that is 354 kWh, rounded down to be cautious.",
+        "sources": [
+          { "source": "bredem-2012", "locator": "Table 5, p. 7" },
+          { "source": "ons-household-size", "locator": "Section 2" }
+        ]
+      },
+      "gasCookerKWh": {
+        "label": "Gas oven and hob, gas",
+        "unit": "kWh a year",
+        "value": 700,
+        "basis": "derived",
+        "note": "481 kWh plus 96 kWh for each person {bredem-2012}. For the average household of 2.36 people {ons-household-size} that is 708 kWh, rounded down to be cautious. It is more than an [electric cooker](cooking.electricCookerKWh) uses for the same meals, as more of a flame's heat is lost around the pan.",
+        "sources": [
+          { "source": "bredem-2012", "locator": "Table 5, p. 7" },
+          { "source": "ons-household-size", "locator": "Section 2" }
+        ]
+      },
+      "weekdayHourly": {
+        "label": "Average cooking power in each hour of a weekday",
+        "unit": "W, 24 hours from 00:00",
+        "value": [
+          4, 3, 3, 3, 3, 5, 7, 19, 27, 29, 26, 44, 44, 38, 27, 37, 85, 126, 115, 74, 46, 30, 16, 6
+        ],
+        "basis": "derived",
+        "note": "Read from a chart of the electric cookers metered in the Household Electricity Survey, in homes in England in 2010 and 2011 {hes-2012}. Rounded to the nearest watt. Only the shape matters, and it is used for gas and electric cookers alike: it is scaled to the energy the cooker uses in a year, and is the same in every season.",
+        "sources": [{ "source": "hes-2012", "locator": "Figure 437, p. 315" }]
+      },
+      "weekendHourly": {
+        "label": "Average cooking power in each hour of a weekend day",
+        "unit": "W, 24 hours from 00:00",
+        "value": [
+          3, 4, 3, 2, 3, 4, 6, 12, 32, 50, 68, 90, 100, 71, 53, 51, 94, 117, 111, 79, 38, 20, 10, 5
+        ],
+        "basis": "derived",
+        "note": "Read from the same survey's chart for weekends and holidays {hes-2012}. More is cooked at midday than on a [weekday](cooking.weekdayHourly).",
+        "sources": [{ "source": "hes-2012", "locator": "Figure 436, p. 314" }]
+      },
+      "shareOfLoadShape": {
+        "label": "Cooking within the shape of lights and appliances",
+        "unit": "share",
+        "value": 0.085,
+        "basis": "derived",
+        "note": "The [measured shape](applianceLoad.weekdayHalfHourly) is an average of homes with every kind of cooker, so this much of it is taken out before the home's own cooking is added. It comes from the electricity each kind uses {bredem-2012}, how common each was in 2017 {efus-2017-appliances}, and the 7.7 kWh a day that the metered homes without an EV used {serl-tables-v2}.",
+        "sources": [
+          { "source": "bredem-2012", "locator": "Table 5, p. 7" },
+          { "source": "efus-2017-appliances", "locator": "Figure 4.5, p. 24" },
+          { "source": "serl-tables-v2", "locator": "Figure 17" }
+        ]
       }
     }
   },
@@ -216,7 +311,7 @@
         "unit": "share",
         "value": 0.37,
         "basis": "derived",
-        "note": "Chosen so the default home's seasonal efficiency, including the immersion heater's legionella cycles, is about 2.8 on the default synthetic year: the median found in a trial of 742 heat pumps in British homes {esc-eoh}. It is rounded down, giving 2.79. 45% gives about 3.4. Changing other defaults moves the seasonal efficiency away from 2.8.",
+        "note": "Chosen so the default home's seasonal efficiency, including the immersion heater's legionella cycles, is about 2.8 on the default synthetic year: the median found in a trial of 742 heat pumps in British homes {esc-eoh}. It is rounded down, giving 2.75. 45% gives about 3.3. Changing other defaults moves the seasonal efficiency away from 2.8.",
         "sources": [{ "source": "esc-eoh" }]
       },
       "minCop": {
@@ -298,9 +393,9 @@
       "otherGainsKW": {
         "label": "Gains from people and sun",
         "unit": "kW",
-        "value": 0.46,
+        "value": 0.49,
         "basis": "derived",
-        "note": "An all-day average of the warmth given off by people and let in by windows. No direct measurement was found, so it is set to make the default home typical: with a gas boiler it burns about 9,460 kWh a year, averaged over 30 synthetic years, against Ofgem's typical 9,500 kWh for a medium user {ofgem-tdcv}. It is rounded up, so that gas use comes out just below that figure and not above it. 0.25 kW gave about 11,000 kWh. Changing other defaults moves the gas use away from this. Heat from appliances is counted separately, from [the electricity they use](applianceLoad.annualKWh).",
+        "note": "An all-day average of the warmth given off by people and let in by windows. No direct measurement was found, so it is set to make the default home typical: with a gas boiler and [hob](cooking.today) it burns about 9,440 kWh a year, averaged over 30 synthetic years, against Ofgem's typical 9,500 kWh for a medium user {ofgem-tdcv}. It is rounded up, so that gas use comes out just below that figure and not above it. 0.25 kW gave about 11,200 kWh. Changing other defaults moves the gas use away from this. Heat from appliances and cooking is counted separately, from [the electricity they use](applianceLoad.annualKWh).",
         "sources": [{ "source": "ofgem-tdcv", "locator": "Table 1, p. 7" }]
       },
       "maxPreHeatC": {

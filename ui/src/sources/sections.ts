@@ -18,7 +18,7 @@ export interface SectionPlan {
  * comes under the first.
  */
 export const SECTIONS: readonly SectionPlan[] = [
-  { title: "Household", groups: ["applianceLoad"] },
+  { title: "Household", groups: ["applianceLoad", "cooking", "costs.cooking"] },
   {
     title: "Solar and Battery",
     groups: ["solar", "costs.solar", "site", "battery", "costs.battery"],

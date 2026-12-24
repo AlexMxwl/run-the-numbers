@@ -18,6 +18,9 @@ import type {
   AvoidedCosts,
   BatteryCosts,
   ChargerCosts,
+  Cooker,
+  CookerEnergy,
+  CookingCosts,
   ElectricVehicleCosts,
   EmbodiedCarbonParams,
   HeatPumpCosts,
@@ -102,6 +105,23 @@ export const GRID_CONNECTION_FIELDS: FieldSpecs<GridConnectionParams> = {
 export const APPLIANCE_LOAD_FIELDS: FieldSpecs<ApplianceLoadParams> = {
   annualKWh: numeric("Annual use", "kWh", 0, 20_000),
   seasonalSwing: percent("Winter rise and summer fall"),
+};
+
+/** Each cooker's energy that the page lets be changed: the fuels it uses. */
+const cookingElectricity = numeric("Electricity for cooking", "kWh a year", 0, 5_000);
+const cookingGas = numeric("Gas for cooking", "kWh a year", 0, 5_000);
+export const COOKER_FIELDS: Readonly<Record<Cooker, Partial<FieldSpecs<CookerEnergy>>>> = {
+  electric: { electricKWh: cookingElectricity },
+  mixed: { electricKWh: cookingElectricity, gasKWh: cookingGas },
+  gas: { gasKWh: cookingGas },
+};
+
+export const ELECTRIFIED_COOKING_FIELDS: FieldSpecs<Pick<CookerEnergy, "electricKWh">> = {
+  electricKWh: numeric("Electricity once switched", "kWh a year", 0, 5_000),
+};
+
+export const COOKING_SWITCH_FIELDS: FieldSpecs<{ readonly electrifyCooking: boolean }> = {
+  electrifyCooking: toggle("Switch to electric cooking with a heat pump"),
 };
 
 export const SOLAR_FIELDS: FieldSpecs<SolarParams> = {
@@ -298,6 +318,10 @@ export const FUEL_CARBON_FIELDS: FieldSpecs<FuelCarbon> = {
  */
 const pounds = (label: string, max = 100_000) => numeric(label, "£", 0, max);
 const years = (label: string, min = 1) => numeric(label, "years", min, 50);
+
+export const COOKING_COST_FIELDS: FieldSpecs<CookingCosts> = {
+  pricePounds: pounds("Cost to switch, fitted, VAT included", 20_000),
+};
 
 export const SOLAR_COST_FIELDS: FieldSpecs<Omit<SolarCosts, "vatRate">> = {
   pricePounds: pounds("Installed price, panels and inverter, before VAT"),

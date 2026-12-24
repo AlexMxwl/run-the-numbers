@@ -29,6 +29,7 @@ const LINE_LABELS: Record<CostLine, string> = {
   battery: "Battery",
   heatPump: "Heat pump",
   grant: "Heat pump grant",
+  cooking: "Switch to electric cooking",
   charger: "EV charger",
   ev: "EV premium over a petrol vehicle",
   evGrant: "Electric car grant",

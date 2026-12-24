@@ -66,6 +66,15 @@ export interface HeatPumpCosts {
   readonly grantPounds: number;
 }
 
+export interface CookingCosts {
+  /**
+   * Switching from gas to electric cooking: the appliance, its wiring and
+   * capping the gas, VAT included. Paid once: later ones are taken to cost
+   * what replacing today's cooker would have.
+   */
+  readonly pricePounds: number;
+}
+
 export interface ChargerCosts {
   /** The home charger, fitted, VAT included. */
   readonly pricePounds: number;
@@ -166,6 +175,7 @@ export interface LifetimeCostParams {
   readonly solar: SolarCosts;
   readonly battery: BatteryCosts;
   readonly heatPump: HeatPumpCosts;
+  readonly cooking: CookingCosts;
   readonly charger: ChargerCosts;
   readonly ev: ElectricVehicleCosts;
   readonly avoided: AvoidedCosts;
@@ -190,6 +200,7 @@ export type CostLine =
   | "battery"
   | "heatPump"
   | "grant"
+  | "cooking"
   | "charger"
   | "ev"
   | "evGrant"
@@ -371,6 +382,7 @@ function emptyBreakdown(): Record<CostLine, number> {
     battery: 0,
     heatPump: 0,
     grant: 0,
+    cooking: 0,
     charger: 0,
     ev: 0,
     evGrant: 0,
@@ -388,12 +400,16 @@ const KM_PER_MILE = 1.609344;
  * A setup's costs and savings over the period, given the devices it has, the
  * yearly saving its simulated year made against the baseline, and how far the
  * household drives in a year (for the EV's mileage charge).
+ *
+ * @param electrifiesCooking Whether the setup also switches from gas to
+ *   electric cooking, and so pays for it on day one.
  */
 export function lifetimeCosts(
   params: LifetimeCostParams,
   devices: DeviceSelection,
   yearlySavingPence: number,
   drivingKmPerYear = 0,
+  electrifiesCooking = false,
 ): LifetimeCosts {
   const periodYears = Math.max(1, Math.round(params.periodYears));
   const periodMonths = periodYears * MONTHS_PER_YEAR;
@@ -417,6 +433,8 @@ export function lifetimeCosts(
     yearly[Math.ceil(month / MONTHS_PER_YEAR)]![line] += pounds * discount(month);
   };
   record(0, "grant", grant);
+  const cookingPounds = electrifiesCooking ? params.cooking.pricePounds : 0;
+  record(0, "cooking", cookingPounds);
   const evGrant =
     devices.ev && params.includeEvPremium && params.ev.bought === "new" && params.ev.grantApplied
       ? -params.ev.grantPounds
@@ -481,7 +499,8 @@ export function lifetimeCosts(
         0,
       ) +
     grant +
-    evGrant;
+    evGrant +
+    cookingPounds;
 
   return {
     upfrontPounds,

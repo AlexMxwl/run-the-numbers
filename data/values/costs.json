@@ -178,6 +178,21 @@
     }
   },
   {
+    "key": "costs.cooking",
+    "title": "Electric cooking costs",
+    "usedFor": "Adds what it costs to move from gas to electric cooking, for a setup that does.",
+    "values": {
+      "pricePounds": {
+        "label": "Cost to switch, fitted, VAT included",
+        "unit": "£",
+        "value": 1100,
+        "basis": "derived",
+        "note": "About £400 for the hob, the least a typical induction hob costs {whitegoods-hobs}, and £680 for the work, midway between the £400 and £960 quoted for the whole job without the hob: a new cooker circuit, connecting the hob, changing the worktop opening and capping the gas {tre-hob-installation}. Rounded up, to be cautious. A home that also has a gas oven would need a new oven too. It is paid once, as a gas hob would need replacing in time as well, at a similar price.",
+        "sources": [{ "source": "whitegoods-hobs" }, { "source": "tre-hob-installation" }]
+      }
+    }
+  },
+  {
     "key": "costs.charger",
     "title": "EV charger costs",
     "usedFor": "What a home charger costs to buy, and to replace when it wears out, over the years compared.",

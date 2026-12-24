@@ -16,6 +16,7 @@ import {
   lifetimeCosts,
   selfSuppliedKWh,
 } from "@rtn/domain";
+import type { DeviceSelection } from "@rtn/domain";
 import type { Variant } from "./permutations.ts";
 import { type YearFigures, type YearsResult, repriceYears } from "./years.ts";
 
@@ -188,11 +189,15 @@ const consumption = (result: YearFigures): number => consumptionKWh(result.accou
  * Each row with its upfront cost, payback and savings over the years
  * compared, from its yearly saving against the baseline. Run after
  * againstBaseline, so every row is measured from the same starting point.
+ *
+ * @param electrifiesCooking Whether a set of devices also moves the home to
+ *   electric cooking, and so pays for that: see switchesCooking.
  */
 export function withLifetimeCosts(
   rows: readonly RankedRow[],
   params: LifetimeCostParams,
   drivingKmPerYear = 0,
+  electrifiesCooking: (devices: DeviceSelection) => boolean = () => false,
 ): RankedRow[] {
   return rows.map((row) => ({
     ...row,
@@ -201,6 +206,7 @@ export function withLifetimeCosts(
       row.variant.deviceSet.devices,
       row.savingPence,
       drivingKmPerYear,
+      electrifiesCooking(row.variant.deviceSet.devices),
     ),
   }));
 }

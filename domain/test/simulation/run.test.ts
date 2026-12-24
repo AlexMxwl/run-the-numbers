@@ -11,13 +11,16 @@ import { testHousehold } from "../test-household.ts";
  * test year. A model change that moves these should be deliberate: update
  * the numbers in the same change and say why.
  *
- * Last changed when time of use learned to hold the battery for more expensive
+ * Last changed when cooking got its own times of day within the appliance
+ * load: the same electricity over the year, a little more of it at meal times.
+ * Imports, cost and carbon each moved by under 0.6%, and exports by up to 2.5%.
+ * (Before that: time of use learned to hold the battery for more expensive
  * half-hours and to sell what the home will not need when the export price
  * beats the next cheap import price after losses. On the smooth year it now
  * sells at 15 p/kWh what it bought at 7 p/kWh: its cost fell by 16%, its
  * imports rose by 19%, its exports by 73% and its carbon by 15%, and with
  * more grid charging at night against the import limit it pre-heats a little
- * less (heating down 3%). Self-consumption did not move. (Before that: the
+ * less (heating down 3%). Self-consumption did not move. Before that: the
  * EV's default weekday distance rose from 40 km to 44 km, to match the
  * average car's yearly mileage: EV charging rose by 10%, and imports, cost
  * and carbon by 1 to 4%. Before that: the heat pump
@@ -33,25 +36,25 @@ import { testHousehold } from "../test-household.ts";
 const GOLDEN: Record<string, Partial<PeriodTotals>> = {
   "Self-consumption": {
     solarKWh: 4475,
-    gridImportKWh: 5799,
-    gridExportKWh: 545,
-    heatingKWh: 3560,
+    gridImportKWh: 5787,
+    gridExportKWh: 532,
+    heatingKWh: 3561,
     hotWaterKWh: 732,
     legionellaKWh: 140,
     evKWh: 2424,
-    netCostPence: 177330,
-    carbonKg: 983,
+    netCostPence: 177694,
+    carbonKg: 981.3,
   },
   "Time of use": {
     solarKWh: 4475,
-    gridImportKWh: 9087,
-    gridExportKWh: 3416,
-    heatingKWh: 3796,
+    gridImportKWh: 9065,
+    gridExportKWh: 3392,
+    heatingKWh: 3797,
     hotWaterKWh: 734,
     legionellaKWh: 139,
     evKWh: 2419,
-    netCostPence: 56502,
-    carbonKg: 1409,
+    netCostPence: 56826,
+    carbonKg: 1406,
   },
 };
 

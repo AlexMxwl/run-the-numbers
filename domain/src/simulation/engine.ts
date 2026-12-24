@@ -102,7 +102,12 @@ export function simulate(
   const steps = conditions.steps;
   const year = conditions.year;
 
-  const applianceLoad = new ApplianceLoad(household.applianceLoad, year, steps).perStepKWh;
+  const { perStepKWh: applianceLoad, gainsPerStepKWh: indoorGains } = new ApplianceLoad(
+    household.applianceLoad,
+    year,
+    steps,
+    household.electricCooking,
+  );
   const solar = household.solar ? new SolarArray(household.solar) : null;
   const battery = household.battery ? new Battery(household.battery) : null;
   const heatPump = household.heating ? new HeatPump(household.heating.heatPump) : null;
@@ -206,6 +211,7 @@ export function simulate(
 
     // 3. Demand. The heat pump serves hot water first, then space heating with what capacity is left.
     const appliance = applianceLoad[step]!;
+    const gains = indoorGains[step]!;
     let heatingElectric = 0;
     let hotWaterElectric = 0;
     let heatDelivered = 0;
@@ -224,7 +230,7 @@ export function simulate(
       // time spent reheating the tank and heating the building adds up to no more than the step.
       const hotWaterHeat = tank.heatWantedKWh(heatPump.maxStepKWh, step);
       spaceHeat = Math.min(
-        building.heatWantedKWh(slot, outdoorC, appliance),
+        building.heatWantedKWh(slot, outdoorC, gains),
         heatPump.maxStepKWh - hotWaterHeat,
       );
       hotWaterCop = heatPump.hotWaterCop(outdoorC);
@@ -233,7 +239,7 @@ export function simulate(
       heatingElectric = spaceHeat / spaceCop;
       heatDelivered = hotWaterHeat + spaceHeat;
       heatPumpSpareKWh = Math.max(0, heatPump.maxStepKWh - heatDelivered);
-      preHeatRoomKWh = building.preHeatRoomKWh(slot, outdoorC, appliance);
+      preHeatRoomKWh = building.preHeatRoomKWh(slot, outdoorC, gains);
       tank.apply(hotWaterHeat);
     }
     // A legionella cycle that is running, or must start now to finish in time, is not the
@@ -424,7 +430,7 @@ export function simulate(
       if (legionellaForced || runLegionella) legionella = tank.runLegionella(step);
       tank.apply(hotWaterTopUp * hotWaterCop);
     }
-    if (building) building.apply(spaceHeat + preHeat * spaceCop, outdoorC, appliance);
+    if (building) building.apply(spaceHeat + preHeat * spaceCop, outdoorC, gains);
 
     // 6. Record.
     solarKWh[step] = solarAc;

@@ -128,7 +128,8 @@ function Field({ spec, value, onChange }: FieldProps) {
 
 interface ParamFieldsProps<T extends object> {
   readonly values: T;
-  readonly specs: FieldSpecs<T>;
+  /** Settings without a spec are not shown. */
+  readonly specs: Partial<FieldSpecs<T>>;
   readonly onChange: (values: T) => void;
 }
 

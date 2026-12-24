@@ -19,7 +19,8 @@ describe("default inputs through the scenario runner", () => {
         const fromPage = runner.run(toScenario(inputs, "page")).result;
         const direct = runner.run({
           id: "direct",
-          household: defaultHousehold(devices),
+          // The page switches a home to electric cooking along with its heat pump.
+          household: { ...defaultHousehold(devices), electricCooking: devices.heatPump },
           strategy: inputs.strategy,
           conditions: { ...DEFAULT_REQUEST, tariff },
           synthetic: { seed: inputs.seed },
