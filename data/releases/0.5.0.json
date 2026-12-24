@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.5.0",
-    "contentHash": "1a933ba74ea20599745d4b8e9d427461181d04672ddc1a10e9de16832b82d1b7"
+    "contentHash": "71a4d6f4cd98d05c84e57ae1badebb142ab9dd4c53283a7bda5bf34d1f9138e1"
   },
   "scope": {
     "region": "GB"
@@ -2597,7 +2597,7 @@
           ]
         },
         "energyPriceRise": {
-          "label": "Energy prices rise above inflation each year by",
+          "label": "Yearly energy price rise above inflation",
           "unit": "share a year",
           "value": 0,
           "basis": "derived",
