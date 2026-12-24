@@ -29,7 +29,7 @@ const LINE_LABELS: Record<EmissionLine, string> = {
   inverter: "Replacement inverter made",
   battery: "Battery made",
   heatPump: "Heat pump made",
-  cooking: "Electric hob and oven made",
+  cooking: "Electric cooking appliances made",
   charger: "EV charger made",
   ev: "Electric vehicle made",
   boiler: "Gas boiler made",
