@@ -19,7 +19,7 @@
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { contentHash } from "./hash.ts";
-import { changeLevel, datasetChanges } from "#src/changes.ts";
+import { changeLevel, changeText, datasetChanges } from "#src/changes.ts";
 import { type Dataset, parseDataset } from "#src/dataset.ts";
 import { DATASET_FILES } from "#src/files.ts";
 import { readRelease, writeRelease } from "./releases.ts";
@@ -41,7 +41,13 @@ const hash = contentHash(files);
 
 if (found === undefined && hash !== last.release.contentHash)
   // Only something the comparison does not look at changed, such as the order of the values.
-  changes.push({ level: "patch", what: "the content, in a way not listed" });
+  changes.push({
+    item: "dataset",
+    key: "",
+    kind: "changed",
+    level: "patch",
+    field: "the content, in a way not listed",
+  });
 const level = changeLevel(changes);
 
 if (level === undefined && atLeast === undefined) {
@@ -55,7 +61,7 @@ if (level === undefined && atLeast === undefined) {
   );
   if (changes.length > 0) {
     console.log(`Changes since release ${version}:`);
-    for (const change of changes) console.log(`  ${change.level.padEnd(5)}  ${change.what}`);
+    for (const change of changes) console.log(`  ${change.level.padEnd(5)}  ${changeText(change)}`);
   }
   if (!bump) {
     console.error(`\nThe next release is ${next}. Record it with: vp run data:release --bump`);

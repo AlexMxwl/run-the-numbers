@@ -1648,6 +1648,202 @@ abbr[data-acronym] {
   margin: 0 0 4px;
 }
 
+/*
+ * Comparing a release with an earlier one is for development, so its controls
+ * and the summary are in the same red as the other tools for that.
+ */
+.change-controls {
+  width: fit-content;
+  margin-top: 12px;
+  padding: 6px 10px;
+  border: 1px solid var(--perf-border);
+  border-radius: 6px;
+  background: var(--perf-surface);
+  color: var(--perf);
+  accent-color: var(--perf);
+}
+
+.compare-picker,
+.compare-picker > *,
+.change-filter,
+.change-filter > * {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.compare-picker,
+.change-filter {
+  column-gap: 24px;
+}
+
+.compare-picker {
+  font-weight: 600;
+}
+
+.compare-picker select {
+  width: auto;
+}
+
+/* A checkbox stays beside its words, however they wrap. */
+.change-controls label:has(> input[type="checkbox"]) {
+  flex-wrap: nowrap;
+}
+
+/* Floated, a legend joins the line its options are on instead of standing above them. */
+.change-filter legend {
+  float: left;
+  margin: 0;
+  color: inherit;
+}
+
+.change-filter .segmented {
+  border-color: var(--perf-border);
+}
+
+.change-filter .segmented label.on {
+  background: var(--perf);
+  color: var(--surface);
+}
+
+.change-filter .segmented label:has(input:focus-visible) {
+  outline-color: var(--perf);
+}
+
+.change-summary,
+.sources-page .change-summary a {
+  color: var(--perf);
+}
+
+.compare-picker select {
+  width: auto;
+}
+
+.change-summary p {
+  margin: 0;
+}
+
+/* Spaced from what is above only when there, as the summary is empty while changes are not shown. */
+.change-filter,
+.change-summary p:not(:empty) {
+  margin-top: 8px;
+}
+
+.change-summary p:not(.unmarked) {
+  font-weight: 600;
+}
+
+.change-summary dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 2px 12px;
+  margin: 4px 0 0;
+}
+
+.previous-value,
+.details-changed {
+  color: var(--text-secondary);
+}
+
+.change-summary dd {
+  margin: 0;
+}
+
+/*
+ * A solid badge, and on a row a tint and a bar down the side, in one colour for
+ * what was added and another for a changed figure. Changes to details are plainer.
+ */
+.change-added {
+  --change: var(--added);
+}
+
+.change-changed {
+  --change: var(--changed);
+}
+
+.change-badge {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--change);
+  color: var(--surface);
+  font-size: 12px;
+  font-weight: 600;
+  text-indent: 0;
+  white-space: nowrap;
+}
+
+.values-table tr:is(.change-added, .change-changed) {
+  background: color-mix(in srgb, var(--change) 7%, transparent);
+  box-shadow: inset 3px 0 var(--change);
+}
+
+.previous-value {
+  display: block;
+}
+
+.previous-value summary,
+.details-changed summary {
+  cursor: pointer;
+}
+
+.details-changed {
+  margin: 4px 0;
+  font-size: 13px;
+}
+
+.details-changed dl {
+  margin: 4px 0;
+}
+
+.details-changed dl > div {
+  display: block;
+}
+
+.details-changed dt {
+  display: inline;
+  font-weight: 600;
+}
+
+.details-changed dd {
+  display: inline;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Beside the text of an assumption or a source, past its number. */
+.assumptions .details-changed {
+  padding-left: 1.85em;
+}
+
+.assumptions .details-changed dl {
+  padding-left: 0;
+}
+
+.sources .details-changed {
+  padding-left: 3.6em;
+}
+
+.removed {
+  margin-top: 32px;
+  scroll-margin-top: 16px;
+}
+
+.removed ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+/* A long web address breaks rather than widening the page. */
+.removed li {
+  overflow-wrap: anywhere;
+}
+
+.removed li + li {
+  margin-top: 8px;
+}
+
 .values-table tr:target,
 .assumptions li:target,
 .sources li:target {

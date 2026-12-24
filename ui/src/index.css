@@ -24,6 +24,9 @@
   --gain: light-dark(#13803b, #4cc27a);
   --loss: light-dark(#b42318, #f97066);
   --baseline-surface: light-dark(#e6f0fb, #14243a);
+  /* What a dataset release added and changed, apart from the colours of each basis beside them. */
+  --added: light-dark(#13803b, #4cc27a);
+  --changed: light-dark(#7a3fb0, #c19af0);
 
   --series-1: light-dark(#257de0, #338ced);
   --series-2: light-dark(#f47230, #e76624);
