@@ -94,8 +94,11 @@
         "unit": "kgCO2e/kWh",
         "value": 0.18231,
         "basis": "sourced",
-        "note": "Natural gas burned, per kWh as billed, which is on a gross calorific value {desnz-ghg-2026}.",
-        "sources": [{ "source": "desnz-ghg-2026", "locator": "Row 83" }]
+        "note": "Natural gas burned, per kWh as billed, which is on a gross calorific value {desnz-ghg-2026}. It allows for the biomethane, made from waste and crops, that is already mixed into the gas grid: without any, the figure is 0.18442 kgCO2e/kWh, about 1% higher. Around 6 TWh of biomethane went into the grid in 2025, less than 1% of the gas used. The UK Government's plans assume 14.7 TWh a year for heating buildings by 2035, and the most ambitious of NESO's pathways reaches about 64 TWh a year by 2050 {neso-biomethane}. That growth is not counted here.",
+        "sources": [
+          { "source": "desnz-ghg-2026", "locator": "Rows 83 and 99" },
+          { "source": "neso-biomethane", "locator": "pp. 7, 9 and 19" }
+        ]
       },
       "petrolKgPerLitre": {
         "label": "Petrol",

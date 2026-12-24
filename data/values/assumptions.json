@@ -123,8 +123,8 @@
     "id": "fuel-carbon-constant",
     "area": "Lifetime carbon",
     "statement": "Gas and petrol emit the same every year as in the simulated year. Only the grid's carbon changes from year to year.",
-    "why": "The carbon from burning a fuel depends on what it is made of, which changes little, while the ways that electricity is generated are changing quickly.",
-    "effect": "If more biofuel is blended into petrol, or more biomethane into the gas grid, today's home would emit less in later years than shown, and the carbon saved by replacing its boiler or vehicle would be overstated.",
+    "why": "Biomethane makes up only about 1% of the gas in the grid today, and projections of how fast it will grow differ widely. The ways that electricity is generated are changing much more quickly.",
+    "effect": "More biomethane is expected in the gas grid, and more biofuel may be blended into petrol. Today's home would then emit less in later years than shown, and the carbon saved by replacing its boiler or vehicle would be overstated.",
     "appliesTo": ["fossil.carbon", "gridPathways"]
   },
   {

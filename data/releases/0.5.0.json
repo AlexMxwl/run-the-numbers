@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.5.0",
-    "contentHash": "055fc24a1f9ff0fd6052b958d20bb83fe833d5535c0ffa284844ca93c9ea4474"
+    "contentHash": "c995c08f45ee67cfddeaec94dff5c5c6860088022022be6ed69b347c141bc3ae"
   },
   "scope": {
     "region": "GB"
@@ -397,6 +397,20 @@
       "url": "https://materials.oneclicklca.com/en/material/gas-boiler-for-domestic-hot-water/67ddb5bab223531aa2b44500",
       "published": "2025",
       "accessed": "2026-12-23"
+    },
+    "unece-lca": {
+      "title": "Carbon neutrality in the UNECE region: Integrated life-cycle assessment of electricity sources",
+      "publisher": "United Nations Economic Commission for Europe",
+      "url": "https://digitallibrary.un.org/record/4020227",
+      "published": "2022",
+      "accessed": "2026-12-24"
+    },
+    "neso-biomethane": {
+      "title": "Exploring the Role of Biomethane in the Energy System to 2050, version 2",
+      "publisher": "NESO",
+      "url": "https://www.neso.energy/document/384986/download",
+      "published": "2026-09-15",
+      "accessed": "2026-12-24"
     },
     "neso-fes-2025": {
       "title": "Future Energy Scenarios 2025: Electricity Supply data table ES1, v006",
@@ -2514,11 +2528,15 @@
           "unit": "kgCO2e/kWh",
           "value": 0.18231,
           "basis": "sourced",
-          "note": "Natural gas burned, per kWh as billed, which is on a gross calorific value {desnz-ghg-2026}.",
+          "note": "Natural gas burned, per kWh as billed, which is on a gross calorific value {desnz-ghg-2026}. It allows for the biomethane, made from waste and crops, that is already mixed into the gas grid: without any, the figure is 0.18442 kgCO2e/kWh, about 1% higher. Around 6 TWh of biomethane went into the grid in 2025, less than 1% of the gas used. The UK Government's plans assume 14.7 TWh a year for heating buildings by 2035, and the most ambitious of NESO's pathways reaches about 64 TWh a year by 2050 {neso-biomethane}. That growth is not counted here.",
           "sources": [
             {
               "source": "desnz-ghg-2026",
-              "locator": "Row 83"
+              "locator": "Rows 83 and 99"
+            },
+            {
+              "source": "neso-biomethane",
+              "locator": "pp. 7, 9 and 19"
             }
           ]
         },
@@ -3235,11 +3253,15 @@
       "key": "gridPathways",
       "title": "Grid decarbonisation pathways",
       "usedFor": "Scales the carbon of the electricity imported in each later year compared by the ratio of that year's grid carbon intensity to the first year's.",
-      "note": "Average carbon intensity of generation excluding bioenergy with carbon capture (BECCS), for each year from the first year to 2050, rounded to the nearest 0.1 gCO2/kWh {neso-fes-2025}. It counts the CO2 released in generating electricity, not the carbon of building power stations, wind farms or solar farms. The figures show this: three of the pathways fall below 5 gCO2/kWh by 2050, less than building the wind farms and nuclear power stations they rely on would add. No one direction is cautious for every device. Only how each year compares with the first is used, not the intensity itself.",
+      "note": "Average carbon intensity of generation excluding bioenergy with carbon capture (BECCS), for each year from the first year to 2050, rounded to the nearest 0.1 gCO2/kWh {neso-fes-2025}. It counts the CO2 released in generating electricity, not the embodied carbon of power stations, wind farms and solar farms. The source does not say so, but its figures show it: three of the pathways fall below 5 gCO2/kWh by 2050. Over their whole life, including being built, nuclear power stations come to 5.1 to 6.4 gCO2e/kWh, wind farms to 7.8 to 23 gCO2e/kWh and solar panels to 8 to 83 gCO2e/kWh {unece-lca}. No one direction is cautious for every device. Only how each year compares with the first is used, not the intensity itself.",
       "sources": [
         {
           "source": "neso-fes-2025",
           "locator": "File fes2025_es1_v006.csv, CO2 Intensity of Generation excluding BECCS"
+        },
+        {
+          "source": "unece-lca",
+          "locator": "p. 7"
         }
       ],
       "values": {
@@ -3417,8 +3439,8 @@
       "id": "fuel-carbon-constant",
       "area": "Lifetime carbon",
       "statement": "Gas and petrol emit the same every year as in the simulated year. Only the grid's carbon changes from year to year.",
-      "why": "The carbon from burning a fuel depends on what it is made of, which changes little, while the ways that electricity is generated are changing quickly.",
-      "effect": "If more biofuel is blended into petrol, or more biomethane into the gas grid, today's home would emit less in later years than shown, and the carbon saved by replacing its boiler or vehicle would be overstated.",
+      "why": "Biomethane makes up only about 1% of the gas in the grid today, and projections of how fast it will grow differ widely. The ways that electricity is generated are changing much more quickly.",
+      "effect": "More biomethane is expected in the gas grid, and more biofuel may be blended into petrol. Today's home would then emit less in later years than shown, and the carbon saved by replacing its boiler or vehicle would be overstated.",
       "appliesTo": ["fossil.carbon", "gridPathways"]
     },
     {

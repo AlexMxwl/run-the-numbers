@@ -389,6 +389,20 @@
     "published": "2025",
     "accessed": "2026-12-23"
   },
+  "unece-lca": {
+    "title": "Carbon neutrality in the UNECE region: Integrated life-cycle assessment of electricity sources",
+    "publisher": "United Nations Economic Commission for Europe",
+    "url": "https://digitallibrary.un.org/record/4020227",
+    "published": "2022",
+    "accessed": "2026-12-24"
+  },
+  "neso-biomethane": {
+    "title": "Exploring the Role of Biomethane in the Energy System to 2050, version 2",
+    "publisher": "NESO",
+    "url": "https://www.neso.energy/document/384986/download",
+    "published": "2026-09-15",
+    "accessed": "2026-12-24"
+  },
   "neso-fes-2025": {
     "title": "Future Energy Scenarios 2025: Electricity Supply data table ES1, v006",
     "publisher": "NESO",
