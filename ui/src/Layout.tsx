@@ -1,11 +1,21 @@
-import type { Defaults } from "@rtn/api";
+import type { ReleaseArchive } from "@rtn/api";
+import type { Dataset, Version } from "@rtn/data";
 import { type Location, Link, Outlet, ScrollRestoration, useMatch } from "react-router";
 import { Glossed } from "./Glossed.tsx";
 import { AcronymTip } from "./glossary/AcronymTip.tsx";
 import { App, sourceUrl } from "./App.tsx";
+import { useSimulatedRelease } from "./simulation/use-simulated-release.ts";
 
 interface LayoutProps {
-  readonly defaults: Defaults;
+  /** The dataset that ships with the app, which the simulation uses unless another is chosen. */
+  readonly current: Dataset;
+  readonly releases: ReleaseArchive;
+}
+
+/** What the layout tells the page inside it. */
+export interface LayoutContext {
+  /** The dataset release the simulation uses. */
+  readonly simulated: Version;
 }
 
 /**
@@ -13,15 +23,17 @@ interface LayoutProps {
  * stays mounted while another page shows, only hidden, so a run carries on
  * and its settings and results are still there on the way back.
  */
-export function Layout({ defaults }: LayoutProps) {
+export function Layout({ current, releases }: LayoutProps) {
   const planner = useMatch({ path: "/", end: true }) !== null;
+  const release = useSimulatedRelease(current, releases);
+  const context: LayoutContext = { simulated: release.version };
   return (
     <>
       <PrototypeBanner />
       <div hidden={!planner}>
-        <App defaults={defaults} />
+        <App release={release} />
       </div>
-      {!planner && <Outlet />}
+      {!planner && <Outlet context={context} />}
       <footer className="site-footer">
         Open source under{" "}
         <a href={`${sourceUrl}/blob/main/LICENSE`}>

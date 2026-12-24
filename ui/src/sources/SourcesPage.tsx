@@ -13,7 +13,8 @@ import {
 } from "@rtn/data";
 import type { ReleaseArchive } from "@rtn/api";
 import { Fragment, useMemo } from "react";
-import { useSearchParams } from "react-router";
+import { useOutletContext, useSearchParams } from "react-router";
+import type { LayoutContext } from "#src/Layout.tsx";
 import { useHashTarget } from "./use-hash-target.ts";
 import { Glossed, acronymsIn } from "../Glossed.tsx";
 import { Choice } from "../inputs/Choice.tsx";
@@ -49,7 +50,7 @@ import {
 } from "./sources.ts";
 
 interface SourcesPageProps {
-  /** The release the simulation uses, shown unless another is chosen. */
+  /** The release that ships with the app, shown unless another is chosen. */
   readonly current: Dataset;
   readonly releases: ReleaseArchive;
 }
@@ -89,6 +90,7 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
     setParam("release", next === currentVersion ? undefined : next);
   const { dataset, status } = useRelease(current, version, releases);
   const published = usePublishedVersions(releases);
+  const simulated = useOutletContext<LayoutContext | null>()?.simulated ?? currentVersion;
 
   const index = useMemo(() => indexDataset(dataset), [dataset]);
   const counts = useMemo(() => basisCounts(dataset), [dataset]);
@@ -129,6 +131,7 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
         </p>
         <ReleasePicker
           current={currentVersion}
+          simulated={simulated}
           asked={version}
           shown={dataset.release.version}
           status={status}

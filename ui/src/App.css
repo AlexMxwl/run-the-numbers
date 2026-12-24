@@ -649,19 +649,33 @@ thead th {
   margin: 0;
 }
 
-/* Worker count and theme switch, top right beside the title. */
+/*
+ * The tools with the release notice under them, starting level with the release list. The notice
+ * takes the tools' width and wraps within it, so that it does not move them.
+ */
+.page-tools-column .release-notice {
+  width: 0;
+  min-width: 100%;
+  font-size: 13px;
+}
+
+/* Beside the tools, the title stays level with them when the notice opens below. */
+.title-row:has(.page-tools-column) {
+  align-items: flex-start;
+}
+
+/* Dataset release, worker count and theme switch, top right beside the title. */
 .page-tools {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
   align-items: center;
   gap: 8px 20px;
   font-size: 13px;
   color: var(--text-secondary);
 }
 
-/* The worker count is performance data, so it shares that muted red. */
-.page-tools .workers {
+/* The dataset release and worker count are for development, in the performance data's muted red. */
+.page-tools .dev-tool {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -673,11 +687,11 @@ thead th {
   font-weight: 600;
 }
 
-.page-tools .workers select {
+.page-tools .dev-tool select {
   width: auto;
 }
 
-.page-tools .workers .unit {
+.page-tools .dev-tool .unit {
   color: inherit;
   font-weight: 400;
 }
@@ -1152,13 +1166,13 @@ button.menu-button {
   font-size: 15px;
 }
 
-.page-menu-panel .page-tools .workers {
+.page-menu-panel .page-tools .dev-tool {
   justify-content: space-between;
   min-height: 48px;
   padding: 6px 12px;
 }
 
-.page-menu-panel .page-tools .workers select {
+.page-menu-panel .page-tools .dev-tool select {
   min-width: 72px;
   margin-left: auto;
 }
@@ -1455,6 +1469,25 @@ abbr[data-acronym] {
 /* Explanations on this page fill the width they have, like the tables beside them. */
 .sources-page .note {
   max-width: none;
+}
+
+/* While the simulation is not on the current dataset release. For development, so in the same red. */
+.release-notice {
+  color: var(--perf);
+}
+
+.release-notice p {
+  margin: 0;
+}
+
+/* The line is always there, so that a screen reader hears it change, but takes no room when empty. */
+.release-notice p:not(:empty) {
+  margin-top: 8px;
+}
+
+.release-notice ul {
+  margin: 4px 0 0;
+  padding-left: 20px;
 }
 
 /* The release chosen, and beside it whether it is the one the simulation uses. */

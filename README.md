@@ -53,6 +53,8 @@ Data releases have semantic versions, `MAJOR.MINOR.PATCH`, worked out by compari
 
 While the data is a pre-release, at `0.x`, a breaking change goes up a minor step instead, so the version reaches `1.0.0` only when chosen, with `--bump=major`. `--bump=major` (or `minor`) raises the version at least that far, for a change the comparison cannot see, such as a value that now means something else. A release never changes once recorded, and the site serves every one at `data/v<version>.json`.
 
+The **Dataset Release** list at the top of the page runs the simulation on any of them. Values an older release lacks come from the current one, and the page lists them. When a release renames a value or changes its form, add a conversion to `api/src/older-release.ts` so that older releases still use their own figure.
+
 ## Licence
 
 Copyright (C) 2026 Alex Maxwell

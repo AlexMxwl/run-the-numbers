@@ -2,6 +2,7 @@
  * A log of every press of Run on this page, so their execution times
  * can be compared: after changing the worker count, say, or the devices.
  */
+import type { Version } from "@rtn/data";
 import type { DeviceSelection } from "@rtn/domain";
 import type { BatchResult } from "@rtn/worker";
 
@@ -11,6 +12,8 @@ export interface RunLogEntry {
   readonly startedAt: Date;
   /** The devices on offer, in words: "Solar, battery, heat pump, EV" or "None". */
   readonly devices: string;
+  /** The dataset release the settings started from. */
+  readonly release: Version;
   /** Years of weather every setup ran over. */
   readonly weatherYears: number;
   /** Every setup in every year of weather. */
@@ -52,6 +55,7 @@ export function logEntry(
   devices: DeviceSelection,
   workers: number,
   batch: BatchResult,
+  release: Version,
   weatherYears = 1,
 ): RunLogEntry {
   const timings = batch.results.map((result) => result.result.timings);
@@ -59,6 +63,7 @@ export function logEntry(
     number,
     startedAt,
     devices: describeOffered(devices),
+    release,
     weatherYears,
     runs: batch.results.length,
     calculations: batch.results.reduce((total, run) => total + run.result.calculations, 0),

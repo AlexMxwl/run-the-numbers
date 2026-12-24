@@ -7,6 +7,7 @@ import {
   toHousehold,
   toScenario,
   withBatteryCoupling,
+  withDefaults,
 } from "#src/inputs/inputs.ts";
 import { BUNDLED_DEFAULTS } from "@rtn/api";
 
@@ -52,6 +53,38 @@ describe("inputs to household", () => {
     expect(withBatteryCoupling(edited, "ac", BUNDLED_DEFAULTS).battery).toEqual(
       BUNDLED_DEFAULTS.battery,
     );
+  });
+});
+
+describe("moving to another release's defaults", () => {
+  const older = {
+    ...BUNDLED_DEFAULTS,
+    applianceLoad: { ...BUNDLED_DEFAULTS.applianceLoad, annualKWh: 2700 },
+    solar: { ...BUNDLED_DEFAULTS.solar, peakKW: 3 },
+  };
+  const start = defaultInputs(BUNDLED_DEFAULTS);
+
+  it("takes every default when nothing was changed, and goes back again", () => {
+    const moved = withDefaults(start, BUNDLED_DEFAULTS, older);
+    expect(moved).toEqual(defaultInputs(older));
+    // The same text, not only the same values, as a ranking's key is made from it.
+    expect(JSON.stringify(withDefaults(moved, older, BUNDLED_DEFAULTS))).toBe(
+      JSON.stringify(start),
+    );
+  });
+
+  it("keeps what was changed on the page, and moves the rest of the same group", () => {
+    const changed = {
+      ...start,
+      devices: { ...start.devices, ev: false },
+      seed: 7,
+      solar: { ...start.solar, inverterKW: 9 },
+    };
+    const moved = withDefaults(changed, BUNDLED_DEFAULTS, older);
+    expect(moved.devices.ev).toBe(false);
+    expect(moved.seed).toBe(7);
+    expect(moved.solar).toEqual({ ...older.solar, inverterKW: 9 });
+    expect(moved.applianceLoad.annualKWh).toBe(2700);
   });
 });
 

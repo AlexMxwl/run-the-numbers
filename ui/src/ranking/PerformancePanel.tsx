@@ -72,6 +72,7 @@ function RunLog({ log }: { readonly log: readonly RunLogEntry[] }) {
               title={`Run ${entry.number} at ${clock.format(entry.startedAt)}`}
               figures={[
                 ["Devices on offer", <Glossed>{entry.devices}</Glossed>],
+                ["Dataset release", entry.release],
                 ["Weather years", entry.weatherYears],
                 ["Runs", entry.runs],
                 ["Calculations", formatMillions(entry.calculations)],
@@ -99,6 +100,7 @@ function RunLog({ log }: { readonly log: readonly RunLogEntry[] }) {
             </th>
             <th scope="col">Started</th>
             <th scope="col">Devices on offer</th>
+            <th scope="col">Dataset release</th>
             <th scope="col" className="number">
               Weather years
             </th>
@@ -136,6 +138,7 @@ function RunLog({ log }: { readonly log: readonly RunLogEntry[] }) {
               <td>
                 <Glossed>{entry.devices}</Glossed>
               </td>
+              <td>{entry.release}</td>
               <td className="number">{entry.weatherYears}</td>
               <td className="number">{entry.runs}</td>
               <td className="number">{formatMillions(entry.calculations)}</td>

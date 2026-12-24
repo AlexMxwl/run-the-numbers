@@ -1,5 +1,8 @@
+import type { Version } from "@rtn/data";
 import { useEffect, useRef, useState } from "react";
 import { Glossed } from "#src/Glossed.tsx";
+import type { SimulatedRelease } from "#src/simulation/use-simulated-release.ts";
+import { releaseChoices } from "#src/sources/release-choices.ts";
 import { type Preferences, THEMES } from "./preferences.ts";
 
 interface PageToolsProps {
@@ -7,15 +10,34 @@ interface PageToolsProps {
   /** Workers the simulations run on now: the saved choice, or the default. */
   readonly workers: number;
   readonly onChange: (preferences: Preferences) => void;
+  readonly release: SimulatedRelease;
 }
 
-/** The worker count and the theme switch, at the top right of the page. */
-export function PageTools({ preferences, workers, onChange }: PageToolsProps) {
+/** The dataset release, the worker count and the theme switch, at the top right of the page. */
+export function PageTools({ preferences, workers, onChange, release }: PageToolsProps) {
   const cores = navigator.hardwareConcurrency || 1;
   return (
     <div className="page-tools">
       <label
-        className="workers"
+        className="dev-tool"
+        title="The release of the default values the settings start from. Values you have changed stay as you set them."
+      >
+        Dataset Release{" "}
+        <select
+          value={release.asked}
+          onChange={(event) => release.choose(event.target.value as Version)}
+        >
+          {releaseChoices(release.current, release.asked, release.published).map(
+            ({ version, label }) => (
+              <option key={version} value={version}>
+                {label}
+              </option>
+            ),
+          )}
+        </select>
+      </label>
+      <label
+        className="dev-tool"
         title={`CPU threads the simulations run on, one web worker each, out of the ${cores} this device has. The default leaves one thread free for the page.`}
       >
         <Glossed>CPU Thread Utilisation</Glossed>{" "}

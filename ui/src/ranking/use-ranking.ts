@@ -1,3 +1,4 @@
+import type { Version } from "@rtn/data";
 import { useState } from "react";
 import type { Inputs } from "#src/inputs/inputs.ts";
 import { runOnSharedPool, sharedPoolSize } from "#src/simulation/pool.ts";
@@ -27,8 +28,8 @@ export interface Ranking {
   /** How long opened rows took to draw their charts, newest first; cleared by each new ranking. */
   readonly steps: readonly RenderStep[];
   readonly setSteps: (update: (steps: RenderStep[]) => RenderStep[]) => void;
-  /** Run every setup for these inputs on the worker pool. */
-  readonly rank: (inputs: Inputs) => Promise<void>;
+  /** Run every setup for these inputs, which started from a dataset release, on the worker pool. */
+  readonly rank: (inputs: Inputs, release: Version) => Promise<void>;
 }
 
 /** Runs every setup and keeps the results; the settings start it and the ranking panel shows it. */
@@ -43,7 +44,7 @@ export function useRanking(): Ranking {
   const [total, setTotal] = useState(0);
   const [steps, setSteps] = useState<RenderStep[]>([]);
 
-  async function rank(inputs: Inputs) {
+  async function rank(inputs: Inputs, release: Version) {
     setRunning(true);
     setDone(0);
     setError(undefined);
@@ -77,6 +78,7 @@ export function useRanking(): Ranking {
           inputs.devices,
           workers,
           finished,
+          release,
           inputs.weatherYears,
         ),
         ...earlier,
