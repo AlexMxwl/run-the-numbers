@@ -52,7 +52,7 @@ describe("datasetChanges", () => {
     [
       "a list of numbers grown",
       (d: any) =>
-        d.groups.find((g: any) => g.key === "applianceLoad").values.weekdayHourly.value.push(1),
+        d.groups.find((g: any) => g.key === "applianceLoad").values.weekdayHalfHourly.value.push(1),
     ],
   ])("calls %s a minor change", (_, change) => {
     expect(changed(change).level).toBe("minor");

@@ -717,5 +717,19 @@
     "url": "https://core.ac.uk/download/71267094.pdf",
     "published": "2013-10",
     "accessed": "2026-12-23"
+  },
+  "serl-tables-v2": {
+    "title": "Smart Energy Research Lab: Aggregated statistics of energy use in GB domestic buildings 2022 and 2023. Statistical Dataset: Volume 2",
+    "publisher": "Pullinger et al., University College London",
+    "url": "https://doi.org/10.5522/04/25472560.v1",
+    "published": "2024-03",
+    "accessed": "2026-12-24"
+  },
+  "serl-report-v2": {
+    "title": "Smart Energy Research Lab: Energy use in GB domestic buildings 2022 and 2023",
+    "publisher": "Few et al., University College London",
+    "url": "https://discovery.ucl.ac.uk/id/eprint/10189780/7/SERL_Stats_Report_Vol_2_rev.pdf",
+    "published": "2024-03",
+    "accessed": "2026-12-24"
   }
 }

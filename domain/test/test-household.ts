@@ -30,17 +30,20 @@ export const TEST_GRID_CONNECTION: GridConnectionParams = {
   exportKW: 3.68,
 };
 
+/** An hourly profile as half-hours: each hour's value twice. */
+const eachTwice = (hourly: readonly number[]) => hourly.flatMap((value) => [value, value]);
+
 export const TEST_APPLIANCE_LOAD: ApplianceLoadParams = {
   annualKWh: 2700,
   seasonalSwing: 0.15,
-  weekdayHourly: [
+  weekdayHalfHourly: eachTwice([
     0.5, 0.45, 0.42, 0.4, 0.4, 0.45, 0.7, 1.2, 1.1, 0.8, 0.7, 0.7, 0.8, 0.75, 0.7, 0.75, 0.95, 1.4,
     1.7, 1.6, 1.4, 1.2, 0.9, 0.65,
-  ],
-  weekendHourly: [
+  ]),
+  weekendHalfHourly: eachTwice([
     0.55, 0.45, 0.42, 0.4, 0.4, 0.42, 0.5, 0.7, 1, 1.2, 1.2, 1.2, 1.3, 1.2, 1.1, 1, 1.1, 1.4, 1.6,
     1.5, 1.35, 1.2, 1, 0.7,
-  ],
+  ]),
 };
 
 export const TEST_SOLAR: SolarParams = {

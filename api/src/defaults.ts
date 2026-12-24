@@ -121,8 +121,8 @@ export function readDefaults(source: Dataset | DatasetReader): Defaults {
     applianceLoad: {
       annualKWh: number("applianceLoad.annualKWh"),
       seasonalSwing: number("applianceLoad.seasonalSwing"),
-      weekdayHourly: data.numbers("applianceLoad.weekdayHourly"),
-      weekendHourly: data.numbers("applianceLoad.weekendHourly"),
+      weekdayHalfHourly: data.numbers("applianceLoad.weekdayHalfHourly"),
+      weekendHalfHourly: data.numbers("applianceLoad.weekendHalfHourly"),
     },
     solar,
     battery,
