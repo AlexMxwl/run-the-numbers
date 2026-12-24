@@ -474,7 +474,7 @@
         "unit": "°C",
         "value": 60,
         "basis": "sourced",
-        "note": "Heat pump systems that store water at a lower temperature are generally set to raise it to 60 °C, for one to three hours, to prevent legionella, usually with the immersion heater {kiwa-cylinders}. The heat pump's 55 °C flow cannot reach it, so the immersion heater does the last part here too. The cycle ends as soon as the cylinder is at 60 °C, as holding it there would take little more heat.",
+        "note": "Heat pump systems that store water at a lower temperature are generally set to raise it to 60 °C, for one to three hours, to prevent legionella, usually with the immersion heater {kiwa-cylinders}. Here the heat pump heats the water to its [stored temperature](hotWater.setpointC) of 50 °C, and the immersion heater raises it the last 10 °C, as the heat pump's [55 °C flow](heatPump.hotWaterFlowTemperatureC) cannot reach 60 °C. The cycle ends as soon as the cylinder is at 60 °C, as holding it there would take little more heat.",
         "sources": [{ "source": "kiwa-cylinders", "locator": "p. 28" }]
       },
       "legionellaIntervalDays": {
