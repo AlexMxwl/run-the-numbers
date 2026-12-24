@@ -23,8 +23,19 @@ describe("acronymParts", () => {
     expect(found("CO2 and kgCO2e/kWh, tCO2e, gCO2")).toEqual([
       ["CO2", "CO2"],
       ["CO2e", "CO2e"],
+      ["kWh", "kWh"],
       ["CO2e", "CO2e"],
       ["CO2", "CO2"],
+    ]);
+  });
+
+  it("tells kW, kWh and kWp apart, alone and in a unit", () => {
+    expect(found("4 kWp, 3 kW, 5 kWh, gCO2/kWh, 2 MWh")).toEqual([
+      ["kWp", "kWp"],
+      ["kW", "kW"],
+      ["kWh", "kWh"],
+      ["CO2", "CO2"],
+      ["kWh", "kWh"],
     ]);
   });
 

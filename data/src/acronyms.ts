@@ -88,6 +88,21 @@ export const ACRONYMS: Readonly<Record<string, Acronym>> = {
     meaning: "JavaScript Object Notation",
     explanation: "A plain text format for data that programs can read.",
   },
+  kW: {
+    meaning: "kilowatt",
+    explanation:
+      "A unit of power: how fast energy is used or produced. 1 kW is 1,000 watts. A kettle uses about 3 kW while it boils.",
+  },
+  kWh: {
+    meaning: "kilowatt-hour",
+    explanation:
+      "A unit of energy, and what electricity and gas are billed in. 1 kWh is what something using 1 kW uses in an hour.",
+  },
+  kWp: {
+    meaning: "kilowatt peak",
+    explanation:
+      "The size of a set of solar panels: the power they produce in standard test conditions, which are close to full sun on cool panels. They usually produce less than this.",
+  },
   LCA: {
     meaning: "life cycle assessment",
     explanation: "Adding up a product's effects on the environment, from making it to disposal.",

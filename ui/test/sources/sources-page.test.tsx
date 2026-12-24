@@ -157,7 +157,9 @@ describe("SourcesPage", () => {
     const solarPrice = html.slice(html.indexOf('id="value-costs.solar.pricePounds"'));
     expect(solarPrice).toMatch(/<span class="value">£7,600<\/span>/);
     expect(html).not.toMatch(/<span class="unit"> £<\/span>/);
-    expect(html).toMatch(/<span class="value">2,500<span class="unit"> kWh<\/span><\/span>/);
+    expect(html).toMatch(
+      /<span class="value">2,500<span class="unit"> <abbr[^>]*>kWh<\/abbr><\/span><\/span>/,
+    );
   });
 
   it("writes years without a thousands separator", () => {
@@ -171,7 +173,9 @@ describe("SourcesPage", () => {
   });
 
   it("cites a source where the note marks it", () => {
-    expect(html).toMatch(/4\.5 kWp, costs <a href="#source-est-solar"[^>]*>\[\d+\]<\/a>\./);
+    expect(html).toMatch(
+      /4\.5 <abbr[^>]*>kWp<\/abbr>, costs <a href="#source-est-solar"[^>]*>\[\d+\]<\/a>\./,
+    );
     expect(html).not.toMatch(/\{[a-z0-9-]+\}/);
   });
 
