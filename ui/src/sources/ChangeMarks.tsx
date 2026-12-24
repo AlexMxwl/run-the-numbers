@@ -1,12 +1,65 @@
-/** How the sources page shows what changed since the release before the one on it. */
+/** How the sources page shows what changed in the release on it since an earlier one. */
 import type { Value, Version } from "@rtn/data";
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 import { Glossed } from "../Glossed.tsx";
 import { Choice } from "../inputs/Choice.tsx";
 import { ValueCell } from "./ValueCell.tsx";
 import { type Mark, type ReleaseChanges, tallyText } from "./release-changes.ts";
 import { viewValue } from "./sources.ts";
-import type { EarlierRelease } from "./use-release.ts";
+import {
+  type Compared,
+  type EarlierRelease,
+  comparedVersion,
+  versionsBefore,
+} from "./use-release.ts";
+
+interface ComparePickerProps {
+  /** The release on the page. */
+  readonly version: Version;
+  /** What it is compared with, or undefined while changes are not shown. */
+  readonly compared: Compared | undefined;
+  readonly published: readonly Version[];
+  readonly onChange: (compared: Compared | undefined) => void;
+}
+
+/** Whether to show what changed, and a list of the earlier releases to compare with. */
+export function ComparePicker({ version, compared, published, onChange }: ComparePickerProps) {
+  const id = useId();
+  const before = versionsBefore(version, published);
+  const chosen = compared && comparedVersion(version, compared, published);
+  // The one chosen is offered even before, or without, the list of those published.
+  const offered = chosen && !before.includes(chosen) ? [chosen, ...before] : before;
+  return (
+    <div className="compare-picker">
+      <label>
+        <input
+          type="checkbox"
+          checked={compared !== undefined}
+          onChange={(event) => onChange(event.target.checked ? "previous" : undefined)}
+        />
+        Show changes with previous version
+      </label>
+      {chosen && (
+        <span>
+          <label htmlFor={id}>Compare with</label>
+          <select
+            id={id}
+            value={chosen}
+            onChange={(event) => {
+              const next = event.target.value as Version;
+              // The one just before stays that when another release is shown.
+              onChange(next === before[0] ? "previous" : next);
+            }}
+          >
+            {offered.map((each) => (
+              <option key={each}>{each}</option>
+            ))}
+          </select>
+        </span>
+      )}
+    </div>
+  );
+}
 
 interface ChangeSummaryProps {
   /** The release on the page. */
@@ -16,17 +69,17 @@ interface ChangeSummaryProps {
   readonly changes: ReleaseChanges | undefined;
 }
 
-/** How much changed since the release before, or why that cannot be said. */
+/** How much changed since the earlier release, or why that cannot be said. Empty while changes are not shown. */
 export function ChangeSummary({ version, earlier, changes }: ChangeSummaryProps) {
   return (
     <div className="change-summary">
       {/* Always there, so that a screen reader hears it change. */}
       <p role="status" className={changes ? undefined : "unmarked"}>
-        {earlier.status === "loading" && "Comparing with the release before\u2026"}
+        {earlier.status === "loading" && "Comparing with the earlier release\u2026"}
         {earlier.status === "none" &&
           `Release ${version} is the first, so there are no changes to show.`}
         {earlier.status === "failed" &&
-          "The release before this one could not be loaded, so what has changed cannot be shown."}
+          "The earlier release could not be loaded, so what has changed cannot be shown."}
         {changes &&
           `${valuesChanged(changes.tallies.values.changed)} since release ${changes.since}.`}
       </p>
@@ -100,7 +153,7 @@ export function ChangeFilter({
         label="Show values, assumptions and sources"
         options={[
           { value: "all", label: "Everything" },
-          { value: "only", label: `Changed since ${since ?? "the last release"}` },
+          { value: "only", label: `Changed since ${since ?? "the earlier release"}` },
         ]}
         value={onlyChanged ? "only" : "all"}
         onChange={(next) => onOnlyChanged(next === "only")}
@@ -128,7 +181,7 @@ export function ChangeBadge({ mark }: { readonly mark: Mark | undefined }) {
   );
 }
 
-/** What a value was in the release before: beside the new one, or to open if it is long. */
+/** What a value was in the earlier release: beside the new one, or to open if it is long. */
 export function PreviousValue({ value }: { readonly value: Value }) {
   const view = viewValue(value.value, value.unit);
   if (view.kind === "text")
@@ -173,7 +226,7 @@ interface RemovedProps {
   readonly items: readonly { readonly key: string; readonly content: ReactNode }[] | undefined;
 }
 
-/** What the release before had and this one does not, which has no place of its own on the page. */
+/** What the earlier release had and this one does not, which has no place of its own on the page. */
 export function Removed({ id, what, since, items = [] }: RemovedProps) {
   if (items.length === 0) return null;
   return (

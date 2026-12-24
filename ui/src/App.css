@@ -1649,15 +1649,32 @@ abbr[data-acronym] {
 }
 
 /*
- * What changed since the release before: a solid badge and a bar down the side
+ * What changed since an earlier release: a solid badge and a bar down the side
  * for a new entry or a changed figure. Changes to details are plainer.
  */
-.change-summary {
+.compare-picker,
+.compare-picker > * {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.compare-picker {
+  column-gap: 24px;
   margin-top: 12px;
+}
+
+.compare-picker select {
+  width: auto;
 }
 
 .change-summary p {
   margin: 0;
+}
+
+.change-summary p:not(:empty) {
+  margin-top: 8px;
 }
 
 .change-summary p:not(.unmarked) {

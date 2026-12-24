@@ -58,32 +58,54 @@ export function usePublishedVersions(releases: ReleaseArchive): readonly Version
   return versions;
 }
 
-/** The release before the one shown, to say what has changed since. */
+/** The release that the one shown is compared with, to say what has changed since. */
 export type EarlierRelease =
   | { readonly status: "ready"; readonly dataset: Dataset }
-  /** "none" when the release shown is the first. */
-  | { readonly status: "loading" | "failed" | "none" };
+  /** "off" when no comparison is asked for, and "none" when the release shown is the first. */
+  | { readonly status: "off" | "loading" | "failed" | "none" };
 
+/** What to compare a release with: an earlier version, or the one just before it, whichever that is. */
+export type Compared = Version | "previous";
+
+const OFF: EarlierRelease = { status: "off" };
 const LOADING: EarlierRelease = { status: "loading" };
 
-/** The last version published before this one, or undefined when it is the first. */
-export function versionBefore(
+/** The versions published before this one, newest first. */
+export const versionsBefore = (version: Version, published: readonly Version[]): Version[] =>
+  published
+    .filter((each) => compareVersions(each, version) < 0)
+    .sort((a, b) => compareVersions(b, a));
+
+/**
+ * The earlier version that a comparison comes to, or undefined when there is
+ * none. One that is not earlier than the release shown, as after choosing an
+ * older release to show, gives way to the one just before it.
+ */
+export function comparedVersion(
   version: Version,
+  compared: Compared,
   published: readonly Version[],
 ): Version | undefined {
-  return published
-    .filter((each) => compareVersions(each, version) < 0)
-    .sort(compareVersions)
-    .at(-1);
+  if (compared !== "previous" && compareVersions(compared, version) < 0) return compared;
+  return versionsBefore(version, published)[0];
 }
 
-/** The release published before this one, found and fetched from the archive. */
-export function useEarlierRelease(version: Version, releases: ReleaseArchive): EarlierRelease {
-  const [found, setFound] = useState<{ before: Version; earlier: EarlierRelease }>();
+/** The earlier release to compare this one with, if any, fetched from the archive. */
+export function useEarlierRelease(
+  version: Version,
+  compared: Compared | undefined,
+  releases: ReleaseArchive,
+): EarlierRelease {
+  const [found, setFound] = useState<{
+    version: Version;
+    compared: Compared;
+    earlier: EarlierRelease;
+  }>();
   useEffect(() => {
+    if (compared === undefined) return;
     let wanted = true;
     const load = async (): Promise<EarlierRelease> => {
-      const earlier = versionBefore(version, await releases.getVersions());
+      const earlier = comparedVersion(version, compared, await releases.getVersions());
       if (earlier === undefined) return { status: "none" };
       return { status: "ready", dataset: await releases.getRelease(earlier) };
     };
@@ -91,13 +113,14 @@ export function useEarlierRelease(version: Version, releases: ReleaseArchive): E
       .catch((): EarlierRelease => ({ status: "failed" }))
       .then(
         (earlier) => {
-          if (wanted) setFound({ before: version, earlier });
+          if (wanted) setFound({ version, compared, earlier });
         },
         () => {},
       );
     return () => {
       wanted = false;
     };
-  }, [version, releases]);
-  return found?.before === version ? found.earlier : LOADING;
+  }, [version, compared, releases]);
+  if (compared === undefined) return OFF;
+  return found?.version === version && found.compared === compared ? found.earlier : LOADING;
 }

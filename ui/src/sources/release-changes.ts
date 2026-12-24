@@ -1,5 +1,5 @@
 /**
- * What changed in a release since the one before it, arranged for the sources
+ * What changed in a release since an earlier one, arranged for the sources
  * page: what to mark on each value, group, assumption and source, and what
  * has gone. The comparison itself is @rtn/data's, which the release script
  * uses too. A change to a figure is kept apart from one to its details, such
@@ -25,7 +25,7 @@ export interface Detail {
   readonly was?: string;
 }
 
-/** How an entry differs from the release before. */
+/** How an entry differs from the earlier release. */
 export interface Mark {
   readonly added: boolean;
   /** The value as it was, when its figure changed. */

@@ -22,6 +22,7 @@ import {
   ChangeBadge,
   ChangeFilter,
   ChangeSummary,
+  ComparePicker,
   DetailsChanged,
   PreviousValue,
   Removed,
@@ -77,7 +78,7 @@ const isBasis = (value: string | null): value is Basis =>
  * comes from, then the simplifications the model makes and the sources
  * themselves. Each links to the others, both ways. An earlier release of the
  * dataset can be chosen instead of the current one, to see what it said, and
- * whatever changed in the one shown since the release before it is marked.
+ * the one shown can be compared with one before it, to mark what changed.
  */
 export function SourcesPage({ current, releases }: SourcesPageProps) {
   usePageTitle("Data Sources and Assumptions");
@@ -91,7 +92,10 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
   const { dataset, status } = useRelease(current, version, releases);
   const published = usePublishedVersions(releases);
   const simulated = useOutletContext<LayoutContext | null>()?.simulated ?? currentVersion;
-  const earlier = useEarlierRelease(dataset.release.version, releases);
+  const askedCompared = params.get("compare");
+  const compared =
+    askedCompared === "previous" || isVersion(askedCompared) ? askedCompared : undefined;
+  const earlier = useEarlierRelease(dataset.release.version, compared, releases);
 
   return (
     <ReleaseContents
@@ -108,14 +112,22 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
           onChange={setVersion}
         />
       }
+      comparePicker={
+        <ComparePicker
+          version={dataset.release.version}
+          compared={compared}
+          published={published}
+          onChange={(next) => setParam("compare", next)}
+        />
+      }
     />
   );
 }
 
 /**
  * The page's address: what it shows is kept there, so it can be linked to.
- * That is the release, the basis, whether to show only what changed, and
- * whether to show changes to details.
+ * That is the release, the basis, the earlier release to compare with, if
+ * any, and then whether to show only what changed, and changes to details.
  */
 function usePageParams() {
   const [params, setParams] = useSearchParams();
@@ -135,14 +147,16 @@ function usePageParams() {
 interface ReleaseContentsProps {
   /** The release to show. */
   readonly dataset: Dataset;
-  /** The one before it, to mark what has changed since. */
+  /** The one it is compared with, to mark what has changed since. */
   readonly earlier: EarlierRelease;
   /** The list to choose another release from. */
   readonly picker: ReactNode;
+  /** Whether to compare it with an earlier one, and which. */
+  readonly comparePicker: ReactNode;
 }
 
-/** The page for one release: everything in it, and what changed since the one before. */
-export function ReleaseContents({ dataset, earlier, picker }: ReleaseContentsProps) {
+/** The page for one release: everything in it, and what changed since an earlier one, if asked for. */
+export function ReleaseContents({ dataset, earlier, picker, comparePicker }: ReleaseContentsProps) {
   const [params, setParam] = usePageParams();
   const index = useMemo(() => indexDataset(dataset), [dataset]);
   const counts = useMemo(() => basisCounts(dataset), [dataset]);
@@ -216,7 +230,7 @@ export function ReleaseContents({ dataset, earlier, picker }: ReleaseContentsPro
   const shownSources = sources.filter(([key]) => isShown(changes?.sources.get(key)));
   const nothing = changes
     ? `Nothing to show here has changed since release ${changes.since}.`
-    : "Comparing with the release before\u2026";
+    : "Comparing with the earlier release\u2026";
   const headings = outline(
     sections.map(({ title, items }) => ({ title, items: items.map(({ group }) => group) })),
     shownAreas.map(({ area }) => area),
@@ -246,6 +260,7 @@ export function ReleaseContents({ dataset, earlier, picker }: ReleaseContentsPro
           </a>
           .
         </p>
+        {comparePicker}
         <ChangeSummary version={dataset.release.version} earlier={earlier} changes={changes} />
       </header>
 

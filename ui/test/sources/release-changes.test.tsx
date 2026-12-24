@@ -5,7 +5,13 @@ import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vite-plus/test";
 import { ReleaseContents } from "#src/sources/SourcesPage.tsx";
 import { hasChanged, releaseChanges, tallyText } from "#src/sources/release-changes.ts";
-import { type EarlierRelease, versionBefore } from "#src/sources/use-release.ts";
+import { ComparePicker } from "#src/sources/ChangeMarks.tsx";
+import {
+  type Compared,
+  type EarlierRelease,
+  comparedVersion,
+  versionsBefore,
+} from "#src/sources/use-release.ts";
 
 const versions = releaseVersions();
 const pairs = versions.slice(1).map((version, i) => [versions[i]!, version] as const);
@@ -64,10 +70,46 @@ describe("releaseChanges", () => {
   });
 });
 
-describe("versionBefore", () => {
-  it("is the last one before it by version, whatever order they are listed in", () => {
-    expect(versionBefore("0.10.0", ["0.10.0", "0.2.0", "0.9.0", "0.11.0"])).toBe("0.9.0");
-    expect(versionBefore("0.2.0", ["0.10.0", "0.2.0"])).toBeUndefined();
+describe("the version compared with", () => {
+  const published: Version[] = ["0.10.0", "0.2.0", "0.9.0", "0.11.0"];
+
+  it("is one of those before it by version, newest first", () => {
+    expect(versionsBefore("0.10.0", published)).toEqual(["0.9.0", "0.2.0"]);
+    expect(versionsBefore("0.2.0", published)).toEqual([]);
+  });
+
+  it("is the one asked for, or the one just before when that is not earlier", () => {
+    expect(comparedVersion("0.10.0", "previous", published)).toBe("0.9.0");
+    expect(comparedVersion("0.10.0", "0.2.0", published)).toBe("0.2.0");
+    expect(comparedVersion("0.10.0", "0.10.0", published)).toBe("0.9.0");
+    expect(comparedVersion("0.9.0", "0.10.0", published)).toBe("0.2.0");
+    expect(comparedVersion("0.2.0", "previous", published)).toBeUndefined();
+  });
+});
+
+describe("ComparePicker", () => {
+  const render = (compared?: Compared, published = versions) =>
+    renderToStaticMarkup(
+      <ComparePicker
+        version="0.5.0"
+        compared={compared}
+        published={published}
+        onChange={() => {}}
+      />,
+    );
+  const options = (html: string) =>
+    [...html.matchAll(/<option([^>]*)>([^<]*)</g)].map((m) => (m[1] ? `${m[2]} selected` : m[2]));
+
+  it("offers versions only once changes are shown", () => {
+    expect(render()).not.toContain("<select");
+    expect(render()).not.toContain("checked");
+    expect(render("previous")).toContain("checked");
+  });
+
+  it("offers the earlier versions, starting from the one just before", () => {
+    expect(options(render("previous"))).toEqual(["0.4.0 selected", "0.3.0", "0.2.0", "0.1.0"]);
+    expect(options(render("0.2.0"))).toEqual(["0.4.0", "0.3.0", "0.2.0 selected", "0.1.0"]);
+    expect(options(render("0.2.0", []))).toEqual(["0.2.0 selected"]);
   });
 });
 
@@ -75,7 +117,7 @@ describe("the sources page's changes", () => {
   const render = (dataset: Dataset, earlier: EarlierRelease, search = "") =>
     renderToStaticMarkup(
       <MemoryRouter initialEntries={[`/data-sources${search}`]}>
-        <ReleaseContents dataset={dataset} earlier={earlier} picker={null} />
+        <ReleaseContents dataset={dataset} earlier={earlier} picker={null} comparePicker={null} />
       </MemoryRouter>,
     );
   const since = (before: Version, after: Version, search?: string) =>
@@ -96,6 +138,25 @@ describe("the sources page's changes", () => {
     const first = render(readRelease(versions[0]!), { status: "none" });
     expect(first).toContain(`Release ${versions[0]} is the first`);
     expect(first).not.toContain("change-filter");
+  });
+
+  it("shows no changes until asked to", () => {
+    const off = render(readRelease("0.5.0"), { status: "off" }, "?changes=only&details=shown");
+    for (const sign of [
+      "change-badge",
+      "change-filter",
+      "Details changed",
+      'id="removed-',
+      "was <",
+    ])
+      expect(off).not.toContain(sign);
+    expect(count(off, /<tr id="value-/g)).toBe(177);
+  });
+
+  it("can compare with any earlier release", () => {
+    const { changed } = compare("0.1.0", "0.6.0").tallies.values;
+    expect(changed).toBeGreaterThan(52);
+    expect(since("0.1.0", "0.6.0")).toContain(`${changed} values changed since release 0.1.0.`);
   });
 
   it("marks a changed figure in words, with the old one", () => {
