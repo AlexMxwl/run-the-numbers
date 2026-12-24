@@ -90,6 +90,13 @@ describe("the bundled dataset", () => {
     expect(unexplained).toEqual([]);
   });
 
+  it("says why each assumption is made and what effect it has", () => {
+    const unexplained = BUNDLED_DATASET.assumptions
+      .filter(({ why, effect }) => !why || !effect)
+      .map(({ id }) => id);
+    expect(unexplained).toEqual([]);
+  });
+
   it("marks in each note where its sources belong, in the order it cites them", () => {
     for (const group of BUNDLED_DATASET.groups)
       for (const [key, { note, sources }] of [
