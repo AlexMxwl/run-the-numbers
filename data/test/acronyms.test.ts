@@ -29,13 +29,17 @@ describe("acronymParts", () => {
     ]);
   });
 
-  it("tells kW, kWh and kWp apart, alone and in a unit", () => {
-    expect(found("4 kWp, 3 kW, 5 kWh, gCO2/kWh, 2 MWh")).toEqual([
+  it("tells the units apart, alone and in a longer unit", () => {
+    expect(found("4 kWp, 3 kW, 5 kWh, gCO2/kWh, 2 MWh, 20 °C, 20°C, W/°C")).toEqual([
       ["kWp", "kWp"],
       ["kW", "kW"],
       ["kWh", "kWh"],
       ["CO2", "CO2"],
       ["kWh", "kWh"],
+      ["MWh", "MWh"],
+      ["°C", "°C"],
+      ["°C", "°C"],
+      ["°C", "°C"],
     ]);
   });
 

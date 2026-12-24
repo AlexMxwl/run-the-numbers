@@ -12,6 +12,11 @@ export interface Acronym {
 }
 
 export const ACRONYMS: Readonly<Record<string, Acronym>> = {
+  "°C": {
+    meaning: "degrees Celsius",
+    explanation:
+      "A unit of temperature. Water freezes at 0 °C and boils at 100 °C. A difference in temperature is given in it too.",
+  },
   AC: {
     meaning: "alternating current",
     explanation: "The kind of electricity the grid supplies and most appliances use.",
@@ -117,6 +122,7 @@ export const ACRONYMS: Readonly<Record<string, Acronym>> = {
     explanation: "Sets the UK's standards for installing heat pumps and solar panels in homes.",
   },
   MJ: { meaning: "megajoule", explanation: "A unit of energy. 1 kWh is 3.6 MJ." },
+  MWh: { meaning: "megawatt-hour", explanation: "A unit of energy. 1 MWh is 1,000 kWh." },
   NESO: {
     meaning: "National Energy System Operator",
     explanation: "Runs Great Britain's electricity system.",
@@ -177,11 +183,13 @@ export type AcronymPart =
 
 /**
  * An acronym standing as a word, or as its plural. CO2 and CO2e also count
- * after a unit of mass, as in "kgCO2e". The longest is tried first, so
- * that CO2e is not read as CO2.
+ * after a unit of mass, as in "kgCO2e", and °C straight after a figure. The
+ * longest is tried first, so that CO2e is not read as CO2.
  */
 const ACRONYM = new RegExp(
-  `(?:(?<![A-Za-z0-9])|(?<=(?<![A-Za-z0-9])(?:g|kg|t))(?=CO2))(${Object.keys(ACRONYMS)
+  `(?:(?<![A-Za-z0-9])|(?<=(?<![A-Za-z0-9])(?:g|kg|t))(?=CO2)|(?<=[0-9])(?=°C))(${Object.keys(
+    ACRONYMS,
+  )
     .sort((a, b) => b.length - a.length)
     .join("|")})s?(?![A-Za-z0-9])`,
   "g",

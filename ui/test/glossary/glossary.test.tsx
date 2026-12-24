@@ -98,6 +98,7 @@ describe("the pages", () => {
     expect(html.match(/<dt>/g)).toHaveLength(Object.keys(ACRONYMS).length);
     expect(html).toContain("<dt>EV</dt><dd><strong>Electric vehicle</strong>");
     expect(html).toContain("<strong>electric Vehicle Excise Duty</strong>");
+    expect(html).toContain("<strong>Degrees Celsius</strong>");
   });
 
   it("mark the acronyms that a glossary entry uses, other than its own", () => {
