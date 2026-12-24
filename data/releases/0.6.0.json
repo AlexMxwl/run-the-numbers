@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.6.0",
-    "contentHash": "5e49ea71f2e6a39047b8246765b7d9c43175fb0d786dd2b12bb8d854ad293c52"
+    "contentHash": "2106a5d477afebcf3d107ff5feb6f1481913e5aba5bb0b87165ed2970d400b33"
   },
   "scope": {
     "region": "GB"
@@ -1696,10 +1696,11 @@
           "unit": "km",
           "value": 43,
           "basis": "derived",
-          "note": "An average car in England was driven 7,100 miles in 2025, by the UK Department for Transport's figures (National Travel Survey Table NTS0901) as the RAC Foundation reports them {rac-foundation-mobility}. All of it is taken to fall on weekdays: about 11,430 km a year over 261 weekdays is 43.8 km a day, rounded down to 43 km a day, to be cautious.",
+          "note": "An average car in England was driven 7,100 miles in 2025, by the UK Department for Transport's figures as the RAC Foundation reports them {rac-foundation-mobility}. All of it is taken to fall on weekdays: about 11,430 km a year over 261 weekdays is 43.8 km a day, rounded down to 43 km a day, to be cautious.",
           "sources": [
             {
-              "source": "rac-foundation-mobility"
+              "source": "rac-foundation-mobility",
+              "locator": "From National Travel Survey Table NTS0901"
             }
           ]
         },
@@ -3438,11 +3439,11 @@
       "key": "gridPathways",
       "title": "Grid decarbonisation pathways",
       "usedFor": "Scales the carbon of the electricity imported in each later year compared by the ratio of that year's grid carbon intensity to the first year's.",
-      "note": "Average carbon intensity of generation excluding bioenergy with carbon capture (BECCS), for each year from the first year to 2050, rounded to the nearest 0.1 gCO2/kWh. No one direction is cautious for every device. From the file fes2025_es1_v006.csv {neso-fes-2025}. Only how each year compares with the first is used, not the intensity itself.",
+      "note": "Average carbon intensity of generation excluding bioenergy with carbon capture (BECCS), for each year from the first year to 2050, rounded to the nearest 0.1 gCO2/kWh {neso-fes-2025}. No one direction is cautious for every device. Only how each year compares with the first is used, not the intensity itself.",
       "sources": [
         {
           "source": "neso-fes-2025",
-          "locator": "CO2 Intensity of Generation excluding BECCS"
+          "locator": "File fes2025_es1_v006.csv, CO2 Intensity of Generation excluding BECCS"
         }
       ],
       "values": {
