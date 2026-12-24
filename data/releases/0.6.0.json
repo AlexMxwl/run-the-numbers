@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.6.0",
-    "contentHash": "d057cb781acb031883c586b83b0e37ed2c39a0fbca468552cee39ba66e3460af"
+    "contentHash": "b2074dfd2e56887b5d98835fc4a54d7a6ae16c1c510a5c7cb8d51a36001eaa2f"
   },
   "scope": {
     "region": "GB"
@@ -3634,7 +3634,7 @@
     {
       "id": "ev-premium-only",
       "area": "Lifetime costs",
-      "statement": "An EV is counted by what it adds over the equivalent petrol vehicle the household would otherwise buy when it next replaces its vehicle: its price premium, and the extra value it loses by the time it is sold.",
+      "statement": "When the household next replaces its vehicle, it buys either an EV or an equivalent petrol vehicle. Only the difference in cost between the two is counted: the extra paid for the EV, less any extra it is still worth when it is sold.",
       "why": "The vehicles themselves, their finance, servicing and insurance are outside the comparison; specialised calculators cover those.",
       "effect": "If an EV costs less to service than a petrol vehicle, or more to insure, that difference is not in the results.",
       "appliesTo": ["costs.ev"]
