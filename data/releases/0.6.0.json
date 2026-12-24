@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.6.0",
-    "contentHash": "f17259b4afa3abdb9d5b6e3307776b0d91eb3962d0bd33ee60fd308743099ea3"
+    "contentHash": "7496990adfed587aa4a0b0deef420f61dc50b4d20f418a902ac19e3a114f9cb7"
   },
   "scope": {
     "region": "GB"
@@ -859,6 +859,12 @@
       "published": "2012-05",
       "accessed": "2026-12-24"
     },
+    "calmta-induction": {
+      "title": "Induction Cooking Market Transformation Initiative, Appendix C: Product Assessment Report",
+      "publisher": "CalMTA",
+      "url": "https://calmta.org/wp-content/uploads/2025/09/Induction-Cooking-Appendix-C-Product-Assessment-Report-051426.pdf",
+      "accessed": "2026-12-24"
+    },
     "whitegoods-hobs": {
       "title": "Gas vs Electric vs Induction Hobs",
       "publisher": "Whitegoods Help",
@@ -1016,7 +1022,7 @@
           "unit": "kWh a year",
           "value": 410,
           "basis": "derived",
-          "note": "275 kWh a year plus 55 kWh a year for each person, from BREDEM, the model behind the UK Government's energy ratings {bredem-2012}. For the average household of 2.36 people {ons-household-size} that is 405 kWh a year, rounded up to 410 kWh a year, to be cautious. In a separate study, homes with gas heating that cooked with electricity used 430 kWh a year more than those that cooked with gas {hem-appliances}.",
+          "note": "275 kWh a year plus 55 kWh a year for each person, from BREDEM, the model behind the UK Government's energy ratings {bredem-2012}. For the average household of 2.36 people {ons-household-size} that is 405 kWh a year, rounded up to 410 kWh a year, to be cautious. In a separate study, homes with gas heating that cooked with electricity used 430 kWh a year more than those that cooked with gas {hem-appliances}. BREDEM gives one figure for any kind of electric hob, and the hob uses about 210 kWh a year of the total. For the same cooking, an induction hob uses about 9% less electricity than a ceramic one {calmta-induction}, or about 20 kWh a year less, so this figure may be slightly high for a home with an induction hob.",
           "sources": [
             {
               "source": "bredem-2012",
@@ -1029,6 +1035,10 @@
             {
               "source": "hem-appliances",
               "locator": "Table C1"
+            },
+            {
+              "source": "calmta-induction",
+              "locator": "Finding 1, p. 9"
             }
           ]
         },
