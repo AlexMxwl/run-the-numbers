@@ -48,8 +48,8 @@ describe("sorting", () => {
   it("sorts by cost either way", () => {
     const cheapest = sortRows(rows, { key: "totalCostPence", direction: "ascending" });
     expect(cheapest.map((r) => r.totalCostPence)).toEqual([100, 200, 300]);
-    const dearest = sortRows(rows, { key: "totalCostPence", direction: "descending" });
-    expect(dearest.map((r) => r.totalCostPence)).toEqual([300, 200, 100]);
+    const mostExpensive = sortRows(rows, { key: "totalCostPence", direction: "descending" });
+    expect(mostExpensive.map((r) => r.totalCostPence)).toEqual([300, 200, 100]);
   });
 
   it("puts missing values last in both directions", () => {
@@ -174,7 +174,10 @@ describe("lifecycle carbon", () => {
     expect(baseline!.lifecycle!.upfrontKg).toBe(0);
     expect(solar!.lifecycle!.baselineLifetimeKg).toBeCloseTo(baseline!.lifecycle!.lifetimeKg);
     // Solar and a 10 kWh battery, on day one.
-    expect(solar!.lifecycle!.upfrontKg).toBe(4 * 1_000 + 10 * 80);
+    expect(solar!.lifecycle!.upfrontKg).toBe(
+      4 * BUNDLED_DEFAULTS.embodiedCarbon.solarKgPerKWp +
+        10 * BUNDLED_DEFAULTS.embodiedCarbon.batteryKgPerKWh,
+    );
   });
 
   it("sorts by lifetime reduction, best first", () => {

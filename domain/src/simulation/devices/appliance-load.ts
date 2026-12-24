@@ -6,16 +6,14 @@ export interface ApplianceLoadParams {
   /** How much more is used in midwinter than on average (and less in midsummer), 0 to 1. */
   readonly seasonalSwing: number;
   /**
-   * Relative power in each hour of a weekday, 24 values from 00:00: low
-   * overnight, a morning peak and a larger evening peak. Only the shape
+   * Relative power in each half-hour of a weekday, 48 values from 00:00: low
+   * overnight, a morning rise and a larger evening peak. Only the shape
    * matters, as the year is scaled to annualKWh.
    */
-  readonly weekdayHourly: readonly number[];
+  readonly weekdayHalfHourly: readonly number[];
   /** The same for a weekend day, which starts later and uses more during the day. */
-  readonly weekendHourly: readonly number[];
+  readonly weekendHalfHourly: readonly number[];
 }
-
-const HOURS_PER_DAY = 24;
 
 /**
  * Everything electrical that is not heating, hot water or the car: a fixed
@@ -27,20 +25,20 @@ export class ApplianceLoad {
   readonly perStepKWh: Float32Array;
 
   constructor(params: ApplianceLoadParams, year: number, steps: number) {
-    for (const profile of [params.weekdayHourly, params.weekendHourly]) {
-      if (profile.length !== HOURS_PER_DAY)
+    for (const profile of [params.weekdayHalfHourly, params.weekendHalfHourly]) {
+      if (profile.length !== STEPS_PER_DAY)
         throw new RangeError(
-          `An hourly profile needs ${HOURS_PER_DAY} values, got ${profile.length}`,
+          `A half-hourly profile needs ${STEPS_PER_DAY} values, got ${profile.length}`,
         );
     }
     const days = steps / STEPS_PER_DAY;
     const perStep = new Float32Array(steps);
     let total = 0;
     for (let day = 0; day < days; day++) {
-      const hourly = isWeekend(year, day) ? params.weekendHourly : params.weekdayHourly;
+      const profile = isWeekend(year, day) ? params.weekendHalfHourly : params.weekdayHalfHourly;
       const season = 1 + params.seasonalSwing * Math.cos((2 * Math.PI * (day + 1 - 15)) / 365);
       for (let slot = 0; slot < STEPS_PER_DAY; slot++) {
-        const value = hourly[slot >> 1]! * season * STEP_HOURS;
+        const value = profile[slot]! * season * STEP_HOURS;
         perStep[day * STEPS_PER_DAY + slot] = value;
         total += value;
       }

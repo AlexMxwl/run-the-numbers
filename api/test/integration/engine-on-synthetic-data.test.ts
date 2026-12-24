@@ -35,6 +35,8 @@ const STRATEGIES: (() => ControlStrategy)[] = [
   () => new TimeOfUseStrategy(),
 ];
 const TOLERANCE_KWH = 1e-4;
+/** How far the home may cool while the heat pump, which heats the water first, is doing that. */
+const HOT_WATER_DIP_C = 0.5;
 
 const label = (devices: DeviceSelection) =>
   Object.entries(devices)
@@ -61,6 +63,7 @@ function ruleBreaks(
   const batteryReserveKWh = household.battery
     ? household.battery.capacityKWh * household.battery.reserveFraction
     : 0;
+  const { nightSetpointC } = BUNDLED_DEFAULTS.heating.building;
   const evStepKWh = BUNDLED_DEFAULTS.ev.chargerKW * STEP_HOURS;
   const evTargetKWh = BUNDLED_DEFAULTS.ev.batteryKWh * BUNDLED_DEFAULTS.ev.targetFraction;
 
@@ -122,8 +125,8 @@ function ruleBreaks(
       }
     }
 
-    // The heat pump should keep the home near its setpoints (17 °C at night, 20 °C by day).
-    if (devices.heatPump && record.indoorTemperatureC[step]! < 16) {
+    // The heat pump should keep the home near its setpoints, the lower of which is at night.
+    if (devices.heatPump && record.indoorTemperatureC[step]! < nightSetpointC - HOT_WATER_DIP_C) {
       wrong.push(`step ${step}: home too cold`);
     }
   }

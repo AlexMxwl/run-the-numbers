@@ -115,7 +115,7 @@ export const SOLAR_FIELDS: FieldSpecs<SolarParams> = {
 };
 
 export const BATTERY_FIELDS: FieldSpecs<BatteryParams> = {
-  capacityKWh: numeric("Usable capacity", "kWh", 0, 100),
+  capacityKWh: numeric("Total capacity", "kWh", 0, 100),
   powerKW: numeric("Charge and discharge power", "kW", 0, 50),
   roundTripEfficiency: percent("Round-trip efficiency", 0.5),
   reserveFraction: percent("Reserve kept back", 0, 0.9),
@@ -147,11 +147,24 @@ export const HOT_WATER_FIELDS: FieldSpecs<HotWaterParams> = {
   coldWaterC: numeric("Mains water temperature", "°C", 2, 25),
   dailyUseKWh: numeric("Hot water used per day", "kWh", 0, 30),
   standingLossKWhPerDay: numeric("Cylinder heat loss per day", "kWh", 0, 5),
-  reheatBelowFraction: percent("Reheat below", 0.1, 0.95),
+  reheatBelowTemperatureC: numeric("Reheat below", "°C", 30, 74),
   legionellaTemperatureC: numeric("Legionella cycle temperature", "°C", 50, 75),
   legionellaIntervalDays: numeric("Days between legionella cycles (0 for none)", "days", 0, 60),
+  legionellaStartSlot: slot("Legionella cycle starts"),
   immersionKW: numeric("Immersion heater power", "kW", 0, 6),
 };
+
+/**
+ * The hot water settings, with reheating kept at least 1 °C below the stored temperature. At or
+ * above it, the cylinder would be reheated almost constantly. The lowest reheat temperature is
+ * above any mains water temperature, as below that the cylinder would never be reheated.
+ */
+export function hotWaterFields(storedC: number): FieldSpecs<HotWaterParams> {
+  return {
+    ...HOT_WATER_FIELDS,
+    reheatBelowTemperatureC: { ...HOT_WATER_FIELDS.reheatBelowTemperatureC, max: storedC - 1 },
+  } as FieldSpecs<HotWaterParams>;
+}
 
 /* The EV's own make-up, and how the household drives it, so each can have a group of its own. */
 export const EV_SPEC_FIELDS: FieldSpecs<
@@ -246,7 +259,7 @@ export const BOILER_FIELDS: FieldSpecs<BoilerParams> = {
 };
 
 export const PETROL_CAR_FIELDS: FieldSpecs<PetrolCarParams> = {
-  litresPer100Km: numeric("Fuel use", "L/100 km", 2, 20),
+  litresPer100Km: numeric("Fuel consumption", "L/100 km", 2, 20),
 };
 
 /* Fuel prices and emissions, split by fuel so the gas boiler and petrol vehicle can have a group each. */
@@ -315,7 +328,7 @@ export const HEAT_PUMP_COST_FIELDS: FieldSpecs<Omit<HeatPumpCosts, "vatRate">> =
   pricePounds: pounds("Installed price, before VAT"),
   replacementPounds: pounds("Replacement unit when it wears out, fitted, before VAT"),
   lifetimeYears: years("Lifetime"),
-  grantApplied: toggle("Apply a government grant"),
+  grantApplied: toggle("Apply a UK Government grant"),
   grantPounds: pounds("Grant (Boiler Upgrade Scheme)", 50_000),
 };
 
@@ -348,7 +361,7 @@ export const EV_KEPT_FIELDS: FieldSpecs<Pick<ElectricVehicleCosts, "lifetimeYear
 export const EV_GRANT_FIELDS: FieldSpecs<
   Pick<ElectricVehicleCosts, "grantApplied" | "grantPounds">
 > = {
-  grantApplied: toggle("Apply a government grant"),
+  grantApplied: toggle("Apply a UK Government grant"),
   grantPounds: pounds("Grant (Electric Car Grant)", 50_000),
 };
 
@@ -379,7 +392,7 @@ export const PERIOD_FIELDS: FieldSpecs<
   Pick<LifetimeCostParams, "periodYears" | "energyPriceRise" | "discountRate">
 > = {
   periodYears: years("Years compared"),
-  energyPriceRise: percent("Energy prices rise above inflation each year by", -0.1, 0.2),
+  energyPriceRise: percent("Yearly energy price rise above inflation", -0.1, 0.2),
   discountRate: percent("Discount rate", 0, 0.2),
 };
 

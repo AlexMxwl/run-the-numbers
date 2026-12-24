@@ -18,7 +18,7 @@ export const TARIFF_KINDS: readonly TariffKind[] = [
  * The device a home needs before it can take each tariff, or null for a
  * tariff open to any home. Suppliers offer their heat pump, EV and solar
  * tariffs only to homes with one, and a dynamic price only pays with a
- * battery to move use away from the dear half-hours.
+ * battery to move use away from the expensive half-hours.
  */
 export const TARIFF_REQUIRES: Record<TariffKind, keyof DeviceSelection | null> = {
   flat: null,

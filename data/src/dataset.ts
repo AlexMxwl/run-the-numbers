@@ -14,14 +14,18 @@ export type Basis =
   | "sourced"
   /** Worked out from sourced figures, as its note explains. */
   | "derived"
-  /** A judgement where no published figure settles it, as its note explains. */
-  | "estimate"
   /** Illustrative only, to be replaced by real data. */
   | "placeholder"
-  /** A default setting the user is expected to choose for themselves. */
-  | "choice";
+  /** An option rather than a figure, whose note and sources say why the default is set as it is. */
+  | "choice"
+  /**
+   * A judgement where no published figure settles it, as its note explains.
+   * Only in releases up to 0.4.0, which must still be read: every value has
+   * another basis since.
+   */
+  | "estimate";
 
-export const BASES: readonly Basis[] = ["sourced", "derived", "estimate", "placeholder", "choice"];
+export const BASES: readonly Basis[] = ["sourced", "derived", "placeholder", "choice", "estimate"];
 
 export type JsonValue = number | boolean | string | readonly JsonValue[] | JsonObject;
 export interface JsonObject {
@@ -164,7 +168,7 @@ function checkCitations(x: unknown, where: string, sources: Record<string, unkno
   });
 }
 
-/** A note should be words, and mark only the sources cited beside it. */
+/** A note should be words, and mark only the sources cited beside it. Its links are checked by checkLinks. */
 function checkNote(note: unknown, where: string, citations: unknown): void {
   expectString(note, where, true);
   if (note === undefined) return;
@@ -173,8 +177,28 @@ function checkNote(note: unknown, where: string, citations: unknown): void {
     if ("source" in part) {
       if (!cited.has(part.source))
         throw new DatasetError(`${where} marks "${part.source}", which it does not cite`);
-    } else if (/[{}]/.test(part.text))
+    } else if ("text" in part && /[{}]/.test(part.text))
       throw new DatasetError(`${where} has a brace that is not part of a source marker`);
+  }
+}
+
+/** Every link in a note should be to a value or group in the dataset. */
+function checkLinks(groups: readonly Group[]): void {
+  const keys = new Set(
+    groups.flatMap((group) => [
+      group.key,
+      ...Object.keys(group.values).map((name) => valueKey(group, name)),
+    ]),
+  );
+  const check = (note: string | undefined, where: string) => {
+    for (const part of noteParts(note ?? ""))
+      if ("key" in part && !keys.has(part.key))
+        throw new DatasetError(`${where} note links to "${part.key}", which is not in the dataset`);
+  };
+  for (const group of groups) {
+    check(group.note, `Group "${group.key}"`);
+    for (const [name, value] of Object.entries(group.values))
+      check(value.note, valueKey(group, name));
   }
 }
 
@@ -234,6 +258,7 @@ export function parseDataset(x: unknown): Dataset {
         throw new DatasetError(`${key} is sourced but cites no source`);
     }
   }
+  checkLinks(groups as readonly Group[]);
 
   if (!Array.isArray(assumptions)) throw new DatasetError("assumptions should be a list");
   const ids = new Set<string>();

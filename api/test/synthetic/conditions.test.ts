@@ -138,8 +138,8 @@ describe("synthetic conditions", () => {
       const e7 = generateSyntheticConditions(request("economy-7"), { seed: 1 });
       const day = 100 * STEPS_PER_DAY;
       const at = (slot: number) => e7.importPencePerKWh[day + slot]!;
-      for (const slot of [0, 7, 13]) expect(at(slot)).toBeCloseTo(17.2, 4);
-      for (const slot of [14, 32, 47]) expect(at(slot)).toBeCloseTo(40.7, 4);
+      for (const slot of [0, 7, 13]) expect(at(slot)).toBeCloseTo(18.1, 4);
+      for (const slot of [14, 32, 47]) expect(at(slot)).toBeCloseTo(40.5, 4);
     });
 
     it("follows the shape of Octopus Flux on the solar tariff, export included", () => {
@@ -147,18 +147,18 @@ describe("synthetic conditions", () => {
       const day = 100 * STEPS_PER_DAY;
       const imports = (slot: number) => solar.importPencePerKWh[day + slot]!;
       const exports = (slot: number) => solar.exportPencePerKWh[day + slot]!;
-      // Cheap 02:00 to 05:00, dear 16:00 to 19:00, the day rate otherwise.
+      // Cheap 02:00 to 05:00, expensive 16:00 to 19:00, the day rate otherwise.
       for (const slot of [4, 9]) {
         expect(imports(slot)).toBeCloseTo(19.9, 4);
         expect(exports(slot)).toBeCloseTo(5.8, 4);
       }
       for (const slot of [32, 37]) {
-        expect(imports(slot)).toBeCloseTo(45.9, 4);
+        expect(imports(slot)).toBeCloseTo(46, 4);
         expect(exports(slot)).toBeCloseTo(37.2, 4);
       }
       for (const slot of [0, 3, 10, 31, 38, 47]) {
-        expect(imports(slot)).toBeCloseTo(32.9, 4);
-        expect(exports(slot)).toBeCloseTo(13.7, 4);
+        expect(imports(slot)).toBeCloseTo(33, 4);
+        expect(exports(slot)).toBeCloseTo(13.6, 4);
       }
     });
 
@@ -167,11 +167,11 @@ describe("synthetic conditions", () => {
       const day = 100 * STEPS_PER_DAY;
       const at = (slot: number) => tou.importPencePerKWh[day + slot]!;
       // Cheap 04:00 to 07:00, 13:00 to 16:00 and 22:00 to midnight.
-      for (const slot of [8, 13, 26, 31, 44, 47]) expect(at(slot)).toBeCloseTo(18.5, 4);
-      // Dear 16:00 to 19:00.
-      for (const slot of [32, 37]) expect(at(slot)).toBeCloseTo(66, 4);
+      for (const slot of [8, 13, 26, 31, 44, 47]) expect(at(slot)).toBeCloseTo(17.4, 4);
+      // Expensive 16:00 to 19:00.
+      for (const slot of [32, 37]) expect(at(slot)).toBeCloseTo(53.1, 4);
       // The day rate the rest of the time.
-      for (const slot of [0, 7, 14, 25, 38, 43]) expect(at(slot)).toBeCloseTo(42.5, 4);
+      for (const slot of [0, 7, 14, 25, 38, 43]) expect(at(slot)).toBeCloseTo(35.4, 4);
     });
 
     it("averages the price cap on the dynamic tariff, with a 16:00 to 19:00 peak", () => {

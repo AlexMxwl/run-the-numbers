@@ -48,8 +48,12 @@ export const GRID_PATHWAYS: readonly GridPathway[] = [
   "falling-behind",
 ];
 
-/** NESO's central route to net zero. */
-export const DEFAULT_GRID_PATHWAY: GridPathway = "holistic-transition";
+/**
+ * The slowest of NESO's pathways: the cautious choice for the carbon a heat
+ * pump or EV saves, though not for solar panels, which save more on a grid
+ * that stays more carbon intensive.
+ */
+export const DEFAULT_GRID_PATHWAY: GridPathway = "falling-behind";
 
 /**
  * The pathways' carbon intensity, gCO2/kWh: one figure a year for each,

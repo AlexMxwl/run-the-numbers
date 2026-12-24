@@ -10,6 +10,22 @@ describe("noteParts", () => {
     ]);
   });
 
+  it("splits a note where it links to a value or group", () => {
+    expect(noteParts("Less the [reserve](battery.reserveFraction) {sunsave}")).toEqual([
+      { text: "Less the " },
+      { link: "reserve", key: "battery.reserveFraction" },
+      { text: " " },
+      { source: "sunsave" },
+    ]);
+  });
+
+  it("reads a long run of brackets that link nowhere without slowing down", () => {
+    const text = "[".repeat(100_000);
+    const start = Date.now();
+    expect(noteParts(text)).toEqual([{ text }]);
+    expect(Date.now() - start).toBeLessThan(1000);
+  });
+
   it("leaves a note that marks none whole", () => {
     expect(noteParts("A judgement.")).toEqual([{ text: "A judgement." }]);
   });

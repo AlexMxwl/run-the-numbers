@@ -90,6 +90,13 @@ describe("the bundled dataset", () => {
     expect(unexplained).toEqual([]);
   });
 
+  it("says why each assumption is made and what effect it has", () => {
+    const unexplained = BUNDLED_DATASET.assumptions
+      .filter(({ why, effect }) => !why || !effect)
+      .map(({ id }) => id);
+    expect(unexplained).toEqual([]);
+  });
+
   it("marks in each note where its sources belong, in the order it cites them", () => {
     for (const group of BUNDLED_DATASET.groups)
       for (const [key, { note, sources }] of [
@@ -99,11 +106,20 @@ describe("the bundled dataset", () => {
         expect(sourcesInNote(note ?? ""), key).toEqual((sources ?? []).map((c) => c.source));
   });
 
-  it("cites a source for every value worked out from published figures", () => {
+  it("cites a source for every value but the placeholders", () => {
     for (const group of BUNDLED_DATASET.groups)
       for (const [name, { basis, sources }] of Object.entries(group.values))
-        if (basis === "derived")
+        if (basis !== "placeholder")
           expect(sources ?? group.sources, valueKey(group, name)).toBeDefined();
+  });
+
+  it("has no estimates, which only older releases have", () => {
+    const estimates = BUNDLED_DATASET.groups.flatMap((group) =>
+      Object.entries(group.values)
+        .filter(([, { basis }]) => basis === "estimate")
+        .map(([name]) => valueKey(group, name)),
+    );
+    expect(estimates).toEqual([]);
   });
 
   it("links to every source, and says when it was last checked", () => {
@@ -139,6 +155,11 @@ describe("parseDataset", () => {
       "a note with a stray brace",
       (d: any) => (d.groups[0].values.price.note = "The cap {Ofgem}."),
       /brace that is not part of a source marker/,
+    ],
+    [
+      "a note that links to an unknown value",
+      (d: any) => (d.groups[0].values.on.note = "See [the cost](tariff.cost)."),
+      /links to "tariff.cost", which is not in the dataset/,
     ],
     ["an unknown basis", (d: any) => (d.groups[0].values.on.basis = "guess"), /basis should be/],
     [

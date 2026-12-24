@@ -20,17 +20,17 @@ import {
 export const BASIS_NAMES: Readonly<Record<Basis, string>> = {
   sourced: "Sourced",
   derived: "Derived",
-  estimate: "Estimate",
   placeholder: "Placeholder",
   choice: "Choice",
+  estimate: "Estimate",
 };
 
 export const BASIS_DESCRIPTIONS: Readonly<Record<Basis, string>> = {
   sourced: "Taken from a published source, named beside it.",
   derived: "Worked out from published figures, as its note explains.",
-  estimate: "A judgement where no published figure settles it, as its note explains.",
   placeholder: "Illustrative only, until real data replaces it.",
-  choice: "A default setting, for you to choose for your own home.",
+  choice: "An option to turn on or off, or pick from. Its note says why the default is what it is.",
+  estimate: "A judgement where no published figure settles it, as its note explains.",
 };
 
 /** A value written out for reading: plain text, a series to draw, or tariff bands. */
@@ -39,8 +39,8 @@ export type ValueView =
   | {
       readonly kind: "series";
       readonly values: readonly number[];
-      readonly min: number;
-      readonly max: number;
+      /** Its lowest and highest values, in the order the line drawn reaches them. */
+      readonly range: readonly [number, number];
     }
   | { readonly kind: "bands"; readonly bands: readonly Band[] };
 
@@ -59,12 +59,27 @@ export const formatNumber = (value: number): string => numberFormat.format(value
 /** Units written before the number, as money is: £6,000, not 6,000 £. */
 const CURRENCY_SYMBOLS: ReadonlySet<string> = new Set(["£", "€", "$"]);
 
-export const isCurrency = (unit: string | undefined): unit is string =>
+const isCurrency = (unit: string | undefined): unit is string =>
   unit !== undefined && CURRENCY_SYMBOLS.has(unit);
 
-/** A number with its currency symbol before it, or the number alone for any other unit. */
-export const formatAmount = (value: number, unit: string | undefined): string =>
-  isCurrency(unit) ? `${unit}${formatNumber(value)}` : formatNumber(value);
+/** A 0 to 1 share, such as "share" or "share a year", which is shown as a percentage. */
+const SHARE = /^share\b\s*/;
+const isShare = (unit: string | undefined): boolean => unit !== undefined && SHARE.test(unit);
+
+/**
+ * A number with its currency symbol before it, as a percentage if it is a
+ * share, or alone for any other unit: see unitAfter.
+ */
+export const formatAmount = (value: number, unit: string | undefined): string => {
+  if (isCurrency(unit)) return `${unit}${formatNumber(value)}`;
+  return isShare(unit) ? `${formatNumber(value * 100)}%` : formatNumber(value);
+};
+
+/** What to write after a number from formatAmount: "kWh", or "a year" for "share a year". */
+export function unitAfter(unit: string | undefined): string | undefined {
+  const words = unit?.replace(SHARE, "");
+  return words === "" || isCurrency(unit) ? undefined : words;
+}
 
 const isBand = (value: JsonValue): value is JsonValue & Band =>
   typeof value === "object" &&
@@ -80,7 +95,8 @@ export function viewValue(value: JsonValue, unit?: string): ValueView {
   if (typeof value === "number")
     return {
       kind: "text",
-      text: unit === undefined && Number.isInteger(value) ? String(value) : formatNumber(value),
+      text:
+        unit === undefined && Number.isInteger(value) ? String(value) : formatAmount(value, unit),
     };
   if (typeof value === "boolean") return { kind: "text", text: value ? "Yes" : "No" };
   if (typeof value === "string") return { kind: "text", text: value };
@@ -89,13 +105,11 @@ export function viewValue(value: JsonValue, unit?: string): ValueView {
     if (items.length > 0 && items.every((item) => typeof item === "number")) {
       const numbers = items as readonly number[];
       if (numbers.length <= LONGEST_LISTED)
-        return { kind: "text", text: numbers.map(formatNumber).join(", ") };
-      return {
-        kind: "series",
-        values: numbers,
-        min: Math.min(...numbers),
-        max: Math.max(...numbers),
-      };
+        return { kind: "text", text: numbers.map((each) => formatAmount(each, unit)).join(", ") };
+      const min = Math.min(...numbers);
+      const max = Math.max(...numbers);
+      const falls = numbers.indexOf(max) < numbers.indexOf(min);
+      return { kind: "series", values: numbers, range: falls ? [max, min] : [min, max] };
     }
     if (items.length > 0 && items.every(isBand))
       return {
@@ -276,13 +290,17 @@ export function ieeeDate(date: string): string {
 
 /**
  * A source as an IEEE reference, less its number: the publisher stands as
- * the author, the title in quotation marks, then when it came out and when
- * it was checked. Its address, if it has one, follows as "[Online].
- * Available:", given apart so the page can link it.
+ * the author, the title in quotation marks, then when it came out, the place
+ * in it that is cited, and when it was checked. Its address, if it has one,
+ * follows as "[Online]. Available:", given apart so the page can link it.
  */
-export function ieeeReference(source: Source): { readonly text: string; readonly url?: string } {
-  const published = source.published
-    ? `${source.publisher}, \u201c${source.title},\u201d ${ieeeDate(source.published)}.`
+export function ieeeReference(
+  source: Source,
+  place?: string,
+): { readonly text: string; readonly url?: string } {
+  const after = [source.published && ieeeDate(source.published), place].filter(Boolean).join(", ");
+  const published = after
+    ? `${source.publisher}, \u201c${source.title},\u201d ${after}.`
     : `${source.publisher}, \u201c${source.title}.\u201d`;
   const accessed = source.accessed ? ` Accessed: ${ieeeDate(source.accessed)}.` : "";
   return source.url
@@ -290,8 +308,8 @@ export function ieeeReference(source: Source): { readonly text: string; readonly
     : { text: published + accessed };
 }
 
-/** A citation as IEEE writes it, the place in the source inside the brackets: "[11]" or "[11, page 7]". */
-export function ieeeCitation(citation: Citation, numbers: ReadonlyMap<string, number>): string {
-  const number = String(numbers.get(citation.source));
-  return `[${citation.locator ? `${number}, ${citation.locator}` : number}]`;
+/** The place in a source that everything citing it points to, such as "Table 1, p. 7"; undefined if they differ. */
+export function sharedPlace(uses: readonly Use[]): string | undefined {
+  const [first, ...others] = uses.map(({ citation }) => citation.locator);
+  return others.every((place) => place === first) ? first : undefined;
 }

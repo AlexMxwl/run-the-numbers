@@ -155,7 +155,7 @@ describe("SourcesPage", () => {
 
   it("writes money with the symbol first, and other units after the number", () => {
     const solarPrice = html.slice(html.indexOf('id="value-costs.solar.pricePounds"'));
-    expect(solarPrice).toMatch(/<span class="value">£6,800<\/span>/);
+    expect(solarPrice).toMatch(/<span class="value">£7,600<\/span>/);
     expect(html).not.toMatch(/<span class="unit"> £<\/span>/);
     expect(html).toMatch(/<span class="value">2,500<span class="unit"> kWh<\/span><\/span>/);
   });
@@ -171,7 +171,7 @@ describe("SourcesPage", () => {
   });
 
   it("cites a source where the note marks it", () => {
-    expect(html).toMatch(/for 4\.5 kWp <a href="#source-est-solar"[^>]*>\[\d+\]<\/a>, scaled here/);
+    expect(html).toMatch(/4\.5 kWp, costs <a href="#source-est-solar"[^>]*>\[\d+\]<\/a>\./);
     expect(html).not.toMatch(/\{[a-z0-9-]+\}/);
   });
 
@@ -184,13 +184,25 @@ describe("SourcesPage", () => {
         ...BUNDLED_DATASET.groups.slice(1),
       ],
     });
-    expect(page).toMatch(/All measured\. <a href="#source-ena-g98"[^>]*>\[\d+, p\. 2\]<\/a>/);
+    expect(page).toMatch(/All measured\. <a href="#source-ena-g98"[^>]*>\[\d+\]<\/a>/);
   });
 
-  it("cites a source by its number, with any place in it", () => {
+  it("cites a source by its number alone", () => {
     const marks = [...html.matchAll(/<a href="#source-[^"]+" title="[^"]*">(\[.*?\])<\/a>/g)];
     expect(marks.length).toBeGreaterThan(40);
-    for (const [, inside] of marks) expect(inside).toMatch(/^\[\d+(, .+)?\]$/);
+    for (const [, inside] of marks) expect(inside).toMatch(/^\[\d+\]$/);
+  });
+
+  it("gives the place cited in the reference, or after each use where they differ", () => {
+    const reference = (key: string) => {
+      const from = html.slice(html.indexOf(`id="source-${key}"`));
+      return from.slice(0, from.indexOf("</li>"));
+    };
+    expect(reference("ofgem-tdcv")).toContain(", Table 1, p. 7. Accessed: ");
+    expect(reference("ofgem-tdcv")).not.toContain("(Table 1, p. 7)");
+    expect(reference("mitsubishi-ecodan-cylinder")).toMatch(
+      /<\/a> \(p\. 25\), <a [^>]*>[^<]*<\/a> \(p\. 26\)/,
+    );
   });
 
   it("sets the 2 of CO2 as a subscript wherever it is written", () => {
@@ -209,6 +221,11 @@ describe("SourcesPage", () => {
         `<a href="/data/v${BUNDLED_DATASET.release.version}\\.json" target="_blank" rel="noopener noreferrer">`,
       ),
     );
+  });
+
+  it("offers only the bases the release has values of", () => {
+    expect(html).toContain("Placeholder (");
+    expect(html).not.toContain("Estimate");
   });
 
   it("shows only the values of the basis in the address", () => {

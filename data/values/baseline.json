@@ -7,16 +7,21 @@
       "efficiency": {
         "label": "Seasonal efficiency",
         "unit": "share",
-        "value": 0.85,
-        "basis": "placeholder",
-        "note": "Condensing boilers are rated near 90%, but often run hotter than they need to in real homes and achieve less. No source was recorded for the figure."
+        "value": 0.84,
+        "basis": "sourced",
+        "note": "What the UK Government assumes gas boilers achieve in people's homes {beis-boiler-ia-2022}. Condensing boilers are rated near 90%, but often run hotter than they need to: a field trial measured averages of about 83% {est-boiler-trial-2010}.",
+        "sources": [
+          { "source": "beis-boiler-ia-2022", "locator": "Paragraph 43" },
+          { "source": "est-boiler-trial-2010", "locator": "p. 18" }
+        ]
       },
       "maxOutputKW": {
         "label": "Maximum heat output",
         "unit": "kW",
         "value": 24,
-        "basis": "placeholder",
-        "note": "A common size for a gas boiler, and far more than the default home needs, so it seldom limits anything. No source was recorded."
+        "basis": "sourced",
+        "note": "A 24 to 30 kW boiler suits any home with up to three bedrooms {uswitch-boilers}; the smaller is taken. It is far more than the default home needs, so it seldom limits anything.",
+        "sources": [{ "source": "uswitch-boilers" }]
       }
     }
   },
@@ -26,11 +31,12 @@
     "usedFor": "Works out the petrol today's vehicle burns on the same weekday trips the EV would drive.",
     "values": {
       "litresPer100Km": {
-        "label": "Fuel use",
+        "label": "Fuel consumption",
         "unit": "L/100 km",
-        "value": 6.5,
-        "basis": "placeholder",
-        "note": "About 43 miles per UK gallon, typical of a mid-size petrol vehicle in everyday driving. No published average for vehicles on the road was found."
+        "value": 7.7,
+        "basis": "derived",
+        "note": "The average petrol car on UK roads emits 0.1615 kgCO2e per km in real-world driving, and pump petrol 2.075 kgCO2e per litre, both from the UK Government's factors for company reporting {desnz-ghg-2026}. Dividing gives 7.78 L/100 km, rounded down to be cautious, or about 37 miles per UK gallon. It comes from the same tables as the [EV's energy use](ev.kWhPerKm), so the two are compared alike.",
+        "sources": [{ "source": "desnz-ghg-2026", "locator": "Rows 283 and 1800" }]
       }
     }
   },
@@ -67,8 +73,12 @@
         "unit": "p/litre",
         "value": 148.3,
         "basis": "sourced",
-        "note": "The UK average pump price of unleaded petrol in the week of 21 December 2026, duty and VAT included {desnz-road-fuel}. Pump prices move quickly: this is down from 175.28p in mid October 2026.",
-        "sources": [{ "source": "desnz-road-fuel" }]
+        "note": "The UK average pump price of standard unleaded petrol in the week of 21 December 2026, duty and VAT included {desnz-road-fuel}. That is the grade sold as E10 {dft-e10}; super unleaded, sold as E5, is recorded separately {beis-road-fuel-method} and usually costs more. Pump prices move quickly: this is down from 175.28p a litre in mid October 2026.",
+        "sources": [
+          { "source": "desnz-road-fuel" },
+          { "source": "dft-e10" },
+          { "source": "beis-road-fuel-method", "locator": "Section 3" }
+        ]
       }
     }
   },
@@ -76,7 +86,7 @@
     "key": "fossil.carbon",
     "title": "Gas and petrol emissions",
     "usedFor": "Works out the carbon emitted by the gas and petrol today's home burns.",
-    "note": "The government's 2026 factors, published for companies to report their emissions. They count burning the fuel, not producing and delivering it, which the same spreadsheet puts at a further 0.030 kgCO2e/kWh for gas (17% more) and 0.581 kgCO2e/litre for petrol (28% more) {desnz-ghg-2026}. Grid electricity is counted in the same way, from generation only.",
+    "note": "The UK Government's 2026 factors, published for companies to report their emissions. They count burning the fuel, not producing and delivering it, which the same spreadsheet puts at a further 0.030 kgCO2e/kWh for gas (17% more) and 0.581 kgCO2e/litre for petrol (28% more) {desnz-ghg-2026}. Grid electricity is counted in the same way, from generation only.",
     "sources": [{ "source": "desnz-ghg-2026", "locator": "Rows 3477 and 3527" }],
     "values": {
       "gasKgPerKWh": {
@@ -84,16 +94,22 @@
         "unit": "kgCO2e/kWh",
         "value": 0.18231,
         "basis": "sourced",
-        "note": "Natural gas burned, per kWh as billed, which is on a gross calorific value {desnz-ghg-2026}.",
-        "sources": [{ "source": "desnz-ghg-2026", "locator": "Row 83" }]
+        "note": "Natural gas burned, per kWh as billed, which is on a gross calorific value {desnz-ghg-2026}. It allows for the biomethane, made from waste and crops, that is already mixed into the gas grid: without any, the figure is 0.18442 kgCO2e/kWh, about 1% higher. Around 6 TWh of biomethane went into the grid in 2025, less than 1% of the gas used. The UK Government's plans assume 14.7 TWh a year for heating buildings by 2035, and the most ambitious of NESO's pathways reaches about 64 TWh a year by 2050 {neso-biomethane}. That growth is not counted here.",
+        "sources": [
+          { "source": "desnz-ghg-2026", "locator": "Rows 83 and 99" },
+          { "source": "neso-biomethane", "locator": "pp. 7, 9 and 19" }
+        ]
       },
       "petrolKgPerLitre": {
         "label": "Petrol",
         "unit": "kgCO2e/litre",
         "value": 2.075,
         "basis": "sourced",
-        "note": "From the exhaust, for pump petrol with the average biofuel blend {desnz-ghg-2026}. Petrol without biofuel gives 2.354 kgCO2e/litre, as the carbon a biofuel's crop took from the air is not counted when it burns.",
-        "sources": [{ "source": "desnz-ghg-2026", "locator": "Rows 283 and 299" }]
+        "note": "From the exhaust, for the average blend of petrol and biofuel sold at the pumps {desnz-ghg-2026}. The standard grade is E10, with up to 10% ethanol, a biofuel; super unleaded is E5, with up to 5% {dft-e10}. Petrol with no biofuel gives 2.354 kgCO2e/litre, so E5 comes out higher than E10. That is because the carbon the biofuel's crop took from the air is not counted when it burns.",
+        "sources": [
+          { "source": "desnz-ghg-2026", "locator": "Rows 283 and 299" },
+          { "source": "dft-e10" }
+        ]
       }
     }
   },
@@ -107,7 +123,7 @@
         "unit": "kWh/year",
         "value": 9500,
         "basis": "sourced",
-        "note": "Ofgem's typical value for a medium user, in use since 1 July 2026 {ofgem-tdcv}. It was 11,500 kWh before. Only used when the gas standing charge is scrapped.",
+        "note": "Ofgem's typical value for a medium user, in use since 1 July 2026 {ofgem-tdcv}. It was 11,500 kWh a year before. It does not set how much gas the home here uses, which is worked out from its own heating and hot water. It is only used if you choose to [scrap the standing charge](fossil.prices.scrapGasStandingCharge), as the UK Government plans to. Suppliers would then have to recover the same money through the price of each kWh, but the new price has not been set, so it is estimated here. A year of the [standing charge](fossil.prices.gasStandingChargePencePerDay), 29.65p a day × 365 days = £108, is shared over the gas a typical home uses. £108 ÷ 9,500 kWh adds 1.14p for each kWh to the [gas price](fossil.prices.gasPencePerKWh) of 10.96p for each kWh, making 12.10p for each kWh.",
         "sources": [{ "source": "ofgem-tdcv", "locator": "Table 1, p. 7" }]
       }
     }

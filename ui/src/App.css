@@ -1630,14 +1630,14 @@ button.menu-button {
   text-indent: -1.85em;
 }
 
-/* An IEEE reference: its number in brackets, hung out to the left, wide enough for [38]. */
+/* An IEEE reference: its number in brackets, hung out to the left, wide enough for [100] and a gap. */
 .sources .reference {
-  padding-left: 2.6em;
-  text-indent: -2.6em;
+  padding-left: 3.6em;
+  text-indent: -3.6em;
 }
 
 .sources .reference .list-number {
-  width: 2.4em;
+  width: 3.35em;
 }
 
 .sources .reference a {
@@ -1645,7 +1645,7 @@ button.menu-button {
 }
 
 .sources li > p:not(.reference) {
-  padding-left: 2.6em;
+  padding-left: 3.6em;
 }
 
 /* Several assumptions on a value: a list, numbered as the assumptions are. */
@@ -1694,6 +1694,7 @@ button.menu-button {
 }
 
 /* Links to the page's values and assumptions in the text's colour, so the links to sources stand apart. */
+.sources-page .value-link,
 .sources-page .assumptions dd a,
 .sources-page .used-for-links a,
 .sources-page .assumption-links a {

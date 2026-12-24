@@ -8,12 +8,13 @@ import {
   groupsWithBasis,
   indexDataset,
   nameOf,
-  ieeeCitation,
+  sharedPlace,
   ieeeDate,
   ieeeReference,
   sourceNumbers,
   sourcesInCitationOrder,
   sortedSources,
+  unitAfter,
   valueCount,
   viewValue,
 } from "#src/sources/sources.ts";
@@ -25,7 +26,17 @@ describe("formatAmount", () => {
     expect(formatAmount(6800, "£")).toBe("£6,800");
   });
 
+  it("writes a share as a percentage", () => {
+    expect(formatAmount(0.86, "share")).toBe("86%");
+    expect(formatAmount(0.07, "share a year")).toBe("7%");
+    expect(unitAfter("share")).toBeUndefined();
+    expect(unitAfter("share a year")).toBe("a year");
+    expect(unitAfter("share of sunshine taken")).toBe("of sunshine taken");
+  });
+
   it("leaves any other unit to follow the number", () => {
+    expect(unitAfter("kWh")).toBe("kWh");
+    expect(unitAfter("£")).toBeUndefined();
     expect(formatAmount(6800, "kWh")).toBe("6,800");
     expect(formatAmount(24.5, "p/kWh")).toBe("24.5");
     expect(formatAmount(3, undefined)).toBe("3");
@@ -50,9 +61,13 @@ describe("viewValue", () => {
     expect(viewValue([3, 1, 4, 1, 5])).toEqual({
       kind: "series",
       values: [3, 1, 4, 1, 5],
-      min: 1,
-      max: 5,
+      range: [1, 5],
     });
+  });
+
+  it("gives a series' range in the order its line runs", () => {
+    expect(viewValue([118, 51, 14, 1, 2])).toMatchObject({ range: [118, 1] });
+    expect(viewValue([0.6, 0.4, 1.7, 1.2, 0.8])).toMatchObject({ range: [0.4, 1.7] });
   });
 
   it("gives tariff bands as bands", () => {
@@ -224,15 +239,34 @@ describe("assumptions and sources", () => {
       url: "https://example.org/fes",
     });
   });
+
+  it("gives the place cited after the date", () => {
+    expect(
+      ieeeReference(
+        { title: "TDCV", publisher: "Ofgem", published: "2026", accessed: "2026-12-01" },
+        "Table 1, p. 7",
+      ).text,
+    ).toBe("Ofgem, \u201cTDCV,\u201d 2026, Table 1, p. 7. Accessed: Dec. 1, 2026.");
+    expect(ieeeReference({ title: "Cap", publisher: "Ofgem" }, "p. 2").text).toBe(
+      "Ofgem, \u201cCap,\u201d p. 2.",
+    );
+  });
 });
 
-describe("ieeeCitation", () => {
-  const numbers = new Map([["a", 1]]);
+describe("sharedPlace", () => {
+  const group = dataset.groups[0]!;
+  const uses = (...places: (string | undefined)[]) =>
+    places.map((locator) => ({ group, citation: { source: "a", ...(locator && { locator }) } }));
 
-  it("cites by number in brackets, with the place in the source after it", () => {
-    expect(ieeeCitation({ source: "a" }, numbers)).toBe("[1]");
-    expect(ieeeCitation({ source: "a", locator: "table 1, p. 7" }, numbers)).toBe(
-      "[1, table 1, p. 7]",
-    );
+  it("is the place cited when every use gives the same one", () => {
+    expect(sharedPlace(uses("p. 2"))).toBe("p. 2");
+    expect(sharedPlace(uses("p. 2", "p. 2"))).toBe("p. 2");
+  });
+
+  it("is undefined when the places differ, or none is given", () => {
+    expect(sharedPlace(uses("p. 2", "p. 3"))).toBeUndefined();
+    expect(sharedPlace(uses("p. 2", undefined))).toBeUndefined();
+    expect(sharedPlace(uses(undefined))).toBeUndefined();
+    expect(sharedPlace([])).toBeUndefined();
   });
 });

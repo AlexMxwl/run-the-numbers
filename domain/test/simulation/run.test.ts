@@ -11,13 +11,17 @@ import { testHousehold } from "../test-household.ts";
  * test year. A model change that moves these should be deliberate: update
  * the numbers in the same change and say why.
  *
- * Last changed when time of use learned to hold the battery for dearer
+ * Last changed when the weekly legionella cycle moved to a set time, 03:00, whatever the
+ * strategy. The heat pump now always fills the cylinder before the immersion heater starts, so
+ * the immersion heater uses 12% less. Self-consumption used to run the cycle by day, mostly
+ * around 08:00 at the day rate, and 03:00 is in the cheap hours, so its cost fell by 2%.
+ * (Before that: time of use learned to hold the battery for more expensive
  * half-hours and to sell what the home will not need when the export price
  * beats the next cheap import price after losses. On the smooth year it now
  * sells at 15 p/kWh what it bought at 7 p/kWh: its cost fell by 16%, its
  * imports rose by 19%, its exports by 73% and its carbon by 15%, and with
  * more grid charging at night against the import limit it pre-heats a little
- * less (heating down 3%). Self-consumption did not move. (Before that: the
+ * less (heating down 3%). Self-consumption did not move. Before that: the
  * EV's default weekday distance rose from 40 km to 44 km, to match the
  * average car's yearly mileage: EV charging rose by 10%, and imports, cost
  * and carbon by 1 to 4%. Before that: the heat pump
@@ -33,25 +37,25 @@ import { testHousehold } from "../test-household.ts";
 const GOLDEN: Record<string, Partial<PeriodTotals>> = {
   "Self-consumption": {
     solarKWh: 4475,
-    gridImportKWh: 5799,
-    gridExportKWh: 545,
+    gridImportKWh: 5825,
+    gridExportKWh: 573.3,
     heatingKWh: 3560,
-    hotWaterKWh: 732,
-    legionellaKWh: 140,
+    hotWaterKWh: 746.3,
+    legionellaKWh: 122.6,
     evKWh: 2424,
-    netCostPence: 177330,
-    carbonKg: 983,
+    netCostPence: 173328,
+    carbonKg: 985.8,
   },
   "Time of use": {
     solarKWh: 4475,
-    gridImportKWh: 9087,
-    gridExportKWh: 3416,
+    gridImportKWh: 9073,
+    gridExportKWh: 3413,
     heatingKWh: 3796,
-    hotWaterKWh: 734,
-    legionellaKWh: 139,
+    hotWaterKWh: 740.5,
+    legionellaKWh: 122.6,
     evKWh: 2419,
-    netCostPence: 56502,
-    carbonKg: 1409,
+    netCostPence: 56497,
+    carbonKg: 1407,
   },
 };
 

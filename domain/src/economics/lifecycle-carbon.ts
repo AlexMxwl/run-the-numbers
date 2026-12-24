@@ -30,8 +30,9 @@
  *   its working life each uses (see carShare): there is no single consensus
  *   in life-cycle assessment on second-hand goods, and this treats new and
  *   used cars alike.
- * - Refrigerant leaking from a heat pump in use, and recycling at the end of
- *   a device's life, are left out.
+ * - Disposing of or recycling a device at the end of its life is counted only
+ *   where the published figure for it includes that. The heat pump's includes
+ *   the refrigerant that leaks out in use.
  */
 import {
   MONTHS_PER_YEAR,

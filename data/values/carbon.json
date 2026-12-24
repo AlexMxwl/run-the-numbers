@@ -8,41 +8,48 @@
       "solarKgPerKWp": {
         "label": "Panels, mounting and inverter",
         "unit": "kgCO2e/kWp",
-        "value": 1000,
+        "value": 1020,
         "basis": "derived",
-        "note": "A mono-Si rooftop system in Europe emits 35.8 gCO2e/kWh over 30 years at 976 kWh/kWp a year {iea-pvps-t12}. That is about 1,050 kgCO2e/kWp, inverter replacement included; 1,000 is taken for the system with its first inverter.",
+        "note": "A rooftop solar PV system in Europe with monocrystalline silicon panels, the most common type, emits 35.8 gCO2e for each kWh it generates, over a life of 30 years and at 976 kWh a year for each kWp {iea-pvps-t12}. Multiplying the three gives 1,048 kgCO2e/kWp, which includes replacing the inverter. The replacement is [counted separately](embodied.inverterKg), so its share, about 36 kgCO2e/kWp, is taken off. That leaves 1,012 kgCO2e/kWp, rounded up to 1,020 kgCO2e/kWp.",
         "sources": [{ "source": "iea-pvps-t12", "locator": "Slides 4, 7 and 10" }]
       },
       "inverterKg": {
         "label": "Each replacement inverter",
         "unit": "kgCO2e",
-        "value": 150,
-        "basis": "estimate",
-        "note": "No study separating a home inverter was found. 150 kgCO2e is within the share of the solar system's figure that is not the panels: 15.6 of the 35.8 g/kWh {iea-pvps-t12}, about 460 kgCO2e/kWp over 30 years.",
-        "sources": [{ "source": "iea-pvps-t12", "locator": "Slide 10" }]
+        "value": 170,
+        "basis": "derived",
+        "note": "Huawei reports 2,163 kgCO2e for a 10 kW inverter over its life, of which 20.3% is for making, delivering and disposing of it {huawei-inverter-pcf}: 440 kgCO2e, or 44 kgCO2e for each kW. The default [3.68 kW inverter](solar.inverterKW) is then 162 kgCO2e, rounded up to 170 kgCO2e.",
+        "sources": [{ "source": "huawei-inverter-pcf" }]
       },
       "batteryKgPerKWh": {
         "label": "Battery, per kWh of capacity",
         "unit": "kgCO2e/kWh",
-        "value": 80,
-        "basis": "derived",
-        "note": "LFP cells have a median of 62 kgCO2e/kWh {peiseler-2024}. About 30% is added, a judgement, for the pack, its electronics and enclosure.",
-        "sources": [{ "source": "peiseler-2024", "locator": "Abstract" }]
+        "value": 210,
+        "basis": "sourced",
+        "note": "The average for LFP home batteries, scaled to 9 kWh, in a German study {fett-2022}. It covers making the whole system, up to the factory gate, and varies by about 31 kgCO2e/kWh either way with the weight of the battery modules. The modules are about half of the total. The rest includes the inverter, 45.9 kgCO2e/kWh, the housing, up to 24.0 kgCO2e/kWh, the charger, 18.6 kgCO2e/kWh, and the controller, 9.6 kgCO2e/kWh. A battery that shares the solar panels' inverter needs less equipment, so this may be on the high side. For comparison, another study finds a median of 62 kgCO2e/kWh for LFP cells alone {peiseler-2024}.",
+        "sources": [
+          { "source": "fett-2022", "locator": "Section 4.1, p. 7" },
+          { "source": "peiseler-2024", "locator": "Abstract" }
+        ]
       },
       "heatPumpKg": {
         "label": "Heat pump, first or replacement",
         "unit": "kgCO2e",
-        "value": 1300,
-        "basis": "derived",
-        "note": "CIBSE gives about 1,500 kgCO2e for a 7 kW unit {cibse-tm65}, scaled here to the default 6 kW and rounded. For comparison, a peer-reviewed study gives 1,563 kgCO2e for a home heat pump {carbon-brief-heat-pumps}. CIBSE's figure could not be checked again, as the document is not free to read.",
-        "sources": [{ "source": "cibse-tm65" }, { "source": "carbon-brief-heat-pumps" }]
+        "value": 1370,
+        "basis": "sourced",
+        "note": "Mitsubishi Electric gives 1,362 kgCO2e for a 6 kW Ecodan, the size of the [default heat pump](heatPump.maxThermalKW) {mitsubishi-ecodan-carbon}, rounded up to 1,370 kgCO2e. It follows a method set by CIBSE, the UK's professional body for building services engineers. Making, delivering, repairing and disposing of the heat pump comes to 693 kgCO2e, and the method adds 30%, or 208 kgCO2e, for what is hard to measure. The other 460 kgCO2e is refrigerant that leaks out, nearly all of it over 15 years of use. This model uses R32, a refrigerant that warms the climate 675 times as much as the same weight of CO2. Newer models that use propane (R290) leak almost nothing by this measure: an 8.5 kW one comes to 866 kgCO2e {mitsubishi-ecodan-r290-carbon}. The higher figure is used, to be cautious. For comparison, a peer-reviewed study gives 1,563 kgCO2e to make a home heat pump {carbon-brief-heat-pumps}.",
+        "sources": [
+          { "source": "mitsubishi-ecodan-carbon" },
+          { "source": "mitsubishi-ecodan-r290-carbon" },
+          { "source": "carbon-brief-heat-pumps" }
+        ]
       },
       "chargerKg": {
         "label": "Charger",
         "unit": "kgCO2e",
-        "value": 65,
+        "value": 66,
         "basis": "sourced",
-        "note": "Cradle to grave, for a Wallbox Pulsar Plus with a 10-year life, leaving out the electricity it passes to the vehicle: 65.4 kgCO2e, rounded {wallbox-lca}.",
+        "note": "Cradle to grave, for a Wallbox Pulsar Plus with a 10-year life, leaving out the electricity it passes to the vehicle: 65.4 kgCO2e, rounded up to 66 kgCO2e {wallbox-lca}.",
         "sources": [{ "source": "wallbox-lca", "locator": "Annex" }]
       },
       "evKg": {
@@ -50,23 +57,26 @@
         "unit": "kgCO2e",
         "value": 6500,
         "basis": "sourced",
-        "note": "Vehicle production and recycling, without the battery, for a medium-segment battery electric car in the EU, 2025 {icct-2025}. ICCT takes it from Hill et al. (2020).",
-        "sources": [{ "source": "icct-2025", "locator": "Table 1, p. 4" }]
+        "note": "Vehicle production and recycling, without the battery, for a medium-segment battery electric car in the EU, 2025 {icct-2025}. ICCT takes it from a study by Ricardo and others for the European Commission {hill-2020}.",
+        "sources": [
+          { "source": "icct-2025", "locator": "Table 1, p. 4" },
+          { "source": "hill-2020" }
+        ]
       },
       "evBatteryKgPerKWh": {
         "label": "EV battery, per kWh of capacity",
         "unit": "kgCO2e/kWh",
         "value": 73,
         "basis": "sourced",
-        "note": "72.8 kgCO2e/kWh, rounded, for NMC622 batteries, one of the common chemistries, as used in the EU {icct-2025}. With the default 60 kWh battery, 4.4 tCO2e. LFP batteries are lower.",
+        "note": "72.8 kgCO2e/kWh, rounded up to 73 kgCO2e/kWh, for NMC622 batteries, one of the common chemistries, as used in the EU {icct-2025}. With the default [58 kWh battery](ev.batteryKWh), that comes to 4,234 kgCO2e. LFP batteries are lower.",
         "sources": [{ "source": "icct-2025", "locator": "p. 5" }]
       },
       "boilerKg": {
         "label": "Replacement boiler",
         "unit": "kgCO2e",
-        "value": 300,
+        "value": 290,
         "basis": "derived",
-        "note": "UK heating products average 9 kgCO2e per kg of product, and range from 3 to 21 {cibse-journal-tm65}, so about 300 kgCO2e for a 30 to 35 kg wall-hung combi. A heavier 79 kg floor-standing boiler gives 417 kgCO2e to the factory gate {atlantic-pep}.",
+        "note": "UK heating products average 9 kgCO2e per kg of product, and range from 3 to 21 kgCO2e per kg {cibse-journal-tm65}, which gives 270 to 315 kgCO2e for a 30 to 35 kg wall-hung combi. The middle, 292.5 kgCO2e, is rounded down to 290 kgCO2e, to be cautious. A heavier 79 kg floor-standing boiler gives 417 kgCO2e to the factory gate {atlantic-pep}.",
         "sources": [
           { "source": "cibse-journal-tm65" },
           { "source": "atlantic-pep", "locator": "Stages A1 to A3" }
@@ -77,23 +87,27 @@
         "unit": "kgCO2e",
         "value": 7200,
         "basis": "sourced",
-        "note": "Vehicle production and recycling for a medium-segment petrol car in the EU, 2025 {icct-2025}. ICCT takes it from Hill et al. (2020).",
-        "sources": [{ "source": "icct-2025", "locator": "Table 1, p. 4" }]
+        "note": "Vehicle production and recycling for a medium-segment petrol car in the EU, 2025 {icct-2025}. ICCT takes it from a study by Ricardo and others for the European Commission {hill-2020}.",
+        "sources": [
+          { "source": "icct-2025", "locator": "Table 1, p. 4" },
+          { "source": "hill-2020" }
+        ]
       },
       "carWorkingLifeYears": {
         "label": "Working life of a vehicle, all owners",
         "unit": "years",
         "value": 16,
         "basis": "sourced",
-        "note": "Rounded down from 16.6 years, the average age of cars scrapped in the UK in 2025, across 461,991 cars that one scrap service was asked about or collected {car-co-uk-scrap}. ICCT assumes 20 years for the EU {icct-2025}.",
+        "note": "Rounded down, so that making an EV is spread over fewer years, from 16.6 years, the average age of cars scrapped in the UK in 2025, across 461,991 cars that one scrap service was asked about or collected {car-co-uk-scrap}. ICCT assumes 20 years for the EU {icct-2025}.",
         "sources": [{ "source": "car-co-uk-scrap" }, { "source": "icct-2025", "locator": "p. 6" }]
       },
       "todaysCarAgeYears": {
         "label": "Age of today's petrol vehicle",
         "unit": "years",
-        "value": 6,
-        "basis": "estimate",
-        "note": "Halfway through the 12 years a vehicle is kept, as today's boiler is 8 years into its 15."
+        "value": 2.5,
+        "basis": "derived",
+        "note": "How long the household has had it, and so how soon it would replace it. Halfway through the [5 years that a vehicle is kept](costs.ev.lifetimeYears) on average {regit-ownership}, as today's boiler is about halfway through its life.",
+        "sources": [{ "source": "regit-ownership" }]
       }
     }
   },
@@ -101,16 +115,20 @@
     "key": "gridPathways",
     "title": "Grid decarbonisation pathways",
     "usedFor": "Scales the carbon of the electricity imported in each later year compared by the ratio of that year's grid carbon intensity to the first year's.",
-    "note": "Average carbon intensity of generation excluding bioenergy with carbon capture (BECCS), for each year from the first year to 2050, rounded to 0.1. From the file fes2025_es1_v006.csv {neso-fes-2025}. Only how each year compares with the first is used, not the intensity itself.",
+    "note": "Average carbon intensity of generation excluding bioenergy with carbon capture (BECCS), for each year from the first year to 2050, rounded to the nearest 0.1 gCO2/kWh {neso-fes-2025}. It counts the CO2 released in generating electricity, not the embodied carbon of power stations, wind farms and solar farms. The source does not say so, but its figures show it: three of the pathways fall below 5 gCO2/kWh by 2050. Over their whole life, including being built, nuclear power stations come to 5.1 to 6.4 gCO2e/kWh, wind farms to 7.8 to 23 gCO2e/kWh and solar panels to 8 to 83 gCO2e/kWh {unece-lca}. No one direction is cautious for every device. Only how each year compares with the first is used, not the intensity itself.",
     "sources": [
-      { "source": "neso-fes-2025", "locator": "CO2 Intensity of Generation excluding BECCS" }
+      {
+        "source": "neso-fes-2025",
+        "locator": "File fes2025_es1_v006.csv, CO2 Intensity of Generation excluding BECCS"
+      },
+      { "source": "unece-lca", "locator": "p. 7" }
     ],
     "values": {
       "firstYear": {
         "label": "First year in the data",
         "value": 2024,
         "basis": "sourced",
-        "note": "The first number in each pathway is for this year, the second for the next, and so on. 2024 is what happened; later years are modelled."
+        "note": "The year each pathway starts from. Each has one figure for every year from then to 2050. The figure for 2024 is what really happened, and those for later years are modelled."
       },
       "holistic-transition": {
         "label": "Holistic Transition",
@@ -120,7 +138,7 @@
           2.0, 1.9, 1.8, 1.9, 1.9, 1.6, 1.5, 1.4, 1.4, 1.2, 1.2
         ],
         "basis": "sourced",
-        "note": "The default pathway. Meets net zero by 2050 with a mix of electrification and hydrogen, and strong consumer engagement."
+        "note": "Meets net zero by 2050 with a mix of electrification and hydrogen, and strong consumer engagement."
       },
       "electric-engagement": {
         "label": "Electric Engagement",
@@ -150,7 +168,7 @@
           35.7, 31.4, 34.9, 35.9, 33.1, 29.8, 38.8, 38.2, 40.2, 35.7, 34.5, 30.9
         ],
         "basis": "sourced",
-        "note": "Misses net zero in 2050. The slowest of the four, so the cautious choice for the carbon a heat pump or EV saves."
+        "note": "The default pathway. Misses net zero in 2050. It is the slowest of the four, and so the cautious choice for a heat pump or EV, though not for solar panels."
       }
     }
   }

@@ -14,6 +14,7 @@ import {
 import type { ReleaseArchive } from "@rtn/api";
 import { Fragment, useMemo } from "react";
 import { useSearchParams } from "react-router";
+import { useHashTarget } from "./use-hash-target.ts";
 import { Subscripted } from "../Subscripted.tsx";
 import { Choice } from "../inputs/Choice.tsx";
 import { PageOutline } from "./PageOutline.tsx";
@@ -32,17 +33,17 @@ import {
   sourceNumbers,
   assumptionsByArea,
   basisCounts,
-  ieeeCitation,
   ieeeReference,
   formatAmount,
   formatNumber,
-  isCurrency,
   groupsWithBasis,
   indexDataset,
   keyAnchor,
   nameOf,
+  sharedPlace,
   sourcesInCitationOrder,
   sourceAnchor,
+  unitAfter,
   valueCount,
   viewValue,
 } from "./sources.ts";
@@ -92,10 +93,14 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
   const index = useMemo(() => indexDataset(dataset), [dataset]);
   const counts = useMemo(() => basisCounts(dataset), [dataset]);
   const total = valueCount(dataset);
+  const places = useMemo(() => new Set([...index.keys.keys()].map(keyAnchor)), [index]);
 
   const asked = params.get("basis");
   const basis = isBasis(asked) ? asked : undefined;
+  // Only older releases have estimates, so a basis is offered where the release has a value of it.
+  const offered = BASES.filter((each) => counts[each] > 0 || each === basis);
   const setBasis = (next: BasisFilter) => setParam("basis", next === ALL ? undefined : next);
+  useHashTarget(dataset, (id) => basis !== undefined && places.has(id), "basis");
   // The groups with a value to show, under the home page's sections.
   const sections = inSections(groupsWithBasis(dataset.groups, basis), ({ group }) => group);
   // Sources numbered in the order the values cite them, all the values whatever is shown, so a
@@ -154,7 +159,7 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
                 label="Show values that are"
                 options={[
                   { value: ALL, label: `Any (${total})` },
-                  ...BASES.map((each) => ({
+                  ...offered.map((each) => ({
                     value: each,
                     label: `${BASIS_NAMES[each]} (${counts[each]})`,
                   })),
@@ -163,7 +168,7 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
                 onChange={setBasis}
               />
               <dl className="basis-key">
-                {(basis === undefined ? BASES : [basis]).map((each) => (
+                {(basis === undefined ? offered : [basis]).map((each) => (
                   <div key={each}>
                     <dt>
                       <BasisBadge basis={each} />
@@ -320,20 +325,27 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
             <ol className="sources">
               {sources.map(([key, source]) => {
                 const uses = index.uses.get(key) ?? [];
+                // The place cited goes in the reference, or after each use where they differ.
+                const place = sharedPlace(uses);
+                const placeOfUse = new Map(
+                  uses.map(({ group, name, citation }) => [
+                    name === undefined ? group.key : valueKey(group, name),
+                    place === undefined ? citation.locator : undefined,
+                  ]),
+                );
                 return (
                   <li key={key} id={sourceAnchor(key)}>
                     <p className="reference">
                       <span className="list-number">[{sourceNumber.get(key)}]</span>{" "}
-                      <Reference source={source} />
+                      <Reference source={source} place={place} />
                     </p>
                     {uses.length > 0 && (
                       <p className="note used-for-links">
                         Used for{" "}
                         <KeyLinks
-                          keys={uses.map(({ group, name }) =>
-                            name === undefined ? group.key : valueKey(group, name),
-                          )}
+                          keys={[...placeOfUse.keys()]}
                           index={index}
+                          placeOf={(used) => placeOfUse.get(used)}
                         />
                         .
                       </p>
@@ -350,8 +362,8 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
 }
 
 /** A source as an IEEE reference, its address linked to open in a new tab. */
-function Reference({ source }: { readonly source: Source }) {
-  const { text, url } = ieeeReference(source);
+function Reference({ source, place }: { readonly source: Source; readonly place?: string }) {
+  const { text, url } = ieeeReference(source, place);
   return (
     <>
       <Subscripted text={text} />
@@ -374,19 +386,17 @@ function BasisBadge({ basis }: { readonly basis: Basis }) {
 }
 
 function ValueCell({ view, unit }: { readonly view: ValueView; readonly unit?: string }) {
-  // A currency symbol goes before the number instead, as part of it.
-  const currency = isCurrency(unit);
-  const unitText = unit && !currency && (
+  const after = unitAfter(unit);
+  const unitText = after && (
     <span className="unit">
       {" "}
-      <Subscripted text={unit} />
+      <Subscripted text={after} />
     </span>
   );
   switch (view.kind) {
     case "text":
       return (
         <span className="value">
-          {currency && unit}
           {view.text}
           {unitText}
         </span>
@@ -397,8 +407,8 @@ function ValueCell({ view, unit }: { readonly view: ValueView; readonly unit?: s
           <summary>
             <Sparkline values={view.values} />
             <span>
-              {view.values.length} values, {formatAmount(view.min, unit)} to{" "}
-              {formatAmount(view.max, unit)}
+              {view.values.length} values, {formatAmount(view.range[0], unit)} to{" "}
+              {formatAmount(view.range[1], unit)}
               {unitText}
             </span>
           </summary>
@@ -456,8 +466,9 @@ function Sparkline({ values }: { readonly values: readonly number[] }) {
 
 /**
  * A note with its citations in IEEE style where it marks them, "… for
- * 4.5 kWp [2], scaled …", each linked to its reference. Any it does not
- * mark follow at its end.
+ * 4.5 kWp [2], scaled …", each linked to its reference, which says where in
+ * the source to look. Any it does not
+ * mark follow at its end. Its links to other values go to their places on the page.
  */
 function CitedNote({
   note = "",
@@ -472,7 +483,7 @@ function CitedNote({
 }) {
   const cite = (citation: Citation) => (
     <a href={`#${sourceAnchor(citation.source)}`} title={dataset.sources[citation.source]?.title}>
-      <Subscripted text={ieeeCitation(citation, numbers)} />
+      [{numbers.get(citation.source)}]
     </a>
   );
   const marked = new Set(sourcesInNote(note));
@@ -481,6 +492,12 @@ function CitedNote({
     <>
       {noteParts(note).map((part, i) => {
         if ("text" in part) return <Subscripted key={i} text={part.text} />;
+        if ("link" in part)
+          return (
+            <a key={i} className="value-link" href={`#${keyAnchor(part.key)}`}>
+              <Subscripted text={part.link} />
+            </a>
+          );
         const citation = citations.find(({ source }) => source === part.source);
         return citation && <Fragment key={i}>{cite(citation)}</Fragment>;
       })}
@@ -535,13 +552,22 @@ function AssumptionLinks({
   );
 }
 
-/** Links to groups and values by key, each once, named by title and label. */
-function KeyLinks({ keys, index }: { readonly keys: readonly string[]; readonly index: Index }) {
+/** Links to groups and values by key, each once, named by title and label, with any place given for it after it. */
+function KeyLinks({
+  keys,
+  index,
+  placeOf,
+}: {
+  readonly keys: readonly string[];
+  readonly index: Index;
+  readonly placeOf?: (key: string) => string | undefined;
+}) {
   const unique = [...new Set(keys)];
   return (
     <>
       {unique.map((key, i) => {
         const named = index.keys.get(key);
+        const place = placeOf?.(key);
         return (
           <Fragment key={key}>
             {i > 0 && ", "}
@@ -551,6 +577,12 @@ function KeyLinks({ keys, index }: { readonly keys: readonly string[]; readonly 
               </a>
             ) : (
               <code>{key}</code>
+            )}
+            {place && (
+              <>
+                {" "}
+                (<Subscripted text={place} />)
+              </>
             )}
           </Fragment>
         );

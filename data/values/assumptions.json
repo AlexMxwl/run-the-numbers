@@ -3,8 +3,10 @@
     "id": "utc-all-year",
     "area": "Simulation",
     "statement": "UK clock changes are ignored: every day has 48 half-hours in UTC, and tariff band times are read as UTC all year.",
+    "why": "Keeping one time all year gives every day the same number of half-hours, which makes the simulation simpler.",
     "effect": "In summer, real time-of-use windows and daily routines fall an hour earlier than simulated.",
     "appliesTo": [
+      "applianceLoad",
       "tariffs.economySeven",
       "tariffs.heatPump",
       "tariffs.ev",
@@ -25,14 +27,15 @@
     "id": "tariffs-follow-cap",
     "area": "Tariffs",
     "statement": "Each time-of-use tariff keeps the ratio of its rates to the price cap it was observed under, and is scaled to today's cap.",
-    "why": "Tariffs are observed in different regions and quarters; scaling to one cap compares them on prices from the same quarter.",
-    "effect": "A supplier that changes its rates by more or less than the cap moves away from these figures. The Heat Pump tariff's rates are for Birmingham but its cap is the Great Britain average, which may put them out by a few percent.",
+    "why": "The rates were observed in the East Midlands, from October to December 2026; scaling them to today's average cap for Great Britain compares every tariff on prices from the same quarter and place.",
+    "effect": "A supplier that changes its rates by more or less than the cap moves away from these figures.",
     "appliesTo": ["tariffs.economySeven", "tariffs.heatPump", "tariffs.ev", "tariffs.solar"]
   },
   {
     "id": "no-ev-tariff-extra-slots",
     "area": "Tariffs",
-    "statement": "The EV tariff's extra cheap slots, which the supplier can add when it schedules the vehicle's charging, are left out.",
+    "statement": "On the EV tariff, the cheap rate applies only during its fixed overnight hours. In practice, the supplier can also choose to charge the vehicle at other times of day, and the whole home then pays the cheap rate for those half-hours. These extra half-hours are left out.",
+    "why": "The supplier decides when the extra half-hours happen and how many there are, so there is no fixed pattern to follow.",
     "effect": "The EV tariff may be a little cheaper in practice.",
     "appliesTo": ["tariffs.ev"]
   },
@@ -40,6 +43,7 @@
     "id": "pathway-uniform-scaling",
     "area": "Grid pathways",
     "statement": "Every half-hour of a later year is scaled by the same factor, so the shape of the day and the season stays that of the simulated year.",
+    "why": "The pathways give one figure for each year, not how carbon intensity changes through the day.",
     "effect": "In practice the hours of highest carbon intensity, when gas meets the evening peak, are the last to fall, so moving use away from them may save more carbon in later years than shown.",
     "appliesTo": ["gridPathways"]
   },
@@ -48,69 +52,95 @@
     "area": "Grid pathways",
     "statement": "Carbon removed by power stations with bioenergy and carbon capture (BECCS) is left out, and any intensity below zero counts as zero.",
     "why": "With BECCS the pathways go below zero in the 2030s, but that removal is not the household's to claim, and importing more electricity should never count as saving carbon.",
+    "effect": "In later years, imported electricity is counted as emitting more carbon than if the removals were included. A heat pump or an EV then saves less carbon, and solar panels save more.",
     "appliesTo": ["gridPathways"]
   },
   {
     "id": "pathway-ends-2050",
     "area": "Grid pathways",
-    "statement": "Years past the last in the data keep its intensity. 2024 is outturn and later years are modelled, so the years compared start in 2025 at the earliest.",
+    "statement": "Years past the last in the data keep its intensity. The figure for 2024 is what really happened and those for later years are modelled, so the years compared start in 2025 at the earliest.",
+    "why": "The published pathways stop at 2050. The first year is limited because the figure falls sharply between 2024 and 2025, where measured figures give way to modelled ones.",
+    "effect": "This only matters if the years compared run past 2050. The grid's carbon intensity may go on falling after that, in which case the electricity imported in those years would emit less than shown.",
     "appliesTo": ["gridPathways.firstYear"]
   },
   {
     "id": "pathway-generation-co2",
     "area": "Grid pathways",
-    "statement": "The carbon intensity of generation is used for the electricity imported. It is CO2 only, not CO2e, and leaves out losses in the networks.",
-    "why": "The pathway is used as a ratio to the first year, so both matter less than they would for an absolute figure.",
+    "statement": "The electricity imported is counted by the carbon intensity of generation: the CO2 released in generating it. That leaves out other greenhouse gases, losses in the networks, and the embodied carbon of power stations, wind farms and solar farms.",
+    "why": "It is what the published pathways give. Gas and petrol are treated in a similar way: only burning them is counted, not producing and delivering them.",
+    "effect": "Electricity imported in later years is likely to emit more than shown. As power stations burn less fuel, the carbon of building wind farms, solar farms and nuclear power stations becomes a larger part of the total. Leaving out other gases and network losses has only a small effect, as each year is compared with the first.",
     "appliesTo": ["gridPathways"]
   },
   {
     "id": "same-saving-every-year",
     "area": "Lifetime costs",
     "statement": "Every year saves the same as the simulated year, raised by the energy price rise. Panels and batteries do not degrade.",
+    "why": "Only one year is simulated. How quickly panels and batteries degrade is not modelled yet.",
     "effect": "Savings in later years are likely to be a little overstated.",
     "appliesTo": ["costs.energyPriceRise", "costs.periodYears"]
   },
   {
     "id": "replace-at-todays-price",
     "area": "Lifetime costs",
-    "statement": "A device that wears out within the years compared is bought again at today's price, without the grant. Life left in any device at the end is credited back, in proportion to its price.",
+    "statement": "A device that wears out within the years compared is bought again, without the grant. Its price is taken to rise at the same rate as general inflation, so in today's money it costs the same as a replacement would today. Life left in any device at the end is credited back, in proportion to its price.",
+    "why": "Prices so many years ahead are not known, and nor is whether there will still be a grant.",
+    "effect": "If a device's price rises more slowly than general inflation, or a grant is still available, replacing it will cost less than shown. If its price rises faster, replacing it will cost more.",
     "appliesTo": ["costs.solar", "costs.battery", "costs.heatPump", "costs.charger"]
   },
   {
     "id": "ev-premium-only",
     "area": "Lifetime costs",
-    "statement": "An EV is counted by what it adds over the equivalent petrol vehicle the household would otherwise buy when it next replaces its vehicle: its price premium, and the extra value it loses by the time it is sold.",
-    "why": "The vehicles themselves, their finance, servicing and insurance are outside the comparison; specialised calculators cover those.",
+    "statement": "When the household next replaces its vehicle, it buys either an EV or an equivalent petrol vehicle. Only the difference in cost between the two is counted. It depends on the extra paid for the EV, and on its relatively higher rate of depreciation by the time it is sold.",
+    "why": "The vehicles themselves, their finance, servicing and insurance are outside the comparison.",
+    "effect": "If an EV costs less to service than a petrol vehicle, or more to insure, that difference is not in the results.",
     "appliesTo": ["costs.ev"]
+  },
+  {
+    "id": "steady-depreciation",
+    "area": "Lifetime costs",
+    "statement": "Each vehicle loses the same percentage of its remaining value every year. In reality, the loss is larger in a new vehicle's first year.",
+    "why": "The rates are set to match the loss over three years, as the UK figures found for the first year do not agree with it.",
+    "effect": "If an EV loses more of its value in its first year than a petrol vehicle does, the cost of choosing a new EV is understated. A vehicle bought used has already had that early loss.",
+    "appliesTo": ["costs.ev.depreciationRate", "costs.ev.petrolDepreciationRate"]
   },
   {
     "id": "ev-no-cheaper-than-petrol",
     "area": "Lifetime costs",
     "statement": "An EV is taken to be worth no less than the equivalent petrol vehicle, however old it is.",
+    "why": "The EV's value falls at a slightly faster rate, so after enough years the sums would put it below the petrol vehicle's. The rates are too uncertain at that age to count that as a saving.",
+    "effect": "If an older EV does sell for less than the same petrol vehicle, buying one used costs less than shown, but a household selling one loses more than shown.",
     "appliesTo": ["costs.ev.depreciationRate", "costs.ev.ageWhenBoughtYears"]
   },
   {
     "id": "real-terms",
     "area": "Lifetime costs",
     "statement": "Everything is in today's money. Each month's money is discounted back to today at the discount rate, and the energy price rise is the rise above inflation.",
+    "why": "Money at different times can then be compared fairly, and no forecast of general inflation is needed.",
+    "effect": "Money saved or spent in later years counts for less than the same amount today. The amounts shown are smaller than the ones that will appear on future bills, as those will include inflation.",
     "appliesTo": ["costs.discountRate", "costs.energyPriceRise"]
   },
   {
     "id": "fuel-carbon-constant",
     "area": "Lifetime carbon",
     "statement": "Gas and petrol emit the same every year as in the simulated year. Only the grid's carbon changes from year to year.",
+    "why": "Biomethane makes up only about 1% of the gas in the grid today, and projections of how fast it will grow differ widely. The ways that electricity is generated are changing much more quickly.",
+    "effect": "More biomethane is expected in the gas grid, and more biofuel may be blended into petrol. Today's home would then emit less in later years than shown, and the carbon saved by replacing its boiler or vehicle would be overstated.",
     "appliesTo": ["fossil.carbon", "gridPathways"]
   },
   {
     "id": "embodied-at-todays-carbon",
     "area": "Lifetime carbon",
     "statement": "Devices made later in the years compared are counted at today's embodied carbon, though a grid with a lower carbon intensity would reduce it for some of them.",
+    "why": "The published figures are for devices made today, and most are made abroad, where grids will change at different rates.",
+    "effect": "The carbon of making replacements is likely to be overstated, most of all for devices that are replaced most often.",
     "appliesTo": ["embodied"]
   },
   {
     "id": "carbon-not-discounted",
     "area": "Lifetime carbon",
     "statement": "Carbon is not discounted, and no credit is given for life left in a device at the end: its carbon has been emitted.",
+    "why": "Discounting is for money. A tonne of carbon adds about the same amount to the atmosphere whichever year it is emitted.",
+    "effect": "Carbon saved in later years counts as much as carbon saved now. A battery replaced shortly before the end of the years compared, for example, counts in full, though it would go on being used.",
     "appliesTo": ["embodied"]
   },
   {
@@ -118,19 +148,23 @@
     "area": "Lifetime carbon",
     "statement": "A vehicle's embodied carbon is shared between its owners by the share of its working life each uses, new and used vehicles alike.",
     "why": "There is no single consensus in life-cycle assessment on second-hand goods.",
+    "effect": "A household that keeps a vehicle for longer takes on more of the carbon of making it. A used vehicle counts the same for each year of use as a new one, though it has already been made.",
     "appliesTo": ["embodied.carWorkingLifeYears", "embodied.todaysCarAgeYears"]
   },
   {
-    "id": "no-refrigerant-or-recycling",
+    "id": "end-of-life-where-published",
     "area": "Lifetime carbon",
-    "statement": "Refrigerant leaking from a heat pump in use, and recycling at the end of a device's life, are left out.",
-    "appliesTo": ["embodied.heatPumpKg"]
+    "statement": "The carbon of disposing of or recycling a device at the end of its life is counted only where the published figure for that device includes it.",
+    "why": "Some figures, such as the battery's, stop at the factory gate.",
+    "effect": "The figures for different devices are not all on quite the same basis. The difference is likely to be a few percent at most for solar panels and home batteries. It could go either way, as recycling takes energy but also saves making some new materials.",
+    "appliesTo": ["embodied"]
   },
   {
     "id": "scrapped-standing-charge",
     "area": "Baseline",
     "statement": "With the gas standing charge scrapped, a year of it is spread over a typical home's gas use and added to every kWh instead.",
-    "effect": "A home that burns less than a typical one then pays less, one that burns more pays more, and a supply kept for cooking alone costs nothing.",
+    "why": "The UK Government plans to scrap the charge, and suppliers would then have to recover the same money through the price of each kWh. The new price has not been set yet.",
+    "effect": "If the standing charge is scrapped, a home that uses less gas than a typical one pays less for its gas over a year than it would today, and a home that uses more pays more.",
     "appliesTo": ["fossil.prices.scrapGasStandingCharge", "fossil.typical.gasKWhPerYear"]
   }
 ]

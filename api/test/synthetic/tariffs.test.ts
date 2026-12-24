@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { TARIFF_KINDS, TARIFF_REQUIRES, canTakeTariff } from "#src/provider.ts";
-import { dailyRates, slotOfTime, timeOfUseTariff } from "#src/synthetic/tariffs.ts";
+import { dailyRates, scaleToCap, slotOfTime, timeOfUseTariff } from "#src/synthetic/tariffs.ts";
 
 describe("time-of-use tariffs", () => {
   it("converts times to half-hour slots", () => {
@@ -111,6 +111,23 @@ describe("which homes can take each tariff", () => {
       const otherDevice = TARIFF_REQUIRES[other];
       if (otherDevice === null || otherDevice === device) continue;
       expect(canTakeTariff(tariff, { ...none, [otherDevice]: true })).toBe(false);
+    }
+  });
+});
+
+describe("scaling observed rates to the price cap", () => {
+  const observed = [{ start: "00:00", pencePerKWh: 10.01 }];
+
+  it("rounds what the home pays up, and what it is paid down", () => {
+    expect(scaleToCap(observed, 20, 20, "up")).toEqual([{ start: "00:00", pencePerKWh: 10.1 }]);
+    expect(scaleToCap(observed, 20, 20, "down")).toEqual([{ start: "00:00", pencePerKWh: 10 }]);
+  });
+
+  it("leaves a rate that is already a whole tenth of a penny alone", () => {
+    for (let tenths = 1; tenths <= 500; tenths++) {
+      const bands = [{ start: "00:00", pencePerKWh: tenths / 10 }];
+      expect(scaleToCap(bands, 26.6, 26.6, "up")).toEqual(bands);
+      expect(scaleToCap(bands, 26.6, 26.6, "down")).toEqual(bands);
     }
   });
 });
