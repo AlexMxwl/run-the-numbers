@@ -69,9 +69,11 @@ export function EnergyChart({ accounts }: { readonly accounts: Accounts }) {
     <ChartFrame
       // Solar is the only generation, so without it the chart is use alone.
       title={
-        solar.length === 0
-          ? "Electricity use per month (kWh)"
-          : "Electricity use and generation per month (kWh)"
+        <Glossed>
+          {solar.length === 0
+            ? "Electricity use per month (kWh)"
+            : "Electricity use and generation per month (kWh)"}
+        </Glossed>
       }
       unit="kWh"
       rows={rows}
