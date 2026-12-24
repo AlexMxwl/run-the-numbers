@@ -47,7 +47,7 @@
         "unit": "£",
         "value": 7600,
         "basis": "sourced",
-        "note": "What the average system, 4.5 kWp, costs {est-solar}. The source does not say whether VAT is included, but it is 0% either way. It is for the default size only, so change it along with the [panels' peak power](solar.peakKW).",
+        "note": "What the average system, 4.5 kWp, costs {est-solar}. It is for the default size only, so change it along with the [panels' peak power](solar.peakKW).",
         "sources": [{ "source": "est-solar" }]
       },
       "vatRate": {

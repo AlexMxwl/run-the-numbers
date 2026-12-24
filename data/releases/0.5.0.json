@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.5.0",
-    "contentHash": "040c1f4c0788fe48bdcd31161ee9aceb2c8e77f9ed48b3e2bddfb203e4d2bcc8"
+    "contentHash": "3d2f110419490651010440319d4ac3392b375675e0065fd4fa4ecf36d06c8ed7"
   },
   "scope": {
     "region": "GB"
@@ -2517,7 +2517,7 @@
           "unit": "£",
           "value": 7600,
           "basis": "sourced",
-          "note": "What the average system, 4.5 kWp, costs {est-solar}. The source does not say whether VAT is included, but it is 0% either way. It is for the default size only, so change it along with the [panels' peak power](solar.peakKW).",
+          "note": "What the average system, 4.5 kWp, costs {est-solar}. It is for the default size only, so change it along with the [panels' peak power](solar.peakKW).",
           "sources": [
             {
               "source": "est-solar"
