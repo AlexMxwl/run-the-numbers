@@ -216,8 +216,8 @@
         "unit": "share",
         "value": 0.37,
         "basis": "derived",
-        "note": "Chosen so the default home's seasonal efficiency, including the immersion heater's legionella cycles, is about 2.8 on the default synthetic year: the median found in a trial of 742 heat pumps in British homes {esc-eoh}. It is rounded down, giving 2.77. 45% gives about 3.3. Changing other defaults moves the seasonal efficiency away from 2.8.",
-        "sources": [{ "source": "esc-eoh" }]
+        "note": "Physics sets a limit on how efficient any heat pump can be, known as the Carnot efficiency. It depends on only two temperatures: the smaller the gap between the outdoor air and the water being heated, the higher the limit. With air at 7 °C and water at [45 °C](heatPump.spaceFlowTemperatureC), the limit is 8.4 kWh of heat for each 1 kWh of electricity. Real heat pumps fall well short of it, through losses in the compressor and other parts. This value is the share they reach: 37% of 8.4 is 3.1 kWh of heat. The UK Government's Home Energy Model starts from the same limit {hem-tp-12}. The share is chosen to match real homes. In a trial of 742 heat pumps in British homes, the middle one gave about 2.8 kWh of heat for each 1 kWh of electricity over a year {esc-eoh}. With this value the default home gets 2.77 over the default synthetic year, counting the electricity its immersion heater uses to prevent legionella. The share is rounded down, to be cautious. Changing other defaults, such as the flow temperatures, changes the yearly figure too.",
+        "sources": [{ "source": "hem-tp-12", "locator": "p. 13" }, { "source": "esc-eoh" }]
       },
       "minCop": {
         "label": "Lowest efficiency (COP)",
