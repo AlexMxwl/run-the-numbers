@@ -1,5 +1,5 @@
 import { ACRONYMS } from "@rtn/data";
-import { Subscripted } from "../Glossed.tsx";
+import { Glossed, Subscripted, acronymsIn } from "../Glossed.tsx";
 import { usePageTitle } from "../use-page-title.ts";
 import { definition } from "./definition.ts";
 
@@ -15,8 +15,8 @@ export function GlossaryPage() {
       <header className="docs-header">
         <h1>Glossary</h1>
         <p className="lead">
-          What each acronym on this site stands for. Where one is underlined with dots on another
-          page, you can also point at it, or tap it, to see its definition there.
+          What each acronym on this site stands for. Where one is underlined with dots, here or on
+          another page, you can point at it, or tap it, to see its definition there.
         </p>
       </header>
       <section className="panel" aria-label="Acronyms">
@@ -28,11 +28,11 @@ export function GlossaryPage() {
               </dt>
               <dd>
                 <strong>
-                  <Subscripted text={meaning} />
+                  <Glossed marked={new Set([key])}>{meaning}</Glossed>
                 </strong>
                 {explanation && (
                   <p>
-                    <Subscripted text={explanation} />
+                    <Glossed marked={acronymsIn(`${key} ${meaning}`)}>{explanation}</Glossed>
                   </p>
                 )}
               </dd>

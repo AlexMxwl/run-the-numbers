@@ -99,4 +99,12 @@ describe("the pages", () => {
     expect(html).toContain("<dt>EV</dt><dd><strong>Electric vehicle</strong>");
     expect(html).toContain("<strong>electric Vehicle Excise Duty</strong>");
   });
+
+  it("mark the acronyms that a glossary entry uses, other than its own", () => {
+    const html = renderToStaticMarkup(<GlossaryPage />);
+    const cop = html.slice(html.indexOf("<dt>COP</dt>"));
+    const entry = cop.slice(0, cop.indexOf("</dd>"));
+    expect(entry).toContain('<abbr data-acronym="kWh">kWh</abbr>');
+    expect(entry).not.toContain('data-acronym="COP"');
+  });
 });
