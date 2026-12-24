@@ -290,13 +290,17 @@ export function ieeeDate(date: string): string {
 
 /**
  * A source as an IEEE reference, less its number: the publisher stands as
- * the author, the title in quotation marks, then when it came out and when
- * it was checked. Its address, if it has one, follows as "[Online].
- * Available:", given apart so the page can link it.
+ * the author, the title in quotation marks, then when it came out, the place
+ * in it that is cited, and when it was checked. Its address, if it has one,
+ * follows as "[Online]. Available:", given apart so the page can link it.
  */
-export function ieeeReference(source: Source): { readonly text: string; readonly url?: string } {
-  const published = source.published
-    ? `${source.publisher}, \u201c${source.title},\u201d ${ieeeDate(source.published)}.`
+export function ieeeReference(
+  source: Source,
+  place?: string,
+): { readonly text: string; readonly url?: string } {
+  const after = [source.published && ieeeDate(source.published), place].filter(Boolean).join(", ");
+  const published = after
+    ? `${source.publisher}, \u201c${source.title},\u201d ${after}.`
     : `${source.publisher}, \u201c${source.title}.\u201d`;
   const accessed = source.accessed ? ` Accessed: ${ieeeDate(source.accessed)}.` : "";
   return source.url
@@ -304,8 +308,8 @@ export function ieeeReference(source: Source): { readonly text: string; readonly
     : { text: published + accessed };
 }
 
-/** A citation as IEEE writes it, the place in the source inside the brackets: "[11]" or "[11, page 7]". */
-export function ieeeCitation(citation: Citation, numbers: ReadonlyMap<string, number>): string {
-  const number = String(numbers.get(citation.source));
-  return `[${citation.locator ? `${number}, ${citation.locator}` : number}]`;
+/** The place in a source that everything citing it points to, such as "Table 1, p. 7"; undefined if they differ. */
+export function sharedPlace(uses: readonly Use[]): string | undefined {
+  const [first, ...others] = uses.map(({ citation }) => citation.locator);
+  return others.every((place) => place === first) ? first : undefined;
 }
