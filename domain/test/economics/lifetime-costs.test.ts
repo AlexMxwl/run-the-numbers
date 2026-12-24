@@ -54,7 +54,7 @@ describe("lifetime costs", () => {
   });
 
   it("pays for electric cooking once, on day one, and only when the setup switches", () => {
-    const params = { ...SIMPLE, cooking: { hobPounds: 1_100, ovenPounds: 500 } };
+    const params = { ...SIMPLE, cooking: { hobPounds: 400, ovenPounds: 500, workPounds: 700 } };
     const without = lifetimeCosts(params, SOLAR, 50_000);
     const switched = lifetimeCosts(params, SOLAR, 50_000, 0, "mixed");
     expect(without.breakdown.cooking).toBe(0);
@@ -64,7 +64,7 @@ describe("lifetime costs", () => {
   });
 
   it("pays for a new oven as well only when today's oven burns gas", () => {
-    const params = { ...SIMPLE, cooking: { hobPounds: 1_100, ovenPounds: 500 } };
+    const params = { ...SIMPLE, cooking: { hobPounds: 400, ovenPounds: 500, workPounds: 700 } };
     const switchFrom = (today: Cooker) =>
       lifetimeCosts(params, SOLAR, 50_000, 0, today).breakdown.cooking;
     expect(switchFrom("gas")).toBe(1_600);
