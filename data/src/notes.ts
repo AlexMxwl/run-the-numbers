@@ -12,7 +12,7 @@ export type NotePart =
   | { readonly source: string }
   | { readonly link: string; readonly key: string };
 
-const MARKER = /\{([a-z0-9]+(?:-[a-z0-9]+)*)\}|\[([^\]]+)\]\(([A-Za-z0-9.-]+)\)/g;
+const MARKER = /\{([a-z0-9]+(?:-[a-z0-9]+)*)\}|\[([^[\]]+)\]\(([A-Za-z0-9.-]+)\)/g;
 
 /** A note split at its markers, in order. */
 export function noteParts(note: string): NotePart[] {

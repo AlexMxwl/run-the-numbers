@@ -19,6 +19,13 @@ describe("noteParts", () => {
     ]);
   });
 
+  it("reads a long run of brackets that link nowhere without slowing down", () => {
+    const text = "[".repeat(100_000);
+    const start = Date.now();
+    expect(noteParts(text)).toEqual([{ text }]);
+    expect(Date.now() - start).toBeLessThan(1000);
+  });
+
   it("leaves a note that marks none whole", () => {
     expect(noteParts("A judgement.")).toEqual([{ text: "A judgement." }]);
   });
