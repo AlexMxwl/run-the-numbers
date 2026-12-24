@@ -117,7 +117,7 @@
         "label": "Stores clipped solar in a DC battery",
         "value": true,
         "basis": "choice",
-        "note": "On, as a hybrid inverter can send what is above its [AC limit](solar.inverterKW) to charge the battery {electrical-review-oversizing}, within the battery's [charge rate](battery.powerKW). Some cannot, so check the inverter's datasheet.",
+        "note": "On by default, as most hybrid inverters can send solar generation that exceeds their AC limit to charge the battery {electrical-review-oversizing}, provided that the excess power is within the battery's [charge rate](battery.powerKW).",
         "sources": [{ "source": "electrical-review-oversizing" }]
       },
       "temperatureCoefficientPerC": {

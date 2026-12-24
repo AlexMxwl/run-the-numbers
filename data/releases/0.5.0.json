@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.5.0",
-    "contentHash": "5c025e61ae2e99416e74eb5aa4fb4e06250820441d7b17edd0b84e7db4792bf2"
+    "contentHash": "c660aa1c8d9503476e3ada3a301b5e3ee138db7e040161e67015b4d996a2698a"
   },
   "scope": {
     "region": "GB"
@@ -911,7 +911,7 @@
           "label": "Stores clipped solar in a DC battery",
           "value": true,
           "basis": "choice",
-          "note": "On, as a hybrid inverter can send what is above its [AC limit](solar.inverterKW) to charge the battery {electrical-review-oversizing}, within the battery's [charge rate](battery.powerKW). Some cannot, so check the inverter's datasheet.",
+          "note": "On by default, as most hybrid inverters can send solar generation that exceeds their AC limit to charge the battery {electrical-review-oversizing}, provided that the excess power is within the battery's [charge rate](battery.powerKW).",
           "sources": [
             {
               "source": "electrical-review-oversizing"
@@ -3178,6 +3178,7 @@
       "statement": "UK clock changes are ignored: every day has 48 half-hours in UTC, and tariff band times are read as UTC all year.",
       "effect": "In summer, real time-of-use windows and daily routines fall an hour earlier than simulated.",
       "appliesTo": [
+        "applianceLoad",
         "tariffs.economySeven",
         "tariffs.heatPump",
         "tariffs.ev",

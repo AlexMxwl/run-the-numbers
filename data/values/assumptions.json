@@ -5,6 +5,7 @@
     "statement": "UK clock changes are ignored: every day has 48 half-hours in UTC, and tariff band times are read as UTC all year.",
     "effect": "In summer, real time-of-use windows and daily routines fall an hour earlier than simulated.",
     "appliesTo": [
+      "applianceLoad",
       "tariffs.economySeven",
       "tariffs.heatPump",
       "tariffs.ev",
