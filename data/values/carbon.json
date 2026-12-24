@@ -18,23 +18,26 @@
         "unit": "kgCO2e",
         "value": 170,
         "basis": "derived",
-        "note": "Huawei reports 2,163 kgCO2e for a 10 kW inverter over its life, of which 20.3% is for making, delivering and disposing of it {huawei-inverter-pcf}: 440 kgCO2e, or 44 for each kW. The default [3.68 kW inverter](solar.inverterKW) is then 162 kgCO2e, rounded up to 170.",
+        "note": "Huawei reports 2,163 kgCO2e for a 10 kW inverter over its life, of which 20.3% is for making, delivering and disposing of it {huawei-inverter-pcf}: 440 kgCO2e, or 44 kgCO2e for each kW. The default [3.68 kW inverter](solar.inverterKW) is then 162 kgCO2e, rounded up to 170 kgCO2e.",
         "sources": [{ "source": "huawei-inverter-pcf" }]
       },
       "batteryKgPerKWh": {
         "label": "Battery, per kWh of capacity",
         "unit": "kgCO2e/kWh",
-        "value": 81,
-        "basis": "derived",
-        "note": "LFP cells have a median of 62 kgCO2e/kWh {peiseler-2024}. About 30% is added, a judgement, for the pack, its electronics and enclosure, which gives 80.6, rounded up.",
-        "sources": [{ "source": "peiseler-2024", "locator": "Abstract" }]
+        "value": 210,
+        "basis": "sourced",
+        "note": "The average for LFP home batteries, scaled to 9 kWh, in a German study {fett-2022}. It covers making the whole system, up to the factory gate, and varies by about 31 kgCO2e/kWh either way with the weight of the battery modules. The modules are about half of the total. The rest includes the inverter, 45.9 kgCO2e/kWh, the housing, up to 24.0 kgCO2e/kWh, the charger, 18.6 kgCO2e/kWh, and the controller, 9.6 kgCO2e/kWh. A battery that shares the solar panels' inverter needs less equipment, so this may be on the high side. For comparison, another study finds a median of 62 kgCO2e/kWh for LFP cells alone {peiseler-2024}.",
+        "sources": [
+          { "source": "fett-2022", "locator": "Section 4.1, p. 7" },
+          { "source": "peiseler-2024", "locator": "Abstract" }
+        ]
       },
       "heatPumpKg": {
         "label": "Heat pump, first or replacement",
         "unit": "kgCO2e",
         "value": 1300,
         "basis": "derived",
-        "note": "CIBSE gives about 1,500 kgCO2e for a 7 kW unit {cibse-tm65}, scaled here to 1,286 for the [default 6 kW](heatPump.maxThermalKW) and rounded up. For comparison, a peer-reviewed study gives 1,563 kgCO2e for a home heat pump {carbon-brief-heat-pumps}. CIBSE's figure could not be checked again, as the document is not free to read.",
+        "note": "CIBSE gives about 1,500 kgCO2e for a 7 kW unit {cibse-tm65}, scaled here to 1,286 kgCO2e for the [default 6 kW](heatPump.maxThermalKW) and rounded up to 1,300 kgCO2e. For comparison, a peer-reviewed study gives 1,563 kgCO2e for a home heat pump {carbon-brief-heat-pumps}. CIBSE's figure could not be checked again, as the document is not free to read.",
         "sources": [{ "source": "cibse-tm65" }, { "source": "carbon-brief-heat-pumps" }]
       },
       "chargerKg": {
@@ -42,7 +45,7 @@
         "unit": "kgCO2e",
         "value": 66,
         "basis": "sourced",
-        "note": "Cradle to grave, for a Wallbox Pulsar Plus with a 10-year life, leaving out the electricity it passes to the vehicle: 65.4 kgCO2e, rounded up {wallbox-lca}.",
+        "note": "Cradle to grave, for a Wallbox Pulsar Plus with a 10-year life, leaving out the electricity it passes to the vehicle: 65.4 kgCO2e, rounded up to 66 kgCO2e {wallbox-lca}.",
         "sources": [{ "source": "wallbox-lca", "locator": "Annex" }]
       },
       "evKg": {
@@ -61,7 +64,7 @@
         "unit": "kgCO2e/kWh",
         "value": 73,
         "basis": "sourced",
-        "note": "72.8 kgCO2e/kWh, rounded up, for NMC622 batteries, one of the common chemistries, as used in the EU {icct-2025}. With the default [58 kWh battery](ev.batteryKWh), 4.2 tCO2e. LFP batteries are lower.",
+        "note": "72.8 kgCO2e/kWh, rounded up to 73 kgCO2e/kWh, for NMC622 batteries, one of the common chemistries, as used in the EU {icct-2025}. With the default [58 kWh battery](ev.batteryKWh), that comes to 4,234 kgCO2e. LFP batteries are lower.",
         "sources": [{ "source": "icct-2025", "locator": "p. 5" }]
       },
       "boilerKg": {
@@ -69,7 +72,7 @@
         "unit": "kgCO2e",
         "value": 290,
         "basis": "derived",
-        "note": "UK heating products average 9 kgCO2e per kg of product, and range from 3 to 21 {cibse-journal-tm65}, which gives 270 to 315 kgCO2e for a 30 to 35 kg wall-hung combi. The middle, 292.5, is rounded down, to be cautious. A heavier 79 kg floor-standing boiler gives 417 kgCO2e to the factory gate {atlantic-pep}.",
+        "note": "UK heating products average 9 kgCO2e per kg of product, and range from 3 to 21 kgCO2e per kg {cibse-journal-tm65}, which gives 270 to 315 kgCO2e for a 30 to 35 kg wall-hung combi. The middle, 292.5 kgCO2e, is rounded down to 290 kgCO2e, to be cautious. A heavier 79 kg floor-standing boiler gives 417 kgCO2e to the factory gate {atlantic-pep}.",
         "sources": [
           { "source": "cibse-journal-tm65" },
           { "source": "atlantic-pep", "locator": "Stages A1 to A3" }
@@ -108,7 +111,7 @@
     "key": "gridPathways",
     "title": "Grid decarbonisation pathways",
     "usedFor": "Scales the carbon of the electricity imported in each later year compared by the ratio of that year's grid carbon intensity to the first year's.",
-    "note": "Average carbon intensity of generation excluding bioenergy with carbon capture (BECCS), for each year from the first year to 2050, rounded to the nearest 0.1. No one direction is cautious for every device. From the file fes2025_es1_v006.csv {neso-fes-2025}. Only how each year compares with the first is used, not the intensity itself.",
+    "note": "Average carbon intensity of generation excluding bioenergy with carbon capture (BECCS), for each year from the first year to 2050, rounded to the nearest 0.1 gCO2/kWh. No one direction is cautious for every device. From the file fes2025_es1_v006.csv {neso-fes-2025}. Only how each year compares with the first is used, not the intensity itself.",
     "sources": [
       { "source": "neso-fes-2025", "locator": "CO2 Intensity of Generation excluding BECCS" }
     ],

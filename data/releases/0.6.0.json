@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.6.0",
-    "contentHash": "bc51a1b70115240367c3444edde655e921e881646b1e68c25b541570fb4bda8f"
+    "contentHash": "336c7dd4fb18dbb1bb2e67c437a29216f9e089cb81a708126ea9a9b180bea3a4"
   },
   "scope": {
     "region": "GB"
@@ -321,6 +321,13 @@
       "url": "https://iea-pvps.org/wp-content/uploads/2024/05/Slides_IEA-PVPS-T12_Fact-Sheet-update-2023_v2.0.pdf",
       "published": "2024-04-20",
       "accessed": "2026-12-23"
+    },
+    "fett-2022": {
+      "title": "Life cycle greenhouse gas emissions of residential battery storage systems: A German case study (Journal of Industrial Ecology)",
+      "publisher": "Fett, Fraunholz and Schneider",
+      "url": "https://doi.org/10.1111/jiec.13344",
+      "published": "2022",
+      "accessed": "2026-12-24"
     },
     "peiseler-2024": {
       "title": "Carbon footprint distributions of lithium-ion batteries and their materials (Nature Communications 15, 10301)",
@@ -694,6 +701,13 @@
       "published": "2026-11-02",
       "accessed": "2026-12-23"
     },
+    "desnz-qep-domestic": {
+      "title": "Consumer prices index UK: fuel components in the UK (Quarterly Energy Prices, Tables 2.1.1 to 2.1.3)",
+      "publisher": "Department for Energy Security and Net Zero",
+      "url": "https://www.gov.uk/government/statistical-data-sets/monthly-domestic-energy-price-stastics",
+      "published": "2026-11-26",
+      "accessed": "2026-12-24"
+    },
     "wickes-arotherm-5": {
       "title": "Vaillant aroTHERM plus air to water heat pump, 5 kW",
       "publisher": "Wickes",
@@ -872,7 +886,7 @@
           "unit": "kWh",
           "value": 2500,
           "basis": "sourced",
-          "note": "Ofgem's typical value for a medium user on a single-rate meter, in use since 1 July 2026 {ofgem-tdcv}. It was 2,700 kWh before. It suits a home without electric heating or an EV, as those are counted separately. It includes the electricity of [today's cooker](cooking.today).",
+          "note": "Ofgem's typical value for a medium user on a single-rate meter, in use since 1 July 2026 {ofgem-tdcv}. It was 2,700 kWh a year before. It suits a home without electric heating or an EV, as those are counted separately. It includes the electricity of [today's cooker](cooking.today).",
           "sources": [
             {
               "source": "ofgem-tdcv",
@@ -960,7 +974,7 @@
           "unit": "kWh a year",
           "value": 410,
           "basis": "derived",
-          "note": "275 kWh plus 55 kWh for each person, from BREDEM, the model behind the UK Government's energy ratings {bredem-2012}. For the average household of 2.36 people {ons-household-size} that is 405 kWh, rounded up to be cautious. In a separate study, homes with gas heating that cooked with electricity used 430 kWh a year more than those that cooked with gas {hem-appliances}.",
+          "note": "275 kWh a year plus 55 kWh a year for each person, from BREDEM, the model behind the UK Government's energy ratings {bredem-2012}. For the average household of 2.36 people {ons-household-size} that is 405 kWh a year, rounded up to 410 kWh a year, to be cautious. In a separate study, homes with gas heating that cooked with electricity used 430 kWh a year more than those that cooked with gas {hem-appliances}.",
           "sources": [
             {
               "source": "bredem-2012",
@@ -981,7 +995,7 @@
           "unit": "kWh a year",
           "value": 200,
           "basis": "derived",
-          "note": "138 kWh plus 28 kWh for each person {bredem-2012}. For the average household of 2.36 people {ons-household-size} that is 204 kWh, rounded down to be cautious, so that switching adds slightly more electricity.",
+          "note": "138 kWh a year plus 28 kWh a year for each person {bredem-2012}. For the average household of 2.36 people {ons-household-size} that is 204 kWh a year, rounded down to 200 kWh a year, to be cautious, so that switching adds slightly more electricity.",
           "sources": [
             {
               "source": "bredem-2012",
@@ -998,7 +1012,7 @@
           "unit": "kWh a year",
           "value": 350,
           "basis": "derived",
-          "note": "241 kWh plus 48 kWh for each person {bredem-2012}. For the average household of 2.36 people {ons-household-size} that is 354 kWh, rounded down to be cautious.",
+          "note": "241 kWh a year plus 48 kWh a year for each person {bredem-2012}. For the average household of 2.36 people {ons-household-size} that is 354 kWh a year, rounded down to 350 kWh a year, to be cautious.",
           "sources": [
             {
               "source": "bredem-2012",
@@ -1015,7 +1029,7 @@
           "unit": "kWh a year",
           "value": 700,
           "basis": "derived",
-          "note": "481 kWh plus 96 kWh for each person {bredem-2012}. For the average household of 2.36 people {ons-household-size} that is 708 kWh, rounded down to be cautious. It is more than an [electric cooker](cooking.electricCookerKWh) uses for the same meals, as more of a flame's heat is lost around the pan.",
+          "note": "481 kWh a year plus 96 kWh a year for each person {bredem-2012}. For the average household of 2.36 people {ons-household-size} that is 708 kWh a year, rounded down to 700 kWh a year, to be cautious. It is more than an [electric cooker](cooking.electricCookerKWh) uses for the same meals, as more of a flame's heat is lost around the pan.",
           "sources": [
             {
               "source": "bredem-2012",
@@ -1153,7 +1167,7 @@
           "unit": "per °C",
           "value": -0.004,
           "basis": "derived",
-          "note": "Panels are rated with their cells at 25 °C. Silicon ones lose about 0.4% of that output for each °C hotter, and gain as much for each °C colder. This is rounded up from the figures for new panels, so that slightly less is generated: PVWatts takes 0.37% for standard panels and 0.35% for premium ones {sam-pvwatts}, and tests give about 0.35% for PERC panels and 0.31% for TOPCon {fraunhofer-topcon}. The exact figure varies between panels. To use the one for yours, look on its datasheet for \"temperature coefficient of Pmax\", where Pmax means maximum power.",
+          "note": "Panels are rated with their cells at 25 °C. Silicon ones lose about 0.4% of that output for each °C hotter, and gain as much for each °C colder. This is rounded up from the figures for new panels, so that slightly less is generated: PVWatts takes 0.37% per °C for standard panels and 0.35% per °C for premium ones {sam-pvwatts}, and tests give about 0.35% per °C for PERC panels and 0.31% per °C for TOPCon {fraunhofer-topcon}. The exact figure varies between panels. To use the one for yours, look on its datasheet for \"temperature coefficient of Pmax\", where Pmax means maximum power.",
           "sources": [
             {
               "source": "sam-pvwatts"
@@ -1168,7 +1182,7 @@
           "unit": "°C",
           "value": 49,
           "basis": "sourced",
-          "note": "Found by test: the temperature a panel's cells settle at in 800 W/m² of sun, 20 °C air and a 1 m/s wind, on an open rack {pveducation-noct}. Each half-hour, cell temperature = air temperature + (nominal − 20) ÷ 800 × sunshine in W/m². At 49 °C, cells in full sun (1,000 W/m²) and 20 °C air reach about 56 °C, and make about 12.5% less than their rating. Changes in the wind are left out. PVWatts takes 49 °C for panels fixed to a roof, which are cooled less, and 45 °C for open racks {sam-pvwatts}. The roof figure is used here because it is the more cautious: panels on the ground run cooler, so they would make slightly more.",
+          "note": "Found by test: the temperature a panel's cells settle at in 800 W/m² of sun, 20 °C air and a 1 m/s wind, on an open rack {pveducation-noct}. Each half-hour, cell temperature = air temperature + (nominal cell temperature − 20 °C) ÷ 800 W/m² × sunshine in W/m². At 49 °C, cells in full sun (1,000 W/m²) and 20 °C air reach about 56 °C, and make about 12.5% less than their rating. Changes in the wind are left out. PVWatts takes 49 °C for panels fixed to a roof, which are cooled less, and 45 °C for open racks {sam-pvwatts}. The roof figure is used here because it is the more cautious: panels on the ground run cooler, so they would make slightly more.",
           "sources": [
             {
               "source": "pveducation-noct"
@@ -1249,7 +1263,7 @@
           "unit": "kW",
           "value": 6,
           "basis": "derived",
-          "note": "Sized as an MCS-certified installer must: to meet all of the home's heat loss at a cold outdoor temperature set by the standard, without a backup heater {mcs-mis-3005-d}. The standard lists that temperature for eight UK cities. Birmingham is the nearest to the [default location](site.latitudeDeg), at −5.1 °C, and is colder than that for only 0.4% of the year. Indoors, the standard asks for 18 to 22 °C depending on the room, taken here as 20 °C. The difference between 20 °C inside and −5.1 °C outside is 25.1 °C, so a home with a heat loss of [166 W/K](building.heatLossWPerK) loses 166 × 25.1 = 4.2 kW, or 100 kWh over a day that cold. The heat pump also heats the water, which takes 6.7 kWh a day: [4.7 kWh used](hotWater.dailyUseKWh) and [2 kWh lost from the cylinder](hotWater.standingLossKWhPerDay). It does this at full output, for a little over an hour a day at 6 kW, and the rooms cool slightly while they wait. It then has the rest of the day to warm them again, so its size depends on the heat needed over the whole day: 107 kWh, an average of 4.4 kW. Where the need falls between two models, the advice is to take the slightly larger {est-heat-pump-sizing}. 6 kW leaves about a third spare, a judgement, to catch up after heating water or a cooler night. It is the output in cold weather, held constant here, though a real unit gives less the colder it is. Change it along with the heat loss.",
+          "note": "Sized as an MCS-certified installer must: to meet all of the home's heat loss at a cold outdoor temperature set by the standard, without a backup heater {mcs-mis-3005-d}. The standard lists that temperature for eight UK cities. Birmingham is the nearest to the [default location](site.latitudeDeg), at −5.1 °C, and is colder than that for only 0.4% of the year. Indoors, the standard asks for 18 to 22 °C depending on the room, taken here as 20 °C. The difference between 20 °C inside and −5.1 °C outside is 25.1 °C, so a home with a heat loss of [166 W/K](building.heatLossWPerK) loses 166 W/K × 25.1 °C = 4.2 kW, or 100 kWh over a day that cold. The heat pump also heats the water, which takes 6.7 kWh a day: [4.7 kWh used](hotWater.dailyUseKWh) and [2 kWh lost from the cylinder](hotWater.standingLossKWhPerDay). It does this at full output, for a little over an hour a day at 6 kW, and the rooms cool slightly while they wait. It then has the rest of the day to warm them again, so its size depends on the heat needed over the whole day: 107 kWh, an average of 4.4 kW. Where the need falls between two models, the advice is to take the slightly larger {est-heat-pump-sizing}. 6 kW leaves about a third spare, a judgement, to catch up after heating water or a cooler night. It is the output in cold weather, held constant here, though a real unit gives less the colder it is. Change it along with the heat loss.",
           "sources": [
             {
               "source": "mcs-mis-3005-d",
@@ -1291,7 +1305,7 @@
           "unit": "share",
           "value": 0.37,
           "basis": "derived",
-          "note": "The laws of thermodynamics set a limit on how efficient any heat pump can be, known as the Carnot efficiency {openstax-heat-pumps}. It depends on only two temperatures: the smaller the gap between the outdoor air and the water being heated, the higher the limit. It is the temperature of the water, counted from absolute zero (−273 °C), divided by that gap {openstax-carnot}. With air at 7 °C and water at [45 °C](heatPump.spaceFlowTemperatureC), that is (45 + 273) ÷ (45 − 7) = 8.4 kWh of heat for each 1 kWh of electricity. Real heat pumps fall well short of it, through losses in the compressor and other parts. This value is the share they reach: 37% of 8.4 is 3.1 kWh of heat. The UK Government's Home Energy Model starts from the same limit {hem-tp-12}. The share is chosen to match real homes. In a trial of 742 heat pumps in British homes, the middle one gave about 2.8 kWh of heat for each 1 kWh of electricity over a year {esc-eoh}. With this value the default home gets 2.76 over the default synthetic year, counting the electricity its immersion heater uses to prevent legionella. The share is rounded down, to be cautious. Changing other defaults, such as the flow temperatures, changes the yearly figure too.",
+          "note": "The laws of thermodynamics set a limit on how efficient any heat pump can be, known as the Carnot efficiency {openstax-heat-pumps}. It depends on only two temperatures: the smaller the gap between the outdoor air and the water being heated, the higher the limit. It is the temperature of the water, counted from absolute zero (−273 °C), divided by that gap {openstax-carnot}. With air at 7 °C and water at [45 °C](heatPump.spaceFlowTemperatureC), that is (45 + 273) ÷ (45 − 7) = 8.4 kWh of heat for each 1 kWh of electricity. Real heat pumps fall well short of it, through losses in the compressor and other parts. This value is the share they reach: 37% of 8.4 kWh is 3.1 kWh of heat. The UK Government's Home Energy Model starts from the same limit {hem-tp-12}. The share is chosen to match real homes. In a trial of 742 heat pumps in British homes, the middle one gave about 2.8 kWh of heat for each 1 kWh of electricity over a year {esc-eoh}. With this value the default home gets 2.76 kWh of heat for each 1 kWh of electricity over the default synthetic year, counting the electricity its immersion heater uses to prevent legionella. The share is rounded down, to be cautious. Changing other defaults, such as the flow temperatures, changes the yearly figure too.",
           "sources": [
             {
               "source": "openstax-heat-pumps",
@@ -1326,7 +1340,7 @@
           "label": "Highest efficiency (COP)",
           "value": 5,
           "basis": "derived",
-          "note": "The [Carnot limit](heatPump.carnotFraction) is sound at every temperature, but it climbs steeply as the outdoor air gets close to the temperature of the water, and real heat pumps do not keep up. Their heat exchangers need a gap in temperature to work across, and their compressors can only slow down so far. So the share of the limit that they reach falls in the mildest weather. The UK Government's Home Energy Model varies the share, using test results for each heat pump {hem-tp-12}. Here the share is held constant, which is simpler, and this ceiling stops it overstating the efficiency. At the defaults, the ceiling is only reached when it is above about 21 °C outside for heating, or 30 °C for hot water, so it rarely applies. It is rounded down from 5.03, the highest seasonal efficiency that Vaillant gives for its aroTHERM plus range, at a low flow temperature {vaillant-arotherm-plus}.",
+          "note": "The [Carnot limit](heatPump.carnotFraction) is sound at every temperature, but it climbs steeply as the outdoor air gets close to the temperature of the water, and real heat pumps do not keep up. Their heat exchangers need a gap in temperature to work across, and their compressors can only slow down so far. So the share of the limit that they reach falls in the mildest weather. The UK Government's Home Energy Model varies the share, using test results for each heat pump {hem-tp-12}. Here the share is held constant, which is simpler, and this ceiling stops it overstating the efficiency. At the defaults, the ceiling is only reached when it is above about 21 °C outside for heating, or 30 °C for hot water, so it rarely applies. It is rounded down from 5.03 kWh of heat for each 1 kWh of electricity, the highest seasonal efficiency that Vaillant gives for its aroTHERM plus range, at a low flow temperature {vaillant-arotherm-plus}.",
           "sources": [
             {
               "source": "hem-tp-12",
@@ -1363,7 +1377,7 @@
           "unit": "kWh/K",
           "value": 6.6,
           "basis": "derived",
-          "note": "The heat it takes to warm the whole building by 1 °C. The UK Government's method for rating existing homes, as described by the Scottish Government, takes 250 kJ/K for each m² of floor, a medium level between 100 for a light building and 450 for a heavy one {scot-epc-thermal-mass}. The average home in England has 96 m² {ehs-2024-25}, which gives 24,000 kJ/K, or 6.67 kWh/K. That is rounded down, to be cautious. With the default [heat loss](building.heatLossWPerK) and no heating, a home 10 °C warmer than outdoors cools by about 0.25 °C an hour.",
+          "note": "The heat it takes to warm the whole building by 1 °C. The UK Government's method for rating existing homes, as described by the Scottish Government, takes 250 kJ/K for each m² of floor, a medium level between 100 kJ/K for each m² in a light building and 450 kJ/K for each m² in a heavy one {scot-epc-thermal-mass}. The average home in England has 96 m² {ehs-2024-25}, which gives 24,000 kJ/K, or 6.67 kWh/K. That is rounded down to 6.6 kWh/K, to be cautious. With the default [heat loss](building.heatLossWPerK) and no heating, a home 10 °C warmer than outdoors cools by about 0.25 °C an hour.",
           "sources": [
             {
               "source": "scot-epc-thermal-mass",
@@ -1435,7 +1449,7 @@
           "unit": "kW",
           "value": 0.51,
           "basis": "derived",
-          "note": "The average warmth given off by people and let in by windows, over every hour of the year. No measurement of the two together was found, so it was worked backwards from a typical gas bill: the more warmth a home gets for free, the less gas it burns. The default home was simulated over 30 synthetic years with one value after another, until its gas use matched Ofgem's typical 9,500 kWh a year for a medium user {ofgem-tdcv}. With a gas boiler and [hob](cooking.today), it burns 13,418 kWh a year at 0 kW, 11,347 at 0.25 kW, 9,529 at 0.5 kW and 9,461 at 0.51 kW. The last is used, the first that comes out below Ofgem's figure, so the value is rounded up, to be cautious. As a check on its size, BREDEM, the model behind the UK Government's energy ratings, takes 60 W for each person {bredem-2012}, or 0.14 kW for the average household of 2.36 people {ons-household-size}. That leaves about 0.37 kW for the sun, averaged over day and night, summer and winter. That share also makes up for anything else the model gets wrong about the default home, so it is a balancing figure, not a measurement. It is held constant here, though real warmth from the sun comes by day and mostly in summer. Heat from appliances and cooking is counted separately, from [the electricity they use](applianceLoad.annualKWh). Changing other defaults moves the gas use away from Ofgem's figure.",
+          "note": "The average warmth given off by people and let in by windows, over every hour of the year. No measurement of the two together was found, so it was worked backwards from a typical gas bill: the more warmth a home gets for free, the less gas it burns. The default home was simulated over 30 synthetic years with one value after another, until its gas use matched Ofgem's typical 9,500 kWh a year for a medium user {ofgem-tdcv}. With a gas boiler and [hob](cooking.today), it burns 13,418 kWh a year at 0 kW, 11,347 kWh a year at 0.25 kW, 9,529 kWh a year at 0.5 kW and 9,461 kWh a year at 0.51 kW. The last is used, the first that comes out below Ofgem's figure, so the value is rounded up, to be cautious. As a check on its size, BREDEM, the model behind the UK Government's energy ratings, takes 60 W for each person {bredem-2012}, or 0.14 kW for the average household of 2.36 people {ons-household-size}. That leaves about 0.37 kW for the sun, averaged over day and night, summer and winter. That share also makes up for anything else the model gets wrong about the default home, so it is a balancing figure, not a measurement. It is held constant here, though real warmth from the sun comes by day and mostly in summer. Heat from appliances and cooking is counted separately, from [the electricity they use](applianceLoad.annualKWh). Changing other defaults moves the gas use away from Ofgem's figure.",
           "sources": [
             {
               "source": "ofgem-tdcv",
@@ -1514,7 +1528,7 @@
           "unit": "kWh",
           "value": 4.7,
           "basis": "derived",
-          "note": "The average measured in a study of English homes was 16.8 MJ a day, or 4.67 kWh, for 122 litres {est-hot-water-2008}. It is rounded up, so that the use is not understated. It is used mostly in the morning and evening.",
+          "note": "The average measured in a study of English homes was 16.8 MJ a day, or 4.67 kWh a day, for 122 litres a day {est-hot-water-2008}. It is rounded up to 4.7 kWh a day, so that the use is not understated. It is used mostly in the morning and evening.",
           "sources": [
             {
               "source": "est-hot-water-2008",
@@ -1527,7 +1541,7 @@
           "unit": "kWh",
           "value": 2,
           "basis": "derived",
-          "note": "Laboratory tests of heat pump cylinders storing water at 50 °C measured 1.93 kWh a day lost from 180 litres and 2.14 from 250 {kiwa-cylinders}, which gives 1.99 for 200. That is rounded up, so that the loss is not understated. Taken as the same every day.",
+          "note": "Laboratory tests of heat pump cylinders storing water at 50 °C measured 1.93 kWh a day lost from 180 litres and 2.14 kWh a day from 250 litres {kiwa-cylinders}, which gives 1.99 kWh a day for 200 litres. That is rounded up to 2 kWh a day, so that the loss is not understated. Taken as the same every day.",
           "sources": [
             {
               "source": "kiwa-cylinders",
@@ -1596,7 +1610,7 @@
           "unit": "kW",
           "value": 2.8,
           "basis": "derived",
-          "note": "Immersion heaters are typically sold as 3 kW {which-immersion}. Most are rated at 240 V {iet-immersion}, but the UK's nominal voltage is 230 V. Power falls with the square of the voltage, so there they give 3 × (230 ÷ 240)² = 2.76 kW, rounded up. It only runs for the [legionella cycle](hotWater.legionellaTemperatureC), for a little under an hour.",
+          "note": "Immersion heaters are typically sold as 3 kW {which-immersion}. Most are rated at 240 V {iet-immersion}, but the UK's nominal voltage is 230 V. Power falls with the square of the voltage, so there they give 3 kW × (230 V ÷ 240 V)² = 2.76 kW, rounded up to 2.8 kW. It only runs for the [legionella cycle](hotWater.legionellaTemperatureC), for a little under an hour.",
           "sources": [
             {
               "source": "which-immersion"
@@ -1631,7 +1645,7 @@
           "unit": "kW",
           "value": 7.36,
           "basis": "derived",
-          "note": "Home chargers are sold as 7 kW or 7.4 kW, which are names for the same thing. Most UK homes have a single-phase supply, which limits them to about 7.4 kW {which-home-charging}. A charger of this size draws at most 32 A at the UK's nominal 230 V {ohme-epod}, and 32 × 230 = 7.36 kW. A day's driving takes a little over an hour.",
+          "note": "Home chargers are sold as 7 kW or 7.4 kW, which are names for the same thing. Most UK homes have a single-phase supply, which limits them to about 7.4 kW {which-home-charging}. A charger of this size draws at most 32 A at the UK's nominal 230 V {ohme-epod}, and 32 A × 230 V = 7.36 kW. A day's driving takes a little over an hour.",
           "sources": [
             {
               "source": "which-home-charging"
@@ -1658,7 +1672,7 @@
           "unit": "kWh/km",
           "value": 0.19,
           "basis": "derived",
-          "note": "The UK Government's factors for company reporting give 0.204 kWh per km for the average battery electric car on UK roads {desnz-ghg-2026}, adjusted to real-world driving and including charging losses {desnz-ghg-2026-method}. Taking off the default [9% lost in charging](ev.chargingEfficiency) leaves 0.186 from the battery, rounded up to 0.19, or about 3.3 miles per kWh. Cold weather and motorways use more.",
+          "note": "The UK Government's factors for company reporting give 0.204 kWh per km for the average battery electric car on UK roads {desnz-ghg-2026}, adjusted to real-world driving and including charging losses {desnz-ghg-2026-method}. Taking off the default [9% lost in charging](ev.chargingEfficiency) leaves 0.186 kWh per km from the battery, rounded up to 0.19 kWh per km, or about 3.3 miles per kWh. Cold weather and motorways use more.",
           "sources": [
             {
               "source": "desnz-ghg-2026",
@@ -1675,7 +1689,7 @@
           "unit": "km",
           "value": 43,
           "basis": "derived",
-          "note": "An average car in England was driven 7,100 miles in 2025, by the UK Department for Transport's figures (National Travel Survey Table NTS0901) as the RAC Foundation reports them {rac-foundation-mobility}. All of it is taken to fall on weekdays: about 11,430 km over 261 weekdays is 43.8 km, rounded down, to be cautious.",
+          "note": "An average car in England was driven 7,100 miles in 2025, by the UK Department for Transport's figures (National Travel Survey Table NTS0901) as the RAC Foundation reports them {rac-foundation-mobility}. All of it is taken to fall on weekdays: about 11,430 km a year over 261 weekdays is 43.8 km a day, rounded down to 43 km a day, to be cautious.",
           "sources": [
             {
               "source": "rac-foundation-mobility"
@@ -1741,7 +1755,7 @@
           "unit": "° N",
           "value": 52.7,
           "basis": "sourced",
-          "note": "That of Appleby Parva in Leicestershire, calculated to be the centre of population of Great Britain in 2000 {dorling-population-centre}. The village is at about 52.68°, rounded up, which is slightly further north and so has slightly less sun. Further north has shorter winter days and a lower sun.",
+          "note": "That of Appleby Parva in Leicestershire, calculated to be the centre of population of Great Britain in 2000 {dorling-population-centre}. The village is at about 52.68° N, rounded up to 52.7° N, which is slightly further north and so has slightly less sun. Further north has shorter winter days and a lower sun.",
           "sources": [
             {
               "source": "dorling-population-centre"
@@ -2223,7 +2237,7 @@
           "unit": "p/kWh",
           "value": 32.69,
           "basis": "sourced",
-          "note": "The average across England, Scotland and Wales; each region's own rate is a little higher or lower. VAT at 5% would add about 1.6p."
+          "note": "The average across England, Scotland and Wales; each region's own rate is a little higher or lower. VAT at 5% would add about 1.6p for each kWh."
         },
         "standingChargePencePerDay": {
           "label": "Standing charge",
@@ -2244,7 +2258,7 @@
           "unit": "p/kWh",
           "value": 12,
           "basis": "sourced",
-          "note": "Outgoing Octopus, a flat rate, has paid 12p since 1 March 2026, down from 15p {octopus-outgoing}. Several other suppliers pay the same to homes that also buy their electricity from them, and a few pay 13p {sunsave-export-rates}. Tariffs open to anyone mostly pay 2p to 6p, and some suppliers pay up to 25p for the first year to homes that buy their panels or battery from them, so check the one on offer.",
+          "note": "Outgoing Octopus, a flat rate, has paid 12p for each kWh since 1 March 2026, down from 15p {octopus-outgoing}. Several other suppliers pay the same to homes that also buy their electricity from them, and a few pay 13p for each kWh {sunsave-export-rates}. Tariffs open to anyone mostly pay 2p to 6p for each kWh, and some suppliers pay up to 25p for each kWh for the first year to homes that buy their panels or battery from them, so check the one on offer.",
           "sources": [
             {
               "source": "octopus-outgoing"
@@ -2260,7 +2274,7 @@
       "key": "tariffs.economySeven",
       "title": "Economy 7 tariff",
       "usedFor": "Prices each half-hour on the Economy 7 tariff: a cheap night rate for seven hours and a day rate the rest of the time.",
-      "note": "The night rate runs 00:00 to 07:00, the most common window; each meter's own window is set by its region and supplier. Each rate is the observed rate as a multiple of the cap it was observed under, times today's cap, rounded up to 0.1p.",
+      "note": "The night rate runs 00:00 to 07:00, the most common window; each meter's own window is set by its region and supplier. Each rate is the observed rate as a multiple of the cap it was observed under, times today's cap, rounded up to the next 0.1 p/kWh.",
       "values": {
         "observedBands": {
           "label": "Rates observed: Flexible Octopus Economy 7, East Midlands",
@@ -2288,7 +2302,7 @@
           "unit": "p/kWh",
           "value": 25.36,
           "basis": "sourced",
-          "note": "The East Midlands' own cap for October to December 2026 {mse-cap-rates}, so that rates are compared with the cap for the same region and quarter. The average for Great Britain was 26.32p. No VAT, as with the rates.",
+          "note": "The East Midlands' own cap for October to December 2026 {mse-cap-rates}, so that rates are compared with the cap for the same region and quarter. The average for Great Britain was 26.32 p/kWh. No VAT, as with the rates.",
           "sources": [
             {
               "source": "mse-cap-rates"
@@ -2301,7 +2315,7 @@
       "key": "tariffs.heatPump",
       "title": "Heat Pump tariff",
       "usedFor": "Prices each half-hour on the Heat Pump tariff, offered only to homes with a heat pump.",
-      "note": "Follows the shape of Cosy Octopus: cheap 04:00 to 07:00, 13:00 to 16:00 and 22:00 to midnight, more expensive 16:00 to 19:00, and a day rate the rest of the time. Each rate is the observed rate as a multiple of the cap it was observed under, times today's cap, rounded up to 0.1p.",
+      "note": "Follows the shape of Cosy Octopus: cheap 04:00 to 07:00, 13:00 to 16:00 and 22:00 to midnight, more expensive 16:00 to 19:00, and a day rate the rest of the time. Each rate is the observed rate as a multiple of the cap it was observed under, times today's cap, rounded up to the next 0.1 p/kWh.",
       "values": {
         "observedBands": {
           "label": "Rates observed: Cosy Octopus, East Midlands, December 2026",
@@ -2349,7 +2363,7 @@
           "unit": "p/kWh",
           "value": 25.36,
           "basis": "sourced",
-          "note": "The East Midlands' own cap for October to December 2026 {mse-cap-rates}, so that rates are compared with the cap for the same region and quarter. The average for Great Britain was 26.32p. No VAT, as with the rates.",
+          "note": "The East Midlands' own cap for October to December 2026 {mse-cap-rates}, so that rates are compared with the cap for the same region and quarter. The average for Great Britain was 26.32 p/kWh. No VAT, as with the rates.",
           "sources": [
             {
               "source": "mse-cap-rates"
@@ -2362,7 +2376,7 @@
       "key": "tariffs.ev",
       "title": "EV tariff",
       "usedFor": "Prices each half-hour on the EV tariff, offered only to homes with an EV.",
-      "note": "Follows the shape of Intelligent Octopus Go: cheap for the whole home 23:30 to 05:30, and a day rate the rest of the time. Octopus can add extra cheap slots when it schedules the vehicle's charging; those are left out. Each rate is the observed rate as a multiple of the cap it was observed under, times today's cap, rounded up to 0.1p.",
+      "note": "Follows the shape of Intelligent Octopus Go: cheap for the whole home 23:30 to 05:30, and a day rate the rest of the time. Octopus can add extra cheap slots when it schedules the vehicle's charging; those are left out. Each rate is the observed rate as a multiple of the cap it was observed under, times today's cap, rounded up to the next 0.1 p/kWh.",
       "values": {
         "observedBands": {
           "label": "Rates observed: Intelligent Octopus Go, East Midlands, from 5 November 2026",
@@ -2394,7 +2408,7 @@
           "unit": "p/kWh",
           "value": 25.36,
           "basis": "sourced",
-          "note": "The East Midlands' own cap for October to December 2026 {mse-cap-rates}, so that rates are compared with the cap for the same region and quarter. The average for Great Britain was 26.32p. No VAT, as with the rates.",
+          "note": "The East Midlands' own cap for October to December 2026 {mse-cap-rates}, so that rates are compared with the cap for the same region and quarter. The average for Great Britain was 26.32 p/kWh. No VAT, as with the rates.",
           "sources": [
             {
               "source": "mse-cap-rates"
@@ -2407,7 +2421,7 @@
       "key": "tariffs.solar",
       "title": "Solar tariff",
       "usedFor": "Prices each half-hour's import and export on the Solar tariff, offered only to homes with solar panels.",
-      "note": "Follows Octopus Flux: import and export are both cheap 02:00 to 05:00, more expensive 16:00 to 19:00, and at a day rate the rest of the time. Octopus moves Flux's export rates with its import rates, so both are scaled the same way: each rate is the observed rate as a multiple of the cap it was observed under, times today's cap. Import rates are rounded up to 0.1p and export rates down.",
+      "note": "Follows Octopus Flux: import and export are both cheap 02:00 to 05:00, more expensive 16:00 to 19:00, and at a day rate the rest of the time. Octopus moves Flux's export rates with its import rates, so both are scaled the same way: each rate is the observed rate as a multiple of the cap it was observed under, times today's cap. Import rates are rounded up to the next 0.1 p/kWh and export rates down.",
       "values": {
         "observedImportBands": {
           "label": "Import rates observed: Octopus Flux, East Midlands, from 19 October 2026",
@@ -2480,7 +2494,7 @@
           "unit": "p/kWh",
           "value": 25.36,
           "basis": "sourced",
-          "note": "The East Midlands' own cap for October to December 2026 {mse-cap-rates}, so that rates are compared with the cap for the same region and quarter. The average for Great Britain was 26.32p. No VAT, as with the rates.",
+          "note": "The East Midlands' own cap for October to December 2026 {mse-cap-rates}, so that rates are compared with the cap for the same region and quarter. The average for Great Britain was 26.32 p/kWh. No VAT, as with the rates.",
           "sources": [
             {
               "source": "mse-cap-rates"
@@ -2641,7 +2655,7 @@
           "unit": "p/litre",
           "value": 148.3,
           "basis": "sourced",
-          "note": "The UK average pump price of standard unleaded petrol in the week of 21 December 2026, duty and VAT included {desnz-road-fuel}. That is the grade sold as E10 {dft-e10}; super unleaded, sold as E5, is recorded separately {beis-road-fuel-method} and usually costs more. Pump prices move quickly: this is down from 175.28p in mid October 2026.",
+          "note": "The UK average pump price of standard unleaded petrol in the week of 21 December 2026, duty and VAT included {desnz-road-fuel}. That is the grade sold as E10 {dft-e10}; super unleaded, sold as E5, is recorded separately {beis-road-fuel-method} and usually costs more. Pump prices move quickly: this is down from 175.28p a litre in mid October 2026.",
           "sources": [
             {
               "source": "desnz-road-fuel"
@@ -2710,7 +2724,7 @@
           "unit": "kWh/year",
           "value": 9500,
           "basis": "sourced",
-          "note": "Ofgem's typical value for a medium user, in use since 1 July 2026 {ofgem-tdcv}. It was 11,500 kWh before. It does not set how much gas the home here uses, which is worked out from its own heating and hot water. It is only used if you choose to [scrap the standing charge](fossil.prices.scrapGasStandingCharge), as the UK Government plans to. Suppliers would then have to recover the same money through the price of each kWh, but the new price has not been set, so it is estimated here. A year of the [standing charge](fossil.prices.gasStandingChargePencePerDay), 29.65p × 365 = £108, is shared over the gas a typical home uses. £108 ÷ 9,500 kWh adds 1.14p to the [gas price](fossil.prices.gasPencePerKWh) of 10.96p, making 12.10p for each kWh.",
+          "note": "Ofgem's typical value for a medium user, in use since 1 July 2026 {ofgem-tdcv}. It was 11,500 kWh a year before. It does not set how much gas the home here uses, which is worked out from its own heating and hot water. It is only used if you choose to [scrap the standing charge](fossil.prices.scrapGasStandingCharge), as the UK Government plans to. Suppliers would then have to recover the same money through the price of each kWh, but the new price has not been set, so it is estimated here. A year of the [standing charge](fossil.prices.gasStandingChargePencePerDay), 29.65p a day × 365 days = £108, is shared over the gas a typical home uses. £108 ÷ 9,500 kWh adds 1.14p for each kWh to the [gas price](fossil.prices.gasPencePerKWh) of 10.96p for each kWh, making 12.10p for each kWh.",
           "sources": [
             {
               "source": "ofgem-tdcv",
@@ -2743,11 +2757,15 @@
           "unit": "share a year",
           "value": 0,
           "basis": "derived",
-          "note": "Level with inflation. The UK Government's central projections, for use in its own appraisals, have household electricity falling by about 1.5% a year in real terms from 2027 to 2046, gas by 1.3% and petrol by 0.2% {desnz-valuation-tables}. By the same tables electricity rose by 4.3% a year and gas by 3.4% from 2010 to 2025. No rise is taken, between the two and nearer to the projections, to be cautious.",
+          "note": "Level with inflation. The UK Government's central projections, for use in its own appraisals, have household electricity falling by about 1.5% a year in real terms from 2027 to 2046, gas by 1.3% a year and petrol by 0.2% a year {desnz-valuation-tables}. The prices that households really paid rose from 2010 to 2025, also in real terms: electricity by 3.4% a year and gas by 1.9% a year {desnz-qep-domestic}. No rise is taken, between the two and nearer to the projections, to be cautious.",
           "sources": [
             {
               "source": "desnz-valuation-tables",
               "locator": "Tables 4, 5 and 8"
+            },
+            {
+              "source": "desnz-qep-domestic",
+              "locator": "Table 2.1.2"
             }
           ]
         },
@@ -3229,7 +3247,7 @@
           "unit": "years",
           "value": 7,
           "basis": "derived",
-          "note": "In England 29% of homes had a heating system less than 3 years old, 46% one of 3 to 12 years and 25% an older one {ehs-2017-18-energy}. Taking the middle of each band, and 15 years for the oldest, gives an average of 7.6. That is rounded down, so the first boiler avoided would have been bought in 8 years' time, not 7.",
+          "note": "In England 29% of homes had a heating system less than 3 years old, 46% one of 3 to 12 years and 25% an older one {ehs-2017-18-energy}. Taking the middle of each band, and 15 years for the oldest, gives an average of 7.6 years. That is rounded down, so the first boiler avoided would have been bought in 8 years' time, not 7.",
           "sources": [
             {
               "source": "ehs-2017-18-energy",
@@ -3263,7 +3281,7 @@
           "unit": "kgCO2e",
           "value": 170,
           "basis": "derived",
-          "note": "Huawei reports 2,163 kgCO2e for a 10 kW inverter over its life, of which 20.3% is for making, delivering and disposing of it {huawei-inverter-pcf}: 440 kgCO2e, or 44 for each kW. The default [3.68 kW inverter](solar.inverterKW) is then 162 kgCO2e, rounded up to 170.",
+          "note": "Huawei reports 2,163 kgCO2e for a 10 kW inverter over its life, of which 20.3% is for making, delivering and disposing of it {huawei-inverter-pcf}: 440 kgCO2e, or 44 kgCO2e for each kW. The default [3.68 kW inverter](solar.inverterKW) is then 162 kgCO2e, rounded up to 170 kgCO2e.",
           "sources": [
             {
               "source": "huawei-inverter-pcf"
@@ -3273,10 +3291,14 @@
         "batteryKgPerKWh": {
           "label": "Battery, per kWh of capacity",
           "unit": "kgCO2e/kWh",
-          "value": 81,
-          "basis": "derived",
-          "note": "LFP cells have a median of 62 kgCO2e/kWh {peiseler-2024}. About 30% is added, a judgement, for the pack, its electronics and enclosure, which gives 80.6, rounded up.",
+          "value": 210,
+          "basis": "sourced",
+          "note": "The average for LFP home batteries, scaled to 9 kWh, in a German study {fett-2022}. It covers making the whole system, up to the factory gate, and varies by about 31 kgCO2e/kWh either way with the weight of the battery modules. The modules are about half of the total. The rest includes the inverter, 45.9 kgCO2e/kWh, the housing, up to 24.0 kgCO2e/kWh, the charger, 18.6 kgCO2e/kWh, and the controller, 9.6 kgCO2e/kWh. A battery that shares the solar panels' inverter needs less equipment, so this may be on the high side. For comparison, another study finds a median of 62 kgCO2e/kWh for LFP cells alone {peiseler-2024}.",
           "sources": [
+            {
+              "source": "fett-2022",
+              "locator": "Section 4.1, p. 7"
+            },
             {
               "source": "peiseler-2024",
               "locator": "Abstract"
@@ -3288,7 +3310,7 @@
           "unit": "kgCO2e",
           "value": 1300,
           "basis": "derived",
-          "note": "CIBSE gives about 1,500 kgCO2e for a 7 kW unit {cibse-tm65}, scaled here to 1,286 for the [default 6 kW](heatPump.maxThermalKW) and rounded up. For comparison, a peer-reviewed study gives 1,563 kgCO2e for a home heat pump {carbon-brief-heat-pumps}. CIBSE's figure could not be checked again, as the document is not free to read.",
+          "note": "CIBSE gives about 1,500 kgCO2e for a 7 kW unit {cibse-tm65}, scaled here to 1,286 kgCO2e for the [default 6 kW](heatPump.maxThermalKW) and rounded up to 1,300 kgCO2e. For comparison, a peer-reviewed study gives 1,563 kgCO2e for a home heat pump {carbon-brief-heat-pumps}. CIBSE's figure could not be checked again, as the document is not free to read.",
           "sources": [
             {
               "source": "cibse-tm65"
@@ -3303,7 +3325,7 @@
           "unit": "kgCO2e",
           "value": 66,
           "basis": "sourced",
-          "note": "Cradle to grave, for a Wallbox Pulsar Plus with a 10-year life, leaving out the electricity it passes to the vehicle: 65.4 kgCO2e, rounded up {wallbox-lca}.",
+          "note": "Cradle to grave, for a Wallbox Pulsar Plus with a 10-year life, leaving out the electricity it passes to the vehicle: 65.4 kgCO2e, rounded up to 66 kgCO2e {wallbox-lca}.",
           "sources": [
             {
               "source": "wallbox-lca",
@@ -3332,7 +3354,7 @@
           "unit": "kgCO2e/kWh",
           "value": 73,
           "basis": "sourced",
-          "note": "72.8 kgCO2e/kWh, rounded up, for NMC622 batteries, one of the common chemistries, as used in the EU {icct-2025}. With the default [58 kWh battery](ev.batteryKWh), 4.2 tCO2e. LFP batteries are lower.",
+          "note": "72.8 kgCO2e/kWh, rounded up to 73 kgCO2e/kWh, for NMC622 batteries, one of the common chemistries, as used in the EU {icct-2025}. With the default [58 kWh battery](ev.batteryKWh), that comes to 4,234 kgCO2e. LFP batteries are lower.",
           "sources": [
             {
               "source": "icct-2025",
@@ -3345,7 +3367,7 @@
           "unit": "kgCO2e",
           "value": 290,
           "basis": "derived",
-          "note": "UK heating products average 9 kgCO2e per kg of product, and range from 3 to 21 {cibse-journal-tm65}, which gives 270 to 315 kgCO2e for a 30 to 35 kg wall-hung combi. The middle, 292.5, is rounded down, to be cautious. A heavier 79 kg floor-standing boiler gives 417 kgCO2e to the factory gate {atlantic-pep}.",
+          "note": "UK heating products average 9 kgCO2e per kg of product, and range from 3 to 21 kgCO2e per kg {cibse-journal-tm65}, which gives 270 to 315 kgCO2e for a 30 to 35 kg wall-hung combi. The middle, 292.5 kgCO2e, is rounded down to 290 kgCO2e, to be cautious. A heavier 79 kg floor-standing boiler gives 417 kgCO2e to the factory gate {atlantic-pep}.",
           "sources": [
             {
               "source": "cibse-journal-tm65"
@@ -3406,7 +3428,7 @@
       "key": "gridPathways",
       "title": "Grid decarbonisation pathways",
       "usedFor": "Scales the carbon of the electricity imported in each later year compared by the ratio of that year's grid carbon intensity to the first year's.",
-      "note": "Average carbon intensity of generation excluding bioenergy with carbon capture (BECCS), for each year from the first year to 2050, rounded to the nearest 0.1. No one direction is cautious for every device. From the file fes2025_es1_v006.csv {neso-fes-2025}. Only how each year compares with the first is used, not the intensity itself.",
+      "note": "Average carbon intensity of generation excluding bioenergy with carbon capture (BECCS), for each year from the first year to 2050, rounded to the nearest 0.1 gCO2/kWh. No one direction is cautious for every device. From the file fes2025_es1_v006.csv {neso-fes-2025}. Only how each year compares with the first is used, not the intensity itself.",
       "sources": [
         {
           "source": "neso-fes-2025",
