@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.5.0",
-    "contentHash": "eb5801f8939b13888d80c453556314e2e268e6f8a89ccab248974e96f7a4171c"
+    "contentHash": "1a933ba74ea20599745d4b8e9d427461181d04672ddc1a10e9de16832b82d1b7"
   },
   "scope": {
     "region": "GB"
@@ -3407,7 +3407,7 @@
       "id": "ev-premium-only",
       "area": "Lifetime costs",
       "statement": "When the household next replaces its vehicle, it buys either an EV or an equivalent petrol vehicle. Only the difference in cost between the two is counted. It depends on the extra paid for the EV, and on its relatively higher rate of depreciation by the time it is sold.",
-      "why": "The vehicles themselves, their finance, servicing and insurance are outside the comparison; specialised calculators cover those.",
+      "why": "The vehicles themselves, their finance, servicing and insurance are outside the comparison.",
       "effect": "If an EV costs less to service than a petrol vehicle, or more to insure, that difference is not in the results.",
       "appliesTo": ["costs.ev"]
     },
