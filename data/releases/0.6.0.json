@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.6.0",
-    "contentHash": "64999102fc56ddfb2eede36fda7c0ee7327dc160567e258dd70a95fbe526e4a0"
+    "contentHash": "4fa3349750d1cdd34e64e15342df01b0389074bf34a48f20e5a4288d519f7f06"
   },
   "scope": {
     "region": "GB"
@@ -1057,7 +1057,7 @@
           "unit": "kWp",
           "value": 4.5,
           "basis": "sourced",
-          "note": "The size of the average system in the UK, by the Energy Saving Trust {est-solar}, and the size the [default price](costs.solar.pricePounds) is for. The panels' rated output in full sun at 25 °C, which they seldom reach.",
+          "note": "The size of the average solar PV system in the UK, by the Energy Saving Trust {est-solar}, and the size the [default price](costs.solar.pricePounds) is for. The panels' rated output in full sun at 25 °C, which they seldom reach.",
           "sources": [
             {
               "source": "est-solar"
@@ -1691,7 +1691,7 @@
           "unit": "°",
           "value": 32,
           "basis": "sourced",
-          "note": "The average tilt of solar systems in the UK is 31.8° {killinger-2018}, rounded up.",
+          "note": "The average tilt of solar PV systems in the UK is 31.8° {killinger-2018}, rounded up.",
           "sources": [
             {
               "source": "killinger-2018",
@@ -1704,7 +1704,7 @@
           "unit": "°",
           "value": 0,
           "basis": "sourced",
-          "note": "Due south, the direction that catches the most sun in a year. The average of the UK's solar systems was within about 1° of it {killinger-2018}, but that hides those facing east and west, which give less, spread more over the morning or evening.",
+          "note": "Due south, the direction that catches the most sun in a year. The average of the UK's solar PV systems was within about 1° of it {killinger-2018}, but that hides those facing east and west, which give less, spread more over the morning or evening.",
           "sources": [
             {
               "source": "killinger-2018",
@@ -2713,7 +2713,7 @@
           "unit": "£",
           "value": 7600,
           "basis": "sourced",
-          "note": "What the average system, 4.5 kWp, costs {est-solar}. It is for the default size only, so change it along with the [panels' peak power](solar.peakKW).",
+          "note": "What the average solar PV system, 4.5 kWp, costs {est-solar}. It is for the default size only, so change it along with the [panels' peak power](solar.peakKW).",
           "sources": [
             {
               "source": "est-solar"
@@ -3176,7 +3176,7 @@
           "unit": "kgCO2e/kWp",
           "value": 1020,
           "basis": "derived",
-          "note": "A mono-Si rooftop system in Europe emits 35.8 gCO2e/kWh over 30 years at 976 kWh/kWp a year {iea-pvps-t12}. That is about 1,048 kgCO2e/kWp, inverter replacement included. Taking off the replacement, which is [counted separately](embodied.inverterKg), at about 36 for each kWp, leaves 1,012, rounded up to 1,020.",
+          "note": "A mono-Si rooftop solar PV system in Europe emits 35.8 gCO2e/kWh over 30 years at 976 kWh/kWp a year {iea-pvps-t12}. That is about 1,048 kgCO2e/kWp, inverter replacement included. Taking off the replacement, which is [counted separately](embodied.inverterKg), at about 36 for each kWp, leaves 1,012, rounded up to 1,020.",
           "sources": [
             {
               "source": "iea-pvps-t12",

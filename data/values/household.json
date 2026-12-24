@@ -181,7 +181,7 @@
         "unit": "kWp",
         "value": 4.5,
         "basis": "sourced",
-        "note": "The size of the average system in the UK, by the Energy Saving Trust {est-solar}, and the size the [default price](costs.solar.pricePounds) is for. The panels' rated output in full sun at 25 °C, which they seldom reach.",
+        "note": "The size of the average solar PV system in the UK, by the Energy Saving Trust {est-solar}, and the size the [default price](costs.solar.pricePounds) is for. The panels' rated output in full sun at 25 °C, which they seldom reach.",
         "sources": [{ "source": "est-solar" }]
       },
       "inverterKW": {
