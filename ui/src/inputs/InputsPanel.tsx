@@ -50,7 +50,7 @@ import {
   GAS_CARBON_FIELDS,
   GAS_PRICE_FIELDS,
   HEAT_PUMP_FIELDS,
-  HOT_WATER_FIELDS,
+  hotWaterFields,
   PETROL_CAR_FIELDS,
   PETROL_CARBON_FIELDS,
   PETROL_CAR_EMBODIED_FIELDS,
@@ -339,7 +339,7 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
         <Group title="Hot Water Cylinder">
           <ParamFields
             values={inputs.hotWater}
-            specs={HOT_WATER_FIELDS}
+            specs={hotWaterFields(inputs.hotWater.setpointC)}
             onChange={set("hotWater")}
           />
         </Group>

@@ -13,8 +13,8 @@ const CASES: Record<string, HotWaterParams> = {
   default: DEFAULT_TANK,
   "small cylinder, heavy use": { ...DEFAULT_TANK, volumeLitres: 120, dailyUseKWh: 8 },
   "large, cooler cylinder": { ...DEFAULT_TANK, volumeLitres: 300, setpointC: 45 },
-  "reheats early": { ...DEFAULT_TANK, reheatBelowFraction: 0.9 },
-  "reheats late": { ...DEFAULT_TANK, reheatBelowFraction: 0.2 },
+  "reheats early": { ...DEFAULT_TANK, reheatBelowTemperatureC: 46 },
+  "reheats late": { ...DEFAULT_TANK, reheatBelowTemperatureC: 18 },
   "poorly insulated": { ...DEFAULT_TANK, standingLossKWhPerDay: 4 },
 };
 
@@ -83,7 +83,9 @@ describe("hot water tank", () => {
       for (const [heaterName, heaterKWh] of Object.entries(HEATERS_KWH)) {
         describe(heaterName, () => {
           const capacityKWh = new HotWaterTank(params).capacityKWh;
-          const thresholdKWh = capacityKWh * params.reheatBelowFraction;
+          const thresholdKWh =
+            (params.volumeLitres * 4.186 * (params.reheatBelowTemperatureC - params.coldWaterC)) /
+            3600;
           const records = runTank(params, heaterKWh);
 
           it("stays between empty and full", () => {
@@ -143,6 +145,18 @@ describe("hot water tank", () => {
       }
     });
   }
+});
+
+describe("reheat temperature", () => {
+  it("stays put when the stored or mains water temperature changes", () => {
+    for (const change of [{ setpointC: 60 }, { coldWaterC: 5 }]) {
+      const params = { ...DEFAULT_TANK, ...change };
+      const tank = new HotWaterTank(params);
+      const thresholdC =
+        params.coldWaterC + (tank.reheatBelowKWh * 3600) / (4.186 * params.volumeLitres);
+      expect(thresholdC).toBeCloseTo(params.reheatBelowTemperatureC, 9);
+    }
+  });
 });
 
 describe("legionella cycle", () => {

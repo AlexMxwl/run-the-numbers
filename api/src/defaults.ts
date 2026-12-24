@@ -152,7 +152,7 @@ export function readDefaults(source: Dataset | DatasetReader): Defaults {
         coldWaterC: number("hotWater.coldWaterC"),
         dailyUseKWh: number("hotWater.dailyUseKWh"),
         standingLossKWhPerDay: number("hotWater.standingLossKWhPerDay"),
-        reheatBelowFraction: number("hotWater.reheatBelowFraction"),
+        reheatBelowTemperatureC: number("hotWater.reheatBelowTemperatureC"),
         legionellaTemperatureC: number("hotWater.legionellaTemperatureC"),
         legionellaIntervalDays: number("hotWater.legionellaIntervalDays"),
         immersionKW: number("hotWater.immersionKW"),

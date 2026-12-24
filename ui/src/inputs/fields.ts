@@ -147,11 +147,23 @@ export const HOT_WATER_FIELDS: FieldSpecs<HotWaterParams> = {
   coldWaterC: numeric("Mains water temperature", "°C", 2, 25),
   dailyUseKWh: numeric("Hot water used per day", "kWh", 0, 30),
   standingLossKWhPerDay: numeric("Cylinder heat loss per day", "kWh", 0, 5),
-  reheatBelowFraction: percent("Reheat below", 0.1, 0.95),
+  reheatBelowTemperatureC: numeric("Reheat below", "°C", 30, 74),
   legionellaTemperatureC: numeric("Legionella cycle temperature", "°C", 50, 75),
   legionellaIntervalDays: numeric("Days between legionella cycles (0 for none)", "days", 0, 60),
   immersionKW: numeric("Immersion heater power", "kW", 0, 6),
 };
+
+/**
+ * The hot water settings, with reheating kept at least 1 °C below the stored temperature. At or
+ * above it, the cylinder would be reheated almost constantly. The lowest reheat temperature is
+ * above any mains water temperature, as below that the cylinder would never be reheated.
+ */
+export function hotWaterFields(storedC: number): FieldSpecs<HotWaterParams> {
+  return {
+    ...HOT_WATER_FIELDS,
+    reheatBelowTemperatureC: { ...HOT_WATER_FIELDS.reheatBelowTemperatureC, max: storedC - 1 },
+  } as FieldSpecs<HotWaterParams>;
+}
 
 /* The EV's own make-up, and how the household drives it, so each can have a group of its own. */
 export const EV_SPEC_FIELDS: FieldSpecs<
