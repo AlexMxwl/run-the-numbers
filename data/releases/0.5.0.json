@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.5.0",
-    "contentHash": "5799479ca0c767a4e1563c093d3f56fb032a92c0b41a70d073c7c889ff859158"
+    "contentHash": "040c1f4c0788fe48bdcd31161ee9aceb2c8e77f9ed48b3e2bddfb203e4d2bcc8"
   },
   "scope": {
     "region": "GB"
@@ -1061,7 +1061,7 @@
           "unit": "share",
           "value": 0.37,
           "basis": "derived",
-          "note": "Chosen so the default home's seasonal efficiency, including the immersion heater's legionella cycles, is about 2.8 on the default synthetic year: the median found in a trial of 742 heat pumps in British homes {esc-eoh}. It is rounded down, giving 2.79. 45% gives about 3.4. Changing other defaults moves the seasonal efficiency away from 2.8.",
+          "note": "Chosen so the default home's seasonal efficiency, including the immersion heater's legionella cycles, is about 2.8 on the default synthetic year: the median found in a trial of 742 heat pumps in British homes {esc-eoh}. It is rounded down, giving 2.77. 45% gives about 3.3. Changing other defaults moves the seasonal efficiency away from 2.8.",
           "sources": [
             {
               "source": "esc-eoh"
