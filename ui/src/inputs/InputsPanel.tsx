@@ -1,4 +1,5 @@
 import { type ReactNode, useId } from "react";
+import { Glossed } from "#src/Glossed.tsx";
 import type { BandedExportTariffParams, TimeOfUseBand, TimeOfUseTariffParams } from "@rtn/api";
 import {
   VAT_RATES,
@@ -73,13 +74,15 @@ import { type Inputs, MAX_WEATHER_YEARS } from "./inputs.ts";
 function Group({ title, children }: { readonly title: string; readonly children: ReactNode }) {
   return (
     <details className="group">
-      <summary>{title}</summary>
+      <summary>
+        <Glossed>{title}</Glossed>
+      </summary>
       <div className="fields">{children}</div>
     </details>
   );
 }
 
-/** A run of related groups under a heading, set apart by a line above. */
+/** A run of related groups under a heading that folds them away, set apart by a line above. */
 function Section({
   title,
   note,
@@ -91,9 +94,17 @@ function Section({
 }) {
   return (
     <section className="settings-section" aria-label={title}>
-      <h3 className="settings-heading">{title}</h3>
-      {note !== undefined && <p className="note">{note}</p>}
-      {children}
+      <details>
+        <summary>
+          <h3 className="settings-heading">{title}</h3>
+        </summary>
+        {note !== undefined && (
+          <p className="note">
+            <Glossed>{note}</Glossed>
+          </p>
+        )}
+        {children}
+      </details>
     </section>
   );
 }
@@ -270,7 +281,9 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
                 specs={COOKING_SWITCH_FIELDS}
                 onChange={({ electrifyCooking }) => set("electrifyCooking")(electrifyCooking)}
               />
-              <p className="unit">{cookingNote(inputs)}</p>
+              <p className="unit">
+                <Glossed>{cookingNote(inputs)}</Glossed>
+              </p>
               {inputs.electrifyCooking && (
                 <>
                   <ParamFields
@@ -324,8 +337,10 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
         </Group>
         <Group title="Battery">
           <p className="unit">
-            Round trip as an AC-coupled battery with its own inverter. Run DC-coupled with solar,
-            the same cells skip two conversions, which the solar inverter counts instead.
+            <Glossed>
+              Round trip as an AC-coupled battery with its own inverter. Run DC-coupled with solar,
+              the same cells skip two conversions, which the solar inverter counts instead.
+            </Glossed>
           </p>
           <ParamFields values={inputs.battery} specs={BATTERY_FIELDS} onChange={set("battery")} />
           <Costs>
@@ -397,7 +412,9 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
               set("fossil")({ ...inputs.fossil, prices: { ...inputs.fossil.prices, ...gas } })
             }
           />
-          <p className="unit">{gasStandingChargeNote(inputs.fossil.prices)}</p>
+          <p className="unit">
+            <Glossed>{gasStandingChargeNote(inputs.fossil.prices)}</Glossed>
+          </p>
           <ParamFields
             values={inputs.fossil.carbon}
             specs={GAS_CARBON_FIELDS}
@@ -442,9 +459,11 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
           />
           <Embodied>
             <p className="unit">
-              Unlike its costs, the carbon of making the whole EV is counted, against the whole
-              petrol vehicles it replaces. The battery&apos;s size is its usable capacity, set
-              above.
+              <Glossed>
+                Unlike its costs, the carbon of making the whole EV is counted, against the whole
+                petrol vehicles it replaces. The battery&apos;s size is its usable capacity, set
+                above.
+              </Glossed>
             </p>
             <ParamFields values={embodied} specs={EV_EMBODIED_FIELDS} onChange={setEmbodied} />
           </Embodied>
@@ -470,7 +489,9 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
             }
           />
           <Embodied>
-            <p className="unit">A comparable vehicle. Not bought by a home with an EV.</p>
+            <p className="unit">
+              <Glossed>A comparable vehicle. Not bought by a home with an EV.</Glossed>
+            </p>
             <ParamFields
               values={embodied}
               specs={PETROL_CAR_EMBODIED_FIELDS}
@@ -502,8 +523,10 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
           {costs.includeEvPremium ? (
             <>
               <p className="unit">
-                What the EV adds over the equivalent petrol vehicle, bought when the household next
-                replaces its vehicle.
+                <Glossed>
+                  What the EV adds over the equivalent petrol vehicle, bought when the household
+                  next replaces its vehicle.
+                </Glossed>
               </p>
               <Choice
                 label="Bought"
@@ -516,13 +539,17 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
                 <ParamFields values={costs.ev} specs={EV_USED_FIELDS} onChange={setCost("ev")} />
               )}
               <ParamFields values={costs.ev} specs={EV_KEPT_FIELDS} onChange={setCost("ev")} />
-              <p className="unit">{premiumNote(costs.ev)}</p>
+              <p className="unit">
+                <Glossed>{premiumNote(costs.ev)}</Glossed>
+              </p>
               {costs.ev.bought === "new" && (
                 <ParamFields values={costs.ev} specs={EV_GRANT_FIELDS} onChange={setCost("ev")} />
               )}
             </>
           ) : (
-            <p className="unit">{EV_PREMIUM_OFF}</p>
+            <p className="unit">
+              <Glossed>{EV_PREMIUM_OFF}</Glossed>
+            </p>
           )}
           <ParamFields
             values={costs.ev}
@@ -559,7 +586,9 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
           />
         </Group>
         <Group title="EV Tariff">
-          <p className="unit">For homes with an EV only.</p>
+          <p className="unit">
+            <Glossed>For homes with an EV only.</Glossed>
+          </p>
           <TimeOfUseBands
             tariff={inputs.evTariff}
             onChange={(evTariff) => onChange({ ...inputs, evTariff })}
@@ -606,20 +635,24 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
             onChange={(toggle) => set("costs")({ ...costs, ...toggle })}
           />
           <p className="unit">
-            The EV's price premium over the equivalent petrol vehicle, less any grant, and the extra
-            value it loses. The vehicles themselves, their finance, servicing and insurance are left
-            to vehicle cost calculators. Off, an EV setup counts only its charger and the energy it
-            saves, petrol and any mileage charge included.
+            <Glossed>
+              The EV's price premium over the equivalent petrol vehicle, less any grant, and the
+              extra value it loses. The vehicles themselves, their finance, servicing and insurance
+              are left to vehicle cost calculators. Off, an EV setup counts only its charger and the
+              energy it saves, petrol and any mileage charge included.
+            </Glossed>
           </p>
         </div>
         <p className="note">
-          The grid's carbon follows the pathway chosen from the first year, scaling the carbon of
-          the electricity imported each year; gas and petrol stay as they are. The pathways are
-          NESO's{" "}
-          <a href="https://www.neso.energy/publications/future-energy-scenarios-fes">
-            Future Energy Scenarios 2025
-          </a>
-          , leaving out carbon removed by power stations with carbon capture.
+          <Glossed>
+            The grid's carbon follows the pathway chosen from the first year, scaling the carbon of
+            the electricity imported each year; gas and petrol stay as they are. The pathways are
+            NESO's{" "}
+            <a href="https://www.neso.energy/publications/future-energy-scenarios-fes">
+              Future Energy Scenarios 2025
+            </a>
+            , leaving out carbon removed by power stations with carbon capture.
+          </Glossed>
         </p>
       </Section>
 

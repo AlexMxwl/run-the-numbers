@@ -1,3 +1,4 @@
+import { Glossed } from "#src/Glossed.tsx";
 import type { ReactNode } from "react";
 import { formatDecimal, formatMillions, formatMs, formatWhole } from "#src/format.ts";
 import { useNarrow } from "#src/use-narrow.ts";
@@ -70,7 +71,7 @@ function RunLog({ log }: { readonly log: readonly RunLogEntry[] }) {
               key={entry.number}
               title={`Run ${entry.number} at ${clock.format(entry.startedAt)}`}
               figures={[
-                ["Devices on offer", entry.devices],
+                ["Devices on offer", <Glossed>{entry.devices}</Glossed>],
                 ["Dataset release", entry.release],
                 ["Weather years", entry.weatherYears],
                 ["Runs", entry.runs],
@@ -134,7 +135,9 @@ function RunLog({ log }: { readonly log: readonly RunLogEntry[] }) {
             <tr key={entry.number}>
               <td className="number">{entry.number}</td>
               <td>{clock.format(entry.startedAt)}</td>
-              <td>{entry.devices}</td>
+              <td>
+                <Glossed>{entry.devices}</Glossed>
+              </td>
               <td>{entry.release}</td>
               <td className="number">{entry.weatherYears}</td>
               <td className="number">{entry.runs}</td>
@@ -218,7 +221,9 @@ function RenderCost({ steps }: { readonly steps: readonly RenderStep[] }) {
         <tbody>
           {steps.map((step) => (
             <tr key={step.requestedAt}>
-              <td>{step.action}</td>
+              <td>
+                <Glossed>{step.action}</Glossed>
+              </td>
               <td className="number">{step.openAfter}</td>
               <td className="number">{formatWhole(step.openAfter * CHARTS_PER_ROW)}</td>
               <td className="number">

@@ -1,6 +1,8 @@
 import type { ReleaseArchive } from "@rtn/api";
 import type { Dataset, Version } from "@rtn/data";
 import { type Location, Link, Outlet, ScrollRestoration, useMatch } from "react-router";
+import { Glossed } from "./Glossed.tsx";
+import { AcronymTip } from "./glossary/AcronymTip.tsx";
 import { App, sourceUrl } from "./App.tsx";
 import { useSimulatedRelease } from "./simulation/use-simulated-release.ts";
 
@@ -33,10 +35,15 @@ export function Layout({ current, releases }: LayoutProps) {
       </div>
       {!planner && <Outlet context={context} />}
       <footer className="site-footer">
-        Open source under <a href={`${sourceUrl}/blob/main/LICENSE`}>AGPL-3.0</a> ·{" "}
-        <a href={sourceUrl}>View source</a> ·{" "}
-        <Link to="/data-sources">Data sources and assumptions</Link>
+        Open source under{" "}
+        <a href={`${sourceUrl}/blob/main/LICENSE`}>
+          <Glossed>AGPL-3.0</Glossed>
+        </a>{" "}
+        · <a href={sourceUrl}>View source</a> ·{" "}
+        <Link to="/data-sources">Data sources and assumptions</Link> ·{" "}
+        <Link to="/glossary">Glossary</Link>
       </footer>
+      <AcronymTip />
       <ScrollRestoration getKey={scrollKey} />
     </>
   );

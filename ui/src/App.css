@@ -903,7 +903,18 @@ button.run-button:hover:not(:disabled) {
   border-top: none;
 }
 
+.settings-section > details > summary {
+  cursor: pointer;
+  color: var(--text-secondary);
+}
+
+.settings-section > details[open] > summary {
+  margin-bottom: 10px;
+}
+
+/* Inline, to share a line with the summary's triangle. */
 .settings-heading {
+  display: inline;
   margin: 0;
   font-size: 15px;
   text-transform: uppercase;
@@ -1201,6 +1212,7 @@ button.menu-button {
   }
 
   /* Taller, but still a list item, so the browser's own triangle stays. */
+  .settings-section > details > summary,
   .group summary {
     padding: 11px 0;
   }
@@ -1369,6 +1381,71 @@ button.menu-button {
 .page a,
 .sources-page a {
   color: var(--accent);
+}
+
+/* An acronym with a definition to show: see AcronymTip. */
+abbr[data-acronym] {
+  text-decoration: underline dotted;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
+/* Something to press is still that, acronym or not. */
+:is(a, button, summary, label) abbr[data-acronym] {
+  cursor: inherit;
+}
+
+.acronym-tip {
+  position: fixed;
+  z-index: 100;
+  max-width: min(320px, calc(100vw - 12px));
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-primary);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  font-size: 13px;
+}
+
+.acronym-tip p {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+}
+
+.glossary {
+  margin: 0;
+}
+
+.glossary > div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.glossary > div:first-child {
+  border-top: 0;
+}
+
+.glossary dt {
+  font-weight: 600;
+}
+
+.glossary dd {
+  margin: 0;
+}
+
+.glossary dd strong {
+  font-weight: 500;
+}
+
+.glossary dd p {
+  margin: 2px 0 0;
+  color: var(--text-secondary);
 }
 
 .lead {

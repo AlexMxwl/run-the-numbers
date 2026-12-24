@@ -1,3 +1,4 @@
+import { Glossed } from "#src/Glossed.tsx";
 import type { SimulatedRelease } from "./use-simulated-release.ts";
 
 type ReleaseNoticeProps = {
@@ -26,7 +27,7 @@ export function ReleaseNotice({ release }: ReleaseNoticeProps) {
           <ul>
             {filled.map(({ key, group, label }) => (
               <li key={key}>
-                {group}: {label}
+                <Glossed>{`${group}: ${label}`}</Glossed>
               </li>
             ))}
           </ul>

@@ -1,5 +1,6 @@
 import type { Version } from "@rtn/data";
 import { useEffect, useRef, useState } from "react";
+import { Glossed } from "#src/Glossed.tsx";
 import type { SimulatedRelease } from "#src/simulation/use-simulated-release.ts";
 import { releaseChoices } from "#src/sources/release-choices.ts";
 import { type Preferences, THEMES } from "./preferences.ts";
@@ -39,7 +40,7 @@ export function PageTools({ preferences, workers, onChange, release }: PageTools
         className="dev-tool"
         title={`CPU threads the simulations run on, one web worker each, out of the ${cores} this device has. The default leaves one thread free for the page.`}
       >
-        CPU Thread Utilisation{" "}
+        <Glossed>CPU Thread Utilisation</Glossed>{" "}
         <select
           value={workers}
           onChange={(event) => onChange({ ...preferences, workers: Number(event.target.value) })}
