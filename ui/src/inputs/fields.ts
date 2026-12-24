@@ -259,7 +259,7 @@ export const BOILER_FIELDS: FieldSpecs<BoilerParams> = {
 };
 
 export const PETROL_CAR_FIELDS: FieldSpecs<PetrolCarParams> = {
-  litresPer100Km: numeric("Fuel use", "L/100 km", 2, 20),
+  litresPer100Km: numeric("Fuel consumption", "L/100 km", 2, 20),
 };
 
 /* Fuel prices and emissions, split by fuel so the gas boiler and petrol vehicle can have a group each. */
