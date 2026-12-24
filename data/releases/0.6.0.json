@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.6.0",
-    "contentHash": "dae3d6f494541bd8d6f8dead8db5cf47fe0224811b008ec566e16ccc7c00906f"
+    "contentHash": "eb63accadbbc5a18360b330a7126e1f91b249fd9b8cb9a3b0d256d257a307f03"
   },
   "scope": {
     "region": "GB"
@@ -3442,7 +3442,7 @@
           "unit": "kgCO2e",
           "value": 430,
           "basis": "derived",
-          "note": "Counted only for a setup that switches from a gas oven. No figure was found for making a built-in oven, so this comes from a freestanding electric cooker with an oven and a hob, sold in the USA and weighing about 70 kg. Making and transporting it emits 487 kgCO2e, of which the hob's parts are 62 kgCO2e {brahem-2024}. Without them, 425 kgCO2e is left, rounded up to 430 kgCO2e. A built-in oven is smaller, so this is likely to be on the high side. It is counted once, as a gas oven would need replacing in time as well.",
+          "note": "Counted only for a setup that switches from a gas oven. No figure was found for making a built-in oven, so this comes from a freestanding electric cooker with an oven and a hob, sold in the United States and weighing about 70 kg. Making and transporting it emits 487 kgCO2e, of which the hob's parts are 62 kgCO2e {brahem-2024}. Without them, 425 kgCO2e is left, rounded up to 430 kgCO2e. A built-in oven is smaller, so this is likely to be on the high side. It is counted once, as a gas oven would need replacing in time as well.",
           "sources": [
             {
               "source": "brahem-2024",
