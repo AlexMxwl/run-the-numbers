@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.5.0",
-    "contentHash": "3d2f110419490651010440319d4ac3392b375675e0065fd4fa4ecf36d06c8ed7"
+    "contentHash": "8c53a25f2c1a690830789dd36e612e4e3cc7fc3be2990024defca81d14197ea8"
   },
   "scope": {
     "region": "GB"
@@ -1495,7 +1495,7 @@
           "unit": "°",
           "value": 32,
           "basis": "sourced",
-          "note": "The average of the UK's solar systems in a study of 2.8 million across the world was 31.8°, rounded up {killinger-2018}.",
+          "note": "The average tilt of solar systems in the UK is 31.8° {killinger-2018}, rounded up.",
           "sources": [
             {
               "source": "killinger-2018",
