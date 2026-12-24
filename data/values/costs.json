@@ -9,7 +9,7 @@
         "unit": "years",
         "value": 20,
         "basis": "derived",
-        "note": "Long enough for every device except the panels to wear out and be replaced at least once. The longest-lived of the others is the heat pump, at 18 years {bus-evaluation-2026}, rounded up so that its replacement is counted. Neither direction is the cautious one for every setup: a longer period adds savings, but also replacements. Panels outlast it, and are credited for the life left.",
+        "note": "Long enough for every device except the panels to wear out and be replaced at least once. The longest-lived of the others is the heat pump, at 18 years {bus-evaluation-2026}, rounded up so that its replacement is counted. Panels outlast it, and are credited for the life left.",
         "sources": [{ "source": "bus-evaluation-2026", "locator": "p. 64" }]
       },
       "energyPriceRise": {
@@ -17,7 +17,7 @@
         "unit": "share a year",
         "value": 0,
         "basis": "derived",
-        "note": "Level with inflation. The UK Government's central projections, for use in its own appraisals, have household electricity falling by about 1.5% a year in real terms from 2027 to 2046, gas by 1.3% and petrol by 0.2% {desnz-valuation-tables}. By the same tables electricity rose by 4.3% a year and gas by 3.4% from 2010 to 2025. No rise is taken, between the two and nearer to the projections, as a rise would make every saving look larger.",
+        "note": "Level with inflation. The UK Government's central projections, for use in its own appraisals, have household electricity falling by about 1.5% a year in real terms from 2027 to 2046, gas by 1.3% and petrol by 0.2% {desnz-valuation-tables}. By the same tables electricity rose by 4.3% a year and gas by 3.4% from 2010 to 2025. No rise is taken, between the two and nearer to the projections, to be cautious.",
         "sources": [{ "source": "desnz-valuation-tables", "locator": "Tables 4, 5 and 8" }]
       },
       "discountRate": {
@@ -225,7 +225,7 @@
         "unit": "£",
         "value": 30000,
         "basis": "sourced",
-        "note": "A Volkswagen Golf 1.5 TSI Life, £30,015, rounded down {autoexpress-golf}, as this is what choosing an EV avoids spending. It is below the average new petrol car, about £43,000 on Autotrader in April 2026 {autotrader-april-2026}, which larger and more expensive models pull up.",
+        "note": "A Volkswagen Golf 1.5 TSI Life, £30,015, rounded down to be cautious {autoexpress-golf}. It is below the average new petrol car, about £43,000 on Autotrader in April 2026 {autotrader-april-2026}, which larger and more expensive models pull up.",
         "sources": [{ "source": "autoexpress-golf" }, { "source": "autotrader-april-2026" }]
       },
       "depreciationRate": {
@@ -268,7 +268,7 @@
         "unit": "years",
         "value": 5,
         "basis": "sourced",
-        "note": "How long the household keeps the vehicle, not how long the vehicle lasts. The average car checked in the UK in 2024 had been owned for 62 months, or 5.2 years {regit-ownership}. It is rounded down, which is cautious for costs, as keeping an EV longer spreads its premium over more years. For carbon it is slightly favourable to an EV.",
+        "note": "How long the household keeps the vehicle, not how long the vehicle lasts. The average car checked in the UK in 2024 had been owned for 62 months, or 5.2 years {regit-ownership}. It is rounded down, which is the cautious direction for costs, though not for carbon.",
         "sources": [{ "source": "regit-ownership" }]
       },
       "grantApplied": {
@@ -330,7 +330,7 @@
         "unit": "years",
         "value": 7,
         "basis": "derived",
-        "note": "In England 29% of homes had a heating system less than 3 years old, 46% one of 3 to 12 years and 25% an older one {ehs-2017-18-energy}. Taking the middle of each band, and 15 years for the oldest, gives an average of 7.6. That is rounded down, so the first boiler avoided would have been bought in 8 years' time, not 7: a later saving is worth less.",
+        "note": "In England 29% of homes had a heating system less than 3 years old, 46% one of 3 to 12 years and 25% an older one {ehs-2017-18-energy}. Taking the middle of each band, and 15 years for the oldest, gives an average of 7.6. That is rounded down, so the first boiler avoided would have been bought in 8 years' time, not 7.",
         "sources": [{ "source": "ehs-2017-18-energy", "locator": "Paragraph 3.31" }]
       }
     }

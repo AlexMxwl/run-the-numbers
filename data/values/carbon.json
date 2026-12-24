@@ -69,7 +69,7 @@
         "unit": "kgCO2e",
         "value": 290,
         "basis": "derived",
-        "note": "UK heating products average 9 kgCO2e per kg of product, and range from 3 to 21 {cibse-journal-tm65}, which gives 270 to 315 kgCO2e for a 30 to 35 kg wall-hung combi. The middle, 292.5, is rounded down, as this is carbon that a heat pump avoids. A heavier 79 kg floor-standing boiler gives 417 kgCO2e to the factory gate {atlantic-pep}.",
+        "note": "UK heating products average 9 kgCO2e per kg of product, and range from 3 to 21 {cibse-journal-tm65}, which gives 270 to 315 kgCO2e for a 30 to 35 kg wall-hung combi. The middle, 292.5, is rounded down, to be cautious. A heavier 79 kg floor-standing boiler gives 417 kgCO2e to the factory gate {atlantic-pep}.",
         "sources": [
           { "source": "cibse-journal-tm65" },
           { "source": "atlantic-pep", "locator": "Stages A1 to A3" }
@@ -108,7 +108,7 @@
     "key": "gridPathways",
     "title": "Grid decarbonisation pathways",
     "usedFor": "Scales the carbon of the electricity imported in each later year compared by the ratio of that year's grid carbon intensity to the first year's.",
-    "note": "Average carbon intensity of generation excluding bioenergy with carbon capture (BECCS), for each year from the first year to 2050, rounded to the nearest 0.1. No one direction is cautious here, as a higher intensity makes solar panels save more carbon and a heat pump or EV less. From the file fes2025_es1_v006.csv {neso-fes-2025}. Only how each year compares with the first is used, not the intensity itself.",
+    "note": "Average carbon intensity of generation excluding bioenergy with carbon capture (BECCS), for each year from the first year to 2050, rounded to the nearest 0.1. No one direction is cautious for every device. From the file fes2025_es1_v006.csv {neso-fes-2025}. Only how each year compares with the first is used, not the intensity itself.",
     "sources": [
       { "source": "neso-fes-2025", "locator": "CO2 Intensity of Generation excluding BECCS" }
     ],
@@ -157,7 +157,7 @@
           35.7, 31.4, 34.9, 35.9, 33.1, 29.8, 38.8, 38.2, 40.2, 35.7, 34.5, 30.9
         ],
         "basis": "sourced",
-        "note": "The default pathway. Misses net zero in 2050. It is the slowest of the four, so the cautious choice for the carbon a heat pump or EV saves. Solar panels save more carbon on it than on the others, as the grid electricity they replace stays more carbon intensive."
+        "note": "The default pathway. Misses net zero in 2050. It is the slowest of the four, and so the cautious choice for a heat pump or EV, though not for solar panels."
       }
     }
   }

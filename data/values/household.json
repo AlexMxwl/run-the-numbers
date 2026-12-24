@@ -141,7 +141,7 @@
         "unit": "kWh",
         "value": 10,
         "basis": "derived",
-        "note": "The 42,903 batteries that certified installers fitted to existing homes from April 2025 to March 2026, for which figures were kept, held 413,750 kWh, or 9.6 kWh each {desnz-batteries-2026}. Rounded up to 10 kWh, the size the default price is for: the larger battery costs more than it adds in savings. The figures are for capacity as sold; the reserve below allows for the part that cannot be used.",
+        "note": "The 42,903 batteries that certified installers fitted to existing homes from April 2025 to March 2026, for which figures were kept, held 413,750 kWh, or 9.6 kWh each {desnz-batteries-2026}. Rounded up to 10 kWh, the size the default price is for. This is the battery's full capacity. Not all of it is used: the battery reserve, set separately, is the share always left in it.",
         "sources": [{ "source": "desnz-batteries-2026", "locator": "Annual table" }]
       },
       "powerKW": {
@@ -238,7 +238,7 @@
         "unit": "W/K",
         "value": 165,
         "basis": "derived",
-        "note": "The heat lost through walls, roof, windows and draughts for each °C between indoors and out: 1.65 kW when it is 10 °C colder outside. Smart meters in 6,425 gas-heated homes in Great Britain, from 2023 to 2024, show that the middle home burns 197 W more gas for each °C colder {hanmer-2026}. At the default boiler efficiency of 84%, that is 165.5 W of heat, rounded down, as a home that needs less heat saves less with a heat pump. Homes vary widely, by about 111 W/K either way, so a home's own heat loss survey is a better guide. This value decides the heating bill more than any other.",
+        "note": "The heat lost through walls, roof, windows and draughts for each °C between indoors and out: 1.65 kW when it is 10 °C colder outside. Smart meters in 6,425 gas-heated homes in Great Britain, from 2023 to 2024, show that the middle home burns 197 W more gas for each °C colder {hanmer-2026}. At the default boiler efficiency of 84%, that is 165.5 W of heat, rounded down, to be cautious. Homes vary widely, by about 111 W/K either way, so a home's own heat loss survey is a better guide. This value decides the heating bill more than any other.",
         "sources": [{ "source": "hanmer-2026", "locator": "Table 4, p. 186" }]
       },
       "thermalMassKWhPerK": {
@@ -246,7 +246,7 @@
         "unit": "kWh/K",
         "value": 6.6,
         "basis": "derived",
-        "note": "The heat it takes to warm the whole building by 1 °C. The UK Government's method for rating existing homes, as described by the Scottish Government, takes 250 kJ/K for each m² of floor, a medium level between 100 for a light building and 450 for a heavy one {scot-epc-thermal-mass}. The average home in England has 96 m² {ehs-2024-25}, which gives 24,000 kJ/K, or 6.67 kWh/K. That is rounded down, as a home that stores less heat can shift less of its heating to cheaper hours. With the default heat loss and no heating, a home 10 °C warmer than outdoors cools by about 0.25 °C an hour.",
+        "note": "The heat it takes to warm the whole building by 1 °C. The UK Government's method for rating existing homes, as described by the Scottish Government, takes 250 kJ/K for each m² of floor, a medium level between 100 for a light building and 450 for a heavy one {scot-epc-thermal-mass}. The average home in England has 96 m² {ehs-2024-25}, which gives 24,000 kJ/K, or 6.67 kWh/K. That is rounded down, to be cautious. With the default heat loss and no heating, a home 10 °C warmer than outdoors cools by about 0.25 °C an hour.",
         "sources": [
           { "source": "scot-epc-thermal-mass", "locator": "Section 3" },
           { "source": "ehs-2024-25", "locator": "p. 19" }
@@ -300,7 +300,7 @@
         "unit": "°C",
         "value": 1,
         "basis": "derived",
-        "note": "How far the home may be warmed above the thermostat when electricity is cheap or solar is spare. The strictest category in the European comfort standard keeps rooms within 1 °C of their target, and lets them drift within that {rehva-thermal-comfort}. In the simulation, with a heat pump on time-of-use prices, 1 °C also costs within £3 a year of the least of 0, 0.5, 1, 1.5 and 2 °C.",
+        "note": "How far the home may be warmed above the thermostat when electricity is cheap or solar is spare. The strictest category in the European comfort standard keeps rooms within 1 °C of their target, and lets them drift within that {rehva-thermal-comfort}.",
         "sources": [{ "source": "rehva-thermal-comfort", "locator": "Table 1" }]
       }
     }
@@ -332,7 +332,7 @@
         "unit": "°C",
         "value": 15,
         "basis": "sourced",
-        "note": "The average measured in a study of English homes, 15.2 °C, rounded down {est-hot-water-2008}. It makes almost no difference to the results. Real mains water is colder in winter and warmer in summer.",
+        "note": "The average measured in a study of English homes, 15.2 °C, rounded down {est-hot-water-2008}. Real mains water is colder in winter and warmer in summer.",
         "sources": [{ "source": "est-hot-water-2008", "locator": "Section 6.3.3, p. 16" }]
       },
       "dailyUseKWh": {
@@ -340,7 +340,7 @@
         "unit": "kWh",
         "value": 4.6,
         "basis": "derived",
-        "note": "The average measured in a study of English homes was 16.8 MJ a day, or 4.67 kWh, for 122 litres {est-hot-water-2008}. It is rounded down, as a home that needs less heat saves less with a heat pump. It is used mostly in the morning and evening.",
+        "note": "The average measured in a study of English homes was 16.8 MJ a day, or 4.67 kWh, for 122 litres {est-hot-water-2008}. It is rounded down, to be cautious. It is used mostly in the morning and evening.",
         "sources": [{ "source": "est-hot-water-2008", "locator": "Section 6.2" }]
       },
       "standingLossKWhPerDay": {
@@ -348,7 +348,7 @@
         "unit": "kWh",
         "value": 1.9,
         "basis": "derived",
-        "note": "Laboratory tests of heat pump cylinders storing water at 50 °C measured 1.93 kWh a day lost from 180 litres and 2.14 from 250 {kiwa-cylinders}, which gives 1.99 for 200. That is rounded down, as a home that needs less heat saves less with a heat pump. Taken as the same every day.",
+        "note": "Laboratory tests of heat pump cylinders storing water at 50 °C measured 1.93 kWh a day lost from 180 litres and 2.14 from 250 {kiwa-cylinders}, which gives 1.99 for 200. That is rounded down, to be cautious. Taken as the same every day.",
         "sources": [{ "source": "kiwa-cylinders", "locator": "Table 14, p. 35" }]
       },
       "reheatBelowFraction": {
@@ -356,7 +356,7 @@
         "unit": "share",
         "value": 0.6,
         "basis": "derived",
-        "note": "Once the cylinder holds less than 60% of its heat, it is reheated to full. That is worked out to leave one average day's hot water: 4.6 kWh {est-hot-water-2008} of the 8.1 kWh the default cylinder holds is 57%, rounded up so that the hot water does not run out. The effect on savings is small, and differs between setups. It also avoids short, frequent runs of the heat pump.",
+        "note": "Once the cylinder holds less than 60% of its heat, it is reheated to full. That is worked out to leave one average day's hot water: 4.6 kWh {est-hot-water-2008} of the 8.1 kWh the default cylinder holds is 57%, rounded up so that the hot water does not run out. It also avoids short, frequent runs of the heat pump.",
         "sources": [{ "source": "est-hot-water-2008", "locator": "Section 6.2" }]
       },
       "legionellaTemperatureC": {
@@ -434,7 +434,7 @@
         "unit": "km",
         "value": 43,
         "basis": "derived",
-        "note": "An average car in England was driven 7,100 miles in 2025, by the UK Department for Transport's figures (National Travel Survey Table NTS0901) as the RAC Foundation reports them {rac-foundation-mobility}. All of it is taken to fall on weekdays: about 11,430 km over 261 weekdays is 43.8 km, rounded down, as an EV saves less when it is driven less.",
+        "note": "An average car in England was driven 7,100 miles in 2025, by the UK Department for Transport's figures (National Travel Survey Table NTS0901) as the RAC Foundation reports them {rac-foundation-mobility}. All of it is taken to fall on weekdays: about 11,430 km over 261 weekdays is 43.8 km, rounded down, to be cautious.",
         "sources": [{ "source": "rac-foundation-mobility" }]
       },
       "departureSlot": {
