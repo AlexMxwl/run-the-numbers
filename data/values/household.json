@@ -97,11 +97,12 @@
         "unit": "kWh a year",
         "value": 410,
         "basis": "derived",
-        "note": "275 kWh a year plus 55 kWh a year for each person, from BREDEM, the model behind the UK Government's energy ratings {bredem-2012}. For the average household of 2.36 people {ons-household-size} that is 405 kWh a year, rounded up to 410 kWh a year, to be cautious. In a separate study, homes with gas heating that cooked with electricity used 430 kWh a year more than those that cooked with gas {hem-appliances}.",
+        "note": "275 kWh a year plus 55 kWh a year for each person, from BREDEM, the model behind the UK Government's energy ratings {bredem-2012}. For the average household of 2.36 people {ons-household-size} that is 405 kWh a year, rounded up to 410 kWh a year, to be cautious. In a separate study, homes with gas heating that cooked with electricity used 430 kWh a year more than those that cooked with gas {hem-appliances}. BREDEM gives one figure for any kind of electric hob, and the hob uses about 210 kWh a year of the total. For the same cooking, an induction hob uses about 9% less electricity than a ceramic one {calmta-induction}, or about 20 kWh a year less, so this figure may be slightly high for a home with an induction hob.",
         "sources": [
           { "source": "bredem-2012", "locator": "Table 5, p. 7" },
           { "source": "ons-household-size", "locator": "Section 2" },
-          { "source": "hem-appliances", "locator": "Table C1" }
+          { "source": "hem-appliances", "locator": "Table C1" },
+          { "source": "calmta-induction", "locator": "Finding 1, p. 9" }
         ]
       },
       "mixedCookerElectricKWh": {
