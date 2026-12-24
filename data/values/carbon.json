@@ -10,7 +10,7 @@
         "unit": "kgCO2e/kWp",
         "value": 1020,
         "basis": "derived",
-        "note": "A mono-Si rooftop solar PV system in Europe emits 35.8 gCO2e/kWh over 30 years at 976 kWh/kWp a year {iea-pvps-t12}. That is about 1,048 kgCO2e/kWp, inverter replacement included. Taking off the replacement, which is [counted separately](embodied.inverterKg), at about 36 for each kWp, leaves 1,012, rounded up to 1,020.",
+        "note": "A rooftop solar PV system in Europe with monocrystalline silicon panels, the most common type, emits 35.8 gCO2e/kWh over 30 years at 976 kWh/kWp a year {iea-pvps-t12}. That is about 1,048 kgCO2e/kWp, inverter replacement included. Taking off the replacement, which is [counted separately](embodied.inverterKg), at about 36 for each kWp, leaves 1,012, rounded up to 1,020.",
         "sources": [{ "source": "iea-pvps-t12", "locator": "Slides 4, 7 and 10" }]
       },
       "inverterKg": {
