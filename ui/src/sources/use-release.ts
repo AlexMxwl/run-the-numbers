@@ -1,5 +1,5 @@
 import type { ReleaseArchive } from "@rtn/api";
-import type { Dataset, Version } from "@rtn/data";
+import { type Dataset, type Version, compareVersions } from "@rtn/data";
 import { useEffect, useState } from "react";
 
 export interface ShownRelease {
@@ -56,4 +56,48 @@ export function usePublishedVersions(releases: ReleaseArchive): readonly Version
     };
   }, [releases]);
   return versions;
+}
+
+/** The release before the one shown, to say what has changed since. */
+export type EarlierRelease =
+  | { readonly status: "ready"; readonly dataset: Dataset }
+  /** "none" when the release shown is the first. */
+  | { readonly status: "loading" | "failed" | "none" };
+
+const LOADING: EarlierRelease = { status: "loading" };
+
+/** The last version published before this one, or undefined when it is the first. */
+export function versionBefore(
+  version: Version,
+  published: readonly Version[],
+): Version | undefined {
+  return published
+    .filter((each) => compareVersions(each, version) < 0)
+    .sort(compareVersions)
+    .at(-1);
+}
+
+/** The release published before this one, found and fetched from the archive. */
+export function useEarlierRelease(version: Version, releases: ReleaseArchive): EarlierRelease {
+  const [found, setFound] = useState<{ before: Version; earlier: EarlierRelease }>();
+  useEffect(() => {
+    let wanted = true;
+    const load = async (): Promise<EarlierRelease> => {
+      const earlier = versionBefore(version, await releases.getVersions());
+      if (earlier === undefined) return { status: "none" };
+      return { status: "ready", dataset: await releases.getRelease(earlier) };
+    };
+    load()
+      .catch((): EarlierRelease => ({ status: "failed" }))
+      .then(
+        (earlier) => {
+          if (wanted) setFound({ before: version, earlier });
+        },
+        () => {},
+      );
+    return () => {
+      wanted = false;
+    };
+  }, [version, releases]);
+  return found?.before === version ? found.earlier : LOADING;
 }

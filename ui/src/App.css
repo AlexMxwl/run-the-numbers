@@ -1648,6 +1648,133 @@ abbr[data-acronym] {
   margin: 0 0 4px;
 }
 
+/*
+ * What changed since the release before: a solid badge and a bar down the side
+ * for a new entry or a changed figure. Changes to details are plainer.
+ */
+.change-summary {
+  margin-top: 12px;
+}
+
+.change-summary p {
+  margin: 0;
+}
+
+.change-summary p:not(.unmarked) {
+  font-weight: 600;
+}
+
+.change-summary dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 2px 12px;
+  margin: 4px 0 0;
+}
+
+.change-summary dt,
+.previous-value,
+.details-changed {
+  color: var(--text-secondary);
+}
+
+.change-summary dd {
+  margin: 0;
+}
+
+.change-filter {
+  display: grid;
+  gap: 8px;
+}
+
+.change-filter > label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  justify-self: start;
+}
+
+.change-badge {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--text-primary);
+  color: var(--surface);
+  font-size: 12px;
+  font-weight: 600;
+  text-indent: 0;
+  white-space: nowrap;
+}
+
+.values-table tr.changed {
+  background: var(--chart-hover);
+  box-shadow: inset 3px 0 var(--text-primary);
+}
+
+.previous-value {
+  display: block;
+}
+
+.previous-value summary,
+.details-changed summary {
+  cursor: pointer;
+}
+
+.details-changed {
+  margin: 4px 0;
+  font-size: 13px;
+}
+
+.details-changed dl {
+  margin: 4px 0;
+}
+
+.details-changed dl > div {
+  display: block;
+}
+
+.details-changed dt {
+  display: inline;
+  font-weight: 600;
+}
+
+.details-changed dd {
+  display: inline;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Beside the text of an assumption or a source, past its number. */
+.assumptions .details-changed {
+  padding-left: 1.85em;
+}
+
+.assumptions .details-changed dl {
+  padding-left: 0;
+}
+
+.sources .details-changed {
+  padding-left: 3.6em;
+}
+
+.removed {
+  margin-top: 32px;
+  scroll-margin-top: 16px;
+}
+
+.removed ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+/* A long web address breaks rather than widening the page. */
+.removed li {
+  overflow-wrap: anywhere;
+}
+
+.removed li + li {
+  margin-top: 8px;
+}
+
 .values-table tr:target,
 .assumptions li:target,
 .sources li:target {

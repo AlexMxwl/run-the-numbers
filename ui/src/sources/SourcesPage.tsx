@@ -12,31 +12,43 @@ import {
   valueKey,
 } from "@rtn/data";
 import type { ReleaseArchive } from "@rtn/api";
-import { Fragment, useMemo } from "react";
+import { Fragment, type ReactNode, useMemo } from "react";
 import { useOutletContext, useSearchParams } from "react-router";
 import type { LayoutContext } from "#src/Layout.tsx";
 import { useHashTarget } from "./use-hash-target.ts";
 import { Glossed, acronymsIn } from "../Glossed.tsx";
 import { Choice } from "../inputs/Choice.tsx";
+import {
+  ChangeBadge,
+  ChangeFilter,
+  ChangeSummary,
+  DetailsChanged,
+  PreviousValue,
+  Removed,
+} from "./ChangeMarks.tsx";
 import { PageOutline } from "./PageOutline.tsx";
 import { ReleasePicker } from "./ReleasePicker.tsx";
+import { ValueCell } from "./ValueCell.tsx";
 import { areaAnchor, outline } from "./outline.ts";
+import { type Mark, hasChanged, releaseChanges } from "./release-changes.ts";
 import { inSections, sectionAnchor } from "./sections.ts";
 import { usePageTitle } from "../use-page-title.ts";
-import { usePublishedVersions, useRelease } from "./use-release.ts";
+import {
+  type EarlierRelease,
+  useEarlierRelease,
+  usePublishedVersions,
+  useRelease,
+} from "./use-release.ts";
 import {
   BASIS_DESCRIPTIONS,
   BASIS_NAMES,
   type Index,
-  type ValueView,
   assumptionAnchor,
   assumptionNumbers,
   sourceNumbers,
   assumptionsByArea,
   basisCounts,
   ieeeReference,
-  formatAmount,
-  formatNumber,
   groupsWithBasis,
   indexDataset,
   keyAnchor,
@@ -44,7 +56,6 @@ import {
   sharedPlace,
   sourcesInCitationOrder,
   sourceAnchor,
-  unitAfter,
   valueCount,
   viewValue,
 } from "./sources.ts";
@@ -65,12 +76,48 @@ const isBasis = (value: string | null): value is Basis =>
  * Every value the simulation starts from, how it was arrived at and where it
  * comes from, then the simplifications the model makes and the sources
  * themselves. Each links to the others, both ways. An earlier release of the
- * dataset can be chosen instead of the current one, to see what it said.
+ * dataset can be chosen instead of the current one, to see what it said, and
+ * whatever changed in the one shown since the release before it is marked.
  */
 export function SourcesPage({ current, releases }: SourcesPageProps) {
   usePageTitle("Data Sources and Assumptions");
 
-  // The release and the basis shown are kept in the address, so what is shown can be linked to.
+  const [params, setParam] = usePageParams();
+  const currentVersion = current.release.version;
+  const askedVersion = params.get("release");
+  const version = isVersion(askedVersion) ? askedVersion : currentVersion;
+  const setVersion = (next: Version) =>
+    setParam("release", next === currentVersion ? undefined : next);
+  const { dataset, status } = useRelease(current, version, releases);
+  const published = usePublishedVersions(releases);
+  const simulated = useOutletContext<LayoutContext | null>()?.simulated ?? currentVersion;
+  const earlier = useEarlierRelease(dataset.release.version, releases);
+
+  return (
+    <ReleaseContents
+      dataset={dataset}
+      earlier={earlier}
+      picker={
+        <ReleasePicker
+          current={currentVersion}
+          simulated={simulated}
+          asked={version}
+          shown={dataset.release.version}
+          status={status}
+          published={published}
+          onChange={setVersion}
+        />
+      }
+    />
+  );
+}
+
+/**
+ * The page's address: what it shows is kept there, so it can be linked to.
+ * That is the release, the basis, whether to show only what changed, and
+ * whether to show changes to details.
+ */
+function usePageParams() {
   const [params, setParams] = useSearchParams();
   const setParam = (name: string, value: string | undefined) =>
     setParams(
@@ -82,29 +129,74 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
       },
       { replace: true, preventScrollReset: true },
     );
+  return [params, setParam] as const;
+}
 
-  const currentVersion = current.release.version;
-  const askedVersion = params.get("release");
-  const version = isVersion(askedVersion) ? askedVersion : currentVersion;
-  const setVersion = (next: Version) =>
-    setParam("release", next === currentVersion ? undefined : next);
-  const { dataset, status } = useRelease(current, version, releases);
-  const published = usePublishedVersions(releases);
-  const simulated = useOutletContext<LayoutContext | null>()?.simulated ?? currentVersion;
+interface ReleaseContentsProps {
+  /** The release to show. */
+  readonly dataset: Dataset;
+  /** The one before it, to mark what has changed since. */
+  readonly earlier: EarlierRelease;
+  /** The list to choose another release from. */
+  readonly picker: ReactNode;
+}
 
+/** The page for one release: everything in it, and what changed since the one before. */
+export function ReleaseContents({ dataset, earlier, picker }: ReleaseContentsProps) {
+  const [params, setParam] = usePageParams();
   const index = useMemo(() => indexDataset(dataset), [dataset]);
   const counts = useMemo(() => basisCounts(dataset), [dataset]);
   const total = valueCount(dataset);
   const places = useMemo(() => new Set([...index.keys.keys()].map(keyAnchor)), [index]);
+  const otherPlaces = useMemo(
+    () =>
+      new Set([
+        ...dataset.assumptions.map(({ id }) => assumptionAnchor(id)),
+        ...Object.keys(dataset.sources).map(sourceAnchor),
+      ]),
+    [dataset],
+  );
+
+  const changes = useMemo(
+    () => (earlier.status === "ready" ? releaseChanges(earlier.dataset, dataset) : undefined),
+    [earlier, dataset],
+  );
+  const comparable = earlier.status === "ready" || earlier.status === "loading";
+  // Until the earlier release arrives nothing is known to have changed, so nothing is shown.
+  const onlyChanged = comparable && params.get("changes") === "only";
+  const withDetails = params.get("details") === "shown";
+  const isShown = (mark: Mark | undefined) => !onlyChanged || hasChanged(mark, withDetails);
 
   const asked = params.get("basis");
   const basis = isBasis(asked) ? asked : undefined;
   // Only older releases have estimates, so a basis is offered where the release has a value of it.
   const offered = BASES.filter((each) => counts[each] > 0 || each === basis);
   const setBasis = (next: BasisFilter) => setParam("basis", next === ALL ? undefined : next);
-  useHashTarget(dataset, (id) => basis !== undefined && places.has(id), "basis");
-  // The groups with a value to show, under the home page's sections.
-  const sections = inSections(groupsWithBasis(dataset.groups, basis), ({ group }) => group);
+  const hiddenBy = (id: string): string[] => {
+    // What the filter for changes hides is not known until the earlier release arrives.
+    if (onlyChanged && changes === undefined) return [];
+    const isValue = places.has(id);
+    return [
+      ...(isValue && basis !== undefined ? ["basis"] : []),
+      ...((isValue || otherPlaces.has(id)) && onlyChanged ? ["changes"] : []),
+    ];
+  };
+  const shown = useMemo(() => ({ dataset, earlier }), [dataset, earlier]);
+  useHashTarget(shown, hiddenBy);
+  // The groups with a value to show, under the home page's sections. With no basis chosen, a
+  // group is there for a change of its own too.
+  const sections = inSections(
+    groupsWithBasis(dataset.groups, basis)
+      .map(({ group, names }) => ({
+        group,
+        names: names.filter((name) => isShown(changes?.values.get(valueKey(group, name)))),
+      }))
+      .filter(
+        ({ group, names }) =>
+          names.length > 0 || (basis === undefined && isShown(changes?.groups.get(group.key))),
+      ),
+    ({ group }) => group,
+  );
   // Sources numbered in the order the values cite them, all the values whatever is shown, so a
   // source keeps its number when the values are filtered.
   const sources = sourcesInCitationOrder(
@@ -113,10 +205,21 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
   );
   const areas = assumptionsByArea(dataset.assumptions);
   const numbers = assumptionNumbers(areas);
+  // Numbered before they are filtered too.
+  const shownAreas = areas
+    .map(([area, assumptions]) => ({
+      area,
+      assumptions: assumptions.filter(({ id }) => isShown(changes?.assumptions.get(id))),
+    }))
+    .filter(({ assumptions }) => assumptions.length > 0);
   const sourceNumber = sourceNumbers(sources);
+  const shownSources = sources.filter(([key]) => isShown(changes?.sources.get(key)));
+  const nothing = changes
+    ? `Nothing to show here has changed since release ${changes.since}.`
+    : "Comparing with the release before\u2026";
   const headings = outline(
     sections.map(({ title, items }) => ({ title, items: items.map(({ group }) => group) })),
-    areas.map(([area]) => area),
+    shownAreas.map(({ area }) => area),
     { values: total, assumptions: dataset.assumptions.length, sources: sources.length },
   );
   return (
@@ -129,15 +232,7 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
           there. After the values come the simplifications the model makes on purpose, and the
           publications the values are taken from.
         </p>
-        <ReleasePicker
-          current={currentVersion}
-          simulated={simulated}
-          asked={version}
-          shown={dataset.release.version}
-          status={status}
-          published={published}
-          onChange={setVersion}
-        />
+        {picker}
         <p className="note">
           Release {dataset.release.version} is for Great Britain (
           <Glossed>{dataset.scope.region}</Glossed>).{" "}
@@ -151,6 +246,7 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
           </a>
           .
         </p>
+        <ChangeSummary version={dataset.release.version} earlier={earlier} changes={changes} />
       </header>
 
       {/* The outline and the page's sections side by side, below the full-width introduction. */}
@@ -182,8 +278,18 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
                   </div>
                 ))}
               </dl>
+              {comparable && (
+                <ChangeFilter
+                  since={changes?.since}
+                  onlyChanged={onlyChanged}
+                  withDetails={withDetails}
+                  onOnlyChanged={(only) => setParam("changes", only ? "only" : undefined)}
+                  onWithDetails={(show) => setParam("details", show ? "shown" : undefined)}
+                />
+              )}
             </div>
 
+            {onlyChanged && sections.length === 0 && <p className="note">{nothing}</p>}
             {sections.map((section) => (
               <section
                 key={section.title}
@@ -201,6 +307,7 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
                   >
                     <h4 id={`${keyAnchor(group.key)}-heading`}>
                       <Glossed>{group.title}</Glossed>
+                      <ChangeBadge mark={changes?.groups.get(group.key)} />
                     </h4>
                     <p className="used-for">
                       <Glossed>{group.usedFor}</Glossed>
@@ -219,61 +326,87 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
                       assumptions={index.assumptions.get(group.key)}
                       numbers={numbers}
                     />
-                    <div className="table-scroll">
-                      <table className="values-table">
-                        <thead>
-                          <tr>
-                            <th scope="col">Value</th>
-                            <th scope="col">Default</th>
-                            <th scope="col">Basis</th>
-                            <th scope="col">Notes</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {names.map((name) => {
-                            const value = group.values[name]!;
-                            const key = valueKey(group, name);
-                            return (
-                              <tr key={name} id={keyAnchor(key)}>
-                                <th scope="row">
-                                  <Glossed>{value.label}</Glossed>
-                                  <code className="value-key">{key}</code>
-                                </th>
-                                <td>
-                                  <ValueCell
-                                    view={viewValue(value.value, value.unit)}
-                                    unit={value.unit}
-                                  />
-                                </td>
-                                <td>
-                                  <BasisBadge basis={value.basis} />
-                                </td>
-                                <td>
-                                  {(value.note || value.sources) && (
-                                    <p>
-                                      <CitedNote
-                                        note={value.note}
-                                        citations={value.sources}
-                                        dataset={dataset}
-                                        numbers={sourceNumber}
-                                      />
-                                    </p>
-                                  )}
-                                  <AssumptionLinks
-                                    assumptions={index.assumptions.get(key)}
-                                    numbers={numbers}
-                                  />
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
+                    {withDetails && <DetailsChanged mark={changes?.groups.get(group.key)} />}
+                    {names.length > 0 && (
+                      <div className="table-scroll">
+                        <table className="values-table">
+                          <thead>
+                            <tr>
+                              <th scope="col">Value</th>
+                              <th scope="col">Default</th>
+                              <th scope="col">Basis</th>
+                              <th scope="col">Notes</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {names.map((name) => {
+                              const value = group.values[name]!;
+                              const key = valueKey(group, name);
+                              const mark = changes?.values.get(key);
+                              return (
+                                <tr
+                                  key={name}
+                                  id={keyAnchor(key)}
+                                  className={hasChanged(mark, false) ? "changed" : undefined}
+                                >
+                                  <th scope="row">
+                                    <Glossed>{value.label}</Glossed>
+                                    <ChangeBadge mark={mark} />
+                                    <code className="value-key">{key}</code>
+                                  </th>
+                                  <td>
+                                    <ValueCell
+                                      view={viewValue(value.value, value.unit)}
+                                      unit={value.unit}
+                                    />
+                                    {mark?.was && <PreviousValue value={mark.was} />}
+                                  </td>
+                                  <td>
+                                    <BasisBadge basis={value.basis} />
+                                  </td>
+                                  <td>
+                                    {(value.note || value.sources) && (
+                                      <p>
+                                        <CitedNote
+                                          note={value.note}
+                                          citations={value.sources}
+                                          dataset={dataset}
+                                          numbers={sourceNumber}
+                                        />
+                                      </p>
+                                    )}
+                                    <AssumptionLinks
+                                      assumptions={index.assumptions.get(key)}
+                                      numbers={numbers}
+                                    />
+                                    {withDetails && <DetailsChanged mark={mark} />}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
                   </section>
                 ))}
               </section>
             ))}
+            <Removed
+              id="removed-values"
+              what="Values"
+              since={changes?.since}
+              items={changes?.removed.values.map((named) => ({
+                key: named.key,
+                content: (
+                  <>
+                    <Glossed>{nameOf(named)}</Glossed>
+                    <code className="value-key">{named.key}</code>
+                    <PreviousValue value={named.value} />
+                  </>
+                ),
+              }))}
+            />
           </section>
 
           <section id="assumptions" className="panel" aria-labelledby="assumptions-heading">
@@ -282,7 +415,8 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
               Simplifications the model makes on purpose, why, and what they are likely to do to the
               results.
             </p>
-            {areas.map(([area, assumptions]) => (
+            {onlyChanged && shownAreas.length === 0 && <p className="note">{nothing}</p>}
+            {shownAreas.map(({ area, assumptions }) => (
               <Fragment key={area}>
                 <h3 id={areaAnchor(area)}>{area}</h3>
                 <ol className="assumptions" start={numbers.get(assumptions[0]!.id)}>
@@ -291,6 +425,7 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
                       <p className="statement">
                         <span className="list-number">{numbers.get(assumption.id)}.</span>{" "}
                         <Glossed>{assumption.statement}</Glossed>
+                        <ChangeBadge mark={changes?.assumptions.get(assumption.id)} />
                       </p>
                       <dl>
                         {assumption.why && (
@@ -318,17 +453,30 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
                           </div>
                         )}
                       </dl>
+                      {withDetails && (
+                        <DetailsChanged mark={changes?.assumptions.get(assumption.id)} />
+                      )}
                     </li>
                   ))}
                 </ol>
               </Fragment>
             ))}
+            <Removed
+              id="removed-assumptions"
+              what="Assumptions"
+              since={changes?.since}
+              items={changes?.removed.assumptions.map(({ id, statement }) => ({
+                key: id,
+                content: <Glossed>{statement}</Glossed>,
+              }))}
+            />
           </section>
 
           <section id="sources" className="panel" aria-labelledby="sources-heading">
             <h2 id="sources-heading">Sources</h2>
+            {onlyChanged && shownSources.length === 0 && <p className="note">{nothing}</p>}
             <ol className="sources">
-              {sources.map(([key, source]) => {
+              {shownSources.map(([key, source]) => {
                 const uses = index.uses.get(key) ?? [];
                 // The place cited goes in the reference, or after each use where they differ.
                 const place = sharedPlace(uses);
@@ -343,6 +491,7 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
                     <p className="reference">
                       <span className="list-number">[{sourceNumber.get(key)}]</span>{" "}
                       <Reference source={source} place={place} />
+                      <ChangeBadge mark={changes?.sources.get(key)} />
                     </p>
                     {uses.length > 0 && (
                       <p className="note used-for-links">
@@ -355,10 +504,20 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
                         .
                       </p>
                     )}
+                    {withDetails && <DetailsChanged mark={changes?.sources.get(key)} />}
                   </li>
                 );
               })}
             </ol>
+            <Removed
+              id="removed-sources"
+              what="Sources"
+              since={changes?.since}
+              items={changes?.removed.sources.map(([key, source]) => ({
+                key,
+                content: <Reference source={source} />,
+              }))}
+            />
           </section>
         </div>
       </div>
@@ -388,85 +547,6 @@ function Reference({ source, place }: { readonly source: Source; readonly place?
 
 function BasisBadge({ basis }: { readonly basis: Basis }) {
   return <span className={`basis basis-${basis}`}>{BASIS_NAMES[basis]}</span>;
-}
-
-function ValueCell({ view, unit }: { readonly view: ValueView; readonly unit?: string }) {
-  const after = unitAfter(unit);
-  const unitText = after && (
-    <span className="unit">
-      {" "}
-      <Glossed>{after}</Glossed>
-    </span>
-  );
-  switch (view.kind) {
-    case "text":
-      return (
-        <span className="value">
-          {view.text}
-          {unitText}
-        </span>
-      );
-    case "series":
-      return (
-        <details className="series">
-          <summary>
-            <Sparkline values={view.values} />
-            <span>
-              {view.values.length} values, {formatAmount(view.range[0], unit)} to{" "}
-              {formatAmount(view.range[1], unit)}
-              {unitText}
-            </span>
-          </summary>
-          <p className="series-values">
-            {view.values.map((value) => formatAmount(value, unit)).join(", ")}
-          </p>
-        </details>
-      );
-    case "bands":
-      return (
-        <table className="bands">
-          <caption className="visually-hidden">Rates from each time of day{unitText}</caption>
-          <tbody>
-            {view.bands.map((band) => (
-              <tr key={band.start}>
-                <th scope="row">From {band.start}</th>
-                <td className="number">
-                  {formatNumber(band.pencePerKWh)}
-                  {unitText}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      );
-  }
-}
-
-const SPARK_WIDTH = 96;
-const SPARK_HEIGHT = 24;
-
-/** A series' shape at a glance; the numbers themselves are in the list it opens. */
-function Sparkline({ values }: { readonly values: readonly number[] }) {
-  const min = Math.min(...values);
-  const span = Math.max(...values) - min || 1;
-  const points = values
-    .map((value, i) => {
-      const x = (i / Math.max(1, values.length - 1)) * SPARK_WIDTH;
-      const y = SPARK_HEIGHT - 2 - ((value - min) / span) * (SPARK_HEIGHT - 4);
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    })
-    .join(" ");
-  return (
-    <svg
-      className="sparkline"
-      width={SPARK_WIDTH}
-      height={SPARK_HEIGHT}
-      viewBox={`0 0 ${SPARK_WIDTH} ${SPARK_HEIGHT}`}
-      aria-hidden="true"
-    >
-      <polyline points={points} />
-    </svg>
-  );
 }
 
 /**

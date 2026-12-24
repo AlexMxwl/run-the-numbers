@@ -1,15 +1,70 @@
 /**
  * What changed between two releases of the dataset, and so how far the
- * version has to go up: see version.ts for what each level means.
+ * version has to go up: see version.ts for what each level means. The release
+ * script lists the changes as text, and the sources page marks them.
  */
-import { type Citation, type Dataset, type Group, type JsonValue, valueKey } from "./dataset.ts";
+import {
+  type Assumption,
+  type Citation,
+  type Dataset,
+  type Group,
+  type JsonValue,
+  type Source,
+  type Value,
+  valueKey,
+} from "./dataset.ts";
 import { higherLevel, type Level } from "./version.ts";
 
-export interface Change {
-  readonly level: Level;
-  /** What changed, such as "costs.solar.pricePounds: value". */
-  readonly what: string;
+type DatasetContent = Omit<Dataset, "release">;
+
+/** One part of a dataset, as it was before, unless it was added, and is after, unless it was removed. */
+interface Compared<Item extends string, T> {
+  readonly item: Item;
+  /** Its key, or an assumption's id; empty for the dataset as a whole. */
+  readonly key: string;
+  readonly before?: T;
+  readonly after?: T;
 }
+
+type Part =
+  | Compared<"dataset", DatasetContent>
+  | Compared<"group", Group>
+  | Compared<"value", Value>
+  | Compared<"source", Source>
+  | Compared<"assumption", Assumption>;
+
+export type Change = Part & {
+  readonly level: Level;
+  readonly kind: "added" | "removed" | "changed";
+  /** What about it changed, such as "value" or "note", when it was neither added nor removed. */
+  readonly field?: string;
+};
+
+const KEY_PREFIX: Readonly<Record<Part["item"], string>> = {
+  dataset: "",
+  group: "",
+  value: "",
+  source: "sources.",
+  assumption: "assumptions.",
+};
+
+/** A change in words, such as "costs.solar.pricePounds: value". */
+export function changeText({ item, key, kind, field }: Change): string {
+  if (item === "dataset") return field ?? kind;
+  const what = kind === "removed" ? "taken away" : kind === "added" ? "added" : field;
+  return `${KEY_PREFIX[item]}${key}: ${what}`;
+}
+
+/** The fields of a value that make its figure, rather than describe it. */
+const FIGURE_FIELDS: ReadonlySet<string | undefined> = new Set([
+  "value",
+  "unit",
+  "shape of the value",
+]);
+
+/** Whether a change is to a value's figure: the number itself, its unit or its form. */
+export const isFigureChange = (change: Change): boolean =>
+  change.item === "value" && change.kind === "changed" && FIGURE_FIELDS.has(change.field);
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -28,9 +83,18 @@ export function valueShape(value: JsonValue): string {
   return typeof value;
 }
 
+const added = (part: Part): Change => ({ ...part, level: "minor", kind: "added" });
+const removed = (part: Part, level: Level): Change => ({ ...part, level, kind: "removed" });
+const changed = (part: Part, field: string, level: Level): Change => ({
+  ...part,
+  level,
+  kind: "changed",
+  field,
+});
+
 /** Citations: which sources is data; where in them is words. */
 function citationChanges(
-  at: string,
+  part: Part,
   before: readonly Citation[] = [],
   after: readonly Citation[] = [],
 ): Change[] {
@@ -40,75 +104,102 @@ function citationChanges(
       after.map((c) => c.source),
     )
   )
-    return [{ level: "minor", what: `${at}: sources cited` }];
-  return same(before, after) ? [] : [{ level: "patch", what: `${at}: citation details` }];
+    return [changed(part, "sources cited", "minor")];
+  return same(before, after) ? [] : [changed(part, "citation details", "patch")];
 }
 
 /** Changes to the words of something: each field named that differs. */
-function wordChanges<T extends object>(at: string, before: T, after: T, fields: (keyof T)[]) {
+function wordChanges<T extends object>(
+  part: Part,
+  before: T,
+  after: T,
+  fields: (keyof T & string)[],
+): Change[] {
   return fields
     .filter((field) => !same(before[field], after[field]))
-    .map((field): Change => ({ level: "patch", what: `${at}: ${String(field)}` }));
+    .map((field) => changed(part, field, "patch"));
 }
 
+const valueParts = (group: Group, side: "before" | "after"): Part[] =>
+  Object.entries(group.values).map(([name, value]) => ({
+    item: "value",
+    key: valueKey(group, name),
+    [side]: value,
+  }));
+
 function groupChanges(before: Group, after: Group): Change[] {
+  const part: Part = { item: "group", key: after.key, before, after };
   const changes = [
-    ...wordChanges(after.key, before, after, ["title", "usedFor", "note"]),
-    ...citationChanges(after.key, before.sources, after.sources),
+    ...wordChanges(part, before, after, ["title", "usedFor", "note"]),
+    ...citationChanges(part, before.sources, after.sources),
   ];
   for (const [name, old] of Object.entries(before.values)) {
-    const key = valueKey(after, name);
     const now = after.values[name];
+    const value: Part = {
+      item: "value",
+      key: valueKey(after, name),
+      before: old,
+      ...(now && { after: now }),
+    };
     if (now === undefined) {
-      changes.push({ level: "major", what: `${key}: taken away` });
+      changes.push(removed(value, "major"));
       continue;
     }
-    if (old.unit !== now.unit) changes.push({ level: "major", what: `${key}: unit` });
+    if (old.unit !== now.unit) changes.push(changed(value, "unit", "major"));
     else if (valueShape(old.value) !== valueShape(now.value))
-      changes.push({ level: "major", what: `${key}: shape of the value` });
-    else if (!same(old.value, now.value)) changes.push({ level: "minor", what: `${key}: value` });
-    if (old.basis !== now.basis) changes.push({ level: "minor", what: `${key}: basis` });
+      changes.push(changed(value, "shape of the value", "major"));
+    else if (!same(old.value, now.value)) changes.push(changed(value, "value", "minor"));
+    if (old.basis !== now.basis) changes.push(changed(value, "basis", "minor"));
     changes.push(
-      ...wordChanges(key, old, now, ["label", "note"]),
-      ...citationChanges(key, old.sources, now.sources),
+      ...wordChanges(value, old, now, ["label", "note"]),
+      ...citationChanges(value, old.sources, now.sources),
     );
   }
-  for (const name of Object.keys(after.values))
+  for (const [name, now] of Object.entries(after.values))
     if (!Object.hasOwn(before.values, name))
-      changes.push({ level: "minor", what: `${valueKey(after, name)}: added` });
+      changes.push(added({ item: "value", key: valueKey(after, name), after: now }));
   return changes;
 }
 
-/** Everything that changed from one release's content to the next, each with its level. */
-export function datasetChanges(
-  before: Omit<Dataset, "release">,
-  after: Omit<Dataset, "release">,
-): Change[] {
+/**
+ * Everything that changed from one release's content to the next, each with
+ * its level. A group added or removed is listed with each of its values.
+ */
+export function datasetChanges(before: DatasetContent, after: DatasetContent): Change[] {
   const changes: Change[] = [];
+  const whole: Part = { item: "dataset", key: "", before, after };
   if (before.schemaVersion !== after.schemaVersion)
-    changes.push({ level: "major", what: "schema version" });
-  if (!same(before.scope, after.scope)) changes.push({ level: "major", what: "scope" });
+    changes.push(changed(whole, "schema version", "major"));
+  if (!same(before.scope, after.scope)) changes.push(changed(whole, "scope", "major"));
 
   const groupsAfter = new Map(after.groups.map((group) => [group.key, group]));
   for (const group of before.groups) {
     const now = groupsAfter.get(group.key);
-    if (now === undefined) changes.push({ level: "major", what: `${group.key}: taken away` });
+    if (now === undefined)
+      changes.push(
+        removed({ item: "group", key: group.key, before: group }, "major"),
+        ...valueParts(group, "before").map((part) => removed(part, "major")),
+      );
     else changes.push(...groupChanges(group, now));
   }
   const keysBefore = new Set(before.groups.map((group) => group.key));
   for (const group of after.groups)
-    if (!keysBefore.has(group.key)) changes.push({ level: "minor", what: `${group.key}: added` });
+    if (!keysBefore.has(group.key))
+      changes.push(
+        added({ item: "group", key: group.key, after: group }),
+        ...valueParts(group, "after").map(added),
+      );
   const order = (groups: readonly Group[]) =>
     groups.map((group) => group.key).filter((key) => keysBefore.has(key) && groupsAfter.has(key));
   if (!same(order(before.groups), order(after.groups)))
-    changes.push({ level: "patch", what: "order of the groups" });
+    changes.push(changed(whole, "order of the groups", "patch"));
 
   for (const [key, source] of Object.entries(before.sources)) {
     const now = after.sources[key];
-    if (now === undefined) changes.push({ level: "minor", what: `sources.${key}: taken away` });
+    if (now === undefined) changes.push(removed({ item: "source", key, before: source }, "minor"));
     else
       changes.push(
-        ...wordChanges(`sources.${key}`, source, now, [
+        ...wordChanges({ item: "source", key, before: source, after: now }, source, now, [
           "title",
           "publisher",
           "published",
@@ -117,26 +208,28 @@ export function datasetChanges(
         ]),
       );
   }
-  for (const key of Object.keys(after.sources))
+  for (const [key, source] of Object.entries(after.sources))
     if (!Object.hasOwn(before.sources, key))
-      changes.push({ level: "minor", what: `sources.${key}: added` });
+      changes.push(added({ item: "source", key, after: source }));
 
   const assumptionsAfter = new Map(after.assumptions.map((a) => [a.id, a]));
   for (const assumption of before.assumptions) {
-    const at = `assumptions.${assumption.id}`;
     const now = assumptionsAfter.get(assumption.id);
     if (now === undefined) {
-      changes.push({ level: "minor", what: `${at}: taken away` });
+      changes.push(
+        removed({ item: "assumption", key: assumption.id, before: assumption }, "minor"),
+      );
       continue;
     }
+    const part: Part = { item: "assumption", key: assumption.id, before: assumption, after: now };
     if (!same(assumption.appliesTo, now.appliesTo))
-      changes.push({ level: "minor", what: `${at}: what it applies to` });
-    changes.push(...wordChanges(at, assumption, now, ["area", "statement", "why", "effect"]));
+      changes.push(changed(part, "what it applies to", "minor"));
+    changes.push(...wordChanges(part, assumption, now, ["area", "statement", "why", "effect"]));
   }
   const idsBefore = new Set(before.assumptions.map((a) => a.id));
   for (const assumption of after.assumptions)
     if (!idsBefore.has(assumption.id))
-      changes.push({ level: "minor", what: `assumptions.${assumption.id}: added` });
+      changes.push(added({ item: "assumption", key: assumption.id, after: assumption }));
   return changes;
 }
 
