@@ -908,6 +908,10 @@ button.run-button:hover:not(:disabled) {
   color: var(--text-secondary);
 }
 
+.settings-section > details[open] > summary {
+  margin-bottom: 10px;
+}
+
 /* Inline, to share a line with the summary's triangle. */
 .settings-heading {
   display: inline;
