@@ -120,7 +120,7 @@
         "unit": "kWh/year",
         "value": 9500,
         "basis": "sourced",
-        "note": "Ofgem's typical value for a medium user, in use since 1 July 2026 {ofgem-tdcv}. It was 11,500 kWh before. Only used when the gas standing charge is scrapped.",
+        "note": "Ofgem's typical value for a medium user, in use since 1 July 2026 {ofgem-tdcv}. It was 11,500 kWh before. It does not set how much gas the home here uses, which is worked out from its own heating and hot water. It is only used if you choose to [scrap the standing charge](fossil.prices.scrapGasStandingCharge), as the UK Government plans to. Suppliers would then have to recover the same money through the price of each kWh, but the new price has not been set, so it is estimated here. A year of the [standing charge](fossil.prices.gasStandingChargePencePerDay), 29.65p × 365 = £108, is shared over the gas a typical home uses. £108 ÷ 9,500 kWh adds 1.14p to the [gas price](fossil.prices.gasPencePerKWh) of 10.96p, making 12.10p for each kWh.",
         "sources": [{ "source": "ofgem-tdcv", "locator": "Table 1, p. 7" }]
       }
     }
