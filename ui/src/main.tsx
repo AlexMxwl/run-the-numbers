@@ -3,6 +3,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider, createBrowserRouter } from "react-router";
 import "./index.css";
+import { keyHistoryEntries } from "./history-keys.ts";
 import { appRoutes } from "./routes.tsx";
 import { applyTheme, loadPreferences } from "./preferences/preferences.ts";
 
@@ -16,6 +17,9 @@ const defaults = readDefaults(dataset);
 
 // Every release published with the site, for the sources page to look back at.
 const releases = releaseArchive(`${import.meta.env.BASE_URL}data/`, (url) => fetch(url));
+
+// Before the router reads the first entry: see keyHistoryEntries.
+keyHistoryEntries(window);
 
 // Paths are under the site's base, "/run-the-numbers/" on a github.io project page.
 const router = createBrowserRouter(appRoutes(dataset, defaults, releases), {

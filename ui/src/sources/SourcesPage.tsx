@@ -14,6 +14,7 @@ import {
 import type { ReleaseArchive } from "@rtn/api";
 import { Fragment, useMemo } from "react";
 import { useSearchParams } from "react-router";
+import { useHashTarget } from "./use-hash-target.ts";
 import { Subscripted } from "../Subscripted.tsx";
 import { Choice } from "../inputs/Choice.tsx";
 import { PageOutline } from "./PageOutline.tsx";
@@ -92,12 +93,14 @@ export function SourcesPage({ current, releases }: SourcesPageProps) {
   const index = useMemo(() => indexDataset(dataset), [dataset]);
   const counts = useMemo(() => basisCounts(dataset), [dataset]);
   const total = valueCount(dataset);
+  const places = useMemo(() => new Set([...index.keys.keys()].map(keyAnchor)), [index]);
 
   const asked = params.get("basis");
   const basis = isBasis(asked) ? asked : undefined;
   // Only older releases have estimates, so a basis is offered where the release has a value of it.
   const offered = BASES.filter((each) => counts[each] > 0 || each === basis);
   const setBasis = (next: BasisFilter) => setParam("basis", next === ALL ? undefined : next);
+  useHashTarget(dataset, (id) => basis !== undefined && places.has(id), "basis");
   // The groups with a value to show, under the home page's sections.
   const sections = inSections(groupsWithBasis(dataset.groups, basis), ({ group }) => group);
   // Sources numbered in the order the values cite them, all the values whatever is shown, so a

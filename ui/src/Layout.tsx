@@ -33,7 +33,7 @@ export function Layout({ defaults }: LayoutProps) {
 /**
  * Which saved scroll position a page goes back to. The planner has one, as
  * it is the same page whichever way it is reached. Any other page has one for
- * each visit, by path, as every page loaded afresh has the same history key.
+ * each entry in the history, by its key: see keyHistoryEntries.
  */
 export function scrollKey(location: Location): string {
   return location.pathname === "/" ? "/" : `${location.pathname}#${location.key}`;
