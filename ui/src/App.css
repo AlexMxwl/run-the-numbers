@@ -1652,22 +1652,11 @@ abbr[data-acronym] {
  * Comparing a release with an earlier one is for development, so its controls
  * and the summary are in the same red as the other tools for that.
  */
-.compare-picker,
-.compare-picker > * {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
-}
-
-.compare-picker {
-  column-gap: 24px;
+.change-controls {
+  display: grid;
+  gap: 8px;
   width: fit-content;
   margin-top: 12px;
-}
-
-.compare-picker,
-.change-filter {
   padding: 6px 10px;
   border: 1px solid var(--perf-border);
   border-radius: 6px;
@@ -1676,11 +1665,38 @@ abbr[data-acronym] {
   accent-color: var(--perf);
 }
 
+.compare-picker,
+.compare-picker > *,
+.change-filter,
+.change-filter > * {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.compare-picker,
+.change-filter {
+  column-gap: 24px;
+}
+
 .compare-picker {
   font-weight: 600;
 }
 
+.compare-picker select {
+  width: auto;
+}
+
+/* A checkbox stays beside its words, however they wrap. */
+.change-controls label:has(> input[type="checkbox"]) {
+  flex-wrap: nowrap;
+}
+
+/* Floated, a legend joins the line its options are on instead of standing above them. */
 .change-filter legend {
+  float: left;
+  margin: 0;
   color: inherit;
 }
 
@@ -1732,18 +1748,6 @@ abbr[data-acronym] {
 
 .change-summary dd {
   margin: 0;
-}
-
-.change-filter {
-  display: grid;
-  gap: 8px;
-}
-
-.change-filter > label {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  justify-self: start;
 }
 
 /*

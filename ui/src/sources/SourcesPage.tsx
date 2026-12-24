@@ -133,8 +133,10 @@ function usePageParams() {
   const [params, setParams] = useSearchParams();
   const setParam = (name: string, value: string | undefined) =>
     setParams(
-      (before) => {
-        const after = new URLSearchParams(before);
+      () => {
+        // From the address itself: the router's copy waits for the page to be drawn again, so a
+        // second change made before that would undo the first.
+        const after = new URLSearchParams(window.location.search);
         if (value === undefined) after.delete(name);
         else after.set(name, value);
         return after;
@@ -260,7 +262,18 @@ export function ReleaseContents({ dataset, earlier, picker, comparePicker }: Rel
           </a>
           .
         </p>
-        {comparePicker}
+        <div className="change-controls">
+          {comparePicker}
+          {comparable && (
+            <ChangeFilter
+              since={changes?.since}
+              onlyChanged={onlyChanged}
+              withDetails={withDetails}
+              onOnlyChanged={(only) => setParam("changes", only ? "only" : undefined)}
+              onWithDetails={(show) => setParam("details", show ? "shown" : undefined)}
+            />
+          )}
+        </div>
         <ChangeSummary version={dataset.release.version} earlier={earlier} changes={changes} />
       </header>
 
@@ -293,15 +306,6 @@ export function ReleaseContents({ dataset, earlier, picker, comparePicker }: Rel
                   </div>
                 ))}
               </dl>
-              {comparable && (
-                <ChangeFilter
-                  since={changes?.since}
-                  onlyChanged={onlyChanged}
-                  withDetails={withDetails}
-                  onOnlyChanged={(only) => setParam("changes", only ? "only" : undefined)}
-                  onWithDetails={(show) => setParam("details", show ? "shown" : undefined)}
-                />
-              )}
             </div>
 
             {onlyChanged && sections.length === 0 && <p className="note">{nothing}</p>}
