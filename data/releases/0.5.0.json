@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.5.0",
-    "contentHash": "58c5ef6d478043a3e4a221a901a7397b8dfbb2d5fb8b0bbae0d46540054d4dd2"
+    "contentHash": "591bc8b3f96b3c3117d7fdb980d5b63afb60227ea03d175273469805c6ab5fff"
   },
   "scope": {
     "region": "GB"
@@ -1082,7 +1082,7 @@
           "unit": "share",
           "value": 0.37,
           "basis": "derived",
-          "note": "Physics sets a limit on how efficient any heat pump can be, known as the Carnot efficiency. It depends on only two temperatures: the smaller the gap between the outdoor air and the water being heated, the higher the limit. With air at 7 °C and water at [45 °C](heatPump.spaceFlowTemperatureC), the limit is 8.4 kWh of heat for each 1 kWh of electricity. Real heat pumps fall well short of it, through losses in the compressor and other parts. This value is the share they reach: 37% of 8.4 is 3.1 kWh of heat. The UK Government's Home Energy Model starts from the same limit {hem-tp-12}. The share is chosen to match real homes. In a trial of 742 heat pumps in British homes, the middle one gave about 2.8 kWh of heat for each 1 kWh of electricity over a year {esc-eoh}. With this value the default home gets 2.76 over the default synthetic year, counting the electricity its immersion heater uses to prevent legionella. The share is rounded down, to be cautious. Changing other defaults, such as the flow temperatures, changes the yearly figure too.",
+          "note": "Physics sets a limit on how efficient any heat pump can be, known as the Carnot efficiency. It depends on only two temperatures: the smaller the gap between the outdoor air and the water being heated, the higher the limit. With air at 7 °C and water at [45 °C](heatPump.spaceFlowTemperatureC), the limit is 8.4 kWh of heat for each 1 kWh of electricity. Real heat pumps fall well short of it, through losses in the compressor and other parts. This value is the share they reach: 37% of 8.4 is 3.1 kWh of heat. The UK Government's Home Energy Model starts from the same limit {hem-tp-12}. The share is chosen to match real homes. In a trial of 742 heat pumps in British homes, the middle one gave about 2.8 kWh of heat for each 1 kWh of electricity over a year {esc-eoh}. With this value the default home gets 2.77 over the default synthetic year, counting the electricity its immersion heater uses to prevent legionella. The share is rounded down, to be cautious. Changing other defaults, such as the flow temperatures, changes the yearly figure too.",
           "sources": [
             {
               "source": "hem-tp-12",
@@ -1349,7 +1349,7 @@
           "unit": "days",
           "value": 7,
           "basis": "sourced",
-          "note": "Once a week is the general setting {kiwa-cylinders}. The MCS design standard asks for a means of preventing legionella, but leaves how often to a risk assessment {mcs-mis-3005-d}. The cycle is moved to a cheap or sunny time within the day before it is due.",
+          "note": "Once a week is the general setting {kiwa-cylinders}. The MCS design standard asks for a means of preventing legionella, but leaves how often to a risk assessment {mcs-mis-3005-d}. With 7 days between them, the cycles all fall on the same day of the week.",
           "sources": [
             {
               "source": "kiwa-cylinders",
@@ -1361,12 +1361,25 @@
             }
           ]
         },
+        "legionellaStartSlot": {
+          "label": "Legionella cycle starts",
+          "unit": "half-hour slot",
+          "value": 6,
+          "basis": "sourced",
+          "note": "03:00, the time that heat pump cylinders from Mitsubishi Electric come set to {mitsubishi-ecodan-cylinder}. While most households are asleep, little or no hot water is drawn off. Drawing it off cools the cylinder, and could stop the cycle from reaching [its temperature](hotWater.legionellaTemperatureC). Every cycle starts at this time, whatever electricity costs then and whether or not there is spare solar.",
+          "sources": [
+            {
+              "source": "mitsubishi-ecodan-cylinder",
+              "locator": "p. 26"
+            }
+          ]
+        },
         "immersionKW": {
           "label": "Immersion heater power",
           "unit": "kW",
-          "value": 3,
-          "basis": "sourced",
-          "note": "Immersion heaters are typically 3 kW {which-immersion}. Most are rated at 240 V {iet-immersion}, so they give slightly less, about 2.8 kW, at the UK's nominal 230 V. It only runs for the legionella cycle, for a little under an hour.",
+          "value": 2.8,
+          "basis": "derived",
+          "note": "Immersion heaters are typically sold as 3 kW {which-immersion}. Most are rated at 240 V {iet-immersion}, but the UK's nominal voltage is 230 V. Power falls with the square of the voltage, so there they give 3 × (230 ÷ 240)² = 2.76 kW, rounded up. It only runs for the [legionella cycle](hotWater.legionellaTemperatureC), for a little under an hour.",
           "sources": [
             {
               "source": "which-immersion"

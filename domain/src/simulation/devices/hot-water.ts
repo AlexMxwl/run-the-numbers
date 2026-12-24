@@ -18,8 +18,10 @@ export interface HotWaterParams {
    * Heat pumps rarely reach it efficiently, so the cycle uses the immersion heater.
    */
   readonly legionellaTemperatureC: number;
-  /** Most days between legionella cycles. 0 turns the cycle off. */
+  /** Days from one legionella cycle to the next. 0 turns the cycle off. */
   readonly legionellaIntervalDays: number;
+  /** Half-hour slot of the day in which every legionella cycle starts (0 = 00:00). */
+  readonly legionellaStartSlot: number;
   /** Immersion heater power, kW. */
   readonly immersionKW: number;
 }
@@ -46,10 +48,10 @@ const USE_PROFILE = (() => {
  *   back up to full, whatever the strategy wants. This keeps hot water available.
  * - Top-up: above that temperature, a strategy may choose to fill it early, for
  *   example with spare solar or in cheap hours.
- * - Legionella cycle: every so often the immersion heater raises the whole
- *   cylinder to the legionella temperature. A strategy may schedule it at any
- *   time in the last day before it is due; if it has not, it is started just
- *   in time to finish by the deadline.
+ * - Legionella cycle: every so many days, always at the same time of day, the
+ *   heat pump fills the cylinder to its setpoint and the immersion heater then
+ *   raises all of it to the legionella temperature. As on a real controller, the
+ *   time is fixed when the system is set up, so no strategy can move it.
  */
 export class HotWaterTank {
   readonly capacityKWh: number;
@@ -65,8 +67,8 @@ export class HotWaterTank {
   readonly legionellaBoostKWh: number;
   /** Most heat the immersion heater can add in one step, kWh. */
   readonly immersionStepKWh: number;
-  /** Step by which the next legionella cycle must finish. Infinity when the cycle is off. */
-  legionellaDueStep: number;
+  /** Step at which the next legionella cycle starts. Infinity when the cycle is off. */
+  nextLegionellaStep: number;
   /** True while a legionella cycle has started but not yet finished. */
   legionellaRunning = false;
   private readonly legionellaIntervalSteps: number;
@@ -87,9 +89,13 @@ export class HotWaterTank {
       Math.max(0, params.legionellaTemperatureC - params.setpointC);
     // Energy = power × time: kW × hours per step = kWh per step.
     this.immersionStepKWh = params.immersionKW * STEP_HOURS;
-    this.legionellaIntervalSteps =
-      params.legionellaIntervalDays > 0 ? params.legionellaIntervalDays * STEPS_PER_DAY : Infinity;
-    this.legionellaDueStep = this.legionellaIntervalSteps;
+    const runsCycles = params.legionellaIntervalDays > 0 && params.immersionKW > 0;
+    // Whole days, so that every cycle starts at the same time of day.
+    const intervalDays = Math.max(1, Math.round(params.legionellaIntervalDays));
+    this.legionellaIntervalSteps = runsCycles ? intervalDays * STEPS_PER_DAY : Infinity;
+    this.nextLegionellaStep = runsCycles
+      ? (intervalDays - 1) * STEPS_PER_DAY + params.legionellaStartSlot
+      : Infinity;
   }
 
   /** Remove this step's hot water use and standing loss. */
@@ -102,12 +108,16 @@ export class HotWaterTank {
 
   /**
    * Heat the tank must have this step to keep hot water available, kWh, up to `maxKWh`.
-   * While a legionella cycle is due, it also wants filling to its setpoint, so that the
-   * heat pump does the bulk of the heating and the immersion heater only the final boost.
+   * A legionella cycle that has reached its start time also wants filling to its setpoint, so
+   * that the heat pump does the bulk of the heating and the immersion heater only the final boost.
    */
   heatWantedKWh(maxKWh: number, step = -1): number {
     if (this.storedKWh < this.reheatBelowKWh) this.reheating = true;
-    if (step >= 0 && this.legionellaDue(step)) this.reheating = true;
+    while (step >= this.nextLegionellaStep) {
+      this.legionellaRunning = true;
+      this.nextLegionellaStep += this.legionellaIntervalSteps;
+    }
+    if (this.legionellaRunning) this.reheating = true;
     if (!this.reheating) return 0;
     return Math.min(maxKWh, this.roomKWh());
   }
@@ -122,40 +132,28 @@ export class HotWaterTank {
     return this.storedKWh >= this.capacityKWh - 1e-6;
   }
 
-  /** True when a legionella cycle may be scheduled: in the last day before it is due, or running. */
-  legionellaDue(step: number): boolean {
-    return this.legionellaRunning || step >= this.legionellaDueStep - STEPS_PER_DAY;
-  }
-
   /** Heat still needed to finish a legionella cycle, kWh. */
   legionellaRemainingKWh(): number {
     return Math.max(0, this.capacityKWh + this.legionellaBoostKWh - this.storedKWh);
   }
 
-  /** True when the cycle must run this step to finish by its deadline. */
-  legionellaMustRun(step: number): boolean {
-    if (this.legionellaRunning) return true;
-    if (!this.legionellaDue(step) || this.immersionStepKWh <= 0) return false;
-    // Allow one spare step for the draws that happen while it heats.
-    const stepsNeeded = Math.ceil(this.legionellaRemainingKWh() / this.immersionStepKWh) + 1;
-    return this.legionellaDueStep - step <= stepsNeeded;
+  /**
+   * Heat the immersion heater adds this step, kWh: none until a cycle has started and the heat
+   * pump has filled the tank. An immersion heater turns all its electricity into heat, so this
+   * is its electricity too.
+   */
+  legionellaWantedKWh(): number {
+    if (!this.legionellaRunning || !this.isFull()) return 0;
+    return Math.min(this.immersionStepKWh, this.legionellaRemainingKWh());
   }
 
-  /**
-   * Run the immersion heater for this step's part of a legionella cycle, and
-   * return the heat (and electricity: an immersion heater turns all of it into
-   * heat) it used, kWh. Ends the cycle once the cylinder is at temperature.
-   */
-  runLegionella(step: number): number {
-    const heatKWh = Math.min(this.immersionStepKWh, this.legionellaRemainingKWh());
+  /** Add this step's heat from the immersion heater, and end the cycle once it is at temperature. */
+  applyLegionella(heatKWh: number): void {
     this.storedKWh += heatKWh;
-    this.legionellaRunning = true;
-    if (this.legionellaRemainingKWh() <= 1e-9) {
+    if (this.legionellaRunning && this.legionellaRemainingKWh() <= 1e-9) {
       this.legionellaRunning = false;
-      this.legionellaDueStep = step + 1 + this.legionellaIntervalSteps;
       this.reheating = false;
     }
-    return heatKWh;
   }
 
   apply(heatKWh: number): void {

@@ -1,6 +1,5 @@
 import type { Conditions } from "#src/shared/conditions.ts";
 import { STEPS_PER_DAY } from "#src/shared/time.ts";
-import { runOnSpareSolar } from "./self-consumption.ts";
 import type { ControlStrategy, Dispatch, DispatchInput } from "./strategy.ts";
 
 /** Share of each day's half-hours treated as cheap. */
@@ -26,8 +25,8 @@ const DEMAND_FALL = 0.1;
  * counts as cheap. A flat price has no cheap half-hours.
  *
  * In cheap half-hours the battery fills from the grid, the EV charges at full
- * power, the hot water tank is topped up, the home is pre-heated up to the
- * top of its comfort band, and a due legionella cycle runs. The home then
+ * power, the hot water tank is topped up, and the home is pre-heated up to the
+ * top of its comfort band. The home then
  * coasts through the more expensive hours that follow, needing no heat until it cools
  * back to its setpoint.
  *
@@ -121,8 +120,6 @@ export class TimeOfUseStrategy implements ControlStrategy {
     out.preHeatKWh = cheap
       ? input.preHeatMaxKWh
       : Math.min(Math.max(0, spareAfterHotWater), input.preHeatMaxKWh);
-    out.runLegionella =
-      (cheap && input.legionellaDue) || runOnSpareSolar(input, spareAfterHotWater - out.preHeatKWh);
 
     this.learnDemand(input.slot, Math.max(0, input.fixedLoadKWh - input.solarKWh));
   }
