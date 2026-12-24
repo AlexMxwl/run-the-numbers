@@ -125,7 +125,7 @@
         "unit": "per °C",
         "value": -0.004,
         "basis": "derived",
-        "note": "Panels are rated with their cells at 25 °C. Silicon ones lose about 0.4% of that output for each °C hotter, and gain as much for each °C colder. This is rounded up from the figures for new panels, so that slightly less is generated: PVWatts takes 0.37% for standard panels and 0.35% for premium ones {sam-pvwatts}, and tests give about 0.35% for PERC panels and 0.31% for TOPCon {fraunhofer-topcon}. A panel's datasheet gives its own, as the temperature coefficient of maximum power.",
+        "note": "Panels are rated with their cells at 25 °C. Silicon ones lose about 0.4% of that output for each °C hotter, and gain as much for each °C colder. This is rounded up from the figures for new panels, so that slightly less is generated: PVWatts takes 0.37% for standard panels and 0.35% for premium ones {sam-pvwatts}, and tests give about 0.35% for PERC panels and 0.31% for TOPCon {fraunhofer-topcon}. The exact figure varies between panels. To use the one for yours, look on its datasheet for \"temperature coefficient of Pmax\", where Pmax means maximum power.",
         "sources": [{ "source": "sam-pvwatts" }, { "source": "fraunhofer-topcon" }]
       },
       "nominalCellTemperatureC": {
