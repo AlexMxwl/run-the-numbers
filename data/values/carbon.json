@@ -115,7 +115,7 @@
     "key": "gridPathways",
     "title": "Grid decarbonisation pathways",
     "usedFor": "Scales the carbon of the electricity imported in each later year compared by the ratio of that year's grid carbon intensity to the first year's.",
-    "note": "Average carbon intensity of generation excluding bioenergy with carbon capture (BECCS), for each year from the first year to 2050, rounded to the nearest 0.1 gCO2/kWh {neso-fes-2025}. No one direction is cautious for every device. Only how each year compares with the first is used, not the intensity itself.",
+    "note": "Average carbon intensity of generation excluding bioenergy with carbon capture (BECCS), for each year from the first year to 2050, rounded to the nearest 0.1 gCO2/kWh {neso-fes-2025}. It counts the CO2 released in generating electricity, not the carbon of building power stations, wind farms or solar farms. The figures show this: three of the pathways fall below 5 gCO2/kWh by 2050, less than building the wind farms and nuclear power stations they rely on would add. No one direction is cautious for every device. Only how each year compares with the first is used, not the intensity itself.",
     "sources": [
       {
         "source": "neso-fes-2025",
