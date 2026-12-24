@@ -7,6 +7,7 @@ describe("payback chart rows", () => {
   const costs = lifetimeCosts(
     BUNDLED_DEFAULTS.lifetimeCosts,
     { solar: true, battery: true, heatPump: true, ev: true },
+    10,
     250_000,
   );
   const rows = paybackRows(costs);

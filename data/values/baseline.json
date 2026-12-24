@@ -71,9 +71,9 @@
       "petrolPencePerLitre": {
         "label": "Petrol price",
         "unit": "p/litre",
-        "value": 148.3,
-        "basis": "sourced",
-        "note": "The UK average pump price of standard unleaded petrol in the week of 21 December 2026, duty and VAT included {desnz-road-fuel}. That is the grade sold as E10 {dft-e10}; super unleaded, sold as E5, is recorded separately {beis-road-fuel-method} and usually costs more. Pump prices move quickly: this is down from 175.28p a litre in mid October 2026.",
+        "value": 153.9,
+        "basis": "derived",
+        "note": "The average over the 52 weeks to 21 December 2026 of the UK's weekly pump price of standard unleaded petrol, duty and VAT included {desnz-road-fuel}: 153.94p a litre. A year's average is used because pump prices move quickly. Over those weeks they went from a low of 131.46p in February to a high of 175.28p in October, and were 148.3p in the last. That is the grade sold as E10 {dft-e10}; super unleaded, sold as E5, is recorded separately {beis-road-fuel-method} and usually costs more.",
         "sources": [
           { "source": "desnz-road-fuel" },
           { "source": "dft-e10" },

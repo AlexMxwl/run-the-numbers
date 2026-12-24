@@ -76,6 +76,14 @@ describe("readReleaseDefaults", () => {
     expect((reheatBelowTemperatureC - coldWaterC) / (setpointC - coldWaterC)).toBeCloseTo(0.6, 6);
   });
 
+  it("keeps an older release's one battery price, whatever the size and with or without solar", () => {
+    expect(read(readRelease("0.5.0")).defaults.lifetimeCosts.battery).toMatchObject({
+      fixedPounds: 8900,
+      perKWhPounds: 0,
+      withSolarSavingPounds: 0,
+    });
+  });
+
   it("does not use a value whose unit has changed since", () => {
     const release: Dataset = {
       ...BUNDLED_DATASET,

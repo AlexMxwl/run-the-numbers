@@ -34,6 +34,9 @@ const halfHourly =
       : undefined;
   };
 
+const hasOneBatteryPrice = (old: (key: string) => JsonValue | undefined) =>
+  old("costs.battery.pricePounds") !== undefined;
+
 /**
  * Values that replaced one of another name, by today's key. Add to these when
  * a release renames a value or changes its form, if the old one still gives it.
@@ -52,6 +55,10 @@ const CONVERSIONS: Readonly<Record<string, Conversion>> = {
     // Rounded so that no floating-point remainder shows in the settings.
     return Number((cold + share * (setpoint - cold)).toFixed(6));
   },
+  // Up to 0.6.0, one price whatever the battery's size, and nothing off for fitting it with solar.
+  "costs.battery.fixedPounds": (old) => old("costs.battery.pricePounds"),
+  "costs.battery.perKWhPounds": (old) => (hasOneBatteryPrice(old) ? 0 : undefined),
+  "costs.battery.withSolarSavingPounds": (old) => (hasOneBatteryPrice(old) ? 0 : undefined),
 };
 
 /** The defaults in any release up to the current one, with whatever it lacks filled in. */

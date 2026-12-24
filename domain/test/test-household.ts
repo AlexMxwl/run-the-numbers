@@ -154,7 +154,9 @@ export const TEST_LIFETIME_COSTS: LifetimeCostParams = {
     inverterLifetimeYears: 12,
   },
   battery: {
-    pricePounds: 6000,
+    fixedPounds: 1500,
+    perKWhPounds: 450,
+    withSolarSavingPounds: 0,
     vatRate: 0,
     lifetimeYears: 12,
   },

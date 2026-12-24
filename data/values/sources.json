@@ -94,7 +94,7 @@
     "publisher": "Department for Energy Security and Net Zero",
     "url": "https://www.gov.uk/government/statistics/weekly-road-fuel-prices",
     "published": "2026-12-22",
-    "accessed": "2026-12-23"
+    "accessed": "2026-12-24"
   },
   "dft-e10": {
     "title": "E10 petrol explained",
@@ -195,13 +195,6 @@
     "publisher": "Energy Saving Trust",
     "url": "https://energysavingtrust.org.uk/advice/solar-panels/",
     "published": "2026-12-15",
-    "accessed": "2026-12-23"
-  },
-  "selectra-battery": {
-    "title": "Storage battery prices fell 45% in a year at the factory gate: what it means for your home battery",
-    "publisher": "Selectra",
-    "url": "https://selectra.co.uk/energy/news/storage-battery-prices-fall-45-percent-home-battery",
-    "published": "2026-12-01",
     "accessed": "2026-12-23"
   },
   "nesta-bus": {
@@ -874,6 +867,42 @@
     "title": "Electric Cooker and Induction Hob Installation Costs",
     "publisher": "Top Rated Electricians",
     "url": "https://topratedelectricians.co.uk/guides/electric-cooker-and-induction-hob-installation-cost/",
+    "accessed": "2026-12-24"
+  },
+  "battery-storage-quotes": {
+    "title": "Retrofit Solar Battery UK: Add a Battery to Existing Solar",
+    "publisher": "Battery Storage Quotes, an independent site",
+    "url": "https://batterystoragequotes.co.uk/verticals/battery-retrofit/",
+    "accessed": "2026-12-24"
+  },
+  "eon-next-battery": {
+    "title": "Add Home Solar Battery Storage To Your Solar Panels With E.ON Next",
+    "publisher": "E.ON Next",
+    "url": "https://www.eonnext.com/solar-battery/buy",
+    "accessed": "2026-12-24"
+  },
+  "eon-next-with-solar": {
+    "title": "Home Battery Storage and Smart Solar Setups",
+    "publisher": "E.ON Next",
+    "url": "https://www.eonnext.com/solar-battery",
+    "accessed": "2026-12-24"
+  },
+  "scottishpower-solar": {
+    "title": "Solar panel costs and benefits",
+    "publisher": "ScottishPower",
+    "url": "https://www.scottishpower.co.uk/solarsavings",
+    "accessed": "2026-12-24"
+  },
+  "est-battery": {
+    "title": "Battery storage",
+    "publisher": "Energy Saving Trust",
+    "url": "https://energysavingtrust.org.uk/advice/battery-storage/",
+    "accessed": "2026-12-24"
+  },
+  "octopus-solar-battery": {
+    "title": "Solar & Battery Options",
+    "publisher": "Octopus Energy",
+    "url": "https://octopus.energy/solar-battery-options/",
     "accessed": "2026-12-24"
   }
 }

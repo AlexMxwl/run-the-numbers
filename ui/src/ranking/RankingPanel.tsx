@@ -496,6 +496,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
     withLifetimeCosts(
       priced.rows,
       inputs.costs,
+      inputs.battery.capacityKWh,
       inputs.ev.weekdayKm * WEEKDAYS_PER_YEAR,
       cookerReplaced,
     ),

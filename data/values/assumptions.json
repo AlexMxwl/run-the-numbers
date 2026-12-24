@@ -112,6 +112,14 @@
     "appliesTo": ["costs.solar", "costs.battery", "costs.heatPump", "costs.charger"]
   },
   {
+    "id": "solar-and-battery-together",
+    "area": "Lifetime costs",
+    "statement": "A setup with solar panels and a battery has both fitted in one job on day one, so the battery costs less. A replacement battery is a job of its own, at the full price.",
+    "why": "The setups compared are all bought today, and suppliers charge less for a battery that comes with panels.",
+    "effect": "A home that already has solar panels, or adds the battery later, pays more for the battery than shown.",
+    "appliesTo": ["costs.battery.withSolarSavingPounds"]
+  },
+  {
     "id": "ev-premium-only",
     "area": "Lifetime costs",
     "statement": "When the household next replaces its vehicle, it buys either an EV or an equivalent petrol vehicle. Only the difference in cost between the two is counted. It depends on the extra paid for the EV, and on its relatively higher rate of depreciation by the time it is sold.",

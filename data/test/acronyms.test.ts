@@ -72,7 +72,18 @@ describe("ACRONYMS", () => {
 });
 
 /** Words in capitals that are not acronyms to define: names of products and makers, and a table's code. */
-const NAMES = ["AlphaESS", "aroTHERM", "ID", "JavaScript", "NTS0901", "PVWatts", "TSI"];
+const NAMES = [
+  "AlphaESS",
+  "aroTHERM",
+  "ID",
+  "JavaScript",
+  "NTS0901",
+  // The end of E.ON.
+  "ON",
+  "PVWatts",
+  "ScottishPower",
+  "TSI",
+];
 
 /** Words of a note with two capitals or more that ACRONYMS does not have, leaving out its markers and units. */
 function undefinedIn(note: string): string[] {

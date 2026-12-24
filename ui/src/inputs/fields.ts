@@ -350,7 +350,14 @@ export const SOLAR_COST_FIELDS: FieldSpecs<Omit<SolarCosts, "vatRate">> = {
 };
 
 export const BATTERY_COST_FIELDS: FieldSpecs<Omit<BatteryCosts, "vatRate">> = {
-  pricePounds: pounds("Installed price, before VAT"),
+  fixedPounds: pounds("Installed price, part that is the same for any size, before VAT"),
+  perKWhPounds: numeric(
+    "Installed price, part for each kWh of capacity, before VAT",
+    "£/kWh",
+    0,
+    10_000,
+  ),
+  withSolarSavingPounds: pounds("Saving when fitted together with solar panels, before VAT"),
   lifetimeYears: years("Lifetime"),
 };
 

@@ -46,8 +46,19 @@ export interface SolarCosts {
 }
 
 export interface BatteryCosts {
-  /** The battery fitted, before VAT. AC-coupled with its own inverter, or DC-coupled. */
-  readonly pricePounds: number;
+  /**
+   * The part of the fitted price that is the same for any size, before VAT:
+   * labour, the inverter, surveys and paperwork. AC-coupled with its own
+   * inverter, or DC-coupled.
+   */
+  readonly fixedPounds: number;
+  /** The rest of the fitted price, for each kWh of capacity, before VAT. */
+  readonly perKWhPounds: number;
+  /**
+   * Taken off the first battery when solar panels are fitted with it, before
+   * VAT: one visit, one set of paperwork. A replacement is a job of its own.
+   */
+  readonly withSolarSavingPounds: number;
   readonly vatRate: VatRate;
   readonly lifetimeYears: number;
 }
@@ -83,6 +94,19 @@ export interface ChargerCosts {
   /** The home charger, fitted, VAT included. */
   readonly pricePounds: number;
   readonly lifetimeYears: number;
+}
+
+/**
+ * What a battery costs fitted, before VAT, on its own or in the same job as
+ * solar panels. The saving never takes the price below zero.
+ */
+export function batteryPricePounds(
+  costs: BatteryCosts,
+  capacityKWh: number,
+  withSolar = false,
+): number {
+  const alone = costs.fixedPounds + costs.perKWhPounds * capacityKWh;
+  return withSolar ? Math.max(0, alone - costs.withSolarSavingPounds) : alone;
 }
 
 /** Whether the household buys its cars new or used. */
@@ -311,6 +335,7 @@ export function monthsLeft(lifetimeYears: number, ageYears: number): number {
 function purchasesFor(
   params: LifetimeCostParams,
   devices: DeviceSelection,
+  batteryKWh: number,
   periodMonths: number,
 ): Purchase[] {
   const { solar, battery, heatPump, charger, ev, avoided } = params;
@@ -333,7 +358,8 @@ function purchasesFor(
         "battery",
         battery.lifetimeYears,
         periodMonths,
-        once(withVat(battery.pricePounds, battery.vatRate)),
+        once(withVat(batteryPricePounds(battery, batteryKWh), battery.vatRate)),
+        once(withVat(batteryPricePounds(battery, batteryKWh, devices.solar), battery.vatRate)),
       ),
     );
   }
@@ -411,19 +437,22 @@ function cookingSwitchPounds(costs: CookingCosts, today: Cooker): number {
  * yearly saving its simulated year made against the baseline, and how far the
  * household drives in a year (for the EV's mileage charge).
  *
+ * @param batteryKWh The battery's capacity, which its price depends on. Any
+ *   number will do for a setup without one.
  * @param cookerReplaced Today's cooker, if the setup also switches from it to
  *   electric cooking, and so pays for that on day one. Null if it does not.
  */
 export function lifetimeCosts(
   params: LifetimeCostParams,
   devices: DeviceSelection,
+  batteryKWh: number,
   yearlySavingPence: number,
   drivingKmPerYear = 0,
   cookerReplaced: Cooker | null = null,
 ): LifetimeCosts {
   const periodYears = Math.max(1, Math.round(params.periodYears));
   const periodMonths = periodYears * MONTHS_PER_YEAR;
-  const purchases = purchasesFor(params, devices, periodMonths);
+  const purchases = purchasesFor(params, devices, batteryKWh, periodMonths);
   const grant = devices.heatPump && params.heatPump.grantApplied ? -params.heatPump.grantPounds : 0;
 
   // Money out (+) or in (−) at the end of each month, month 0 being day one.
