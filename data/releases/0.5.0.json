@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.5.0",
-    "contentHash": "9515da3043b59d4552cb65f2de23f3fdcff9047ab7404b6d1a11f3160563adea"
+    "contentHash": "5152fb0cdbf36e25e22840c6b637a6cf9c541cbf874c597f5f6a8cd83e0e5bc4"
   },
   "scope": {
     "region": "GB"
@@ -336,12 +336,19 @@
       "published": "2024-11-27",
       "accessed": "2026-12-23"
     },
-    "cibse-tm65": {
-      "title": "Embodied carbon in building services: Residential heating (TM65.1)",
-      "publisher": "CIBSE",
-      "url": "https://cibse.org/knowledge-research/knowledge-portal/tm65-1-embodied-carbon-in-building-services-residential-heating",
-      "published": "2021",
-      "accessed": "2026-12-23"
+    "mitsubishi-ecodan-carbon": {
+      "title": "PUZ-WM60VAA: CIBSE TM65 Embodied Carbon Mid-level Calculation",
+      "publisher": "Mitsubishi Electric",
+      "url": "https://library.mitsubishielectric.co.uk/pdf/download_full/4533",
+      "published": "2021-09-29",
+      "accessed": "2026-12-24"
+    },
+    "mitsubishi-ecodan-r290-carbon": {
+      "title": "Ecodan R290 8.5kW Air Source Heat Pump, PUZ-WZ85YAA: CIBSE TM65 Embodied Carbon Mid-level Calculation",
+      "publisher": "Mitsubishi Electric",
+      "url": "https://library.mitsubishielectric.co.uk/pdf/download_full/5461",
+      "published": "2024-12-13",
+      "accessed": "2026-12-24"
     },
     "cibse-journal-tm65": {
       "title": "Embodied energy: the whole picture",
@@ -3104,12 +3111,15 @@
         "heatPumpKg": {
           "label": "Heat pump, first or replacement",
           "unit": "kgCO2e",
-          "value": 1300,
-          "basis": "derived",
-          "note": "CIBSE gives about 1,500 kgCO2e for a 7 kW unit {cibse-tm65}, scaled here to 1,286 kgCO2e for the [default 6 kW](heatPump.maxThermalKW) and rounded up to 1,300 kgCO2e. For comparison, a peer-reviewed study gives 1,563 kgCO2e for a home heat pump {carbon-brief-heat-pumps}. CIBSE's figure could not be checked again, as the document is not free to read.",
+          "value": 1370,
+          "basis": "sourced",
+          "note": "Mitsubishi Electric gives 1,362 kgCO2e for a 6 kW Ecodan, the size of the [default heat pump](heatPump.maxThermalKW) {mitsubishi-ecodan-carbon}, rounded up to 1,370 kgCO2e. It follows a method set by CIBSE, the UK's professional body for building services engineers. Making, delivering, repairing and disposing of the heat pump comes to 693 kgCO2e, and the method adds 30%, or 208 kgCO2e, for what is hard to measure. The other 460 kgCO2e is refrigerant that leaks out, nearly all of it over 15 years of use. This model uses R32, a refrigerant that warms the climate 675 times as much as the same weight of CO2. Newer models that use propane (R290) leak almost nothing by this measure: an 8.5 kW one comes to 866 kgCO2e {mitsubishi-ecodan-r290-carbon}. The higher figure is used, to be cautious. For comparison, a peer-reviewed study gives 1,563 kgCO2e to make a home heat pump {carbon-brief-heat-pumps}.",
           "sources": [
             {
-              "source": "cibse-tm65"
+              "source": "mitsubishi-ecodan-carbon"
+            },
+            {
+              "source": "mitsubishi-ecodan-r290-carbon"
             },
             {
               "source": "carbon-brief-heat-pumps"
@@ -3412,10 +3422,11 @@
       "appliesTo": ["embodied.carWorkingLifeYears", "embodied.todaysCarAgeYears"]
     },
     {
-      "id": "no-refrigerant-or-recycling",
+      "id": "end-of-life-where-published",
       "area": "Lifetime carbon",
-      "statement": "Refrigerant leaking from a heat pump in use, and recycling at the end of a device's life, are left out.",
-      "appliesTo": ["embodied.heatPumpKg"]
+      "statement": "The carbon of disposing of or recycling a device at the end of its life is counted only where the published figure for that device includes it.",
+      "why": "Some figures, such as the battery's, stop at the factory gate.",
+      "appliesTo": ["embodied"]
     },
     {
       "id": "scrapped-standing-charge",

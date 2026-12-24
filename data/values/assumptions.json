@@ -151,10 +151,11 @@
     "appliesTo": ["embodied.carWorkingLifeYears", "embodied.todaysCarAgeYears"]
   },
   {
-    "id": "no-refrigerant-or-recycling",
+    "id": "end-of-life-where-published",
     "area": "Lifetime carbon",
-    "statement": "Refrigerant leaking from a heat pump in use, and recycling at the end of a device's life, are left out.",
-    "appliesTo": ["embodied.heatPumpKg"]
+    "statement": "The carbon of disposing of or recycling a device at the end of its life is counted only where the published figure for that device includes it.",
+    "why": "Some figures, such as the battery's, stop at the factory gate.",
+    "appliesTo": ["embodied"]
   },
   {
     "id": "scrapped-standing-charge",

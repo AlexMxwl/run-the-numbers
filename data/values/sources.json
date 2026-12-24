@@ -327,12 +327,19 @@
     "published": "2024-11-27",
     "accessed": "2026-12-23"
   },
-  "cibse-tm65": {
-    "title": "Embodied carbon in building services: Residential heating (TM65.1)",
-    "publisher": "CIBSE",
-    "url": "https://cibse.org/knowledge-research/knowledge-portal/tm65-1-embodied-carbon-in-building-services-residential-heating",
-    "published": "2021",
-    "accessed": "2026-12-23"
+  "mitsubishi-ecodan-carbon": {
+    "title": "PUZ-WM60VAA: CIBSE TM65 Embodied Carbon Mid-level Calculation",
+    "publisher": "Mitsubishi Electric",
+    "url": "https://library.mitsubishielectric.co.uk/pdf/download_full/4533",
+    "published": "2021-09-29",
+    "accessed": "2026-12-24"
+  },
+  "mitsubishi-ecodan-r290-carbon": {
+    "title": "Ecodan R290 8.5kW Air Source Heat Pump, PUZ-WZ85YAA: CIBSE TM65 Embodied Carbon Mid-level Calculation",
+    "publisher": "Mitsubishi Electric",
+    "url": "https://library.mitsubishielectric.co.uk/pdf/download_full/5461",
+    "published": "2024-12-13",
+    "accessed": "2026-12-24"
   },
   "cibse-journal-tm65": {
     "title": "Embodied energy: the whole picture",
