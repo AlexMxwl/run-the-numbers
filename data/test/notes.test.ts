@@ -10,6 +10,15 @@ describe("noteParts", () => {
     ]);
   });
 
+  it("splits a note where it links to a value or group", () => {
+    expect(noteParts("Less the [reserve](battery.reserveFraction) {sunsave}")).toEqual([
+      { text: "Less the " },
+      { link: "reserve", key: "battery.reserveFraction" },
+      { text: " " },
+      { source: "sunsave" },
+    ]);
+  });
+
   it("leaves a note that marks none whole", () => {
     expect(noteParts("A judgement.")).toEqual([{ text: "A judgement." }]);
   });

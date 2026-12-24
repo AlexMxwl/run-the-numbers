@@ -51,7 +51,7 @@
           { "start": "07:00", "pencePerKWh": 31.35 }
         ],
         "basis": "sourced",
-        "note": "From a comparison guide that lists Octopus's rates by region, checked by it on 17 November 2026 {energy-made-easy}. No VAT. The East Midlands is used here and for the other time-of-use tariffs, as it is the electricity region that covers Leicestershire, where the default site is.",
+        "note": "From a comparison guide that lists Octopus's rates by region, checked by it on 17 November 2026 {energy-made-easy}. No VAT. The East Midlands is used here and for the other time-of-use tariffs, as it is the electricity region that covers Leicestershire, where the [default site](site.latitudeDeg) is.",
         "sources": [{ "source": "energy-made-easy" }]
       },
       "observedCapPencePerKWh": {

@@ -1694,6 +1694,7 @@ button.menu-button {
 }
 
 /* Links to the page's values and assumptions in the text's colour, so the links to sources stand apart. */
+.sources-page .value-link,
 .sources-page .assumptions dd a,
 .sources-page .used-for-links a,
 .sources-page .assumption-links a {

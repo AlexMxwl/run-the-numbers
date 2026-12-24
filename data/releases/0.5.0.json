@@ -2,7 +2,7 @@
   "schemaVersion": 0,
   "release": {
     "version": "0.5.0",
-    "contentHash": "904c18716ba01ed0af3d508b627b8e95d15cbc95fa2ee36cf016d6be62abd1c9"
+    "contentHash": "486ce1ac9d06110e628e0bd461a871dbc5e8ca469ccff775cf9c31316714a9e9"
   },
   "scope": {
     "region": "GB"
@@ -823,7 +823,7 @@
           "unit": "kWp",
           "value": 4.5,
           "basis": "sourced",
-          "note": "The size of the average system in the UK, by the Energy Saving Trust {est-solar}, and the size the default price is for. The panels' rated output in full sun at 25 °C, which they seldom reach.",
+          "note": "The size of the average system in the UK, by the Energy Saving Trust {est-solar}, and the size the [default price](costs.solar.pricePounds) is for. The panels' rated output in full sun at 25 °C, which they seldom reach.",
           "sources": [
             {
               "source": "est-solar"
@@ -835,7 +835,7 @@
           "unit": "kW",
           "value": 3.68,
           "basis": "derived",
-          "note": "The most the inverter can turn into AC at once. 16 A × 230 V on a single phase is the most a home can connect by telling the network operator afterwards {ena-g98}. A larger inverter needs its approval first. Output above the limit is clipped, or stored if there is a DC battery.",
+          "note": "The most the inverter can turn into AC at once. 16 A × 230 V on a single phase is the most a home can connect by telling the network operator afterwards {ena-g98}. A larger inverter needs its approval first. Output above the limit is clipped, or [stored if there is a DC battery](solar.storesClippedSolar).",
           "sources": [
             {
               "source": "ena-g98",
@@ -873,7 +873,7 @@
           "label": "Stores clipped solar in a DC battery",
           "value": true,
           "basis": "choice",
-          "note": "On, as a hybrid inverter can send what is above its AC limit to charge the battery {electrical-review-oversizing}, within the battery's charge rate. Some cannot, so check the inverter's datasheet.",
+          "note": "On, as a hybrid inverter can send what is above its [AC limit](solar.inverterKW) to charge the battery {electrical-review-oversizing}, within the battery's [charge rate](battery.powerKW). Some cannot, so check the inverter's datasheet.",
           "sources": [
             {
               "source": "electrical-review-oversizing"
@@ -916,14 +916,14 @@
       "key": "battery",
       "title": "Home battery",
       "usedFor": "Stores electricity and gives it back, each half-hour, within its capacity, power and reserve, losing some each way.",
-      "note": "For an AC-coupled battery. A DC-coupled battery has the same cells; its round trip is worked out from this one's by dividing out the two inverter conversions, which it shares with the panels.",
+      "note": "For an AC-coupled battery. A DC-coupled battery has the same cells; its round trip is worked out from this one's by dividing out the two inverter conversions, [DC to AC](solar.inverterEfficiency) and [AC to DC](solar.rectifierEfficiency), which it shares with the panels.",
       "values": {
         "capacityKWh": {
-          "label": "Usable capacity",
+          "label": "Total capacity",
           "unit": "kWh",
           "value": 10,
           "basis": "derived",
-          "note": "The 42,903 batteries that certified installers fitted to existing homes from April 2025 to March 2026, for which figures were kept, held 413,750 kWh, or 9.6 kWh each {desnz-batteries-2026}. Rounded up to 10 kWh, the size the default price is for. This is the battery's full capacity. Not all of it is used: the battery reserve, set separately, is the share always left in it.",
+          "note": "The 42,903 batteries that certified installers fitted to existing homes from April 2025 to March 2026, for which figures were kept, held 413,750 kWh, or 9.6 kWh each {desnz-batteries-2026}. Rounded up to 10 kWh, the size the [default price](costs.battery.pricePounds) is for. This is the battery's total capacity. What can be used is less, as the [reserve](battery.reserveFraction) is always left in it.",
           "sources": [
             {
               "source": "desnz-batteries-2026",
@@ -961,7 +961,7 @@
           "unit": "share",
           "value": 0.1,
           "basis": "derived",
-          "note": "The battery never discharges below this, 1 kWh of the default 10 kWh. It is what is left with a depth of discharge of 90%, the figure Sunsave uses as its example {sunsave-battery-size}. Some newer batteries can be emptied fully, and some owners keep more for a power cut.",
+          "note": "The battery never discharges below this share of its [total capacity](battery.capacityKWh): 1 kWh of the default 10 kWh, which leaves 9 kWh that can be used. It is what is left with a depth of discharge of 90%, the figure Sunsave uses as its example {sunsave-battery-size}. Some newer batteries can be emptied fully, and some owners keep more for a power cut.",
           "sources": [
             {
               "source": "sunsave-battery-size"
@@ -981,7 +981,7 @@
           "unit": "kW",
           "value": 6,
           "basis": "derived",
-          "note": "MCS-certified installers must fit a heat pump that meets the whole of a home's heat loss, without a backup heater, at the local design temperature: −5.1 °C in Birmingham, which it is colder than for only 0.4% of the time {mcs-mis-3005-d}. At the standard's indoor temperatures, 18 to 22 °C depending on the room and taken here as 20 °C, the default home then loses 165 W/K × 25.1 °C = 4.1 kW, and hot water adds about 0.2 kW on average. Where the need falls between two models, the advice is to take the slightly larger {est-heat-pump-sizing}. 6 kW leaves about a third spare, a judgement, to warm the home after a cooler night. It is the output in cold weather, held constant here, though a real unit gives less the colder it is. Change it along with the heat loss.",
+          "note": "MCS-certified installers must fit a heat pump that meets the whole of a home's heat loss, without a backup heater, at the local design temperature: −5.1 °C in Birmingham, which it is colder than for only 0.4% of the time {mcs-mis-3005-d}. At the standard's indoor temperatures, 18 to 22 °C depending on the room and taken here as 20 °C, the default home then loses [165 W/K](building.heatLossWPerK) × 25.1 °C = 4.1 kW, and hot water adds about 0.2 kW on average. Where the need falls between two models, the advice is to take the slightly larger {est-heat-pump-sizing}. 6 kW leaves about a third spare, a judgement, to warm the home after a cooler night. It is the output in cold weather, held constant here, though a real unit gives less the colder it is. Change it along with the [heat loss](building.heatLossWPerK).",
           "sources": [
             {
               "source": "mcs-mis-3005-d",
@@ -1010,7 +1010,7 @@
           "unit": "°C",
           "value": 55,
           "basis": "derived",
-          "note": "5 °C above the 50 °C the cylinder is stored at, so that heat flows into it. Laboratory tests of heat pump cylinders set to 50 °C fed them at 45, 50 and 55 °C, and at 45 °C the cylinder could not reach its setting {kiwa-cylinders}. Hot water is less efficient to make than heating for this reason.",
+          "note": "5 °C above the [50 °C the cylinder is stored at](hotWater.setpointC), so that heat flows into it. Laboratory tests of heat pump cylinders set to 50 °C fed them at 45, 50 and 55 °C, and at 45 °C the cylinder could not reach its setting {kiwa-cylinders}. Hot water is less efficient to make than heating for this reason.",
           "sources": [
             {
               "source": "kiwa-cylinders",
@@ -1023,7 +1023,7 @@
           "unit": "share",
           "value": 0.37,
           "basis": "derived",
-          "note": "Chosen so the default home's seasonal efficiency, including the immersion heater's legionella cycles, is about 2.8 on the default synthetic year: the median found in a trial of 742 heat pumps in British homes {esc-eoh}. It is rounded down, giving 2.79. 0.45 gives about 3.4. Changing other defaults moves the seasonal efficiency away from 2.8.",
+          "note": "Chosen so the default home's seasonal efficiency, including the immersion heater's legionella cycles, is about 2.8 on the default synthetic year: the median found in a trial of 742 heat pumps in British homes {esc-eoh}. It is rounded down, giving 2.79. 45% gives about 3.4. Changing other defaults moves the seasonal efficiency away from 2.8.",
           "sources": [
             {
               "source": "esc-eoh"
@@ -1066,7 +1066,7 @@
           "unit": "W/K",
           "value": 165,
           "basis": "derived",
-          "note": "The heat lost through walls, roof, windows and draughts for each °C between indoors and out: 1.65 kW when it is 10 °C colder outside. Smart meters in 6,425 gas-heated homes in Great Britain, from 2023 to 2024, show that the middle home burns 197 W more gas for each °C colder {hanmer-2026}. At the default boiler efficiency of 84%, that is 165.5 W of heat, rounded down, to be cautious. Homes vary widely, by about 111 W/K either way, so a home's own heat loss survey is a better guide. This value decides the heating bill more than any other.",
+          "note": "The heat lost through walls, roof, windows and draughts for each °C between indoors and out: 1.65 kW when it is 10 °C colder outside. Smart meters in 6,425 gas-heated homes in Great Britain, from 2023 to 2024, show that the middle home burns 197 W more gas for each °C colder {hanmer-2026}. At the default [boiler efficiency](fossil.boiler.efficiency) of 84%, that is 165.5 W of heat, rounded down, to be cautious. Homes vary widely, by about 111 W/K either way, so a home's own heat loss survey is a better guide. This value decides the heating bill more than any other.",
           "sources": [
             {
               "source": "hanmer-2026",
@@ -1079,7 +1079,7 @@
           "unit": "kWh/K",
           "value": 6.6,
           "basis": "derived",
-          "note": "The heat it takes to warm the whole building by 1 °C. The UK Government's method for rating existing homes, as described by the Scottish Government, takes 250 kJ/K for each m² of floor, a medium level between 100 for a light building and 450 for a heavy one {scot-epc-thermal-mass}. The average home in England has 96 m² {ehs-2024-25}, which gives 24,000 kJ/K, or 6.67 kWh/K. That is rounded down, to be cautious. With the default heat loss and no heating, a home 10 °C warmer than outdoors cools by about 0.25 °C an hour.",
+          "note": "The heat it takes to warm the whole building by 1 °C. The UK Government's method for rating existing homes, as described by the Scottish Government, takes 250 kJ/K for each m² of floor, a medium level between 100 for a light building and 450 for a heavy one {scot-epc-thermal-mass}. The average home in England has 96 m² {ehs-2024-25}, which gives 24,000 kJ/K, or 6.67 kWh/K. That is rounded down, to be cautious. With the default [heat loss](building.heatLossWPerK) and no heating, a home 10 °C warmer than outdoors cools by about 0.25 °C an hour.",
           "sources": [
             {
               "source": "scot-epc-thermal-mass",
@@ -1113,7 +1113,7 @@
           "unit": "°C",
           "value": 15.9,
           "basis": "derived",
-          "note": "2 °C below the day setting. Octopus Energy suggests that much for its heat pumps: 20 to 21 °C by day and 18 to 19 °C overnight {selectra-night-setback}. The home seldom falls to it, as it cools slowly.",
+          "note": "2 °C below the [day setting](building.daySetpointC). Octopus Energy suggests that much for its heat pumps: 20 to 21 °C by day and 18 to 19 °C overnight {selectra-night-setback}. The home seldom falls to it, as it cools slowly.",
           "sources": [
             {
               "source": "selectra-night-setback"
@@ -1125,7 +1125,7 @@
           "unit": "half-hour slot",
           "value": 14,
           "basis": "sourced",
-          "note": "07:00, when the thermostat goes from its night to its day setting. BREDEM, the model behind the UK Government's energy ratings, takes heating to start then, and in English homes it was most often on in the morning between 06:45 and 07:30 {huebner-2013}. The day is counted in 48 half-hours from midnight.",
+          "note": "07:00, when the thermostat goes from its [night](building.nightSetpointC) to its [day](building.daySetpointC) setting. BREDEM, the model behind the UK Government's energy ratings, takes heating to start then, and in English homes it was most often on in the morning between 06:45 and 07:30 {huebner-2013}. The day is counted in 48 half-hours from midnight.",
           "sources": [
             {
               "source": "huebner-2013",
@@ -1138,7 +1138,7 @@
           "unit": "half-hour slot",
           "value": 46,
           "basis": "sourced",
-          "note": "23:00, when the thermostat goes from its day to its night setting, as in BREDEM, the model behind the UK Government's energy ratings {huebner-2013}. BREDEM also turns the heating off from 09:00 to 16:00 on weekdays, but about half of homes had it on then, so it is left on here.",
+          "note": "23:00, when the thermostat goes from its [day](building.daySetpointC) to its [night](building.nightSetpointC) setting, as in BREDEM, the model behind the UK Government's energy ratings {huebner-2013}. BREDEM also turns the heating off from 09:00 to 16:00 on weekdays, but about half of homes had it on then, so it is left on here.",
           "sources": [
             {
               "source": "huebner-2013",
@@ -1151,7 +1151,7 @@
           "unit": "kW",
           "value": 0.46,
           "basis": "derived",
-          "note": "An all-day average of the warmth given off by people and let in by windows. No direct measurement was found, so it is set to make the default home typical: with a gas boiler it burns about 9,470 kWh a year, averaged over 30 synthetic years, against Ofgem's typical 9,500 kWh for a medium user {ofgem-tdcv}. It is rounded up, so that gas use comes out just below that figure and not above it. 0.25 kW gave about 11,000 kWh. Changing other defaults moves the gas use away from this. Heat from appliances is counted separately, from the electricity they use.",
+          "note": "An all-day average of the warmth given off by people and let in by windows. No direct measurement was found, so it is set to make the default home typical: with a gas boiler it burns about 9,470 kWh a year, averaged over 30 synthetic years, against Ofgem's typical 9,500 kWh for a medium user {ofgem-tdcv}. It is rounded up, so that gas use comes out just below that figure and not above it. 0.25 kW gave about 11,000 kWh. Changing other defaults moves the gas use away from this. Heat from appliances is counted separately, from [the electricity they use](applianceLoad.annualKWh).",
           "sources": [
             {
               "source": "ofgem-tdcv",
@@ -1185,7 +1185,7 @@
           "unit": "litres",
           "value": 200,
           "basis": "sourced",
-          "note": "The size Octopus Energy suggests for two to four people {octopus-hot-water}. Full, it holds about 8 kWh above mains temperature, some two days of the default use.",
+          "note": "The size Octopus Energy suggests for two to four people {octopus-hot-water}. Full, it holds about 8 kWh above mains temperature, some two days of the [default use](hotWater.dailyUseKWh).",
           "sources": [
             {
               "source": "octopus-hot-water"
@@ -1197,7 +1197,7 @@
           "unit": "°C",
           "value": 50,
           "basis": "sourced",
-          "note": "Cylinders with a heat pump store water most efficiently at 48 to 50 °C {octopus-hot-water}. That is hot enough for showers and washing up, and the weekly legionella cycle makes up for storing below 60 °C.",
+          "note": "Cylinders with a heat pump store water most efficiently at 48 to 50 °C {octopus-hot-water}. That is hot enough for showers and washing up, and the weekly [legionella cycle](hotWater.legionellaTemperatureC) makes up for storing below 60 °C.",
           "sources": [
             {
               "source": "octopus-hot-water"
@@ -1248,7 +1248,7 @@
           "unit": "share",
           "value": 0.6,
           "basis": "derived",
-          "note": "Once the cylinder holds less than 60% of its heat, it is reheated to full. That is worked out to leave one average day's hot water: 4.6 kWh {est-hot-water-2008} of the 8.1 kWh the default cylinder holds is 57%, rounded up so that the hot water does not run out. It also avoids short, frequent runs of the heat pump.",
+          "note": "Once the cylinder holds less than 60% of its heat, it is reheated to full. That is worked out to leave one average [day's hot water](hotWater.dailyUseKWh): 4.6 kWh {est-hot-water-2008} of the 8.1 kWh the default cylinder holds is 57%, rounded up so that the hot water does not run out. It also avoids short, frequent runs of the heat pump.",
           "sources": [
             {
               "source": "est-hot-water-2008",
@@ -1314,7 +1314,7 @@
           "unit": "kWh",
           "value": 58,
           "basis": "sourced",
-          "note": "The middle of the three batteries sold in the Volkswagen ID.3 Neo, an EV the size of a Golf: 50, 58 and 79 kWh {autoexpress-id3-neo}. Enough for about 300 km at the default energy per km, or a week of the default driving.",
+          "note": "The middle of the three batteries sold in the Volkswagen ID.3 Neo, an EV the size of a Golf: 50, 58 and 79 kWh {autoexpress-id3-neo}. Enough for about 300 km at the default [energy per km](ev.kWhPerKm), or a week of the default [driving](ev.weekdayKm).",
           "sources": [
             {
               "source": "autoexpress-id3-neo"
@@ -1350,7 +1350,7 @@
           "unit": "kWh/km",
           "value": 0.19,
           "basis": "derived",
-          "note": "The UK Government's factors for company reporting give 0.204 kWh per km for the average battery electric car on UK roads {desnz-ghg-2026}, adjusted to real-world driving and including charging losses {desnz-ghg-2026-method}. Taking off the default 9% lost in charging leaves 0.186 from the battery, rounded up to 0.19, or about 3.3 miles per kWh. Cold weather and motorways use more.",
+          "note": "The UK Government's factors for company reporting give 0.204 kWh per km for the average battery electric car on UK roads {desnz-ghg-2026}, adjusted to real-world driving and including charging losses {desnz-ghg-2026-method}. Taking off the default [9% lost in charging](ev.chargingEfficiency) leaves 0.186 from the battery, rounded up to 0.19, or about 3.3 miles per kWh. Cold weather and motorways use more.",
           "sources": [
             {
               "source": "desnz-ghg-2026",
@@ -1408,7 +1408,7 @@
           "unit": "share",
           "value": 0.8,
           "basis": "sourced",
-          "note": "The charge the vehicle should have by the time it leaves. Škoda advises charging to no more than 80% for everyday use, to look after the battery {skoda-battery-tips}. 46 kWh of the default 58 kWh, several days of driving.",
+          "note": "The charge the vehicle should have by the time it leaves. Škoda advises charging to no more than 80% for everyday use, to look after the battery {skoda-battery-tips}. 46 kWh of the default [58 kWh](ev.batteryKWh), several days of driving.",
           "sources": [
             {
               "source": "skoda-battery-tips"
@@ -1483,7 +1483,7 @@
           "unit": "share",
           "value": 0.2,
           "basis": "sourced",
-          "note": "The share of sunlight the ground reflects, some of it onto the panels. 0.2 is the figure PVWatts takes by default, unless there is snow {pvwatts-v1}. It matters little at this tilt.",
+          "note": "The share of sunlight the ground reflects, some of it onto the panels. 20% is the figure PVWatts takes by default, unless there is snow {pvwatts-v1}. It matters little at this tilt.",
           "sources": [
             {
               "source": "pvwatts-v1",
@@ -1968,7 +1968,7 @@
             }
           ],
           "basis": "sourced",
-          "note": "From a comparison guide that lists Octopus's rates by region, checked by it on 17 November 2026 {energy-made-easy}. No VAT. The East Midlands is used here and for the other time-of-use tariffs, as it is the electricity region that covers Leicestershire, where the default site is.",
+          "note": "From a comparison guide that lists Octopus's rates by region, checked by it on 17 November 2026 {energy-made-easy}. No VAT. The East Midlands is used here and for the other time-of-use tariffs, as it is the electricity region that covers Leicestershire, where the [default site](site.latitudeDeg) is.",
           "sources": [
             {
               "source": "energy-made-easy"
@@ -2278,7 +2278,7 @@
           "unit": "L/100 km",
           "value": 7.7,
           "basis": "derived",
-          "note": "The average petrol car on UK roads emits 0.1615 kgCO2e per km in real-world driving, and pump petrol 2.075 kgCO2e per litre, both from the UK Government's factors for company reporting {desnz-ghg-2026}. Dividing gives 7.78 L/100 km, rounded down to be cautious, or about 37 miles per UK gallon. It comes from the same tables as the EV's energy use, so the two are compared alike.",
+          "note": "The average petrol car on UK roads emits 0.1615 kgCO2e per km in real-world driving, and pump petrol 2.075 kgCO2e per litre, both from the UK Government's factors for company reporting {desnz-ghg-2026}. Dividing gives 7.78 L/100 km, rounded down to be cautious, or about 37 miles per UK gallon. It comes from the same tables as the [EV's energy use](ev.kWhPerKm), so the two are compared alike.",
           "sources": [
             {
               "source": "desnz-ghg-2026",
@@ -2422,7 +2422,7 @@
           "unit": "years",
           "value": 20,
           "basis": "derived",
-          "note": "Long enough for every device except the panels to wear out and be replaced at least once. The longest-lived of the others is the heat pump, at 18 years {bus-evaluation-2026}, rounded up so that its replacement is counted. Panels outlast it, and are credited for the life left.",
+          "note": "Long enough for every device except the panels to wear out and be replaced at least once. The longest-lived of the others is the heat pump, at [18 years](costs.heatPump.lifetimeYears) {bus-evaluation-2026}, rounded up so that its replacement is counted. Panels outlast it, and are credited for the life left.",
           "sources": [
             {
               "source": "bus-evaluation-2026",
@@ -2479,7 +2479,7 @@
           "unit": "£",
           "value": 7600,
           "basis": "sourced",
-          "note": "What the average system, 4.5 kWp, costs {est-solar}. The source does not say whether VAT is included, but it is 0% either way. It is for the default size only, so change it along with the panels' peak power.",
+          "note": "What the average system, 4.5 kWp, costs {est-solar}. The source does not say whether VAT is included, but it is 0% either way. It is for the default size only, so change it along with the [panels' peak power](solar.peakKW).",
           "sources": [
             {
               "source": "est-solar"
@@ -2547,7 +2547,7 @@
           "unit": "£",
           "value": 8900,
           "basis": "derived",
-          "note": "The median cost of the 6 to 11 kWh batteries that certified installers fitted to existing homes from April 2025 to March 2026 was £890 per kWh {desnz-batteries-2026}, or £8,900 for the default 10 kWh. No VAT was due in that time. This may be on the high side: installers' guides have since given £4,000 to £8,000 for 10 kWh, after the packs used in large storage fell 45% in price at the factory in 2025, though little of such a fall reaches a fitted price {selectra-battery}. It is for the default size only, so change it along with the capacity.",
+          "note": "The median cost of the 6 to 11 kWh batteries that certified installers fitted to existing homes from April 2025 to March 2026 was £890 per kWh {desnz-batteries-2026}, or £8,900 for the default 10 kWh. No VAT was due in that time. This may be on the high side: installers' guides have since given £4,000 to £8,000 for 10 kWh, after the packs used in large storage fell 45% in price at the factory in 2025, though little of such a fall reaches a fitted price {selectra-battery}. It is for the default size only, so change it along with the [capacity](battery.capacityKWh).",
           "sources": [
             {
               "source": "desnz-batteries-2026",
@@ -2719,7 +2719,7 @@
           "unit": "£",
           "value": 34600,
           "basis": "derived",
-          "note": "15% more than the £30,015 petrol vehicle, rounded up. That is the average difference in list price between an EV and a comparable petrol model, by Autotrader's figures {motoring-research-ev-premium}. An EV of the same size, the Volkswagen ID.3 Neo, starts at £33,080 before the grant with its smallest battery, and costs about £2,400 more with the default one {autoexpress-id3-neo}. After the Electric Car Grant and dealer discounts, the average new EV costs about the same as the average new petrol car: £42,841 against £43,296 in April 2026 {autotrader-april-2026}. List prices are used: lower the EV's price to enter a dealer discount.",
+          "note": "15% more than the £30,015 [petrol vehicle](costs.ev.petrolPricePounds), rounded up. That is the average difference in list price between an EV and a comparable petrol model, by Autotrader's figures {motoring-research-ev-premium}. An EV of the same size, the Volkswagen ID.3 Neo, starts at £33,080 before the grant with its smallest battery, and costs about £2,400 more with the default one {autoexpress-id3-neo}. After the Electric Car Grant and dealer discounts, the average new EV costs about the same as the average new petrol car: £42,841 against £43,296 in April 2026 {autotrader-april-2026}. List prices are used: lower the EV's price to enter a dealer discount.",
           "sources": [
             {
               "source": "motoring-research-ev-premium"
@@ -2920,7 +2920,7 @@
           "unit": "kgCO2e/kWp",
           "value": 1020,
           "basis": "derived",
-          "note": "A mono-Si rooftop system in Europe emits 35.8 gCO2e/kWh over 30 years at 976 kWh/kWp a year {iea-pvps-t12}. That is about 1,048 kgCO2e/kWp, inverter replacement included. Taking off the replacement, which is counted separately, at about 36 for each kWp, leaves 1,012, rounded up to 1,020.",
+          "note": "A mono-Si rooftop system in Europe emits 35.8 gCO2e/kWh over 30 years at 976 kWh/kWp a year {iea-pvps-t12}. That is about 1,048 kgCO2e/kWp, inverter replacement included. Taking off the replacement, which is [counted separately](embodied.inverterKg), at about 36 for each kWp, leaves 1,012, rounded up to 1,020.",
           "sources": [
             {
               "source": "iea-pvps-t12",
@@ -2933,7 +2933,7 @@
           "unit": "kgCO2e",
           "value": 170,
           "basis": "derived",
-          "note": "Huawei reports 2,163 kgCO2e for a 10 kW inverter over its life, of which 20.3% is for making, delivering and disposing of it {huawei-inverter-pcf}: 440 kgCO2e, or 44 for each kW. The default 3.68 kW inverter is then 162 kgCO2e, rounded up to 170.",
+          "note": "Huawei reports 2,163 kgCO2e for a 10 kW inverter over its life, of which 20.3% is for making, delivering and disposing of it {huawei-inverter-pcf}: 440 kgCO2e, or 44 for each kW. The default [3.68 kW inverter](solar.inverterKW) is then 162 kgCO2e, rounded up to 170.",
           "sources": [
             {
               "source": "huawei-inverter-pcf"
@@ -2958,7 +2958,7 @@
           "unit": "kgCO2e",
           "value": 1300,
           "basis": "derived",
-          "note": "CIBSE gives about 1,500 kgCO2e for a 7 kW unit {cibse-tm65}, scaled here to 1,286 for the default 6 kW and rounded up. For comparison, a peer-reviewed study gives 1,563 kgCO2e for a home heat pump {carbon-brief-heat-pumps}. CIBSE's figure could not be checked again, as the document is not free to read.",
+          "note": "CIBSE gives about 1,500 kgCO2e for a 7 kW unit {cibse-tm65}, scaled here to 1,286 for the [default 6 kW](heatPump.maxThermalKW) and rounded up. For comparison, a peer-reviewed study gives 1,563 kgCO2e for a home heat pump {carbon-brief-heat-pumps}. CIBSE's figure could not be checked again, as the document is not free to read.",
           "sources": [
             {
               "source": "cibse-tm65"
@@ -3002,7 +3002,7 @@
           "unit": "kgCO2e/kWh",
           "value": 73,
           "basis": "sourced",
-          "note": "72.8 kgCO2e/kWh, rounded up, for NMC622 batteries, one of the common chemistries, as used in the EU {icct-2025}. With the default 58 kWh battery, 4.2 tCO2e. LFP batteries are lower.",
+          "note": "72.8 kgCO2e/kWh, rounded up, for NMC622 batteries, one of the common chemistries, as used in the EU {icct-2025}. With the default [58 kWh battery](ev.batteryKWh), 4.2 tCO2e. LFP batteries are lower.",
           "sources": [
             {
               "source": "icct-2025",
@@ -3063,7 +3063,7 @@
           "unit": "years",
           "value": 2.5,
           "basis": "derived",
-          "note": "How long the household has had it, and so how soon it would replace it. Halfway through the 5 years that a vehicle is kept on average {regit-ownership}, as today's boiler is about halfway through its life.",
+          "note": "How long the household has had it, and so how soon it would replace it. Halfway through the [5 years that a vehicle is kept](costs.ev.lifetimeYears) on average {regit-ownership}, as today's boiler is about halfway through its life.",
           "sources": [
             {
               "source": "regit-ownership"

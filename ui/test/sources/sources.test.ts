@@ -14,6 +14,7 @@ import {
   sourceNumbers,
   sourcesInCitationOrder,
   sortedSources,
+  unitAfter,
   valueCount,
   viewValue,
 } from "#src/sources/sources.ts";
@@ -25,7 +26,17 @@ describe("formatAmount", () => {
     expect(formatAmount(6800, "£")).toBe("£6,800");
   });
 
+  it("writes a share as a percentage", () => {
+    expect(formatAmount(0.86, "share")).toBe("86%");
+    expect(formatAmount(0.07, "share a year")).toBe("7%");
+    expect(unitAfter("share")).toBeUndefined();
+    expect(unitAfter("share a year")).toBe("a year");
+    expect(unitAfter("share of sunshine taken")).toBe("of sunshine taken");
+  });
+
   it("leaves any other unit to follow the number", () => {
+    expect(unitAfter("kWh")).toBe("kWh");
+    expect(unitAfter("£")).toBeUndefined();
     expect(formatAmount(6800, "kWh")).toBe("6,800");
     expect(formatAmount(24.5, "p/kWh")).toBe("24.5");
     expect(formatAmount(3, undefined)).toBe("3");

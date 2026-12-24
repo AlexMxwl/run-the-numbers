@@ -37,13 +37,13 @@ import {
   ieeeReference,
   formatAmount,
   formatNumber,
-  isCurrency,
   groupsWithBasis,
   indexDataset,
   keyAnchor,
   nameOf,
   sourcesInCitationOrder,
   sourceAnchor,
+  unitAfter,
   valueCount,
   viewValue,
 } from "./sources.ts";
@@ -379,19 +379,17 @@ function BasisBadge({ basis }: { readonly basis: Basis }) {
 }
 
 function ValueCell({ view, unit }: { readonly view: ValueView; readonly unit?: string }) {
-  // A currency symbol goes before the number instead, as part of it.
-  const currency = isCurrency(unit);
-  const unitText = unit && !currency && (
+  const after = unitAfter(unit);
+  const unitText = after && (
     <span className="unit">
       {" "}
-      <Subscripted text={unit} />
+      <Subscripted text={after} />
     </span>
   );
   switch (view.kind) {
     case "text":
       return (
         <span className="value">
-          {currency && unit}
           {view.text}
           {unitText}
         </span>
@@ -462,7 +460,7 @@ function Sparkline({ values }: { readonly values: readonly number[] }) {
 /**
  * A note with its citations in IEEE style where it marks them, "… for
  * 4.5 kWp [2], scaled …", each linked to its reference. Any it does not
- * mark follow at its end.
+ * mark follow at its end. Its links to other values go to their places on the page.
  */
 function CitedNote({
   note = "",
@@ -486,6 +484,12 @@ function CitedNote({
     <>
       {noteParts(note).map((part, i) => {
         if ("text" in part) return <Subscripted key={i} text={part.text} />;
+        if ("link" in part)
+          return (
+            <a key={i} className="value-link" href={`#${keyAnchor(part.key)}`}>
+              <Subscripted text={part.link} />
+            </a>
+          );
         const citation = citations.find(({ source }) => source === part.source);
         return citation && <Fragment key={i}>{cite(citation)}</Fragment>;
       })}

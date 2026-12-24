@@ -10,7 +10,7 @@
         "unit": "kgCO2e/kWp",
         "value": 1020,
         "basis": "derived",
-        "note": "A mono-Si rooftop system in Europe emits 35.8 gCO2e/kWh over 30 years at 976 kWh/kWp a year {iea-pvps-t12}. That is about 1,048 kgCO2e/kWp, inverter replacement included. Taking off the replacement, which is counted separately, at about 36 for each kWp, leaves 1,012, rounded up to 1,020.",
+        "note": "A mono-Si rooftop system in Europe emits 35.8 gCO2e/kWh over 30 years at 976 kWh/kWp a year {iea-pvps-t12}. That is about 1,048 kgCO2e/kWp, inverter replacement included. Taking off the replacement, which is [counted separately](embodied.inverterKg), at about 36 for each kWp, leaves 1,012, rounded up to 1,020.",
         "sources": [{ "source": "iea-pvps-t12", "locator": "Slides 4, 7 and 10" }]
       },
       "inverterKg": {
@@ -18,7 +18,7 @@
         "unit": "kgCO2e",
         "value": 170,
         "basis": "derived",
-        "note": "Huawei reports 2,163 kgCO2e for a 10 kW inverter over its life, of which 20.3% is for making, delivering and disposing of it {huawei-inverter-pcf}: 440 kgCO2e, or 44 for each kW. The default 3.68 kW inverter is then 162 kgCO2e, rounded up to 170.",
+        "note": "Huawei reports 2,163 kgCO2e for a 10 kW inverter over its life, of which 20.3% is for making, delivering and disposing of it {huawei-inverter-pcf}: 440 kgCO2e, or 44 for each kW. The default [3.68 kW inverter](solar.inverterKW) is then 162 kgCO2e, rounded up to 170.",
         "sources": [{ "source": "huawei-inverter-pcf" }]
       },
       "batteryKgPerKWh": {
@@ -34,7 +34,7 @@
         "unit": "kgCO2e",
         "value": 1300,
         "basis": "derived",
-        "note": "CIBSE gives about 1,500 kgCO2e for a 7 kW unit {cibse-tm65}, scaled here to 1,286 for the default 6 kW and rounded up. For comparison, a peer-reviewed study gives 1,563 kgCO2e for a home heat pump {carbon-brief-heat-pumps}. CIBSE's figure could not be checked again, as the document is not free to read.",
+        "note": "CIBSE gives about 1,500 kgCO2e for a 7 kW unit {cibse-tm65}, scaled here to 1,286 for the [default 6 kW](heatPump.maxThermalKW) and rounded up. For comparison, a peer-reviewed study gives 1,563 kgCO2e for a home heat pump {carbon-brief-heat-pumps}. CIBSE's figure could not be checked again, as the document is not free to read.",
         "sources": [{ "source": "cibse-tm65" }, { "source": "carbon-brief-heat-pumps" }]
       },
       "chargerKg": {
@@ -61,7 +61,7 @@
         "unit": "kgCO2e/kWh",
         "value": 73,
         "basis": "sourced",
-        "note": "72.8 kgCO2e/kWh, rounded up, for NMC622 batteries, one of the common chemistries, as used in the EU {icct-2025}. With the default 58 kWh battery, 4.2 tCO2e. LFP batteries are lower.",
+        "note": "72.8 kgCO2e/kWh, rounded up, for NMC622 batteries, one of the common chemistries, as used in the EU {icct-2025}. With the default [58 kWh battery](ev.batteryKWh), 4.2 tCO2e. LFP batteries are lower.",
         "sources": [{ "source": "icct-2025", "locator": "p. 5" }]
       },
       "boilerKg": {
@@ -99,7 +99,7 @@
         "unit": "years",
         "value": 2.5,
         "basis": "derived",
-        "note": "How long the household has had it, and so how soon it would replace it. Halfway through the 5 years that a vehicle is kept on average {regit-ownership}, as today's boiler is about halfway through its life.",
+        "note": "How long the household has had it, and so how soon it would replace it. Halfway through the [5 years that a vehicle is kept](costs.ev.lifetimeYears) on average {regit-ownership}, as today's boiler is about halfway through its life.",
         "sources": [{ "source": "regit-ownership" }]
       }
     }

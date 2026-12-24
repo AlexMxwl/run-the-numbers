@@ -115,7 +115,7 @@ export const SOLAR_FIELDS: FieldSpecs<SolarParams> = {
 };
 
 export const BATTERY_FIELDS: FieldSpecs<BatteryParams> = {
-  capacityKWh: numeric("Usable capacity", "kWh", 0, 100),
+  capacityKWh: numeric("Total capacity", "kWh", 0, 100),
   powerKW: numeric("Charge and discharge power", "kW", 0, 50),
   roundTripEfficiency: percent("Round-trip efficiency", 0.5),
   reserveFraction: percent("Reserve kept back", 0, 0.9),

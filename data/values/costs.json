@@ -9,7 +9,7 @@
         "unit": "years",
         "value": 20,
         "basis": "derived",
-        "note": "Long enough for every device except the panels to wear out and be replaced at least once. The longest-lived of the others is the heat pump, at 18 years {bus-evaluation-2026}, rounded up so that its replacement is counted. Panels outlast it, and are credited for the life left.",
+        "note": "Long enough for every device except the panels to wear out and be replaced at least once. The longest-lived of the others is the heat pump, at [18 years](costs.heatPump.lifetimeYears) {bus-evaluation-2026}, rounded up so that its replacement is counted. Panels outlast it, and are credited for the life left.",
         "sources": [{ "source": "bus-evaluation-2026", "locator": "p. 64" }]
       },
       "energyPriceRise": {
@@ -47,7 +47,7 @@
         "unit": "£",
         "value": 7600,
         "basis": "sourced",
-        "note": "What the average system, 4.5 kWp, costs {est-solar}. The source does not say whether VAT is included, but it is 0% either way. It is for the default size only, so change it along with the panels' peak power.",
+        "note": "What the average system, 4.5 kWp, costs {est-solar}. The source does not say whether VAT is included, but it is 0% either way. It is for the default size only, so change it along with the [panels' peak power](solar.peakKW).",
         "sources": [{ "source": "est-solar" }]
       },
       "vatRate": {
@@ -94,7 +94,7 @@
         "unit": "£",
         "value": 8900,
         "basis": "derived",
-        "note": "The median cost of the 6 to 11 kWh batteries that certified installers fitted to existing homes from April 2025 to March 2026 was £890 per kWh {desnz-batteries-2026}, or £8,900 for the default 10 kWh. No VAT was due in that time. This may be on the high side: installers' guides have since given £4,000 to £8,000 for 10 kWh, after the packs used in large storage fell 45% in price at the factory in 2025, though little of such a fall reaches a fitted price {selectra-battery}. It is for the default size only, so change it along with the capacity.",
+        "note": "The median cost of the 6 to 11 kWh batteries that certified installers fitted to existing homes from April 2025 to March 2026 was £890 per kWh {desnz-batteries-2026}, or £8,900 for the default 10 kWh. No VAT was due in that time. This may be on the high side: installers' guides have since given £4,000 to £8,000 for 10 kWh, after the packs used in large storage fell 45% in price at the factory in 2025, though little of such a fall reaches a fitted price {selectra-battery}. It is for the default size only, so change it along with the [capacity](battery.capacityKWh).",
         "sources": [
           { "source": "desnz-batteries-2026", "locator": "Annual table" },
           { "source": "selectra-battery" }
@@ -213,7 +213,7 @@
         "unit": "£",
         "value": 34600,
         "basis": "derived",
-        "note": "15% more than the £30,015 petrol vehicle, rounded up. That is the average difference in list price between an EV and a comparable petrol model, by Autotrader's figures {motoring-research-ev-premium}. An EV of the same size, the Volkswagen ID.3 Neo, starts at £33,080 before the grant with its smallest battery, and costs about £2,400 more with the default one {autoexpress-id3-neo}. After the Electric Car Grant and dealer discounts, the average new EV costs about the same as the average new petrol car: £42,841 against £43,296 in April 2026 {autotrader-april-2026}. List prices are used: lower the EV's price to enter a dealer discount.",
+        "note": "15% more than the £30,015 [petrol vehicle](costs.ev.petrolPricePounds), rounded up. That is the average difference in list price between an EV and a comparable petrol model, by Autotrader's figures {motoring-research-ev-premium}. An EV of the same size, the Volkswagen ID.3 Neo, starts at £33,080 before the grant with its smallest battery, and costs about £2,400 more with the default one {autoexpress-id3-neo}. After the Electric Car Grant and dealer discounts, the average new EV costs about the same as the average new petrol car: £42,841 against £43,296 in April 2026 {autotrader-april-2026}. List prices are used: lower the EV's price to enter a dealer discount.",
         "sources": [
           { "source": "motoring-research-ev-premium" },
           { "source": "autoexpress-id3-neo" },

@@ -149,6 +149,11 @@ describe("parseDataset", () => {
       (d: any) => (d.groups[0].values.price.note = "The cap {Ofgem}."),
       /brace that is not part of a source marker/,
     ],
+    [
+      "a note that links to an unknown value",
+      (d: any) => (d.groups[0].values.on.note = "See [the cost](tariff.cost)."),
+      /links to "tariff.cost", which is not in the dataset/,
+    ],
     ["an unknown basis", (d: any) => (d.groups[0].values.on.basis = "guess"), /basis should be/],
     [
       "a value that is not plain data",

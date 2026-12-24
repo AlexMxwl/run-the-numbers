@@ -59,12 +59,27 @@ export const formatNumber = (value: number): string => numberFormat.format(value
 /** Units written before the number, as money is: £6,000, not 6,000 £. */
 const CURRENCY_SYMBOLS: ReadonlySet<string> = new Set(["£", "€", "$"]);
 
-export const isCurrency = (unit: string | undefined): unit is string =>
+const isCurrency = (unit: string | undefined): unit is string =>
   unit !== undefined && CURRENCY_SYMBOLS.has(unit);
 
-/** A number with its currency symbol before it, or the number alone for any other unit. */
-export const formatAmount = (value: number, unit: string | undefined): string =>
-  isCurrency(unit) ? `${unit}${formatNumber(value)}` : formatNumber(value);
+/** A 0 to 1 share, such as "share" or "share a year", which is shown as a percentage. */
+const SHARE = /^share\b\s*/;
+const isShare = (unit: string | undefined): boolean => unit !== undefined && SHARE.test(unit);
+
+/**
+ * A number with its currency symbol before it, as a percentage if it is a
+ * share, or alone for any other unit: see unitAfter.
+ */
+export const formatAmount = (value: number, unit: string | undefined): string => {
+  if (isCurrency(unit)) return `${unit}${formatNumber(value)}`;
+  return isShare(unit) ? `${formatNumber(value * 100)}%` : formatNumber(value);
+};
+
+/** What to write after a number from formatAmount: "kWh", or "a year" for "share a year". */
+export function unitAfter(unit: string | undefined): string | undefined {
+  const words = unit?.replace(SHARE, "");
+  return words === "" || isCurrency(unit) ? undefined : words;
+}
 
 const isBand = (value: JsonValue): value is JsonValue & Band =>
   typeof value === "object" &&
@@ -80,7 +95,8 @@ export function viewValue(value: JsonValue, unit?: string): ValueView {
   if (typeof value === "number")
     return {
       kind: "text",
-      text: unit === undefined && Number.isInteger(value) ? String(value) : formatNumber(value),
+      text:
+        unit === undefined && Number.isInteger(value) ? String(value) : formatAmount(value, unit),
     };
   if (typeof value === "boolean") return { kind: "text", text: value ? "Yes" : "No" };
   if (typeof value === "string") return { kind: "text", text: value };
@@ -89,7 +105,7 @@ export function viewValue(value: JsonValue, unit?: string): ValueView {
     if (items.length > 0 && items.every((item) => typeof item === "number")) {
       const numbers = items as readonly number[];
       if (numbers.length <= LONGEST_LISTED)
-        return { kind: "text", text: numbers.map(formatNumber).join(", ") };
+        return { kind: "text", text: numbers.map((each) => formatAmount(each, unit)).join(", ") };
       const min = Math.min(...numbers);
       const max = Math.max(...numbers);
       const falls = numbers.indexOf(max) < numbers.indexOf(min);

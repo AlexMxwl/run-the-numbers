@@ -47,7 +47,7 @@
         "unit": "share",
         "value": 0.2,
         "basis": "sourced",
-        "note": "The share of sunlight the ground reflects, some of it onto the panels. 0.2 is the figure PVWatts takes by default, unless there is snow {pvwatts-v1}. It matters little at this tilt.",
+        "note": "The share of sunlight the ground reflects, some of it onto the panels. 20% is the figure PVWatts takes by default, unless there is snow {pvwatts-v1}. It matters little at this tilt.",
         "sources": [{ "source": "pvwatts-v1", "locator": "Section 6, p. 3" }]
       }
     }
