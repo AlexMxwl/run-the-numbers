@@ -38,6 +38,9 @@ interface ChartsProps {
   /** Whether the cumulative emissions chart counts making the devices, and what to call when that is switched. */
   readonly manufacturing: boolean;
   readonly onManufacturing: (included: boolean) => void;
+  /** Whether the monthly cost chart splits electricity by price band, and what to call when that is switched. */
+  readonly priceBands: boolean;
+  readonly onPriceBands: (split: boolean) => void;
   /**
    * Each year of weather's own run, for how much the figures vary. With one
    * year there is no spread, so no box plots are drawn.
@@ -66,6 +69,8 @@ export function Charts({
   lifecycle,
   manufacturing,
   onManufacturing,
+  priceBands,
+  onPriceBands,
   years = [],
   baselineYears,
   requestedAt,
@@ -124,7 +129,12 @@ export function Charts({
       <div className="charts">
         {show === "costs" && (
           <>
-            <CostChart accounts={accounts} home={home} />
+            <CostChart
+              accounts={accounts}
+              home={home}
+              priceBands={priceBands}
+              onPriceBands={onPriceBands}
+            />
             {(comparison !== undefined || home !== undefined) && (
               <ComparisonChart
                 comparison={comparison}

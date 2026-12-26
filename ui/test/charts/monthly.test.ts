@@ -84,6 +84,18 @@ describe("monthly chart rows", () => {
     }
   });
 
+  it("splits electricity import into price bands that add up to it", () => {
+    const banded = ACCOUNTS.filter((accounts) => accounts.priceBands.length > 0);
+    expect(banded.length).toBeGreaterThan(0);
+    expect(banded.length).toBeLessThan(ACCOUNTS.length);
+    for (const accounts of banded) {
+      for (const row of costByMonth(accounts)) {
+        const bands = accounts.priceBands.map((_, index) => row[`band${index}`]!);
+        expect(sum(bands)).toBeCloseTo(row.importCost, TOLERANCE_DIGITS);
+      }
+    }
+  });
+
   it("adds up to the year's carbon", () => {
     for (const accounts of ACCOUNTS) {
       const yearly = sum(carbonByMonth(accounts).map(carbonOf));

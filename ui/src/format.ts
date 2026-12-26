@@ -19,6 +19,12 @@ const wholePounds = new Intl.NumberFormat("en-GB", {
 export const penceToPounds = (pence: number): number => pence / PENCE_PER_POUND;
 /** Pence as whole pounds: averages over years of weather are shown to the pound. */
 export const formatPence = (pence: number): string => wholePounds.format(penceToPounds(pence));
+const unitPrice = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 2 });
+
+/** A price of electricity, such as "8.5p/kWh". */
+export const formatUnitPrice = (pencePerKWh: number): string =>
+  `${unitPrice.format(pencePerKWh)}p/kWh`;
+
 export const formatWhole = (value: number): string => whole.format(value);
 export const formatDecimal = (value: number): string => oneDecimal.format(value);
 /** Large counts in millions, to one decimal place: "36.3 million". */

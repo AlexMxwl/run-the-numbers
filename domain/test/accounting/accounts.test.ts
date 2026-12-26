@@ -86,6 +86,29 @@ describe("accounting", () => {
     expect(totals.evImportCarbonKg).toBe(0);
   });
 
+  it("splits the imports by the tariff's prices, cheapest first", () => {
+    const { priceBands } = account(record, conditions);
+    const prices = [...new Set(conditions.importPencePerKWh)].sort((a, b) => a - b);
+    expect(prices.length).toBeGreaterThan(1);
+    expect(priceBands.map((band) => band.pencePerKWh)).toEqual(prices);
+    monthly.forEach((month, index) => {
+      const total = (of: (band: (typeof priceBands)[number]) => readonly number[]) =>
+        priceBands.reduce((sum, band) => sum + of(band)[index]!, 0);
+      expect(total((band) => band.monthlyImportKWh)).toBeCloseTo(month.gridImportKWh, 6);
+      expect(total((band) => band.monthlyCostPence)).toBeCloseTo(month.importCostPence, 6);
+    });
+  });
+
+  it("has no price bands for one price, or a price that changes every half-hour", () => {
+    const priced = (price: (step: number) => number) =>
+      account(record, {
+        ...conditions,
+        importPencePerKWh: conditions.importPencePerKWh.map((_, step) => price(step)),
+      }).priceBands;
+    expect(priced(() => 25)).toEqual([]);
+    expect(priced((step) => 10 + step / 1000)).toEqual([]);
+  });
+
   it("charges the standing charge once per day", () => {
     expect(annual.standingChargePence).toBe(365 * 55);
     expect(monthly[1]!.standingChargePence).toBe(28 * 55);

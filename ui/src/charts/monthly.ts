@@ -5,9 +5,14 @@
 import { type Accounts, type WholeHomeTotals, consumptionKWh, selfSuppliedKWh } from "@rtn/domain";
 import { MONTH_NAMES, penceToPounds } from "#src/format.ts";
 
+/** The field for a tariff's price band, counted from its cheapest. */
+export type BandKey = `band${number}`;
+
 export interface CostRow {
   readonly month: string;
   readonly importCost: number;
+  /** The part of importCost paid in each of the tariff's price bands, if it has them. */
+  readonly [band: BandKey]: number;
   readonly standingCharge: number;
   /** Negative: credit is drawn below zero. */
   readonly exportCredit: number;
@@ -59,6 +64,12 @@ export function costByMonth(accounts: Accounts, home?: WholeHomeTotals): CostRow
     return {
       month: MONTH_NAMES[monthIndex]!,
       importCost: penceToPounds(totals.importCostPence),
+      ...Object.fromEntries(
+        accounts.priceBands.map((band, index) => [
+          `band${index}` satisfies BandKey,
+          penceToPounds(band.monthlyCostPence[monthIndex]!),
+        ]),
+      ),
       standingCharge: penceToPounds(totals.standingChargePence + gasStandingPence),
       exportCredit: -penceToPounds(totals.exportCreditPence),
       gas: penceToPounds(gasPence - gasStandingPence),

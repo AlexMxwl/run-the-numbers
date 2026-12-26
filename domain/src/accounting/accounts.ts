@@ -45,10 +45,36 @@ export interface PeriodTotals {
   evImportCarbonKg: number;
 }
 
+/** Grid imports at one of a tariff's prices, month by month, January first. */
+export interface PriceBand {
+  readonly pencePerKWh: number;
+  readonly monthlyImportKWh: readonly number[];
+  readonly monthlyCostPence: readonly number[];
+}
+
 export interface Accounts {
   /** One entry per month, January first. */
   readonly monthly: readonly PeriodTotals[];
   readonly annual: PeriodTotals;
+  /**
+   * The imports at each of the tariff's prices, cheapest first, whether or not
+   * the home imported at it. They add up to the import cost. Empty for a
+   * tariff with one price, or with one that changes every half-hour.
+   */
+  readonly priceBands: readonly PriceBand[];
+}
+
+/**
+ * A tariff's different import prices, cheapest first. Empty if there is only
+ * one, or more than a daily pattern of half-hours can have.
+ */
+function bandPrices(importPencePerKWh: Float32Array): number[] {
+  const prices = new Set<number>();
+  for (const price of importPencePerKWh) {
+    prices.add(price);
+    if (prices.size > STEPS_PER_DAY) return [];
+  }
+  return prices.size < 2 ? [] : [...prices].sort((a, b) => a - b);
 }
 
 /** Electricity the home and its EV used in a period, whatever its source. */
@@ -130,6 +156,13 @@ export function account(record: SimulationRecord, conditions: Conditions): Accou
   const importPrice = conditions.importPencePerKWh;
   const exportPrice = conditions.exportPencePerKWh;
   const carbon = conditions.carbonGPerKWh;
+  const noMonths = () => Array.from({ length: 12 }, () => 0);
+  const priceBands = bandPrices(importPrice).map((pencePerKWh) => ({
+    pencePerKWh,
+    monthlyImportKWh: noMonths(),
+    monthlyCostPence: noMonths(),
+  }));
+  const bandAt = new Map(priceBands.map((band) => [band.pencePerKWh, band]));
 
   for (let step = 0; step < conditions.steps; step++) {
     const month = monthly[months[step]!]!;
@@ -148,6 +181,11 @@ export function account(record: SimulationRecord, conditions: Conditions): Accou
     month.legionellaKWh += record.legionellaKWh[step]!;
     month.evKWh += record.evChargeKWh[step]!;
     month.importCostPence += imported * importPrice[step]!;
+    const band = bandAt.get(importPrice[step]!);
+    if (band !== undefined) {
+      band.monthlyImportKWh[months[step]!]! += imported;
+      band.monthlyCostPence[months[step]!]! += imported * importPrice[step]!;
+    }
     month.exportCreditPence += exported * exportPrice[step]!;
     month.carbonKg += (imported * carbon[step]!) / 1000;
     const share = importedShare(record, step);
@@ -171,5 +209,5 @@ export function account(record: SimulationRecord, conditions: Conditions): Accou
       month.importCostPence + month.standingChargePence - month.exportCreditPence;
     for (const key of KEYS) annual[key] += month[key];
   }
-  return { monthly, annual };
+  return { monthly, annual, priceBands };
 }

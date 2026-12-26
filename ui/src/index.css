@@ -40,6 +40,10 @@
   --series-1-pale: light-dark(#85b8f3, #9cc6f7);
   --series-2-deep: light-dark(#a8430f, #a34614);
   --series-4-pale: light-dark(#ffd84a, #ffdc5c);
+  /* The monthly electricity bill in electricity's blues: its standing charge, then from its cheapest price to its dearest. */
+  --standing-charge: light-dark(#0a2650, #215a9d);
+  --price-cheapest: light-dark(#a4caf8, #e3effd);
+  --price-dearest: light-dark(#1f66c4, #338ced);
   /* Money out and in on the payback chart: --loss and --gain, but strong enough in the dark to fill a bar. */
   --chart-outgoings: light-dark(#b42318, #e5484d);
   --chart-savings: light-dark(#13803b, #2fa85c);
