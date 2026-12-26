@@ -194,7 +194,7 @@ function SpreadTooltip({ active, payload, format }: SpreadTooltipProps) {
   return (
     <div className="spread-tooltip" style={TOOLTIP_PROPS.contentStyle}>
       <p className="spread-tooltip-label">
-        {row.label}, {row.years} years
+        {row.label} over {row.years} years
       </p>
       <dl>
         {tooltipOrder(row).map((entry) => (
