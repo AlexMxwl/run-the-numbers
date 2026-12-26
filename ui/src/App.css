@@ -449,6 +449,30 @@ thead th {
   z-index: 1;
 }
 
+/* One line for each side, so its three entries read together. */
+.emissions-legend {
+  padding-top: 8px;
+  color: var(--text-secondary);
+}
+
+.emissions-legend ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.emissions-legend ul + ul {
+  margin-top: 4px;
+}
+
+.emissions-legend svg {
+  margin-right: 6px;
+}
+
 .emissions-side {
   border-left: 3px solid;
   padding-left: 8px;

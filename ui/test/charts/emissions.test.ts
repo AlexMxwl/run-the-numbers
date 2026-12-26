@@ -94,7 +94,7 @@ describe("emissions chart rows", () => {
     expect(usage.at(-1)!.systemTotal).toBeCloseTo(carbon.operationalKg, 6);
   });
 
-  it("marks the year the setup's running total falls below the baseline's for good", () => {
+  it("marks the year the setup's cumulative total falls below the baseline's for good", () => {
     const crossing = crossingYear(carbon)!;
     const index = rows.findIndex((row) => row.year === crossing);
     expect(rows[index]!.systemTotal).toBeLessThanOrEqual(rows[index]!.baselineTotal);

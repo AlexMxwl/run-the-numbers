@@ -21,7 +21,6 @@ import {
   BASELINE_COLOUR,
   CHART_HEIGHT,
   GRID_PROPS,
-  LEGEND_PROPS,
   MAX_BAR_WIDTH,
   axisTitle,
 } from "./chart-style.ts";
@@ -92,7 +91,7 @@ function plus(a: EmissionsBreakdown, b: EmissionsBreakdown): EmissionsBreakdown 
 }
 
 /**
- * Each year: what the setup and the baseline emit, and their running totals.
+ * Each year: what the setup and the baseline emit, and their cumulative totals.
  * Day one's devices are counted in year 1, the year they are bought. Without
  * manufacturing, every figure is of energy used alone.
  */
@@ -139,7 +138,7 @@ export function emissionsRows(lifecycle: LifecycleCarbon, manufacturing = true):
 }
 
 /**
- * The row in which the setup's running total falls to the baseline's for
+ * The row in which the setup's cumulative total falls to the baseline's for
  * good, from the carbon payback. Null when it never does, or when the setup
  * is never above the baseline, so there is no crossing to mark.
  */
@@ -165,7 +164,7 @@ export interface AxisScale {
 const STEPS_ABOVE = 4;
 
 /**
- * Round ticks for the bars' axis and the running totals' axis, with zero at
+ * Round ticks for the bars' axis and the cumulative totals' axis, with zero at
  * the same height on both and the same number of steps above and below it,
  * so the two share their grid lines. Emissions are never below zero, so
  * both axes normally start at zero; anything below would get its own steps.
@@ -210,6 +209,8 @@ interface SideStyle {
   readonly made: Series<EmissionsRow>;
   /** Both together. In the table only. */
   readonly year: Series<EmissionsRow>;
+  /** All its emissions so far, drawn as a line. */
+  readonly total: Series<EmissionsRow>;
 }
 
 function sideStyle(side: SideStyle["id"], label: string, colour: string): SideStyle {
@@ -217,28 +218,57 @@ function sideStyle(side: SideStyle["id"], label: string, colour: string): SideSt
     id: side,
     label,
     colour,
-    usage: { key: `${side}Usage`, label: `${label}, usage`, colour: usageShade(colour) },
-    made: { key: `${side}Made`, label: `${label}, manufacturing`, colour: madeShade(colour) },
-    year: { key: side, label: `${label}, each year`, colour },
+    usage: { key: `${side}Usage`, label: `${label}: usage`, colour: usageShade(colour) },
+    made: { key: `${side}Made`, label: `${label}: manufacturing`, colour: madeShade(colour) },
+    year: { key: side, label: `${label}: each year`, colour },
+    total: { key: `${side}Total`, label: `${label}: cumulative total`, colour },
   };
 }
 
 const SYSTEM = sideStyle("system", SYSTEM_NAME, "var(--series-1)");
 const BASELINE = sideStyle("baseline", BASELINE_NAME, BASELINE_COLOUR);
-const SYSTEM_TOTAL: Series<EmissionsRow> = {
-  key: "systemTotal",
-  label: `${SYSTEM_NAME}, running total`,
-  colour: "var(--series-1)",
-};
-const BASELINE_TOTAL: Series<EmissionsRow> = {
-  key: "baselineTotal",
-  label: `${BASELINE_NAME}, running total`,
-  colour: BASELINE_COLOUR,
-};
 
 /** A small square in a series' colour, as in the legend. */
 function Swatch({ colour }: { readonly colour: string }) {
   return <span className="emissions-swatch" style={{ background: colour }} aria-hidden="true" />;
+}
+
+/** The legend, a line for each side: its bars from the bottom up, then its cumulative total. */
+function EmissionsLegend({
+  sides,
+  bars,
+}: {
+  readonly sides: readonly SideStyle[];
+  readonly bars: (side: SideStyle) => readonly Series<EmissionsRow>[];
+}) {
+  return (
+    <div className="emissions-legend">
+      {sides.map((side) => (
+        <ul key={side.id}>
+          {bars(side).map((series) => (
+            <li key={series.key}>
+              <Swatch colour={series.colour} />
+              {series.label}
+            </li>
+          ))}
+          <li>
+            <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true">
+              <path d="M0 5h16" stroke={side.colour} strokeWidth="2" />
+              <circle
+                cx="8"
+                cy="5"
+                r="3"
+                fill="var(--surface)"
+                stroke={side.colour}
+                strokeWidth="2"
+              />
+            </svg>
+            {side.total.label}
+          </li>
+        </ul>
+      ))}
+    </div>
+  );
 }
 
 function Side({
@@ -271,7 +301,7 @@ function Side({
   );
 }
 
-/** Each side's emissions in the year hovered, line by line, and both running totals. */
+/** Each side's emissions in the year hovered, line by line, and both cumulative totals. */
 function EmissionsTooltip({
   active,
   payload,
@@ -288,7 +318,7 @@ function EmissionsTooltip({
       <dl>
         <Side side={SYSTEM} items={row.systemItems} total={row.system} />
         <Side side={BASELINE} items={row.baselineItems} total={row.baseline} />
-        <dt className="payback-tooltip-heading">Running totals at the end of {when}</dt>
+        <dt className="payback-tooltip-heading">Cumulative totals at the end of {when}</dt>
         <dd>
           <span style={{ color: SYSTEM.colour }}>
             <Swatch colour={SYSTEM.colour} />
@@ -318,7 +348,7 @@ interface EmissionsChartProps {
 
 /**
  * What the setup and the baseline each emit year by year, as bars of energy
- * used with the devices made on top, and each one's running total as a line on
+ * used with the devices made on top, and each one's cumulative total as a line on
  * the right-hand axis. Where the setup's line drops below the baseline's, the
  * carbon of making its devices has been paid back. Manufacturing can be left
  * out, and then there is nothing to pay back.
@@ -346,11 +376,11 @@ export function EmissionsChart({
       rows={rows}
       labelKey="year"
       labelHeading="Year"
-      series={[
-        ...sides.flatMap((side) => (manufacturing ? [...bars(side), side.year] : bars(side))),
-        SYSTEM_TOTAL,
-        BASELINE_TOTAL,
-      ]}
+      series={sides.flatMap((side) => [
+        ...bars(side),
+        ...(manufacturing ? [side.year] : []),
+        side.total,
+      ])}
       controls={
         <label className="chart-toggle">
           <input
@@ -389,7 +419,7 @@ export function EmissionsChart({
             ticks={totalsScale.ticks}
             tickFormatter={formatTonnesTick}
             width={64}
-            label={axisTitle("Running total (tCO2e)", "right")}
+            label={axisTitle("Cumulative total (tCO2e)", "right")}
           />
           <ReferenceLine yAxisId="year" y={0} stroke="var(--chart-axis)" />
           {crossing !== null && (
@@ -407,7 +437,7 @@ export function EmissionsChart({
             />
           )}
           <Tooltip content={<EmissionsTooltip />} cursor={{ fill: "var(--chart-hover)" }} />
-          <Legend {...LEGEND_PROPS} />
+          <Legend content={<EmissionsLegend sides={sides} bars={bars} />} />
           {sides.map((side) => (
             // Rounded as one bar, whichever part is at the top. No stackId: it would name the clip shapes,
             // and every open setup's chart would then share one set.
@@ -423,24 +453,18 @@ export function EmissionsChart({
               ))}
             </BarStack>
           ))}
-          <Line
-            yAxisId="total"
-            dataKey={SYSTEM_TOTAL.key}
-            name={SYSTEM_TOTAL.label}
-            stroke={SYSTEM_TOTAL.colour}
-            strokeWidth={2}
-            dot={dot(SYSTEM_TOTAL.colour)}
-            isAnimationActive={false}
-          />
-          <Line
-            yAxisId="total"
-            dataKey={BASELINE_TOTAL.key}
-            name={BASELINE_TOTAL.label}
-            stroke={BASELINE_TOTAL.colour}
-            strokeWidth={2}
-            dot={dot(BASELINE_TOTAL.colour)}
-            isAnimationActive={false}
-          />
+          {sides.map(({ id, total }) => (
+            <Line
+              key={id}
+              yAxisId="total"
+              dataKey={total.key}
+              name={total.label}
+              stroke={total.colour}
+              strokeWidth={2}
+              dot={dot(total.colour)}
+              isAnimationActive={false}
+            />
+          ))}
         </ComposedChart>
       </ResponsiveContainer>
     </ChartFrame>
