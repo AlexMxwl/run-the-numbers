@@ -536,6 +536,8 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   const stale = rankedKey !== undefined && rankedKey !== rankingKey(inputs);
   const shown = sortRows(show === "all" ? rows : bestPerDeviceSet(rows, show), sort);
   const [showAll, setShowAll] = useState(false);
+  // One switch for every open setup, so their emissions charts always compare like with like.
+  const [manufacturing, setManufacturing] = useState(true);
   // Each row with its rank in the full list. Folded, the top ten, then the baseline at its own rank.
   const ranked = shown.map((row, index) => ({ row, rank: index + 1 }));
   const folded = shown.length > TOP_COUNT + 1 && !showAll;
@@ -605,6 +607,8 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
               ? result.comparison
               : rebaseComparison(result.comparison, baseline)
         }
+        manufacturing={manufacturing}
+        onManufacturing={setManufacturing}
         years={result.years}
         // The baseline's own spread is its only one; beside itself it would be drawn twice.
         baselineYears={isBaseline(row) ? undefined : baselineResult?.years}

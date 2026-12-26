@@ -27,6 +27,8 @@ interface ChartFrameProps<Row> {
   readonly format: (value: number) => string;
   /** Total columns after the series, each summing some of them; one summing a single series is left out. */
   readonly totals?: readonly Total<Row>[];
+  /** Settings of the chart's own, between its heading and the plot. */
+  readonly controls?: ReactNode;
   readonly children: ReactNode;
 }
 
@@ -40,6 +42,7 @@ export function ChartFrame<Row>({
   series,
   format,
   totals = [],
+  controls,
   children,
 }: ChartFrameProps<Row>) {
   const shownTotals = totals.filter((total) => total.keys.length > 1);
@@ -48,6 +51,7 @@ export function ChartFrame<Row>({
       <figcaption>
         <h3>{title}</h3>
       </figcaption>
+      {controls}
       <div className="plot">{children}</div>
       <details>
         <summary>Show as a table</summary>

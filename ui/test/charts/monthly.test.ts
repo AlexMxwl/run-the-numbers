@@ -1,5 +1,5 @@
 import { DEFAULT_REQUEST, type TariffKind, defaultHousehold, BUNDLED_DEFAULTS } from "@rtn/api";
-import { type Accounts, deviceCombinations } from "@rtn/domain";
+import { type Accounts, consumptionKWh, deviceCombinations } from "@rtn/domain";
 import { ScenarioRunner } from "@rtn/worker";
 import { describe, expect, it } from "vite-plus/test";
 import { carbonByMonth, costByMonth, energyByMonth } from "#src/charts/monthly.ts";
@@ -84,8 +84,20 @@ describe("monthly chart rows", () => {
 
   it("adds up to the year's carbon", () => {
     for (const accounts of ACCOUNTS) {
-      const yearly = sum(carbonByMonth(accounts).map((row) => row.electricity));
+      const yearly = sum(carbonByMonth(accounts).map((row) => row.home + row.transport));
       expect(yearly).toBeCloseTo(accounts.annual.carbonKg, TOLERANCE_DIGITS);
+    }
+  });
+
+  it("gives driving the EV's share of each month's electricity, and nothing without an EV", () => {
+    for (const accounts of ACCOUNTS) {
+      carbonByMonth(accounts).forEach((row, monthIndex) => {
+        const month = accounts.monthly[monthIndex]!;
+        const share = month.evKWh / consumptionKWh(month);
+        expect(row.transport).toBeCloseTo(share * month.carbonKg, TOLERANCE_DIGITS);
+        if (accounts.annual.evKWh === 0) expect(row.transport).toBe(0);
+        else expect(row.transport).toBeGreaterThanOrEqual(0);
+      });
     }
   });
 });
@@ -130,5 +142,33 @@ describe("monthly costs for a home that still burns gas", () => {
       penceToPounds(home.totalCostPence),
       TOLERANCE_DIGITS,
     );
+  });
+
+  it("counts gas's carbon as the home's, and every fuel over the year", () => {
+    const carbon = carbonByMonth(result.accounts, home);
+    const electricity = carbonByMonth(result.accounts);
+    carbon.forEach((row, month) => {
+      expect(row.home - electricity[month]!.home).toBeCloseTo(
+        home.gas!.monthlyCarbonKg[month]!,
+        TOLERANCE_DIGITS,
+      );
+    });
+    expect(sum(carbon.map((row) => row.home + row.transport))).toBeCloseTo(
+      home.totalCarbonKg,
+      TOLERANCE_DIGITS,
+    );
+  });
+
+  it("counts petrol's carbon as transport's", () => {
+    const petrol = result.comparison!.baseline;
+    const carbon = carbonByMonth(result.accounts, petrol);
+    const electricity = carbonByMonth(result.accounts);
+    expect(petrol.petrol).not.toBeNull();
+    carbon.forEach((row, month) => {
+      expect(row.transport - electricity[month]!.transport).toBeCloseTo(
+        petrol.petrol!.monthlyCarbonKg[month]!,
+        TOLERANCE_DIGITS,
+      );
+    });
   });
 });

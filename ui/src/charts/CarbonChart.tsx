@@ -22,11 +22,10 @@ import {
 } from "./chart-style.ts";
 import { type CarbonRow, carbonByMonth } from "./monthly.ts";
 
-/** The same fuels, in the same colours, as the comparison with the baseline. */
-const FUELS: readonly Series<CarbonRow>[] = [
-  { key: "electricity", label: "Electricity", colour: "var(--series-1)" },
-  { key: "gas", label: "Gas", colour: "var(--series-2)" },
-  { key: "petrol", label: "Petrol", colour: "var(--series-3)" },
+/** Transport in the colour EV charging has in the electricity chart. */
+const PARTS: readonly Series<CarbonRow>[] = [
+  { key: "home", label: "Home", colour: "var(--series-1)" },
+  { key: "transport", label: "Transport", colour: "var(--series-4)" },
 ];
 
 interface CarbonChartProps {
@@ -35,11 +34,11 @@ interface CarbonChartProps {
   readonly home: WholeHomeTotals | undefined;
 }
 
-/** Monthly emissions, stacked by fuel: the grid's, and any gas and petrol the home still burns. */
+/** Monthly emissions from every fuel, stacked: the home's, then driving's, whether on petrol or electricity. */
 export function CarbonChart({ accounts, home }: CarbonChartProps) {
   const rows = carbonByMonth(accounts, home);
-  const fuels = FUELS.filter((fuel) => rows.some((row) => row[fuel.key] !== 0));
-  const top = fuels.at(-1)?.key;
+  const parts = PARTS.filter((part) => rows.some((row) => row[part.key] !== 0));
+  const top = parts.at(-1)?.key;
   return (
     <ChartFrame
       title="Carbon emissions per month"
@@ -47,9 +46,9 @@ export function CarbonChart({ accounts, home }: CarbonChartProps) {
       rows={rows}
       labelKey="month"
       labelHeading="Month"
-      series={fuels}
+      series={parts}
       format={formatWhole}
-      totals={[{ label: "Total", keys: fuels.map((fuel) => fuel.key) }]}
+      totals={[{ label: "Total", keys: parts.map((part) => part.key) }]}
     >
       <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
         <BarChart
@@ -69,16 +68,16 @@ export function CarbonChart({ accounts, home }: CarbonChartProps) {
             {...TOOLTIP_PROPS}
             formatter={(value) => `${formatWhole(Number(value))} kgCO₂e`}
           />
-          {fuels.length > 1 && <Legend {...LEGEND_PROPS} />}
-          {fuels.map((fuel) => (
+          {parts.length > 1 && <Legend {...LEGEND_PROPS} />}
+          {parts.map((part) => (
             <Bar
-              key={fuel.key}
-              dataKey={fuel.key}
-              name={fuel.label}
+              key={part.key}
+              dataKey={part.key}
+              name={part.label}
               stackId="carbon"
-              fill={fuel.colour}
+              fill={part.colour}
               stroke="var(--surface)"
-              radius={fuel.key === top ? [4, 4, 0, 0] : undefined}
+              radius={part.key === top ? [4, 4, 0, 0] : undefined}
             />
           ))}
         </BarChart>

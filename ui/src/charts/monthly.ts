@@ -31,12 +31,13 @@ export interface EnergyRow {
   readonly selfSufficiency: number | null;
 }
 
-/** A month's carbon by fuel, kgCO2e: grid electricity, and gas and petrol where the home still burns them. */
+/** A month's carbon, kgCO2e, split between the home and driving. */
 export interface CarbonRow {
   readonly month: string;
-  readonly electricity: number;
-  readonly gas: number;
-  readonly petrol: number;
+  /** Everything but driving: grid electricity, and gas where the home still burns it. */
+  readonly home: number;
+  /** Driving: petrol, or the EV's share of the grid electricity. */
+  readonly transport: number;
 }
 
 /**
@@ -80,14 +81,21 @@ export function energyByMonth(accounts: Accounts): EnergyRow[] {
 }
 
 /**
- * Carbon for each month, by fuel. Without whole-home totals, as when a run
- * had no baseline comparison, only grid electricity is known.
+ * Carbon for each month, for the home and for driving. The EV carries the
+ * share of the month's grid carbon that it takes of the month's electricity.
+ * Shared month by month, so a heat pump's winter imports are not put down to
+ * driving; the ranking shares the year as a whole, so its transport figure
+ * can differ a little from these added up. Without whole-home totals, as when
+ * a run had no baseline comparison, only grid electricity is known.
  */
 export function carbonByMonth(accounts: Accounts, home?: WholeHomeTotals): CarbonRow[] {
-  return accounts.monthly.map((totals, monthIndex) => ({
-    month: MONTH_NAMES[monthIndex]!,
-    electricity: totals.carbonKg,
-    gas: home?.gas?.monthlyCarbonKg[monthIndex] ?? 0,
-    petrol: home?.petrol?.monthlyCarbonKg[monthIndex] ?? 0,
-  }));
+  return accounts.monthly.map((totals, monthIndex) => {
+    const used = consumptionKWh(totals);
+    const evCarbon = used > 0 ? (totals.evKWh / used) * totals.carbonKg : 0;
+    return {
+      month: MONTH_NAMES[monthIndex]!,
+      home: totals.carbonKg - evCarbon + (home?.gas?.monthlyCarbonKg[monthIndex] ?? 0),
+      transport: evCarbon + (home?.petrol?.monthlyCarbonKg[monthIndex] ?? 0),
+    };
+  });
 }

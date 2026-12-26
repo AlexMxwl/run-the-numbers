@@ -35,6 +35,9 @@ interface ChartsProps {
   readonly lifetime?: { readonly costs: LifetimeCosts; readonly periodYears: number };
   /** The setup's carbon over the same years, embodied and in use, against the baseline's. */
   readonly lifecycle?: { readonly carbon: LifecycleCarbon; readonly periodYears: number };
+  /** Whether the cumulative emissions chart counts making the devices, and what to call when that is switched. */
+  readonly manufacturing: boolean;
+  readonly onManufacturing: (included: boolean) => void;
   /**
    * Each year of weather's own run, for how much the figures vary. With one
    * year there is no spread, so no box plots are drawn.
@@ -61,6 +64,8 @@ export function Charts({
   home,
   lifetime,
   lifecycle,
+  manufacturing,
+  onManufacturing,
   years = [],
   baselineYears,
   requestedAt,
@@ -155,7 +160,12 @@ export function Charts({
               />
             )}
             {lifecycle !== undefined && (
-              <EmissionsChart lifecycle={lifecycle.carbon} periodYears={lifecycle.periodYears} />
+              <EmissionsChart
+                lifecycle={lifecycle.carbon}
+                periodYears={lifecycle.periodYears}
+                manufacturing={manufacturing}
+                onManufacturing={onManufacturing}
+              />
             )}
           </>
         )}

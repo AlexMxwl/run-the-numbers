@@ -68,6 +68,32 @@ describe("emissions chart rows", () => {
     }
   });
 
+  it("splits each year into energy used and devices made", () => {
+    for (const row of rows) {
+      expect(row.systemUsage + row.systemMade).toBeCloseTo(row.system, 6);
+      expect(row.baselineUsage + row.baselineMade).toBeCloseTo(row.baseline, 6);
+      // Usage first, as it is at the bottom of the stack.
+      const made = row.systemItems.map((item) => item.made);
+      expect(made).toEqual([...made].sort((a, b) => Number(a) - Number(b)));
+    }
+    const total = (key: "systemUsage" | "systemMade") =>
+      rows.reduce((sum, row) => sum + row[key], 0);
+    expect(total("systemUsage")).toBeCloseTo(carbon.operationalKg, 6);
+    expect(total("systemMade")).toBeCloseTo(carbon.embodiedKg, 6);
+  });
+
+  it("leaves devices out of the years, the totals and the lists without manufacturing", () => {
+    const usage = emissionsRows(carbon, false);
+    usage.forEach((row, index) => {
+      expect(row.systemMade).toBe(0);
+      expect(row.baselineMade).toBe(0);
+      expect(row.system).toBeCloseTo(rows[index]!.systemUsage, 6);
+      expect(row.baseline).toBeCloseTo(rows[index]!.baselineUsage, 6);
+      expect([...row.systemItems, ...row.baselineItems].some((item) => item.made)).toBe(false);
+    });
+    expect(usage.at(-1)!.systemTotal).toBeCloseTo(carbon.operationalKg, 6);
+  });
+
   it("marks the year the setup's running total falls below the baseline's for good", () => {
     const crossing = crossingYear(carbon)!;
     const index = rows.findIndex((row) => row.year === crossing);
@@ -97,6 +123,10 @@ describe("alignedScales", () => {
     year: "Year 1",
     system,
     baseline: 0,
+    systemUsage: system,
+    systemMade: 0,
+    baselineUsage: 0,
+    baselineMade: 0,
     systemTotal,
     baselineTotal: 0,
     systemItems: [],
