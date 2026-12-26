@@ -59,6 +59,18 @@ export function selfSuppliedKWh(totals: PeriodTotals): number {
   return Math.max(0, consumptionKWh(totals) - totals.gridImportKWh);
 }
 
+/**
+ * The EV's share of the electricity used in a period, 0 to 1; 0 when none is
+ * used. The bill, the imports and the grid's carbon are one account for the
+ * whole home, so the EV is given this share of each. Take it month by month
+ * and add up: over a whole year it would put some of a heat pump's winter
+ * imports down to driving.
+ */
+export function evShare(totals: PeriodTotals): number {
+  const used = consumptionKWh(totals);
+  return used > 0 ? totals.evKWh / used : 0;
+}
+
 function emptyTotals(): PeriodTotals {
   return {
     solarKWh: 0,

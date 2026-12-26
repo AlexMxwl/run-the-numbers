@@ -11,6 +11,7 @@ import {
 } from "recharts";
 import { formatWhole } from "#src/format.ts";
 import { ChartFrame, type Series } from "./ChartFrame.tsx";
+import { StackTooltip } from "./StackTooltip.tsx";
 import {
   AXIS_PROPS,
   CHART_HEIGHT,
@@ -66,7 +67,15 @@ export function CarbonChart({ accounts, home }: CarbonChartProps) {
           />
           <Tooltip
             {...TOOLTIP_PROPS}
-            formatter={(value) => `${formatWhole(Number(value))} kgCO₂e`}
+            content={(props) => (
+              <StackTooltip
+                active={props.active}
+                row={props.payload?.[0]?.payload as CarbonRow | undefined}
+                labelKey="month"
+                series={parts}
+                format={(kg) => `${formatWhole(kg)} kgCO₂e`}
+              />
+            )}
           />
           {parts.length > 1 && <Legend {...LEGEND_PROPS} />}
           {parts.map((part) => (

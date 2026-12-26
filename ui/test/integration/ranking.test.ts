@@ -1,5 +1,7 @@
+import { consumptionKWh } from "@rtn/domain";
 import { ScenarioRunner } from "@rtn/worker";
 import { describe, expect, it } from "vite-plus/test";
+import { carbonByMonth } from "#src/charts/monthly.ts";
 import { defaultInputs } from "#src/inputs/inputs.ts";
 import { RANKED_STRATEGIES, inputsFor, rankingBatch } from "#src/ranking/permutations.ts";
 import {
@@ -17,7 +19,8 @@ describe("ranking every setup for the default household", () => {
   const runner = new ScenarioRunner(() => performance.now());
   // One year of weather, so each setup is one run and one row.
   const batch = rankingBatch({ ...defaultInputs(BUNDLED_DEFAULTS), weatherYears: 1 });
-  const rows = batch.map(({ variant, scenario }) => toRow(variant, runner.run(scenario).result));
+  const results = batch.map(({ scenario }) => runner.run(scenario).result);
+  const rows = batch.map(({ variant }, index) => toRow(variant, results[index]!));
 
   it("runs every setup to a finite result", () => {
     for (const row of rows) {
@@ -39,6 +42,31 @@ describe("ranking every setup for the default household", () => {
       expect(sum(row.consumptionParts)).toBeCloseTo(row.consumptionKWh, 6);
       expect(row.gridExportParts.transport).toBe(0);
       expect(row.costParts.transport).toBeGreaterThan(0);
+    }
+  });
+
+  it("gives driving the EV's share of each month, so the months charted add up to the table", () => {
+    rows.forEach((row, index) => {
+      const { accounts, comparison } = results[index]!;
+      const months = carbonByMonth(accounts, comparison!.system);
+      const total = (key: "home" | "transport") =>
+        months.reduce((sum, month) => sum + month[key], 0);
+      expect(row.carbonParts.home).toBeCloseTo(total("home"), 6);
+      expect(row.carbonParts.transport).toBeCloseTo(total("transport"), 6);
+      const imported = accounts.monthly.reduce(
+        (sum, month) => sum + (month.evKWh / consumptionKWh(month)) * month.gridImportKWh,
+        0,
+      );
+      expect(row.gridImportParts.transport).toBeCloseTo(imported, 6);
+    });
+  });
+
+  it("splits the EV's own electricity between imports and self-consumption", () => {
+    for (const row of rows.filter((r) => r.variant.deviceSet.key === "solar+ev")) {
+      expect(row.gridImportParts.transport + row.selfConsumedParts.transport).toBeCloseTo(
+        row.consumptionParts.transport,
+        3,
+      );
     }
   });
 

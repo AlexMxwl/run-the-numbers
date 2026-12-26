@@ -12,6 +12,7 @@ import {
 } from "recharts";
 import { formatFineTonnes, formatTonnesTick, formatWhole, formatWholePounds } from "#src/format.ts";
 import { ChartFrame, type Series } from "./ChartFrame.tsx";
+import { StackTooltip } from "./StackTooltip.tsx";
 import { snugTicks } from "./axis.ts";
 import {
   AXIS_PROPS,
@@ -79,43 +80,21 @@ function RangeShape({ x = 0, y = 0, width = 0, height = 0 }: RangeShapeProps) {
   );
 }
 
-/** A bar's fuels, their total and, over several years of weather, its range. */
-function SetupTooltip({
-  active,
-  row,
-  fuels,
+/** Over several years of weather, a bar's range, under its total in the tooltip. */
+function RangeLine({
+  range,
   format,
 }: {
-  readonly active: boolean | undefined;
-  readonly row: RangedRow | undefined;
-  readonly fuels: readonly Series<FuelRow>[];
+  readonly range: SpreadRow | undefined;
   readonly format: (value: number) => string;
 }) {
-  if (!active || row === undefined) return null;
-  const total = fuels.reduce((sum, fuel) => sum + (row[fuel.key] as number), 0);
+  if (range === undefined) return null;
   return (
-    <div className="spread-tooltip" style={TOOLTIP_PROPS.contentStyle}>
-      <p className="spread-tooltip-label">{row.setup}</p>
-      <dl>
-        {fuels.map((fuel) => (
-          <div key={fuel.key}>
-            <dt style={{ color: fuel.colour }}>{fuel.label}</dt>
-            <dd>{format(row[fuel.key] as number)}</dd>
-          </div>
-        ))}
-        <div className="tooltip-total">
-          <dt>Total</dt>
-          <dd>{format(total)}</dd>
-        </div>
-        {row.range !== undefined && (
-          <div>
-            <dt>Range over {row.range.years} years</dt>
-            <dd>
-              {format(row.range.min)} to {format(row.range.max)}
-            </dd>
-          </div>
-        )}
-      </dl>
+    <div>
+      <dt>Range over {range.years} years</dt>
+      <dd>
+        {format(range.min)} to {format(range.max)}
+      </dd>
     </div>
   );
 }
@@ -180,12 +159,18 @@ function SetupChart({
           <Tooltip
             {...TOOLTIP_PROPS}
             content={(props) => (
-              <SetupTooltip
+              <StackTooltip
                 active={props.active}
-                row={(props.payload?.[0]?.payload as RangedRow | undefined) ?? undefined}
-                fuels={fuels}
+                row={props.payload?.[0]?.payload as RangedRow | undefined}
+                labelKey="setup"
+                series={fuels as readonly Series<RangedRow>[]}
                 format={format}
-              />
+              >
+                <RangeLine
+                  range={(props.payload?.[0]?.payload as RangedRow | undefined)?.range}
+                  format={format}
+                />
+              </StackTooltip>
             )}
           />
           <Legend {...LEGEND_PROPS} />

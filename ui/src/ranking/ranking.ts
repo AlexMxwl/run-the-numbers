@@ -10,8 +10,10 @@ import {
   type LifecycleCarbon,
   type LifetimeCostParams,
   type LifetimeCosts,
+  type PeriodTotals,
   type WholeHomeTotals,
   consumptionKWh,
+  evShare,
   lifecycleCarbon,
   lifetimeCosts,
   selfSuppliedKWh,
@@ -24,7 +26,7 @@ import { type YearFigures, type YearsResult, repriceYears } from "./years.ts";
 export interface Parts {
   /** Everything but driving. */
   readonly home: number;
-  /** Driving: petrol, or the EV's share of the electricity. */
+  /** Driving: petrol, or the EV's share of each month's electricity. */
   readonly transport: number;
 }
 
@@ -98,20 +100,30 @@ export interface RankedRow {
 }
 
 /**
- * The EV's share of the electricity the home uses. The bill and the grid's
- * carbon are one account, so the EV is given this share of each: a vehicle that
- * takes a third of the kWh carries a third of the net cost (standing charge
- * and export credit included) and of the import carbon.
+ * The EV's part of a yearly electricity figure: its share of each month's,
+ * added up, as the monthly charts share it. A vehicle that takes a third of
+ * a month's kWh carries a third of that month's net cost (standing charge and
+ * export credit included) and of its import carbon.
  */
-function evShare(result: YearFigures): number {
-  const used = consumption(result);
-  return used > 0 ? result.accounts.annual.evKWh / used : 0;
+function evPart({ accounts }: YearFigures, monthly: (month: PeriodTotals) => number): number {
+  return accounts.monthly.reduce((sum, month) => sum + evShare(month) * monthly(month), 0);
 }
 
-/** Split a whole-home total into the home and driving, given the EV's share of the electricity. */
-function split(totals: WholeHomeTotals, share: number, measure: "costPence" | "carbonKg"): Parts {
-  const transport = (totals.petrol?.[measure] ?? 0) + share * totals.electricity[measure];
+/** Split a whole-home total into the home and driving, given the EV's part of the electricity. */
+function split(totals: WholeHomeTotals, ev: number, measure: "costPence" | "carbonKg"): Parts {
+  const transport = (totals.petrol?.[measure] ?? 0) + ev;
   const total = measure === "costPence" ? totals.totalCostPence : totals.totalCarbonKg;
+  return { home: total - transport, transport };
+}
+
+/**
+ * Self-supplied electricity split the same way. The year's is use less
+ * imports, never below zero, and a month that imports more than it uses makes
+ * the months add up to a little more, so they are scaled to the year's.
+ */
+function splitSelfSupplied(result: YearFigures, total: number): Parts {
+  const months = result.accounts.monthly.reduce((sum, month) => sum + selfSuppliedKWh(month), 0);
+  const transport = months > 0 ? (evPart(result, selfSuppliedKWh) * total) / months : 0;
   return { home: total - transport, transport };
 }
 
@@ -119,12 +131,20 @@ export function toRow(variant: Variant, result: YearFigures): RankedRow {
   const { comparison } = result;
   if (comparison === undefined) throw new Error(`Run ${variant.id} has no baseline comparison.`);
   const { annual } = result.accounts;
-  const share = evShare(result);
   const used = consumption(result);
   // Imports can exceed use, with a battery's losses or one filled from the grid: none of it is then the home's own.
   const selfSupplied = selfSuppliedKWh(annual);
-  const costParts = split(comparison.system, share, "costPence");
-  const carbonParts = split(comparison.system, share, "carbonKg");
+  const costParts = split(
+    comparison.system,
+    evPart(result, (month) => month.netCostPence),
+    "costPence",
+  );
+  const carbonParts = split(
+    comparison.system,
+    evPart(result, (month) => month.carbonKg),
+    "carbonKg",
+  );
+  const evImportKWh = evPart(result, (month) => month.gridImportKWh);
   // The run's own baseline drives on petrol, so none of its electricity is for driving.
   const baselineCost = split(comparison.baseline, 0, "costPence");
   const baselineCarbon = split(comparison.baseline, 0, "carbonKg");
@@ -143,15 +163,15 @@ export function toRow(variant: Variant, result: YearFigures): RankedRow {
     electricityCostPence: annual.netCostPence,
     gridImportKWh: annual.gridImportKWh,
     gridImportParts: {
-      home: annual.gridImportKWh * (1 - share),
-      transport: annual.gridImportKWh * share,
+      home: annual.gridImportKWh - evImportKWh,
+      transport: evImportKWh,
     },
     gridIntensityGPerKWh:
       annual.gridImportKWh > 0 ? (annual.carbonKg * 1000) / annual.gridImportKWh : null,
     gridExportKWh: annual.gridExportKWh,
     gridExportParts: { home: annual.gridExportKWh, transport: 0 },
     selfConsumedKWh: selfSupplied,
-    selfConsumedParts: { home: selfSupplied * (1 - share), transport: selfSupplied * share },
+    selfConsumedParts: splitSelfSupplied(result, selfSupplied),
     consumptionKWh: used,
     consumptionParts: { home: used - annual.evKWh, transport: annual.evKWh },
     selfSufficiency: used > 0 ? selfSupplied / used : null,

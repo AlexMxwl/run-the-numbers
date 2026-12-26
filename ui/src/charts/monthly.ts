@@ -2,7 +2,13 @@
  * Shape a run's monthly totals into the rows each chart draws: one row per
  * month, money in pounds, energy in kWh, carbon in kgCO2e.
  */
-import { type Accounts, type WholeHomeTotals, consumptionKWh, selfSuppliedKWh } from "@rtn/domain";
+import {
+  type Accounts,
+  type WholeHomeTotals,
+  consumptionKWh,
+  evShare,
+  selfSuppliedKWh,
+} from "@rtn/domain";
 import { MONTH_NAMES, penceToPounds } from "#src/format.ts";
 
 export interface CostRow {
@@ -81,17 +87,14 @@ export function energyByMonth(accounts: Accounts): EnergyRow[] {
 }
 
 /**
- * Carbon for each month, for the home and for driving. The EV carries the
- * share of the month's grid carbon that it takes of the month's electricity.
- * Shared month by month, so a heat pump's winter imports are not put down to
- * driving; the ranking shares the year as a whole, so its transport figure
- * can differ a little from these added up. Without whole-home totals, as when
+ * Carbon for each month, for the home and for driving. The EV carries its
+ * share of the month's grid carbon, as in the ranking, so the months add up
+ * to the figures there. Without whole-home totals, as when
  * a run had no baseline comparison, only grid electricity is known.
  */
 export function carbonByMonth(accounts: Accounts, home?: WholeHomeTotals): CarbonRow[] {
   return accounts.monthly.map((totals, monthIndex) => {
-    const used = consumptionKWh(totals);
-    const evCarbon = used > 0 ? (totals.evKWh / used) * totals.carbonKg : 0;
+    const evCarbon = evShare(totals) * totals.carbonKg;
     return {
       month: MONTH_NAMES[monthIndex]!,
       home: totals.carbonKg - evCarbon + (home?.gas?.monthlyCarbonKg[monthIndex] ?? 0),

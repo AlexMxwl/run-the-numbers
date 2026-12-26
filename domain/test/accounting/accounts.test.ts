@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { account } from "#src/accounting/accounts.ts";
+import { account, consumptionKWh, evShare } from "#src/accounting/accounts.ts";
 import { TimeOfUseStrategy } from "#src/control/time-of-use.ts";
 import { simulate } from "#src/simulation/engine.ts";
 import { ALL_DEVICES, smoothYear } from "../test-conditions.ts";
@@ -23,6 +23,14 @@ describe("accounting", () => {
     expect(annual.gridExportKWh).toBeCloseTo(sum(record.gridExportKWh), 0);
     expect(annual.solarKWh).toBeCloseTo(sum(record.solarKWh), 0);
     expect(annual.evKWh).toBeCloseTo(sum(record.evChargeKWh), 0);
+  });
+
+  it("gives the EV its share of the electricity used, and none when nothing is used", () => {
+    for (const month of monthly) {
+      expect(evShare(month)).toBeCloseTo(month.evKWh / consumptionKWh(month), 9);
+    }
+    const idle = Object.fromEntries(Object.keys(annual).map((key) => [key, 0]));
+    expect(evShare(idle as unknown as typeof annual)).toBe(0);
   });
 
   it("charges the standing charge once per day", () => {
