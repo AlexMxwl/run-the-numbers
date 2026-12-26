@@ -1,6 +1,6 @@
 import { ScenarioRunner } from "@rtn/worker";
 import { describe, expect, it } from "vite-plus/test";
-import { carbonByMonth } from "#src/charts/monthly.ts";
+import { type CarbonRow, carbonByMonth } from "#src/charts/monthly.ts";
 import { defaultInputs } from "#src/inputs/inputs.ts";
 import { RANKED_STRATEGIES, inputsFor, rankingBatch } from "#src/ranking/permutations.ts";
 import {
@@ -54,10 +54,12 @@ describe("ranking every setup for the default household", () => {
     rows.forEach((row, index) => {
       const { accounts, comparison } = results[index]!;
       const months = carbonByMonth(accounts, comparison!.system);
-      const total = (key: "home" | "transport") =>
-        months.reduce((sum, month) => sum + month[key], 0);
-      expect(row.carbonParts.electricity + row.carbonParts.heating).toBeCloseTo(total("home"), 6);
-      expect(row.carbonParts.transport).toBeCloseTo(total("transport"), 6);
+      const total = (...keys: Exclude<keyof CarbonRow, "month">[]) =>
+        months.reduce((sum, month) => sum + keys.reduce((part, key) => part + month[key], 0), 0);
+      const { electricity, heating, transport } = row.carbonParts;
+      expect(electricity).toBeCloseTo(total("electricityEveryday"), 6);
+      expect(heating).toBeCloseTo(total("electricityHeating", "gasHeating", "gasCooking"), 6);
+      expect(transport).toBeCloseTo(total("electricityTransport", "petrolTransport"), 6);
       const petrolPence = comparison!.system.petrol?.costPence ?? 0;
       expect(row.costParts.transport).toBeCloseTo(
         petrolPence + accounts.annual.evImportCostPence,

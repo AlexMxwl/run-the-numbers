@@ -2,7 +2,7 @@ import { DEFAULT_REQUEST, type TariffKind, defaultHousehold, BUNDLED_DEFAULTS } 
 import { type Accounts, deviceCombinations } from "@rtn/domain";
 import { ScenarioRunner } from "@rtn/worker";
 import { describe, expect, it } from "vite-plus/test";
-import { carbonByMonth, costByMonth, energyByMonth } from "#src/charts/monthly.ts";
+import { type CarbonRow, carbonByMonth, costByMonth, energyByMonth } from "#src/charts/monthly.ts";
 import { penceToPounds } from "#src/format.ts";
 import { defaultInputs, toScenario } from "#src/inputs/inputs.ts";
 
@@ -28,6 +28,8 @@ function accountsToCheck(): Accounts[] {
 
 const ACCOUNTS = accountsToCheck();
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+const carbonOf = (row: CarbonRow) =>
+  sum(Object.values(row).filter((value) => typeof value === "number"));
 
 describe("monthly chart rows", () => {
   it("has one row per month, starting in January", () => {
@@ -84,17 +86,21 @@ describe("monthly chart rows", () => {
 
   it("adds up to the year's carbon", () => {
     for (const accounts of ACCOUNTS) {
-      const yearly = sum(carbonByMonth(accounts).map((row) => row.home + row.transport));
+      const yearly = sum(carbonByMonth(accounts).map(carbonOf));
       expect(yearly).toBeCloseTo(accounts.annual.carbonKg, TOLERANCE_DIGITS);
     }
   });
 
-  it("gives driving the carbon of what the EV imports each month, and nothing without an EV", () => {
+  it("gives heating and the EV the carbon of what each imports, and nothing without one", () => {
     for (const accounts of ACCOUNTS) {
+      const { annual } = accounts;
       carbonByMonth(accounts).forEach((row, monthIndex) => {
-        expect(row.transport).toBe(accounts.monthly[monthIndex]!.evImportCarbonKg);
-        expect(row.home).toBeGreaterThanOrEqual(-1e-6);
-        if (accounts.annual.evKWh === 0) expect(row.transport).toBe(0);
+        const totals = accounts.monthly[monthIndex]!;
+        expect(row.electricityHeating).toBe(totals.heatImportCarbonKg);
+        expect(row.electricityTransport).toBe(totals.evImportCarbonKg);
+        expect(row.electricityEveryday).toBeGreaterThanOrEqual(-1e-6);
+        if (annual.heatingKWh === 0) expect(row.electricityHeating).toBe(0);
+        if (annual.evKWh === 0) expect(row.electricityTransport).toBe(0);
       });
     }
   });
@@ -142,31 +148,25 @@ describe("monthly costs for a home that still burns gas", () => {
     );
   });
 
-  it("counts gas's carbon as the home's, and every fuel over the year", () => {
+  it("splits gas's carbon between the boiler and the hob, and counts every fuel", () => {
+    const { gasKgPerKWh } = inputs.fossil.carbon;
     const carbon = carbonByMonth(result.accounts, home);
-    const electricity = carbonByMonth(result.accounts);
     carbon.forEach((row, month) => {
-      expect(row.home - electricity[month]!.home).toBeCloseTo(
-        home.gas!.monthlyCarbonKg[month]!,
-        TOLERANCE_DIGITS,
-      );
+      const boilerKWh = home.gas!.monthlyBoilerKWh[month]!;
+      const cookingKWh = home.gas!.monthlyAmount[month]! - boilerKWh;
+      expect(cookingKWh).toBeGreaterThan(0);
+      expect(row.gasHeating).toBeCloseTo(boilerKWh * gasKgPerKWh, TOLERANCE_DIGITS);
+      expect(row.gasCooking).toBeCloseTo(cookingKWh * gasKgPerKWh, TOLERANCE_DIGITS);
     });
-    expect(sum(carbon.map((row) => row.home + row.transport))).toBeCloseTo(
-      home.totalCarbonKg,
-      TOLERANCE_DIGITS,
-    );
+    expect(sum(carbon.map(carbonOf))).toBeCloseTo(home.totalCarbonKg, TOLERANCE_DIGITS);
   });
 
-  it("counts petrol's carbon as transport's", () => {
+  it("counts petrol's carbon apart from the EV's electricity", () => {
     const petrol = result.comparison!.baseline;
-    const carbon = carbonByMonth(result.accounts, petrol);
-    const electricity = carbonByMonth(result.accounts);
     expect(petrol.petrol).not.toBeNull();
-    carbon.forEach((row, month) => {
-      expect(row.transport - electricity[month]!.transport).toBeCloseTo(
-        petrol.petrol!.monthlyCarbonKg[month]!,
-        TOLERANCE_DIGITS,
-      );
+    carbonByMonth(result.accounts, petrol).forEach((row, month) => {
+      expect(row.petrolTransport).toBe(petrol.petrol!.monthlyCarbonKg[month]!);
+      expect(row.electricityTransport).toBe(result.accounts.monthly[month]!.evImportCarbonKg);
     });
   });
 });

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Series } from "./ChartFrame.tsx";
+import { Swatch } from "./Swatch.tsx";
 import { TOOLTIP_PROPS } from "./chart-style.ts";
 
 interface StackTooltipProps<Row extends object> {
@@ -31,7 +32,10 @@ export function StackTooltip<Row extends object>({
       <dl>
         {series.map((part) => (
           <div key={part.key}>
-            <dt style={{ color: part.colour }}>{part.label}</dt>
+            <dt>
+              <Swatch colour={part.colour} />
+              {part.label}
+            </dt>
             <dd>{format(row[part.key] as number)}</dd>
           </div>
         ))}

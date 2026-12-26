@@ -31,13 +31,19 @@ export interface EnergyRow {
   readonly selfSufficiency: number | null;
 }
 
-/** A month's carbon, kgCO2e, split between the home and driving. */
+/** A month's carbon, kgCO2e, split by where the energy came from and what it was used for. */
 export interface CarbonRow {
   readonly month: string;
-  /** Everything but driving: grid electricity, and gas where the home still burns it. */
-  readonly home: number;
-  /** Driving: petrol, or the grid electricity imported for the EV. */
-  readonly transport: number;
+  /** Grid electricity for everything but heating and the EV, with what fills the battery. */
+  readonly electricityEveryday: number;
+  /** Grid electricity for the heat pump and immersion heater. */
+  readonly electricityHeating: number;
+  /** Grid electricity for the EV. */
+  readonly electricityTransport: number;
+  /** Gas burned by the boiler, for space heating and hot water. */
+  readonly gasHeating: number;
+  readonly gasCooking: number;
+  readonly petrolTransport: number;
 }
 
 /**
@@ -81,15 +87,27 @@ export function energyByMonth(accounts: Accounts): EnergyRow[] {
 }
 
 /**
- * Carbon for each month, for the home and for driving. The EV's electricity
- * counts at the grid's carbon when it was imported, as in the ranking, so the
- * months add up to the figures there. Without whole-home totals, as when
- * a run had no baseline comparison, only grid electricity is known.
+ * Carbon for each month, by energy source and use. Electricity for heating and
+ * the EV counts at the grid's carbon when it was imported, as in the ranking,
+ * so the months add up to the figures there: its heating is electricity's and
+ * gas's here with cooking's gas, and its transport electricity's and petrol's.
+ * Without whole-home totals, as when a run had no baseline comparison, only
+ * grid electricity is known.
  */
 export function carbonByMonth(accounts: Accounts, home?: WholeHomeTotals): CarbonRow[] {
-  return accounts.monthly.map((totals, monthIndex) => ({
-    month: MONTH_NAMES[monthIndex]!,
-    home: totals.carbonKg - totals.evImportCarbonKg + (home?.gas?.monthlyCarbonKg[monthIndex] ?? 0),
-    transport: totals.evImportCarbonKg + (home?.petrol?.monthlyCarbonKg[monthIndex] ?? 0),
-  }));
+  return accounts.monthly.map((totals, monthIndex) => {
+    const gasKg = home?.gas?.monthlyCarbonKg[monthIndex] ?? 0;
+    const gasKWh = home?.gas?.monthlyAmount[monthIndex] ?? 0;
+    const boilerKWh = home?.gas?.monthlyBoilerKWh[monthIndex] ?? 0;
+    const cookingShare = gasKWh > 0 ? (gasKWh - boilerKWh) / gasKWh : 0;
+    return {
+      month: MONTH_NAMES[monthIndex]!,
+      electricityEveryday: totals.carbonKg - totals.heatImportCarbonKg - totals.evImportCarbonKg,
+      electricityHeating: totals.heatImportCarbonKg,
+      electricityTransport: totals.evImportCarbonKg,
+      gasHeating: gasKg * (1 - cookingShare),
+      gasCooking: gasKg * cookingShare,
+      petrolTransport: home?.petrol?.monthlyCarbonKg[monthIndex] ?? 0,
+    };
+  });
 }

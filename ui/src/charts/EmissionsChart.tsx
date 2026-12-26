@@ -16,6 +16,7 @@ import { formatTonnes, formatTonnesTick } from "#src/format.ts";
 import { Glossed } from "#src/Glossed.tsx";
 import { ChartFrame, type Series } from "./ChartFrame.tsx";
 import { BASELINE_NAME, SYSTEM_NAME } from "./comparison.ts";
+import { Swatch } from "./Swatch.tsx";
 import {
   AXIS_PROPS,
   BASELINE_COLOUR,
@@ -227,11 +228,6 @@ function sideStyle(side: SideStyle["id"], label: string, colour: string): SideSt
 
 const SYSTEM = sideStyle("system", SYSTEM_NAME, "var(--series-1)");
 const BASELINE = sideStyle("baseline", BASELINE_NAME, BASELINE_COLOUR);
-
-/** A small square in a series' colour, as in the legend. */
-function Swatch({ colour }: { readonly colour: string }) {
-  return <span className="emissions-swatch" style={{ background: colour }} aria-hidden="true" />;
-}
 
 /** The legend, a line for each side: its bars from the bottom up, then its cumulative total. */
 function EmissionsLegend({

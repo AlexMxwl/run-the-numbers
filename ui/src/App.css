@@ -489,7 +489,7 @@ thead th {
   margin-bottom: 2px;
 }
 
-.emissions-swatch {
+.swatch {
   display: inline-block;
   width: 10px;
   height: 10px;
@@ -498,7 +498,7 @@ thead th {
   vertical-align: baseline;
 }
 
-.emissions-side-title .emissions-swatch {
+.emissions-side-title .swatch {
   margin-right: 0;
 }
 

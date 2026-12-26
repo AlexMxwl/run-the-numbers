@@ -23,10 +23,17 @@ import {
 } from "./chart-style.ts";
 import { type CarbonRow, carbonByMonth } from "./monthly.ts";
 
-/** Transport in the colour EV charging has in the electricity chart. */
+/**
+ * Each energy source in its colour on the yearly chart, in a shade for each
+ * use, and named by both. From the bottom of the stack up.
+ */
 const PARTS: readonly Series<CarbonRow>[] = [
-  { key: "home", label: "Home", colour: "var(--series-1)" },
-  { key: "transport", label: "Transport", colour: "var(--series-4)" },
+  { key: "electricityEveryday", label: "Electricity: everyday use", colour: "var(--series-1)" },
+  { key: "electricityHeating", label: "Electricity: heating", colour: "var(--series-1-deep)" },
+  { key: "electricityTransport", label: "Electricity: transport", colour: "var(--series-1-pale)" },
+  { key: "gasHeating", label: "Gas: heating", colour: "var(--series-2)" },
+  { key: "gasCooking", label: "Gas: cooking", colour: "var(--series-2-deep)" },
+  { key: "petrolTransport", label: "Petrol: transport", colour: "var(--series-3)" },
 ];
 
 interface CarbonChartProps {
@@ -35,7 +42,7 @@ interface CarbonChartProps {
   readonly home: WholeHomeTotals | undefined;
 }
 
-/** Monthly emissions from every fuel, stacked: the home's, then driving's, whether on petrol or electricity. */
+/** Monthly emissions, stacked by energy source and what it is used for. */
 export function CarbonChart({ accounts, home }: CarbonChartProps) {
   const rows = carbonByMonth(accounts, home);
   const parts = PARTS.filter((part) => rows.some((row) => row[part.key] !== 0));
