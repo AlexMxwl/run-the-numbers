@@ -10,7 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { formatWholePounds, formatWhole } from "#src/format.ts";
+import { formatFineTonnes, formatTonnesTick, formatWhole, formatWholePounds } from "#src/format.ts";
 import { ChartFrame, type Series } from "./ChartFrame.tsx";
 import { snugTicks } from "./axis.ts";
 import {
@@ -19,6 +19,7 @@ import {
   LEGEND_PROPS,
   PAIRED_CHART_HEIGHT,
   TOOLTIP_PROPS,
+  axisTitle,
 } from "./chart-style.ts";
 import {
   BASELINE_NAME,
@@ -39,6 +40,7 @@ const BAR_WIDTH = 72;
 
 interface SetupChartProps {
   readonly title: string;
+  /** On the axis and the table's headings. Leave out when the figures already show it, as £ does. */
   readonly unit?: string;
   readonly rows: FuelRow[];
   /** For the tooltip, with its unit. */
@@ -46,6 +48,7 @@ interface SetupChartProps {
   /** For the table, whose headings carry the unit. */
   readonly tableFormat?: (value: number) => string;
   readonly tick: (value: number) => string;
+  readonly ticks: readonly number[];
   /** Each setup's best and worst year, by setup name, drawn as a line through its bar. */
   readonly ranges?: readonly SpreadRow[];
 }
@@ -117,6 +120,17 @@ function SetupTooltip({
   );
 }
 
+/** Ticks fitted to the stacks and the range lines, rounded up in small steps so the bars fill the chart. */
+function setupTicks(rows: readonly FuelRow[], ranges: readonly SpreadRow[] = []): number[] {
+  const stack = (row: FuelRow, sign: 1 | -1) =>
+    FUELS.reduce((sum, fuel) => sum + sign * Math.max(0, sign * (row[fuel.key] as number)), 0);
+  const drawn = ranges.filter((range) => rows.some((row) => row.setup === range.label));
+  return snugTicks(
+    Math.min(0, ...rows.map((row) => stack(row, -1)), ...drawn.map((range) => range.min)),
+    Math.max(0, ...rows.map((row) => stack(row, 1)), ...drawn.map((range) => range.max)),
+  );
+}
+
 /** One stacked bar per setup, split by fuel. Electricity can be below zero when export earns more than imports cost. */
 function SetupChart({
   title,
@@ -125,6 +139,7 @@ function SetupChart({
   format,
   tableFormat = format,
   tick,
+  ticks,
   ranges,
 }: SetupChartProps) {
   const fuels = FUELS.filter((fuel) => rows.some((row) => row[fuel.key] !== 0));
@@ -133,27 +148,6 @@ function SetupChart({
     return range === undefined ? row : { ...row, range };
   });
   const ranged = data.some((row) => row.range !== undefined);
-  // Fitted to the stacks and the range lines, rounded up in small steps so the bars fill the chart.
-  const ticks = snugTicks(
-    Math.min(
-      0,
-      ...data.map((row) =>
-        Math.min(
-          fuels.reduce((sum, fuel) => sum + Math.min(0, row[fuel.key] as number), 0),
-          row.range?.min ?? 0,
-        ),
-      ),
-    ),
-    Math.max(
-      0,
-      ...data.map((row) =>
-        Math.max(
-          fuels.reduce((sum, fuel) => sum + Math.max(0, row[fuel.key] as number), 0),
-          row.range?.max ?? 0,
-        ),
-      ),
-    ),
-  );
   return (
     <ChartFrame
       title={title}
@@ -176,9 +170,10 @@ function SetupChart({
           <YAxis
             {...AXIS_PROPS}
             domain={[ticks[0]!, ticks[ticks.length - 1]!]}
-            ticks={ticks}
+            ticks={[...ticks]}
             tickFormatter={tick}
             width={64}
+            label={unit === undefined ? undefined : axisTitle(unit)}
           />
           {/* Laid over the bars on an axis of its own, so the range is not given a slot beside them. */}
           {ranged && <XAxis xAxisId="range" dataKey="setup" hide />}
@@ -240,26 +235,31 @@ export function ComparisonChart({
   readonly measure: "cost" | "carbon";
   /** Each setup's best and worst year, when more than one year of weather was run. */
   readonly ranges?: readonly SpreadRow[];
-  /** A chart to its right on a wide screen, and under it on a phone. */
-  readonly beside?: ReactNode;
+  /**
+   * A chart to its right on a wide screen, and under it on a phone. Given how
+   * many spaces this chart's gridlines leave, so its own can line up with them.
+   */
+  readonly beside?: (intervals: number) => ReactNode;
   /** Said under both charts. */
   readonly below?: ReactNode;
 }) {
-  const rows = (measure: "costPence" | "carbonKg"): FuelRow[] =>
+  const rows: FuelRow[] =
     comparison !== undefined
-      ? measure === "costPence"
+      ? measure === "cost"
         ? costBySetup(comparison)
         : carbonBySetup(comparison)
       : alone !== undefined
-        ? aloneBySetup(BASELINE_NAME, alone, measure)
+        ? aloneBySetup(BASELINE_NAME, alone, measure === "cost" ? "costPence" : "carbonKg")
         : [];
+  const ticks = setupTicks(rows, ranges);
   return (
     <div className="comparison">
       <div className="comparison-charts">
         {measure === "cost" ? (
           <SetupChart
             title="Net energy expenditure per year"
-            rows={rows("costPence")}
+            rows={rows}
+            ticks={ticks}
             format={formatWholePounds}
             tick={(value) => `£${formatWhole(value)}`}
             ranges={ranges}
@@ -267,15 +267,16 @@ export function ComparisonChart({
         ) : (
           <SetupChart
             title="Carbon emissions per year"
-            unit="kgCO2e"
-            rows={rows("carbonKg")}
-            format={(value) => `${formatWhole(value)} kgCO₂e`}
-            tableFormat={formatWhole}
-            tick={formatWhole}
+            unit="tCO2e"
+            rows={rows}
+            ticks={ticks}
+            format={(kg) => `${formatFineTonnes(kg)} tCO₂e`}
+            tableFormat={formatFineTonnes}
+            tick={formatTonnesTick}
             ranges={ranges}
           />
         )}
-        {beside}
+        {beside?.(ticks.length - 1)}
       </div>
       {below}
     </div>

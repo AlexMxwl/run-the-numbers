@@ -90,9 +90,15 @@ export function Charts({
   const costRanges = ranged ? costSpread(years, baselineYears, name) : undefined;
   const carbonRanges = ranged ? carbonSpread(years, baselineYears, name) : undefined;
   /** Box plots of how a figure varies with the weather. */
-  const yearToYear = (measure: "cost" | "carbon" | "electricity") =>
+  const yearToYear = (measure: "cost" | "carbon" | "electricity", intervals?: number) =>
     ranged && (
-      <YearToYearChart measure={measure} years={years} baselineYears={baselineYears} name={name} />
+      <YearToYearChart
+        measure={measure}
+        years={years}
+        baselineYears={baselineYears}
+        name={name}
+        intervals={intervals}
+      />
     );
   /** The box plots on their own, with the summary in words beneath. */
   const alone = (measure: "cost" | "carbon" | "electricity", summary: ReactNode) =>
@@ -120,7 +126,7 @@ export function Charts({
                 alone={home}
                 measure="cost"
                 ranges={costRanges}
-                beside={yearToYear("cost")}
+                beside={(intervals) => yearToYear("cost", intervals)}
                 below={
                   costRanges !== undefined && <SetupRangeNote rows={costRanges} measure="cost" />
                 }
@@ -140,7 +146,7 @@ export function Charts({
                 alone={home}
                 measure="carbon"
                 ranges={carbonRanges}
-                beside={yearToYear("carbon")}
+                beside={(intervals) => yearToYear("carbon", intervals)}
                 below={
                   carbonRanges !== undefined && (
                     <SetupRangeNote rows={carbonRanges} measure="carbon" />

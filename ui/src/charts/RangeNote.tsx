@@ -1,10 +1,10 @@
 import { Glossed } from "#src/Glossed.tsx";
-import { formatWhole, formatWholePounds } from "#src/format.ts";
+import { formatFineTonnes, formatWhole, formatWholePounds } from "#src/format.ts";
 import { BASELINE_NAME } from "./comparison.ts";
 import type { Spread, SpreadRow } from "./spread.ts";
 
 const kWh = (value: number) => `${formatWhole(value)} kWh`;
-const kg = (value: number) => `${formatWhole(value)} kgCO2e`;
+const tonnes = (kg: number) => `${formatFineTonnes(kg)} tCO2e`;
 
 /**
  * The typical year and its range, in a sentence, for cost or carbon: the
@@ -20,7 +20,7 @@ export function SetupRangeNote({
   const setup = rows.find((row) => row.label !== BASELINE_NAME) ?? rows[0];
   if (setup === undefined) return null;
   const baseline = rows.find((row) => row.label === BASELINE_NAME && row !== setup);
-  const format = measure === "cost" ? formatWholePounds : kg;
+  const format = measure === "cost" ? formatWholePounds : tonnes;
   const verb = measure === "cost" ? "costs" : "emits";
   return (
     <p className="range-note">

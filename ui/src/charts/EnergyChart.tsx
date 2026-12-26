@@ -19,6 +19,7 @@ import {
   LEGEND_PROPS,
   MAX_BAR_WIDTH,
   TOOLTIP_PROPS,
+  axisTitle,
 } from "./chart-style.ts";
 import { type EnergyRow, energyByMonth } from "./monthly.ts";
 
@@ -71,8 +72,8 @@ export function EnergyChart({ accounts }: { readonly accounts: Accounts }) {
       title={
         <Glossed>
           {solar.length === 0
-            ? "Electricity use per month (kWh)"
-            : "Electricity use and generation per month (kWh)"}
+            ? "Electricity use per month"
+            : "Electricity use and generation per month"}
         </Glossed>
       }
       unit="kWh"
@@ -99,7 +100,7 @@ export function EnergyChart({ accounts }: { readonly accounts: Accounts }) {
         >
           <CartesianGrid {...GRID_PROPS} />
           <XAxis dataKey="month" {...AXIS_PROPS} />
-          <YAxis {...AXIS_PROPS} tickFormatter={formatWhole} width={56} />
+          <YAxis {...AXIS_PROPS} tickFormatter={formatWhole} width={64} label={axisTitle("kWh")} />
           <Tooltip
             {...TOOLTIP_PROPS}
             formatter={(value) => `${formatWhole(Number(value))} kWh`}

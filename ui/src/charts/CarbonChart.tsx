@@ -18,9 +18,9 @@ import {
   LEGEND_PROPS,
   MAX_BAR_WIDTH,
   TOOLTIP_PROPS,
+  axisTitle,
 } from "./chart-style.ts";
 import { type CarbonRow, carbonByMonth } from "./monthly.ts";
-import { Glossed } from "#src/Glossed.tsx";
 
 /** The same fuels, in the same colours, as the comparison with the baseline. */
 const FUELS: readonly Series<CarbonRow>[] = [
@@ -42,7 +42,7 @@ export function CarbonChart({ accounts, home }: CarbonChartProps) {
   const top = fuels.at(-1)?.key;
   return (
     <ChartFrame
-      title={<Glossed>Carbon emissions per month (kgCO2e)</Glossed>}
+      title="Carbon emissions per month"
       unit="kgCO2e"
       rows={rows}
       labelKey="month"
@@ -59,7 +59,12 @@ export function CarbonChart({ accounts, home }: CarbonChartProps) {
         >
           <CartesianGrid {...GRID_PROPS} />
           <XAxis dataKey="month" {...AXIS_PROPS} />
-          <YAxis {...AXIS_PROPS} tickFormatter={formatWhole} width={56} />
+          <YAxis
+            {...AXIS_PROPS}
+            tickFormatter={formatWhole}
+            width={64}
+            label={axisTitle("kgCO2e")}
+          />
           <Tooltip
             {...TOOLTIP_PROPS}
             formatter={(value) => `${formatWhole(Number(value))} kgCO₂e`}

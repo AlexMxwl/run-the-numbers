@@ -30,6 +30,19 @@ const tonnes = new Intl.NumberFormat("en-GB", {
 });
 /** Kilograms as tonnes, to one decimal place: "12.3". */
 export const formatTonnes = (kg: number): string => tonnes.format(kg / 1000);
+const fineTonnes = new Intl.NumberFormat("en-GB", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+  signDisplay: "negative",
+});
+/** One year's kilograms as tonnes, to two decimal places, so years a little apart still differ: "1.23". */
+export const formatFineTonnes = (kg: number): string => fineTonnes.format(kg / 1000);
+const tonnesTick = new Intl.NumberFormat("en-GB", {
+  maximumFractionDigits: 3,
+  signDisplay: "negative",
+});
+/** Kilograms as tonnes for an axis, whose title gives the unit, with only the decimals needed: "12", "0.25". */
+export const formatTonnesTick = (kg: number): string => tonnesTick.format(kg / 1000);
 export const formatMs = (ms: number): string => `${formatDecimal(ms)} ms`;
 
 export const MONTH_NAMES = [

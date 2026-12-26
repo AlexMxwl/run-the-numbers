@@ -1,5 +1,6 @@
 import type { ScenarioResult } from "@rtn/worker";
-import { formatWhole, formatWholePounds } from "#src/format.ts";
+import { formatFineTonnes, formatTonnesTick, formatWhole, formatWholePounds } from "#src/format.ts";
+import { BASELINE_COLOUR } from "./chart-style.ts";
 import { BASELINE_NAME, SYSTEM_NAME } from "./comparison.ts";
 import { SpreadChart } from "./SpreadChart.tsx";
 import {
@@ -12,7 +13,7 @@ import {
 
 /** The baseline in grey, so the setup's own spread stands out beside it. */
 const SETUP_COLOURS = {
-  [BASELINE_NAME]: "var(--text-secondary)",
+  [BASELINE_NAME]: BASELINE_COLOUR,
   [SYSTEM_NAME]: "var(--series-1)",
 };
 /** As in the electricity chart: use in blue, solar in pink. */
@@ -26,6 +27,8 @@ interface YearToYearChartProps {
   readonly baselineYears?: readonly ScenarioResult[];
   /** What to call the setup's own box. */
   readonly name?: string;
+  /** Spaces between the gridlines of the yearly chart beside it, for these to line up with. */
+  readonly intervals?: number;
 }
 
 /** How much a setup's yearly cost, carbon or electricity varies with the weather. */
@@ -34,6 +37,7 @@ export function YearToYearChart({
   years,
   baselineYears,
   name = SYSTEM_NAME,
+  intervals,
 }: YearToYearChartProps) {
   const count = years.length;
   if (measure === "cost") {
@@ -44,6 +48,7 @@ export function YearToYearChart({
         colours={SETUP_COLOURS}
         format={formatWholePounds}
         tick={(value) => `£${formatWhole(value)}`}
+        intervals={intervals}
       />
     );
   }
@@ -51,12 +56,13 @@ export function YearToYearChart({
     return (
       <SpreadChart
         title={`Range over ${count} years of weather`}
-        unit="kgCO2e"
+        unit="tCO2e"
         rows={carbonSpread(years, baselineYears, name)}
         colours={SETUP_COLOURS}
-        format={(value) => `${formatWhole(value)} kgCO₂e`}
-        tableFormat={formatWhole}
-        tick={formatWhole}
+        format={(kg) => `${formatFineTonnes(kg)} tCO₂e`}
+        tableFormat={formatFineTonnes}
+        tick={formatTonnesTick}
+        intervals={intervals}
       />
     );
   }
@@ -65,8 +71,8 @@ export function YearToYearChart({
     <SpreadChart
       title={
         rows.length > 1
-          ? `Electricity use and generation per year, over ${count} years of weather (kWh)`
-          : `Electricity use per year, over ${count} years of weather (kWh)`
+          ? `Electricity use and generation per year, over ${count} years of weather`
+          : `Electricity use per year, over ${count} years of weather`
       }
       unit="kWh"
       rows={rows}

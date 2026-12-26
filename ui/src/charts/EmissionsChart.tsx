@@ -11,16 +11,18 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { formatTonnes } from "#src/format.ts";
+import { formatTonnes, formatTonnesTick } from "#src/format.ts";
 import { Glossed } from "#src/Glossed.tsx";
 import { ChartFrame, type Series } from "./ChartFrame.tsx";
 import { BASELINE_NAME, SYSTEM_NAME } from "./comparison.ts";
 import {
   AXIS_PROPS,
+  BASELINE_COLOUR,
   CHART_HEIGHT,
   GRID_PROPS,
   LEGEND_PROPS,
   MAX_BAR_WIDTH,
+  axisTitle,
 } from "./chart-style.ts";
 
 /** Each line of a year's emissions, named as the tooltip lists it. */
@@ -164,13 +166,6 @@ export function alignedScales(
   return [scale(barsStep), scale(totalsStep)];
 }
 
-/** "12t", "−3.5t": tonnes, short enough for the axis. */
-function tonnesTick(kg: number): string {
-  const tonnes = kg / 1000;
-  const text = `${Math.abs(tonnes) >= 10 || tonnes === Math.round(tonnes) ? Math.round(Math.abs(tonnes)) : Math.abs(tonnes).toFixed(1)}t`;
-  return kg < 0 ? `−${text}` : text;
-}
-
 /** A figure in tonnes, the 2 in CO₂ set small. One span, so the row keeps it together at its right. */
 function Tonnes({ kg }: { readonly kg: number }) {
   return (
@@ -188,7 +183,7 @@ const SYSTEM: Series<EmissionsRow> = {
 const BASELINE: Series<EmissionsRow> = {
   key: "baseline",
   label: BASELINE_NAME,
-  colour: "var(--series-2)",
+  colour: BASELINE_COLOUR,
 };
 const SYSTEM_TOTAL: Series<EmissionsRow> = {
   key: "systemTotal",
@@ -198,7 +193,7 @@ const SYSTEM_TOTAL: Series<EmissionsRow> = {
 const BASELINE_TOTAL: Series<EmissionsRow> = {
   key: "baselineTotal",
   label: `${BASELINE_NAME}, running total`,
-  colour: "var(--series-2)",
+  colour: BASELINE_COLOUR,
 };
 
 /** A small square in a series' colour, as in the legend. */
@@ -305,7 +300,7 @@ export function EmissionsChart({ lifecycle, periodYears }: EmissionsChartProps) 
   });
   return (
     <ChartFrame
-      title={<Glossed>{`Cumulative emissions over ${periodYears} years (tCO2e)`}</Glossed>}
+      title={`Cumulative emissions over ${periodYears} years`}
       rows={rows}
       labelKey="year"
       labelHeading="Year"
@@ -326,14 +321,9 @@ export function EmissionsChart({ lifecycle, periodYears }: EmissionsChartProps) 
             {...AXIS_PROPS}
             domain={barsScale.domain}
             ticks={barsScale.ticks}
-            tickFormatter={tonnesTick}
+            tickFormatter={formatTonnesTick}
             width={64}
-            label={{
-              value: "Each year",
-              angle: -90,
-              position: "insideLeft",
-              style: { textAnchor: "middle", fill: "var(--text-secondary)", fontSize: 12 },
-            }}
+            label={axisTitle("Each year (tCO2e)")}
           />
           <YAxis
             yAxisId="total"
@@ -341,14 +331,9 @@ export function EmissionsChart({ lifecycle, periodYears }: EmissionsChartProps) 
             {...AXIS_PROPS}
             domain={totalsScale.domain}
             ticks={totalsScale.ticks}
-            tickFormatter={tonnesTick}
+            tickFormatter={formatTonnesTick}
             width={64}
-            label={{
-              value: "Running total",
-              angle: 90,
-              position: "insideRight",
-              style: { textAnchor: "middle", fill: "var(--text-secondary)", fontSize: 12 },
-            }}
+            label={axisTitle("Running total (tCO2e)", "right")}
           />
           <ReferenceLine yAxisId="year" y={0} stroke="var(--chart-axis)" />
           {crossing !== null && (
