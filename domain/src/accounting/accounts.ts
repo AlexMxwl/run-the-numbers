@@ -30,6 +30,15 @@ export interface PeriodTotals {
   netCostPence: number;
   /** Emissions from grid imports. */
   carbonKg: number;
+  /**
+   * The part of the imports for heating and hot water, the immersion heater
+   * included, with the price and carbon of the half-hours they were imported in.
+   */
+  heatImportKWh: number;
+  heatImportCostPence: number;
+  heatImportCarbonKg: number;
+  /** The part of the imports that went into the battery. */
+  batteryImportKWh: number;
   /** The EV's part of the imports, with the price and carbon of the half-hours they were imported in. */
   evImportKWh: number;
   evImportCostPence: number;
@@ -64,22 +73,21 @@ export function selfSuppliedKWh(totals: PeriodTotals): number {
 }
 
 /**
- * The EV's part of one half-hour's grid import, kWh. Everything drawing power
- * in the half-hour, a charging battery included, shares the import in
- * proportion to what it draws. Grid electricity that goes through the battery
- * is therefore the home's, whatever the battery later supplies.
+ * The share of what is drawn in one half-hour that comes from the grid, 0 to
+ * 1. Everything drawing power, a charging battery included, shares the import
+ * in proportion to what it draws. Grid electricity that goes through the
+ * battery is therefore the battery's when it is stored, whatever the battery
+ * later supplies.
  */
-function evImport(record: SimulationRecord, step: number): number {
-  const ev = record.evChargeKWh[step]!;
-  if (ev === 0) return 0;
+function importedShare(record: SimulationRecord, step: number): number {
   const drawn =
     record.applianceLoadKWh[step]! +
     record.heatingKWh[step]! +
     record.hotWaterKWh[step]! +
     record.legionellaKWh[step]! +
     record.batteryChargeKWh[step]! +
-    ev;
-  return (ev / drawn) * record.gridImportKWh[step]!;
+    record.evChargeKWh[step]!;
+  return drawn > 0 ? record.gridImportKWh[step]! / drawn : 0;
 }
 
 function emptyTotals(): PeriodTotals {
@@ -100,6 +108,10 @@ function emptyTotals(): PeriodTotals {
     standingChargePence: 0,
     netCostPence: 0,
     carbonKg: 0,
+    heatImportKWh: 0,
+    heatImportCostPence: 0,
+    heatImportCarbonKg: 0,
+    batteryImportKWh: 0,
     evImportKWh: 0,
     evImportCostPence: 0,
     evImportCarbonKg: 0,
@@ -138,7 +150,14 @@ export function account(record: SimulationRecord, conditions: Conditions): Accou
     month.importCostPence += imported * importPrice[step]!;
     month.exportCreditPence += exported * exportPrice[step]!;
     month.carbonKg += (imported * carbon[step]!) / 1000;
-    const evImported = evImport(record, step);
+    const share = importedShare(record, step);
+    const heatImported =
+      share * (record.heatingKWh[step]! + record.hotWaterKWh[step]! + record.legionellaKWh[step]!);
+    month.heatImportKWh += heatImported;
+    month.heatImportCostPence += heatImported * importPrice[step]!;
+    month.heatImportCarbonKg += (heatImported * carbon[step]!) / 1000;
+    month.batteryImportKWh += share * record.batteryChargeKWh[step]!;
+    const evImported = share * record.evChargeKWh[step]!;
     month.evImportKWh += evImported;
     month.evImportCostPence += evImported * importPrice[step]!;
     month.evImportCarbonKg += (evImported * carbon[step]!) / 1000;

@@ -80,29 +80,38 @@ function Setup({ row }: { readonly row: RankedRow }) {
   );
 }
 
-/** A year's figure for the home and for driving, then their total, so it is plain both count. */
-/**
- * Whether figures are split into home and transport. Not when no EV was on
- * offer: driving is then left out altogether, so every figure is the home's.
- */
-const SplitShown = createContext(true);
+const PARTS: readonly { readonly key: keyof Parts; readonly label: string }[] = [
+  { key: "electricity", label: "Electricity" },
+  { key: "heating", label: "Heating" },
+  { key: "transport", label: "Transport" },
+];
 
+/**
+ * Whether figures have a transport part. Not when no EV was on offer:
+ * driving is then left out altogether, so there is none to show.
+ */
+const TransportShown = createContext(true);
+
+/** A year's figure for each use, then their total, so it is plain that all of them count. */
 function SplitFigure({
   parts,
   total,
   format,
   unit,
-  split: splitHere = true,
+  omit = [],
 }: {
   readonly parts: Parts;
   readonly total: number;
   readonly format: (value: number) => string;
-  /** Shown on every figure: home, transport and total. */
+  /** Shown on every figure: each part and the total. */
   readonly unit?: string;
-  /** False to show only the total here, even when other rows are split. */
-  readonly split?: boolean;
+  /** Parts that are always nothing for this row, so say nothing. With one part left, only the total shows. */
+  readonly omit?: readonly (keyof Parts)[];
 }) {
-  const split = use(SplitShown) && splitHere;
+  const transportShown = use(TransportShown);
+  const shown = PARTS.filter(
+    ({ key }) => !omit.includes(key) && (key !== "transport" || transportShown),
+  );
   const withUnit = (value: number) => (
     <>
       {format(value)}
@@ -114,17 +123,16 @@ function SplitFigure({
       )}
     </>
   );
-  if (!split) {
+  if (shown.length < 2) {
     return <span>{withUnit(total)}</span>;
   }
   return (
     <span className="split">
-      <span className="split-part">
-        <span className="split-name">Home</span> {withUnit(parts.home)}
-      </span>
-      <span className="split-part">
-        <span className="split-name">Transport</span> {withUnit(parts.transport)}
-      </span>
+      {shown.map(({ key, label }) => (
+        <span key={key} className="split-part">
+          <span className="split-name">{label}</span> {withUnit(parts[key])}
+        </span>
+      ))}
       <span className="split-total">
         <span className="split-name">Total</span> {withUnit(total)}
       </span>
@@ -305,10 +313,13 @@ function emissionsColumns(periodYears: number): Column[] {
 }
 
 /**
- * Electricity is only split for a setup with an EV: without one, transport's
- * share of the electricity is always nothing, so the split says nothing.
+ * Electricity is only split by what the setup runs on it: without a heat pump
+ * or an EV, that part is always nothing, so it says nothing.
  */
-const hasEv = (row: RankedRow) => row.variant.deviceSet.devices.ev;
+function unelectrified(row: RankedRow): (keyof Parts)[] {
+  const { heatPump, ev } = row.variant.deviceSet.devices;
+  return [...(heatPump ? [] : ["heating" as const]), ...(ev ? [] : ["transport" as const])];
+}
 
 const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
   {
@@ -328,7 +339,7 @@ const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
         total={row.gridImportKWh}
         format={formatWhole}
         unit="kWh"
-        split={hasEv(row)}
+        omit={unelectrified(row)}
       />
     ),
   },
@@ -343,7 +354,7 @@ const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
         total={row.gridExportKWh}
         format={formatWhole}
         unit="kWh"
-        split={hasEv(row)}
+        omit={unelectrified(row)}
       />
     ),
   },
@@ -358,7 +369,7 @@ const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
         total={row.selfConsumedKWh}
         format={formatWhole}
         unit="kWh"
-        split={hasEv(row)}
+        omit={unelectrified(row)}
       />
     ),
   },
@@ -373,7 +384,7 @@ const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
         total={row.consumptionKWh}
         format={formatWhole}
         unit="kWh"
-        split={hasEv(row)}
+        omit={unelectrified(row)}
       />
     ),
   },
@@ -403,8 +414,8 @@ function viewFor(
         keyFigures: ["upfrontPounds", "savingPence", "paybackYears", "netSavingPounds"],
         sort: { key: "netSavingPounds", direction: "descending" },
         note: !transportShown
-          ? `Upfront cost is paid on day one: prices with VAT, less any grant. The net saving over ${periodYears} years adds the energy savings and any boiler the setup no longer needs, takes off replacements, and credits the life left in each device at the end. Payback is when that running total is ahead for good. Both are discounted to today's money.`
-          : `Upfront cost is paid on day one: prices with VAT, less any grant${evPremium ? ", with an EV counted by its premium over the equivalent petrol vehicle" : ""}. The net saving over ${periodYears} years adds the energy savings, petrol included, and any boiler the setup no longer needs, takes off replacements and any EV mileage charge, and credits the life left in each device at the end. ${evPremium ? "Each EV's premium is paid again when the vehicle is replaced, with the extra value it loses by then." : "The EV itself is left out: only its charger is counted."} Payback is when that running total is ahead for good. Both are discounted to today's money. An EV's electricity counts as transport at the price it is imported at; the standing charge and export payments are the home's.`,
+          ? `Upfront cost is paid on day one: prices with VAT, less any grant. The net saving over ${periodYears} years adds the energy savings and any boiler the setup no longer needs, takes off replacements, and credits the life left in each device at the end. Payback is when that running total is ahead for good. Both are discounted to today's money. Heating is space heating and hot water, on gas or electricity, and any gas for cooking. Its electricity counts at the price it is imported at. Everything else is under electricity, with its standing charge and export payments.`
+          : `Upfront cost is paid on day one: prices with VAT, less any grant${evPremium ? ", with an EV counted by its premium over the equivalent petrol vehicle" : ""}. The net saving over ${periodYears} years adds the energy savings, petrol included, and any boiler the setup no longer needs, takes off replacements and any EV mileage charge, and credits the life left in each device at the end. ${evPremium ? "Each EV's premium is paid again when the vehicle is replaced, with the extra value it loses by then." : "The EV itself is left out: only its charger is counted."} Payback is when that running total is ahead for good. Both are discounted to today's money. Heating is space heating and hot water, on gas or electricity, and any gas for cooking. Electricity for heating and an EV counts at the price it is imported at. Everything else is under electricity, with its standing charge and export payments.`,
       };
     case "emissions":
       return {
@@ -417,8 +428,8 @@ function viewFor(
         ],
         sort: { key: "lifetimeReductionKg", direction: "descending" },
         note: transportShown
-          ? `Carbon per year is from electricity, gas and petrol, for the home and for driving. An EV's electricity counts as transport, at the grid's carbon when it is imported. Upfront carbon is the carbon of making the setup's new devices, on day one. The lifetime reduction over ${periodYears} years is the carbon a setup avoids against the baseline. It is the carbon saved per year, less the carbon of making the new devices and their replacements. No credit is given for the life left in a device at the end: a longer or shorter period shows what it is worth. Boilers and petrol vehicles count on both sides: those a setup still buys as today's wear out count against it, and those the baseline would buy count in its favour. Carbon payback is when the carbon saved in use has made up for the extra carbon of making the devices, for good.`
-          : `Carbon per year is from electricity and gas; driving is left out, as no EV is being considered. Upfront carbon is the carbon of making the setup's new devices, on day one. The lifetime reduction over ${periodYears} years is the carbon a setup avoids against the baseline. It is the carbon saved per year, less the carbon of making the new devices and their replacements. No credit is given for the life left in a device at the end: a longer or shorter period shows what it is worth. Boilers count on both sides: those a setup still buys as today's wears out count against it, and those the baseline would buy count in its favour. Carbon payback is when the carbon saved in use has made up for the extra carbon of making the devices, for good.`,
+          ? `Carbon per year is from electricity, gas and petrol. Heating is space heating and hot water, on gas or electricity, and any gas for cooking. Electricity for heating and an EV counts at the grid's carbon when it is imported, and everything else is under electricity. Upfront carbon is the carbon of making the setup's new devices, on day one. The lifetime reduction over ${periodYears} years is the carbon a setup avoids against the baseline. It is the carbon saved per year, less the carbon of making the new devices and their replacements. No credit is given for the life left in a device at the end: a longer or shorter period shows what it is worth. Boilers and petrol vehicles count on both sides: those a setup still buys as today's wear out count against it, and those the baseline would buy count in its favour. Carbon payback is when the carbon saved in use has made up for the extra carbon of making the devices, for good.`
+          : `Carbon per year is from electricity and gas; driving is left out, as no EV is being considered. Heating is space heating and hot water, on gas or electricity, and any gas for cooking. Its electricity counts at the grid's carbon when it is imported, and everything else is under electricity. Upfront carbon is the carbon of making the setup's new devices, on day one. The lifetime reduction over ${periodYears} years is the carbon a setup avoids against the baseline. It is the carbon saved per year, less the carbon of making the new devices and their replacements. No credit is given for the life left in a device at the end: a longer or shorter period shows what it is worth. Boilers count on both sides: those a setup still buys as today's wears out count against it, and those the baseline would buy count in its favour. Carbon payback is when the carbon saved in use has made up for the extra carbon of making the devices, for good.`,
       };
     case "self-sufficiency":
       return {
@@ -426,8 +437,8 @@ function viewFor(
         keyFigures: ["selfSufficiency", "gridImportKWh", "gridExportKWh", "selfConsumedKWh"],
         sort: { key: "selfSufficiency", direction: "descending" },
         note: transportShown
-          ? "Electricity only. Self-consumption is the electricity used that the home's own solar supplied, directly or through the battery, rather than the grid; self-sufficiency is its share of all the electricity the home and EV use. For a setup with an EV, transport is what the EV uses. In each half-hour it takes its share of the imports, and the rest of its electricity is self-consumption. The EV only charges, so none of the export is transport's."
-          : "Electricity only. Self-consumption is the electricity used that the home's own solar supplied, directly or through the battery, rather than the grid; self-sufficiency is its share of all the electricity the home uses.",
+          ? "Electricity only. Self-consumption is the electricity used that the home's own solar supplied, directly or through the battery, rather than the grid; self-sufficiency is its share of all the electricity the home and EV use. Heating is the heat pump and immersion heater, and transport is the EV. In each half-hour each takes its share of the imports. Everything else is under electricity, with what the battery imports and all of the export."
+          : "Electricity only. Self-consumption is the electricity used that the home's own solar supplied, directly or through the battery, rather than the grid; self-sufficiency is its share of all the electricity the home uses. Heating is the heat pump and immersion heater, and in each half-hour takes its share of the imports. Everything else is under electricity, with what the battery imports and all of the export.",
       };
   }
 }
@@ -632,7 +643,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   }
 
   return (
-    <SplitShown value={transportShown}>
+    <TransportShown value={transportShown}>
       <section className="output ranking" aria-label="Results">
         <h2>Results</h2>
 
@@ -880,7 +891,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
           </>
         )}
       </section>
-    </SplitShown>
+    </TransportShown>
   );
 }
 

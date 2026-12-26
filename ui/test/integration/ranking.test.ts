@@ -4,6 +4,7 @@ import { carbonByMonth } from "#src/charts/monthly.ts";
 import { defaultInputs } from "#src/inputs/inputs.ts";
 import { RANKED_STRATEGIES, inputsFor, rankingBatch } from "#src/ranking/permutations.ts";
 import {
+  type Parts,
   againstBaseline,
   bestPerDeviceSet,
   isBaseline,
@@ -28,9 +29,9 @@ describe("ranking every setup for the default household", () => {
     }
   });
 
-  it("splits each total into home and driving", () => {
+  it("splits each total into electricity, heating and transport", () => {
     for (const row of againstBaseline(rows)) {
-      const sum = (parts: { home: number; transport: number }) => parts.home + parts.transport;
+      const sum = (parts: Parts) => parts.electricity + parts.heating + parts.transport;
       expect(sum(row.costParts)).toBeCloseTo(row.totalCostPence, 6);
       expect(sum(row.carbonParts)).toBeCloseTo(row.totalCarbonKg, 6);
       expect(sum(row.savingParts)).toBeCloseTo(row.savingPence, 6);
@@ -39,7 +40,12 @@ describe("ranking every setup for the default household", () => {
       expect(sum(row.gridExportParts)).toBeCloseTo(row.gridExportKWh, 6);
       expect(sum(row.selfConsumedParts)).toBeCloseTo(row.selfConsumedKWh, 6);
       expect(sum(row.consumptionParts)).toBeCloseTo(row.consumptionKWh, 6);
-      expect(row.gridExportParts.transport).toBe(0);
+      expect(row.gridExportParts.electricity).toBe(row.gridExportKWh);
+      expect(row.costParts.heating).toBeGreaterThan(0);
+      for (const parts of [row.gridImportParts, row.selfConsumedParts, row.consumptionParts]) {
+        // Half-hours are kept in 32 bits, so a part that is nothing can round to just below it.
+        expect(Math.min(...Object.values(parts))).toBeGreaterThanOrEqual(-1e-3);
+      }
       expect(row.costParts.transport).toBeGreaterThan(0);
     }
   });
@@ -50,7 +56,7 @@ describe("ranking every setup for the default household", () => {
       const months = carbonByMonth(accounts, comparison!.system);
       const total = (key: "home" | "transport") =>
         months.reduce((sum, month) => sum + month[key], 0);
-      expect(row.carbonParts.home).toBeCloseTo(total("home"), 6);
+      expect(row.carbonParts.electricity + row.carbonParts.heating).toBeCloseTo(total("home"), 6);
       expect(row.carbonParts.transport).toBeCloseTo(total("transport"), 6);
       const petrolPence = comparison!.system.petrol?.costPence ?? 0;
       expect(row.costParts.transport).toBeCloseTo(
@@ -59,6 +65,39 @@ describe("ranking every setup for the default household", () => {
       );
       expect(row.gridImportParts.transport).toBeCloseTo(accounts.annual.evImportKWh, 6);
     });
+  });
+
+  it("gives heating every kind of gas, and what the heat pump and immersion heater import", () => {
+    rows.forEach((row, index) => {
+      const { accounts, comparison } = results[index]!;
+      const { annual } = accounts;
+      const { gas } = comparison!.system;
+      expect(row.costParts.heating).toBeCloseTo(
+        (gas?.costPence ?? 0) + annual.heatImportCostPence,
+        6,
+      );
+      expect(row.carbonParts.heating).toBeCloseTo(
+        (gas?.carbonKg ?? 0) + annual.heatImportCarbonKg,
+        6,
+      );
+      expect(annual.heatImportKWh > 0).toBe(row.variant.deviceSet.devices.heatPump);
+    });
+  });
+
+  it("leaves everyday use and the standing charge as electricity, with no solar or battery", () => {
+    const plain = rows.flatMap((row, index) =>
+      row.variant.deviceSet.power === "none" && row.variant.tariff === "flat"
+        ? [{ row, annual: results[index]!.accounts.annual }]
+        : [],
+    );
+    expect(plain.some(({ row }) => row.variant.deviceSet.devices.heatPump)).toBe(true);
+    for (const { row, annual } of plain) {
+      const pencePerKWh = annual.importCostPence / annual.gridImportKWh;
+      expect(row.costParts.electricity / 100).toBeCloseTo(
+        (annual.applianceLoadKWh * pencePerKWh + annual.standingChargePence) / 100,
+        2,
+      );
+    }
   });
 
   it("charges an EV on the EV tariff close to its cheap rate, not the home's average", () => {

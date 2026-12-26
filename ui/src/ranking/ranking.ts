@@ -21,17 +21,27 @@ import type { Cooker, DeviceSelection } from "@rtn/domain";
 import type { Variant } from "./permutations.ts";
 import { type YearFigures, type YearsResult, repriceYears } from "./years.ts";
 
-/** A figure for the year split between the home and driving; the two add up to its total. */
+/** A figure for the year split by what it is for; the three add up to its total. */
 export interface Parts {
-  /** Everything but driving. */
-  readonly home: number;
+  /** Lights, appliances and electric cooking, with the standing charge and export payments. */
+  readonly electricity: number;
+  /** Space heating and hot water, on gas or electricity, and any other gas: cooking and its standing charge. */
+  readonly heating: number;
   /** Driving: petrol, or the electricity imported for the EV. */
   readonly transport: number;
 }
 
 const minus = (a: Parts, b: Parts): Parts => ({
-  home: a.home - b.home,
+  electricity: a.electricity - b.electricity,
+  heating: a.heating - b.heating,
   transport: a.transport - b.transport,
+});
+
+/** The parts of a total, given heating's and transport's: electricity is the rest. */
+const partsOf = (total: number, heating: number, transport: number): Parts => ({
+  electricity: total - heating - transport,
+  heating,
+  transport,
 });
 
 /** One setup's year, counting every fuel the home uses unless a field says otherwise. */
@@ -58,7 +68,7 @@ export interface RankedRow {
   /** Electricity alone: imports less export payments, pence a year. */
   readonly electricityCostPence: number;
   readonly gridImportKWh: number;
-  /** The EV's part of the imports, which its cost and carbon come from. */
+  /** The parts of the imports for heating and the EV, which their cost and carbon come from. Electricity's includes what fills the battery. */
   readonly gridImportParts: Parts;
   /**
    * Average carbon intensity of the electricity the home imports, gCO2e/kWh.
@@ -66,18 +76,18 @@ export interface RankedRow {
    */
   readonly gridIntensityGPerKWh: number | null;
   readonly gridExportKWh: number;
-  /** All the home's: the EV only charges, so none of the export is driving's. */
+  /** All electricity's: heating and the EV only draw power. */
   readonly gridExportParts: Parts;
   /**
    * Electricity the home and the EV use that did not come from the grid: what
    * the home's own solar, directly or through the battery, supplied.
    */
   readonly selfConsumedKWh: number;
-  /** The EV's part is what it used without importing it. */
+  /** Each part is what was used without importing it: see splitSelfSupplied. */
   readonly selfConsumedParts: Parts;
   /** Electricity the home and the EV use, whatever its source. */
   readonly consumptionKWh: number;
-  /** Exact: the EV's own charging, and everything else. */
+  /** Exact: the heat pump and immersion heater, the EV's own charging, and everything else. */
   readonly consumptionParts: Parts;
   /**
    * Share of the electricity used that did not come from the grid, 0 to 1.
@@ -99,25 +109,39 @@ export interface RankedRow {
 }
 
 /**
- * Split a whole-home total into the home and driving. The EV's electricity
- * counts at the price and carbon it was imported at, half-hour by half-hour;
- * the standing charge and export credit are the home's, with or without an EV.
+ * Split a whole-home total by what it is for. Electricity for heating and the
+ * EV counts at the price and carbon it was imported at, half-hour by
+ * half-hour. The electricity standing charge and export credit are no
+ * device's, so stay with everyday electricity.
  */
-function split(totals: WholeHomeTotals, ev: number, measure: "costPence" | "carbonKg"): Parts {
-  const transport = (totals.petrol?.[measure] ?? 0) + ev;
-  const total = measure === "costPence" ? totals.totalCostPence : totals.totalCarbonKg;
-  return { home: total - transport, transport };
+function split(
+  totals: WholeHomeTotals,
+  imported: { readonly heating: number; readonly transport: number },
+  measure: "costPence" | "carbonKg",
+): Parts {
+  return partsOf(
+    measure === "costPence" ? totals.totalCostPence : totals.totalCarbonKg,
+    (totals.gas?.[measure] ?? 0) + imported.heating,
+    (totals.petrol?.[measure] ?? 0) + imported.transport,
+  );
 }
 
 /**
- * Self-supplied electricity split the same way: what the EV used that it did
- * not import. Never more than the total, which a battery's losses can bring
- * below what reached the EV.
+ * Self-supplied electricity split the same way, by how much each used without
+ * importing it. With a battery filled from the grid those add up to more than
+ * the home's own solar supplied, so each is its share of the total.
  */
 function splitSelfSupplied(annual: PeriodTotals, total: number): Parts {
-  const transport = Math.min(total, Math.max(0, annual.evKWh - annual.evImportKWh));
-  return { home: total - transport, transport };
+  const heating = heatKWh(annual) - annual.heatImportKWh;
+  const transport = annual.evKWh - annual.evImportKWh;
+  const notImported = consumptionKWh(annual) - (annual.gridImportKWh - annual.batteryImportKWh);
+  const share = notImported > 0 ? total / notImported : 0;
+  return partsOf(total, heating * share, transport * share);
 }
+
+/** Electricity for space heating and hot water, the immersion heater included, kWh. */
+const heatKWh = (annual: PeriodTotals): number =>
+  annual.heatingKWh + annual.hotWaterKWh + annual.legionellaKWh;
 
 export function toRow(variant: Variant, result: YearFigures): RankedRow {
   const { comparison } = result;
@@ -126,11 +150,20 @@ export function toRow(variant: Variant, result: YearFigures): RankedRow {
   const used = consumption(result);
   // Imports can exceed use, with a battery's losses or one filled from the grid: none of it is then the home's own.
   const selfSupplied = selfSuppliedKWh(annual);
-  const costParts = split(comparison.system, annual.evImportCostPence, "costPence");
-  const carbonParts = split(comparison.system, annual.evImportCarbonKg, "carbonKg");
-  // The run's own baseline drives on petrol, so none of its electricity is for driving.
-  const baselineCost = split(comparison.baseline, 0, "costPence");
-  const baselineCarbon = split(comparison.baseline, 0, "carbonKg");
+  const costParts = split(
+    comparison.system,
+    { heating: annual.heatImportCostPence, transport: annual.evImportCostPence },
+    "costPence",
+  );
+  const carbonParts = split(
+    comparison.system,
+    { heating: annual.heatImportCarbonKg, transport: annual.evImportCarbonKg },
+    "carbonKg",
+  );
+  // The run's own baseline heats with gas and drives on petrol, so none of its electricity is for either.
+  const none = { heating: 0, transport: 0 };
+  const baselineCost = split(comparison.baseline, none, "costPence");
+  const baselineCarbon = split(comparison.baseline, none, "carbonKg");
   return {
     variant,
     totalCostPence: comparison.system.totalCostPence,
@@ -145,18 +178,15 @@ export function toRow(variant: Variant, result: YearFigures): RankedRow {
     baselineGridCarbonKg: comparison.baseline.electricity.carbonKg,
     electricityCostPence: annual.netCostPence,
     gridImportKWh: annual.gridImportKWh,
-    gridImportParts: {
-      home: annual.gridImportKWh - annual.evImportKWh,
-      transport: annual.evImportKWh,
-    },
+    gridImportParts: partsOf(annual.gridImportKWh, annual.heatImportKWh, annual.evImportKWh),
     gridIntensityGPerKWh:
       annual.gridImportKWh > 0 ? (annual.carbonKg * 1000) / annual.gridImportKWh : null,
     gridExportKWh: annual.gridExportKWh,
-    gridExportParts: { home: annual.gridExportKWh, transport: 0 },
+    gridExportParts: partsOf(annual.gridExportKWh, 0, 0),
     selfConsumedKWh: selfSupplied,
     selfConsumedParts: splitSelfSupplied(annual, selfSupplied),
     consumptionKWh: used,
-    consumptionParts: { home: used - annual.evKWh, transport: annual.evKWh },
+    consumptionParts: partsOf(used, heatKWh(annual), annual.evKWh),
     selfSufficiency: used > 0 ? selfSupplied / used : null,
     lifetime: null,
     lifecycle: null,

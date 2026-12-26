@@ -25,31 +25,45 @@ describe("accounting", () => {
     expect(annual.evKWh).toBeCloseTo(sum(record.evChargeKWh), 0);
   });
 
-  it("counts the EV's imports at the price and carbon of the half-hours it charges in", () => {
-    let kWh = 0;
-    let pence = 0;
-    let kg = 0;
+  it("counts heating's and the EV's imports at the price and carbon of their own half-hours", () => {
+    const heat = { kWh: 0, pence: 0, kg: 0 };
+    const ev = { kWh: 0, pence: 0, kg: 0 };
+    let batteryKWh = 0;
+    let applianceKWh = 0;
     for (let step = 0; step < conditions.steps; step++) {
-      const ev = record.evChargeKWh[step]!;
+      const heatDrawn =
+        record.heatingKWh[step]! + record.hotWaterKWh[step]! + record.legionellaKWh[step]!;
       const drawn =
-        ev +
+        heatDrawn +
+        record.evChargeKWh[step]! +
         record.applianceLoadKWh[step]! +
-        record.heatingKWh[step]! +
-        record.hotWaterKWh[step]! +
-        record.legionellaKWh[step]! +
         record.batteryChargeKWh[step]!;
-      // Nothing is drawn beyond what the home and its battery take, so no part is more than the whole.
+      // Nothing is imported beyond what the home and its battery draw, so no part is more than the whole.
       expect(record.gridImportKWh[step]!).toBeLessThanOrEqual(drawn + 1e-4);
-      const imported = drawn > 0 ? (record.gridImportKWh[step]! * ev) / drawn : 0;
-      kWh += imported;
-      pence += imported * conditions.importPencePerKWh[step]!;
-      kg += (imported * conditions.carbonGPerKWh[step]!) / 1000;
+      const share = drawn > 0 ? record.gridImportKWh[step]! / drawn : 0;
+      for (const [part, kWh] of [
+        [heat, heatDrawn * share],
+        [ev, record.evChargeKWh[step]! * share],
+      ] as const) {
+        part.kWh += kWh;
+        part.pence += kWh * conditions.importPencePerKWh[step]!;
+        part.kg += (kWh * conditions.carbonGPerKWh[step]!) / 1000;
+      }
+      batteryKWh += record.batteryChargeKWh[step]! * share;
+      applianceKWh += record.applianceLoadKWh[step]! * share;
     }
+    expect(annual.heatImportKWh).toBeGreaterThan(0);
+    expect(annual.heatImportKWh).toBeCloseTo(heat.kWh, 3);
+    expect(annual.heatImportCostPence).toBeCloseTo(heat.pence, 2);
+    expect(annual.heatImportCarbonKg).toBeCloseTo(heat.kg, 3);
     expect(annual.evImportKWh).toBeGreaterThan(0);
-    expect(annual.evImportKWh).toBeCloseTo(kWh, 3);
-    expect(annual.evImportCostPence).toBeCloseTo(pence, 2);
-    expect(annual.evImportCarbonKg).toBeCloseTo(kg, 3);
+    expect(annual.evImportKWh).toBeCloseTo(ev.kWh, 3);
+    expect(annual.evImportCostPence).toBeCloseTo(ev.pence, 2);
+    expect(annual.evImportCarbonKg).toBeCloseTo(ev.kg, 3);
     expect(annual.evImportKWh).toBeLessThanOrEqual(annual.evKWh);
+    expect(annual.batteryImportKWh).toBeGreaterThan(0);
+    expect(annual.batteryImportKWh).toBeCloseTo(batteryKWh, 3);
+    expect(heat.kWh + ev.kWh + batteryKWh + applianceKWh).toBeCloseTo(annual.gridImportKWh, 1);
   });
 
   it("gives an EV that charges in cheap hours a lower price than the home's average", () => {
