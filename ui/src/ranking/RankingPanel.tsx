@@ -21,6 +21,7 @@ import {
   type SortDirection,
   type SortKey,
   bestPerDeviceSet,
+  foldRows,
   firstDirection,
   rebaseComparison,
   sortRows,
@@ -134,7 +135,7 @@ function SplitFigure({
 /** Units go with the figures rather than the headings. */
 const formatEnergy = (kWh: number) => `${formatWhole(kWh)} kWh`;
 
-/** Rows shown before the list is opened up: the best ten, and the baseline wherever it ranks. */
+/** Rows shown before the list is opened up: the best ten, with the baseline and open setups wherever they rank. */
 const TOP_COUNT = 10;
 
 /** The results are shown one priority at a time, each with its own columns. */
@@ -477,7 +478,8 @@ interface RankingPanelProps {
 
 /**
  * Every setup for the household, ranked in a table that sorts by any
- * column. A row opens to show that setup's charts; several can be open.
+ * column. A row opens to show that setup's charts; several can be open, and
+ * they stay open from tab to tab.
  */
 export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   const { rankedKey, running, done, total, error, setSteps } = ranking;
@@ -538,15 +540,9 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   const [showAll, setShowAll] = useState(false);
   // One switch for every open setup, so their emissions charts always compare like with like.
   const [manufacturing, setManufacturing] = useState(true);
-  // Each row with its rank in the full list. Folded, the top ten, then the baseline at its own rank.
-  const ranked = shown.map((row, index) => ({ row, rank: index + 1 }));
+  // Folded, the top ten, then the baseline and any open setups at their own ranks.
   const folded = shown.length > TOP_COUNT + 1 && !showAll;
-  const visible = folded
-    ? [
-        ...ranked.slice(0, TOP_COUNT),
-        ...ranked.slice(TOP_COUNT).filter(({ row }) => isBaseline(row)),
-      ]
-    : ranked;
+  const visible = foldRows(shown, folded ? TOP_COUNT : shown.length, (id) => open.has(id));
   const baselineRow = rows.find(isBaseline);
   const baselineResult =
     baselineRow === undefined ? undefined : results.get(baselineRow.variant.id);
@@ -715,10 +711,11 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
             {narrow ? (
               <>
                 <p className="note full-width">
-                  Tap a setup to see its charts. Several can be open at once.
+                  Tap a setup to see its charts. Several can be open at once, and they stay open on
+                  every tab.
                 </p>
                 <ol className="result-cards">
-                  {visible.map(({ row, rank }) => {
+                  {visible.map(({ row, rank, afterGap }) => {
                     const requestedAt = open.get(row.variant.id);
                     const isOpen = requestedAt !== undefined;
                     const detailId = `charts-${row.variant.id}`;
@@ -728,8 +725,8 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                         className={[
                           "result-card",
                           isBaseline(row) ? "baseline" : "",
-                          // Set apart from the top ten when the rows between are hidden.
-                          folded && rank > TOP_COUNT ? "after-gap" : "",
+                          // Set apart from the row above when rows between are hidden.
+                          afterGap ? "after-gap" : "",
                           isOpen ? "open" : "",
                         ]
                           .join(" ")
@@ -771,7 +768,8 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
               <>
                 <p className="note full-width">
                   Click a column heading to sort by it, and again to reverse. Click a row, or its
-                  triangle, to see that setup&apos;s charts. Several can be open at once.
+                  triangle, to see that setup&apos;s charts. Several can be open at once, and they
+                  stay open on every tab.
                 </p>
                 <div className="table-scroll">
                   <table className="results ranking-table">
@@ -819,7 +817,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                       </tr>
                     </thead>
                     <tbody>
-                      {visible.map(({ row, rank }) => {
+                      {visible.map(({ row, rank, afterGap }) => {
                         const requestedAt = open.get(row.variant.id);
                         const isOpen = requestedAt !== undefined;
                         const detailId = `charts-${row.variant.id}`;
@@ -829,8 +827,8 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                               className={[
                                 // The baseline: every other setup is compared with it.
                                 isBaseline(row) ? "baseline" : "",
-                                // Set apart from the top ten when the rows between are hidden.
-                                folded && rank > TOP_COUNT ? "after-gap" : "",
+                                // Set apart from the row above when rows between are hidden.
+                                afterGap ? "after-gap" : "",
                                 isOpen ? "open" : "",
                               ].join(" ")}
                               onClick={(event) => toggle(row, rank, event.timeStamp)}

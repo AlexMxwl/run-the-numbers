@@ -540,7 +540,7 @@ thead th {
   font-variant-numeric: tabular-nums;
 }
 
-/* The baseline below a folded top ten: a dashed line says rows are hidden between. */
+/* The baseline or an open setup below a folded top ten: a dashed line says rows are hidden between. */
 .ranking-table tr.after-gap td {
   border-top: 2px dashed var(--border);
 }

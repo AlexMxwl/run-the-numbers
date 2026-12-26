@@ -393,6 +393,34 @@ export function sortRows(rows: readonly RankedRow[], sort: Sort): RankedRow[] {
     .map(({ row }) => row);
 }
 
+/** A row in the list on screen, at its rank in the full list. */
+export interface ListedRow {
+  readonly row: RankedRow;
+  readonly rank: number;
+  /** Rows between this one and the one above are hidden. */
+  readonly afterGap: boolean;
+}
+
+/**
+ * Sorted rows cut to the best `count`, with the baseline and any setup whose
+ * charts are open kept wherever they rank. Each tab ranks the setups its own
+ * way, so without this an open setup could drop out of the list, and its
+ * charts with it, on changing tab.
+ */
+export function foldRows(
+  sorted: readonly RankedRow[],
+  count: number,
+  isOpen: (id: string) => boolean,
+): ListedRow[] {
+  const listed: ListedRow[] = [];
+  sorted.forEach((row, index) => {
+    if (index >= count && !isBaseline(row) && !isOpen(row.variant.id)) return;
+    const above = listed.at(-1)?.rank ?? 0;
+    listed.push({ row, rank: index + 1, afterGap: index > above });
+  });
+  return listed;
+}
+
 /** The measures a best variant can be picked on. Lower is better for each. */
 export type Objective = "cost" | "carbon";
 
