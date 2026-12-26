@@ -35,9 +35,11 @@
   --series-4: light-dark(#d99400, #c98a00);
   --series-5: light-dark(#ee7fac, #e24d8b);
   --series-6: light-dark(#008a17, #0aac23);
+  --series-7: light-dark(#7b5bd6, #8f72e0);
   /* Shades of a series, where one energy source is split by what it is used for. */
   --series-1-deep: light-dark(#14488f, #215a9d);
   --series-1-pale: light-dark(#85b8f3, #9cc6f7);
+  --series-1-teal: light-dark(#0c787d, #0c8c8c);
   --series-2-deep: light-dark(#a8430f, #a34614);
   --series-4-pale: light-dark(#ffd84a, #ffdc5c);
   /* The monthly electricity bill in electricity's blues: its standing charge, then from its cheapest price to its dearest. */

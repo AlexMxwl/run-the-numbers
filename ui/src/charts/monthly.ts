@@ -8,6 +8,7 @@ import {
   type WholeHomeTotals,
   consumptionKWh,
   selfSuppliedKWh,
+  solarSuppliedKWh,
 } from "@rtn/domain";
 import { MONTH_NAMES, penceToPounds } from "#src/format.ts";
 
@@ -35,9 +36,13 @@ export interface EnergyRow {
   readonly heating: number;
   readonly hotWater: number;
   readonly ev: number;
-  /** Solar used in the home or stored in the battery. */
-  readonly solarSelfUsed: number;
+  /** Solar used in the home or stored in the battery, with what the battery then loses. */
+  readonly solarUsed: number;
+  readonly gridImport: number;
+  /** Negative: exports are drawn below zero. */
   readonly solarExported: number;
+  /** Negative too. What the battery sold, whether it was filled by solar or the grid. */
+  readonly batteryExported: number;
   /** The share of the month's use not met by grid imports, 0 to 1; null if nothing was used. */
   readonly selfSufficiency: number | null;
 }
@@ -96,18 +101,25 @@ export function costByMonth(accounts: Accounts, home?: WholeHomeTotals): CostRow
   });
 }
 
+/**
+ * Each month's electricity: what it was used for, and where it came from.
+ * Solar used at home and imports come to more than the use, by the battery's
+ * losses, what it sold, and any more it holds at the month's end than its start.
+ */
 export function energyByMonth(accounts: Accounts): EnergyRow[] {
   return accounts.monthly.map((totals, monthIndex) => {
     const used = consumptionKWh(totals);
+    const solarExported = totals.gridExportKWh - totals.batteryExportKWh;
     return {
       month: MONTH_NAMES[monthIndex]!,
       applianceLoad: totals.applianceLoadKWh,
       heating: totals.heatingKWh,
       hotWater: totals.hotWaterKWh + totals.legionellaKWh,
       ev: totals.evKWh,
-      // From imports, so solar stored in a DC battery counts too.
-      solarSelfUsed: selfSuppliedKWh(totals),
-      solarExported: totals.gridExportKWh,
+      solarUsed: solarSuppliedKWh(totals) - solarExported,
+      gridImport: totals.gridImportKWh,
+      solarExported: -solarExported,
+      batteryExported: -totals.batteryExportKWh,
       // Measured as in the ranking, so the months sit beside the year's score.
       selfSufficiency: used > 0 ? selfSuppliedKWh(totals) / used : null,
     };

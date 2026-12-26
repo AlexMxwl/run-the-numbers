@@ -3,7 +3,7 @@
  * and charts show, the best and worst of the years run, and the quartiles a
  * box and whisker plot draws. Money in pounds, carbon in kgCO2e, energy in kWh.
  */
-import { type WholeHomeTotals, consumptionKWh } from "@rtn/domain";
+import { type WholeHomeTotals, consumptionKWh, solarSuppliedKWh } from "@rtn/domain";
 import type { ScenarioResult } from "@rtn/worker";
 import { penceToPounds } from "#src/format.ts";
 import { BASELINE_NAME, SYSTEM_NAME } from "./comparison.ts";
@@ -110,9 +110,9 @@ export function useSpread(years: readonly ScenarioResult[]): Spread {
   return spreadOf(years.map((year) => consumptionKWh(year.accounts.annual)));
 }
 
-/** What the solar panels generate in a year, kWh; undefined without solar. */
+/** What the solar panels supply in a year, straight into a DC-coupled battery included, kWh; undefined without solar. */
 export function generationSpread(years: readonly ScenarioResult[]): Spread | undefined {
-  const generated = years.map((year) => year.accounts.annual.solarKWh);
+  const generated = years.map((year) => solarSuppliedKWh(year.accounts.annual));
   return generated.some((kWh) => kWh > 0) ? spreadOf(generated) : undefined;
 }
 

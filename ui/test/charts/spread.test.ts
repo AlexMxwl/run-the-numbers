@@ -57,6 +57,7 @@ function year(costPence: number, carbonKg: number, usedKWh: number, solarKWh: nu
         legionellaKWh: 0,
         evKWh: 0,
         solarKWh,
+        solarToBatteryKWh: 0,
       },
     },
     comparison: { system: { totalCostPence: costPence, totalCarbonKg: carbonKg } },

@@ -11,8 +11,12 @@ export interface PeriodTotals {
    * battery discharge: see selfSuppliedKWh for what the home's own solar supplied.
    */
   selfConsumedSolarKWh: number;
+  /** Solar sent straight into a DC-coupled battery, DC. */
+  solarToBatteryKWh: number;
   gridImportKWh: number;
   gridExportKWh: number;
+  /** The part of the exports that came from the battery, once the home's solar in that half-hour was all exported or used. */
+  batteryExportKWh: number;
   /** Solar not used because exporting it would exceed the export limit, DC. */
   solarCurtailedKWh: number;
   /** Import above the connection's limit, needed to meet fixed loads. */
@@ -153,6 +157,11 @@ export function selfSuppliedKWh(totals: PeriodTotals): number {
   return Math.max(0, consumptionKWh(totals) - totals.gridImportKWh);
 }
 
+/** What the solar panels supplied: to the home's AC wiring, and straight into a DC-coupled battery. */
+export function solarSuppliedKWh(totals: PeriodTotals): number {
+  return totals.solarKWh + totals.solarToBatteryKWh;
+}
+
 /**
  * The share of what is drawn in one half-hour that comes from the grid, 0 to
  * 1. Everything drawing power, a charging battery included, shares the import
@@ -175,8 +184,10 @@ function emptyTotals(): PeriodTotals {
   return {
     solarKWh: 0,
     selfConsumedSolarKWh: 0,
+    solarToBatteryKWh: 0,
     gridImportKWh: 0,
     gridExportKWh: 0,
+    batteryExportKWh: 0,
     solarCurtailedKWh: 0,
     gridImportOverLimitKWh: 0,
     applianceLoadKWh: 0,
@@ -221,8 +232,10 @@ export function account(record: SimulationRecord, conditions: Conditions): Accou
     const solar = record.solarKWh[step]!;
     month.solarKWh += solar;
     month.selfConsumedSolarKWh += Math.max(0, solar - exported);
+    month.solarToBatteryKWh += record.solarToBatteryKWh[step]!;
     month.gridImportKWh += imported;
     month.gridExportKWh += exported;
+    month.batteryExportKWh += Math.max(0, exported - solar);
     month.solarCurtailedKWh += record.solarCurtailedKWh[step]!;
     month.gridImportOverLimitKWh += record.gridImportOverLimitKWh[step]!;
     month.applianceLoadKWh += record.applianceLoadKWh[step]!;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { account } from "#src/accounting/accounts.ts";
+import { account, consumptionKWh, solarSuppliedKWh } from "#src/accounting/accounts.ts";
 import { TimeOfUseStrategy } from "#src/control/time-of-use.ts";
 import { simulate } from "#src/simulation/engine.ts";
 import { ALL_DEVICES, smoothYear } from "../test-conditions.ts";
@@ -165,6 +165,37 @@ describe("accounting", () => {
     expect(annual.netCostPence).toBeCloseTo(
       annual.importCostPence + annual.standingChargePence - annual.exportCreditPence,
       3,
+    );
+  });
+
+  it.each(["ac", "dc"] as const)(
+    "balances solar and imports with use, exports and what a battery (%s) loses and holds",
+    (coupling) => {
+      const year = simulate(
+        testHousehold(ALL_DEVICES, coupling),
+        conditions,
+        new TimeOfUseStrategy(),
+      );
+      const totals = account(year, conditions).annual;
+      const stored =
+        sum(year.batteryChargeKWh) + sum(year.solarToBatteryKWh) - sum(year.batteryDischargeKWh);
+      expect(stored).toBeGreaterThan(0);
+      expect(totals.solarToBatteryKWh > 0).toBe(coupling === "dc");
+      expect(solarSuppliedKWh(totals) + totals.gridImportKWh).toBeCloseTo(
+        consumptionKWh(totals) + totals.gridExportKWh + stored,
+        0,
+      );
+    },
+  );
+
+  it("counts as the battery's only the exports beyond the solar of the same half-hour", () => {
+    let batteryKWh = 0;
+    for (let step = 0; step < conditions.steps; step++)
+      batteryKWh += Math.max(0, record.gridExportKWh[step]! - record.solarKWh[step]!);
+    expect(annual.batteryExportKWh).toBeCloseTo(batteryKWh, 6);
+    expect(annual.gridExportKWh - annual.batteryExportKWh).toBeCloseTo(
+      annual.solarKWh - annual.selfConsumedSolarKWh,
+      6,
     );
   });
 

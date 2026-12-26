@@ -58,30 +58,38 @@ describe("monthly chart rows", () => {
     }
   });
 
-  it("counts solar used at home as the use not met by imports, and exports as exported", () => {
+  it("draws use beside solar and imports, with exports below zero", () => {
+    let sold = 0;
     for (const accounts of ACCOUNTS) {
-      energyByMonth(accounts).forEach((row, monthIndex) => {
+      const rows = energyByMonth(accounts);
+      const yearly = { use: 0, supplied: 0, batteryExported: 0 };
+      rows.forEach((row, monthIndex) => {
         const month = accounts.monthly[monthIndex]!;
-        const use =
-          month.applianceLoadKWh +
-          month.heatingKWh +
-          month.hotWaterKWh +
-          month.legionellaKWh +
-          month.evKWh;
-        expect(row.solarSelfUsed).toBeCloseTo(
-          Math.max(0, use - month.gridImportKWh),
+        const use = row.applianceLoad + row.heating + row.hotWater + row.ev;
+        expect(row.gridImport).toBe(month.gridImportKWh);
+        expect(row.solarExported).toBeLessThanOrEqual(1e-9);
+        expect(row.batteryExported).toBeLessThanOrEqual(0);
+        expect(row.solarExported + row.batteryExported).toBeCloseTo(
+          -month.gridExportKWh,
           TOLERANCE_DIGITS,
         );
-        expect(row.solarExported).toBeCloseTo(month.gridExportKWh, TOLERANCE_DIGITS);
-        // Self-sufficiency is the share of use that came from solar rather than the grid.
-        expect(row.selfSufficiency).not.toBeNull();
-        expect(row.selfSufficiency!).toBeCloseTo(row.solarSelfUsed / use, TOLERANCE_DIGITS);
-        expect(row.selfSufficiency!).toBeGreaterThanOrEqual(0);
-        expect(row.selfSufficiency!).toBeLessThanOrEqual(1);
+        expect(row.solarUsed).toBeGreaterThanOrEqual(-1e-6);
         // Without solar, nothing is supplied from it.
-        if (month.solarKWh === 0) expect(row.solarSelfUsed).toBeCloseTo(0, 4);
+        if (month.solarKWh === 0) expect(row.solarUsed).toBeCloseTo(0, 6);
+        // Self-sufficiency is the share of use that did not come from the grid.
+        expect(row.selfSufficiency!).toBeCloseTo(
+          Math.max(0, 1 - month.gridImportKWh / use),
+          TOLERANCE_DIGITS,
+        );
+        yearly.use += use;
+        yearly.supplied += row.solarUsed + row.gridImport;
+        yearly.batteryExported -= row.batteryExported;
       });
+      sold += yearly.batteryExported;
+      // Over a year, what the home was supplied with covers its use and what the battery sold. The rest was lost.
+      expect(yearly.supplied).toBeGreaterThan(yearly.use + yearly.batteryExported - 0.01);
     }
+    expect(sold).toBeGreaterThan(0);
   });
 
   it("splits electricity import and export into price bands that add up to them", () => {
