@@ -44,6 +44,11 @@
   --standing-charge: light-dark(#0a2650, #215a9d);
   --price-cheapest: light-dark(#a4caf8, #e3effd);
   --price-dearest: light-dark(#1f66c4, #338ced);
+  /* Its export payments, from the lowest price to the highest: solar's yellows, or greens for a battery alone. */
+  --solar-export-lowest: light-dark(#ffe066, #ffeaa0);
+  --solar-export-highest: light-dark(#a86f00, #a97200);
+  --battery-export-lowest: light-dark(#a9dfb0, #b5ecbd);
+  --battery-export-highest: light-dark(#00701a, #0a8a1f);
   /* Money out and in on the payback chart: --loss and --gain, but strong enough in the dark to fill a bar. */
   --chart-outgoings: light-dark(#b42318, #e5484d);
   --chart-savings: light-dark(#13803b, #2fa85c);

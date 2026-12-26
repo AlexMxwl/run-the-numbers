@@ -552,7 +552,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   // One switch for every open setup, so their emissions charts always compare like with like.
   const [manufacturing, setManufacturing] = useState(true);
   // Likewise for splitting the monthly electricity bill by price band.
-  const [priceBands, setPriceBands] = useState(true);
+  const [priceBands, setPriceBands] = useState(false);
   // Folded, the top ten, then the baseline and any open setups at their own ranks.
   const folded = shown.length > TOP_COUNT + 1 && !showAll;
   const visible = foldRows(shown, folded ? TOP_COUNT : shown.length, (id) => open.has(id));

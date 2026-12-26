@@ -2,16 +2,22 @@
  * Shape a run's monthly totals into the rows each chart draws: one row per
  * month, money in pounds, energy in kWh, carbon in kgCO2e.
  */
-import { type Accounts, type WholeHomeTotals, consumptionKWh, selfSuppliedKWh } from "@rtn/domain";
+import {
+  type Accounts,
+  type PriceBand,
+  type WholeHomeTotals,
+  consumptionKWh,
+  selfSuppliedKWh,
+} from "@rtn/domain";
 import { MONTH_NAMES, penceToPounds } from "#src/format.ts";
 
-/** The field for a tariff's price band, counted from its cheapest. */
-export type BandKey = `band${number}`;
+/** The field for one of a tariff's import or export price bands, counted from its lowest. */
+export type BandKey = `import${number}` | `export${number}`;
 
 export interface CostRow {
   readonly month: string;
   readonly importCost: number;
-  /** The part of importCost paid in each of the tariff's price bands, if it has them. */
+  /** The parts of importCost and exportCredit in each of the tariff's price bands, if it has them. */
   readonly [band: BandKey]: number;
   readonly standingCharge: number;
   /** Negative: credit is drawn below zero. */
@@ -51,6 +57,21 @@ export interface CarbonRow {
   readonly petrolTransport: number;
 }
 
+/** A month's bill in each price band, in pounds: exports below zero, as credit is. */
+function bandFields(
+  side: "import" | "export",
+  bands: readonly PriceBand[],
+  monthIndex: number,
+): Record<BandKey, number> {
+  const sign = side === "import" ? 1 : -1;
+  return Object.fromEntries(
+    bands.map((band, index) => [
+      `${side}${index}` satisfies BandKey,
+      sign * penceToPounds(band.monthlyPence[monthIndex]!),
+    ]),
+  );
+}
+
 /**
  * Each month's bills. Without whole-home totals, as when a run had no
  * baseline comparison, only the electricity bill is known.
@@ -64,12 +85,8 @@ export function costByMonth(accounts: Accounts, home?: WholeHomeTotals): CostRow
     return {
       month: MONTH_NAMES[monthIndex]!,
       importCost: penceToPounds(totals.importCostPence),
-      ...Object.fromEntries(
-        accounts.priceBands.map((band, index) => [
-          `band${index}` satisfies BandKey,
-          penceToPounds(band.monthlyCostPence[monthIndex]!),
-        ]),
-      ),
+      ...bandFields("import", accounts.importBands, monthIndex),
+      ...bandFields("export", accounts.exportBands, monthIndex),
       standingCharge: penceToPounds(totals.standingChargePence + gasStandingPence),
       exportCredit: -penceToPounds(totals.exportCreditPence),
       gas: penceToPounds(gasPence - gasStandingPence),

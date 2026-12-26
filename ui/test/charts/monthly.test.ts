@@ -84,14 +84,21 @@ describe("monthly chart rows", () => {
     }
   });
 
-  it("splits electricity import into price bands that add up to it", () => {
-    const banded = ACCOUNTS.filter((accounts) => accounts.priceBands.length > 0);
-    expect(banded.length).toBeGreaterThan(0);
-    expect(banded.length).toBeLessThan(ACCOUNTS.length);
-    for (const accounts of banded) {
-      for (const row of costByMonth(accounts)) {
-        const bands = accounts.priceBands.map((_, index) => row[`band${index}`]!);
-        expect(sum(bands)).toBeCloseTo(row.importCost, TOLERANCE_DIGITS);
+  it("splits electricity import and export into price bands that add up to them", () => {
+    for (const side of ["import", "export"] as const) {
+      const bandsOf = (accounts: Accounts) =>
+        side === "import" ? accounts.importBands : accounts.exportBands;
+      const banded = ACCOUNTS.filter((accounts) => bandsOf(accounts).length > 0);
+      expect(banded.length).toBeGreaterThan(0);
+      expect(banded.length).toBeLessThan(ACCOUNTS.length);
+      for (const accounts of banded) {
+        for (const row of costByMonth(accounts)) {
+          const parts = bandsOf(accounts).map((_, index) => row[`${side}${index}`]!);
+          expect(sum(parts)).toBeCloseTo(
+            side === "import" ? row.importCost : row.exportCredit,
+            TOLERANCE_DIGITS,
+          );
+        }
       }
     }
   });

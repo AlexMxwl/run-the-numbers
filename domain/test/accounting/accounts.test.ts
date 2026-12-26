@@ -87,7 +87,7 @@ describe("accounting", () => {
   });
 
   it("splits the imports by the tariff's prices, cheapest first", () => {
-    const { priceBands } = account(record, conditions);
+    const { importBands: priceBands } = account(record, conditions);
     const prices = [...new Set(conditions.importPencePerKWh)].sort((a, b) => a - b);
     expect(prices.length).toBeGreaterThan(1);
     expect(priceBands.map((band) => band.fromPencePerKWh)).toEqual(prices);
@@ -95,8 +95,21 @@ describe("accounting", () => {
     monthly.forEach((month, index) => {
       const total = (of: (band: (typeof priceBands)[number]) => readonly number[]) =>
         priceBands.reduce((sum, band) => sum + of(band)[index]!, 0);
-      expect(total((band) => band.monthlyImportKWh)).toBeCloseTo(month.gridImportKWh, 6);
-      expect(total((band) => band.monthlyCostPence)).toBeCloseTo(month.importCostPence, 6);
+      expect(total((band) => band.monthlyKWh)).toBeCloseTo(month.gridImportKWh, 6);
+      expect(total((band) => band.monthlyPence)).toBeCloseTo(month.importCostPence, 6);
+    });
+  });
+
+  it("splits the exports by the tariff's export prices, lowest first", () => {
+    const exportPencePerKWh = conditions.exportPencePerKWh.map((_, step) => [5, 20, 12][step % 3]!);
+    const accounts = account(record, { ...conditions, exportPencePerKWh });
+    expect(accounts.exportBands.map((band) => band.fromPencePerKWh)).toEqual([5, 12, 20]);
+    expect(accounts.annual.exportCreditPence).toBeGreaterThan(0);
+    accounts.monthly.forEach((month, index) => {
+      const total = (key: "monthlyKWh" | "monthlyPence") =>
+        accounts.exportBands.reduce((sum, band) => sum + band[key][index]!, 0);
+      expect(total("monthlyKWh")).toBeCloseTo(month.gridExportKWh, 6);
+      expect(total("monthlyPence")).toBeCloseTo(month.exportCreditPence, 6);
     });
   });
 
@@ -110,12 +123,12 @@ describe("accounting", () => {
     };
 
     it("has no price bands for one price", () => {
-      expect(priced(() => 25).priceBands).toEqual([]);
+      expect(priced(() => 25).importBands).toEqual([]);
     });
 
     it("splits a price that changes every half-hour into equal thirds of its range", () => {
       const dynamic = priced((step) => 10 + (30 * step) / (conditions.steps - 1));
-      const edges = dynamic.priceBands.map((band) => [band.fromPencePerKWh, band.toPencePerKWh]);
+      const edges = dynamic.importBands.map((band) => [band.fromPencePerKWh, band.toPencePerKWh]);
       expect(edges.length).toBe(3);
       [
         [10, 20],
@@ -129,13 +142,13 @@ describe("accounting", () => {
       dynamic.importPencePerKWh.forEach((price, step) => {
         imported[price < 20 ? 0 : price < 30 ? 1 : 2]! += record.gridImportKWh[step]!;
       });
-      dynamic.priceBands.forEach((band, index) => {
-        const kWh = band.monthlyImportKWh.reduce((total, month) => total + month, 0);
+      dynamic.importBands.forEach((band, index) => {
+        const kWh = band.monthlyKWh.reduce((total, month) => total + month, 0);
         expect(kWh).toBeCloseTo(imported[index]!, 3);
       });
       dynamic.monthly.forEach((month, index) => {
-        const pence = dynamic.priceBands.reduce(
-          (total, band) => total + band.monthlyCostPence[index]!,
+        const pence = dynamic.importBands.reduce(
+          (total, band) => total + band.monthlyPence[index]!,
           0,
         );
         expect(pence).toBeCloseTo(month.importCostPence, 6);

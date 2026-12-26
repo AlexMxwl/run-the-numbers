@@ -45,14 +45,15 @@ export interface PeriodTotals {
   evImportCarbonKg: number;
 }
 
-/** Grid imports in one band of a tariff's prices, month by month, January first. */
+/** Grid imports or exports in one band of a tariff's prices, month by month, January first. */
 export interface PriceBand {
   /** The lowest price in the band. The same as the highest for a tariff with a few set prices. */
   readonly fromPencePerKWh: number;
   /** The top of the band, where the next one up starts. */
   readonly toPencePerKWh: number;
-  readonly monthlyImportKWh: readonly number[];
-  readonly monthlyCostPence: readonly number[];
+  readonly monthlyKWh: readonly number[];
+  /** Paid for imports, or earned from exports. */
+  readonly monthlyPence: readonly number[];
 }
 
 export interface Accounts {
@@ -60,12 +61,14 @@ export interface Accounts {
   readonly monthly: readonly PeriodTotals[];
   readonly annual: PeriodTotals;
   /**
-   * The imports in each band of the tariff's prices, cheapest first, whether or
+   * The imports in each band of the tariff's import prices, cheapest first, whether or
    * not the home imported in it. They add up to the import cost. A tariff with
    * a few set prices has a band for each, and one whose price changes every
    * half-hour has its range split into three. Empty for a tariff with one price.
    */
-  readonly priceBands: readonly PriceBand[];
+  readonly importBands: readonly PriceBand[];
+  /** The exports in each band of its export prices, lowest first, in the same way. They add up to the export credit. */
+  readonly exportBands: readonly PriceBand[];
 }
 
 /** Bands of equal width that a price changing every half-hour is split into: low, medium and high. */
@@ -77,12 +80,30 @@ interface Banding {
   readonly bandOf: (pencePerKWh: number) => number;
 }
 
-function banding(importPencePerKWh: Float32Array): Banding {
+/** Adds up energy by the band of its price: call `add` for each half-hour. */
+function bandTotals(prices: Float32Array) {
+  const { bands, bandOf } = banding(prices);
+  const months = () => Array.from({ length: 12 }, () => 0);
+  const totals = bands.map((band) => ({
+    ...band,
+    monthlyKWh: months(),
+    monthlyPence: months(),
+  }));
+  const add = (month: number, kWh: number, price: number) => {
+    const band = totals[bandOf(price)];
+    if (band === undefined) return;
+    band.monthlyKWh[month]! += kWh;
+    band.monthlyPence[month]! += kWh * price;
+  };
+  return { totals, add };
+}
+
+function banding(pencePerKWh: Float32Array): Banding {
   const prices = new Set<number>();
-  for (const price of importPencePerKWh) {
+  for (const price of pencePerKWh) {
     prices.add(price);
     // More than a daily pattern of half-hours can have, so the price is dynamic.
-    if (prices.size > STEPS_PER_DAY) return dynamicBanding(importPencePerKWh);
+    if (prices.size > STEPS_PER_DAY) return dynamicBanding(pencePerKWh);
   }
   if (prices.size < 2) return { bands: [], bandOf: () => -1 };
   const sorted = [...prices].sort((a, b) => a - b);
@@ -94,10 +115,10 @@ function banding(importPencePerKWh: Float32Array): Banding {
 }
 
 /** From the year's lowest price to its highest, in equal steps of price. */
-function dynamicBanding(importPencePerKWh: Float32Array): Banding {
+function dynamicBanding(pencePerKWh: Float32Array): Banding {
   let lowest = Infinity;
   let highest = -Infinity;
-  for (const price of importPencePerKWh) {
+  for (const price of pencePerKWh) {
     if (price < lowest) lowest = price;
     if (price > highest) highest = price;
   }
@@ -190,13 +211,8 @@ export function account(record: SimulationRecord, conditions: Conditions): Accou
   const importPrice = conditions.importPencePerKWh;
   const exportPrice = conditions.exportPencePerKWh;
   const carbon = conditions.carbonGPerKWh;
-  const noMonths = () => Array.from({ length: 12 }, () => 0);
-  const { bands, bandOf } = banding(importPrice);
-  const priceBands = bands.map((band) => ({
-    ...band,
-    monthlyImportKWh: noMonths(),
-    monthlyCostPence: noMonths(),
-  }));
+  const importBands = bandTotals(importPrice);
+  const exportBands = bandTotals(exportPrice);
 
   for (let step = 0; step < conditions.steps; step++) {
     const month = monthly[months[step]!]!;
@@ -215,11 +231,8 @@ export function account(record: SimulationRecord, conditions: Conditions): Accou
     month.legionellaKWh += record.legionellaKWh[step]!;
     month.evKWh += record.evChargeKWh[step]!;
     month.importCostPence += imported * importPrice[step]!;
-    const band = priceBands[bandOf(importPrice[step]!)];
-    if (band !== undefined) {
-      band.monthlyImportKWh[months[step]!]! += imported;
-      band.monthlyCostPence[months[step]!]! += imported * importPrice[step]!;
-    }
+    importBands.add(months[step]!, imported, importPrice[step]!);
+    exportBands.add(months[step]!, exported, exportPrice[step]!);
     month.exportCreditPence += exported * exportPrice[step]!;
     month.carbonKg += (imported * carbon[step]!) / 1000;
     const share = importedShare(record, step);
@@ -243,5 +256,5 @@ export function account(record: SimulationRecord, conditions: Conditions): Accou
       month.importCostPence + month.standingChargePence - month.exportCreditPence;
     for (const key of KEYS) annual[key] += month[key];
   }
-  return { monthly, annual, priceBands };
+  return { monthly, annual, importBands: importBands.totals, exportBands: exportBands.totals };
 }
