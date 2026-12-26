@@ -34,6 +34,9 @@
   --series-4: light-dark(#f2a600, #d28e05);
   --series-5: light-dark(#ee7fac, #e24d8b);
   --series-6: light-dark(#008a17, #0aac23);
+  /* Money out and in on the payback chart: --loss and --gain, but strong enough in the dark to fill a bar. */
+  --chart-outgoings: light-dark(#b42318, #e5484d);
+  --chart-savings: light-dark(#13803b, #2fa85c);
   --chart-grid: light-dark(#e7e7e7, #303030);
   --chart-axis: light-dark(#c2c2c2, #474747);
   --chart-border: light-dark(rgba(11, 11, 11, 0.1), rgba(255, 255, 255, 0.1));
