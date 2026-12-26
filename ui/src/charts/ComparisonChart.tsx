@@ -266,7 +266,7 @@ export function ComparisonChart({
           />
         ) : (
           <SetupChart
-            title="Carbon emissions per year"
+            title="Carbon emissions per year by source"
             unit="tCO2e"
             rows={rows}
             ticks={ticks}

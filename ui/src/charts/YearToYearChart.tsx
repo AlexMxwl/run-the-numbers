@@ -55,7 +55,7 @@ export function YearToYearChart({
   if (measure === "carbon") {
     return (
       <SpreadChart
-        title={`Range over ${count} years of weather`}
+        title="Range in carbon emissions due to weather fluctuations"
         unit="tCO2e"
         rows={carbonSpread(years, baselineYears, name)}
         colours={SETUP_COLOURS}
