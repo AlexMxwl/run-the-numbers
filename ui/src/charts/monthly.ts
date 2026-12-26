@@ -46,7 +46,7 @@ export interface EnergyRow {
 export interface CarbonRow {
   readonly month: string;
   /** Grid electricity for everything but heating and the EV, with what fills the battery. */
-  readonly electricityEveryday: number;
+  readonly electricityAppliances: number;
   /** Grid electricity for the heat pump and immersion heater. */
   readonly electricityHeating: number;
   /** Grid electricity for the EV. */
@@ -130,7 +130,7 @@ export function carbonByMonth(accounts: Accounts, home?: WholeHomeTotals): Carbo
     const cookingShare = gasKWh > 0 ? (gasKWh - boilerKWh) / gasKWh : 0;
     return {
       month: MONTH_NAMES[monthIndex]!,
-      electricityEveryday: totals.carbonKg - totals.heatImportCarbonKg - totals.evImportCarbonKg,
+      electricityAppliances: totals.carbonKg - totals.heatImportCarbonKg - totals.evImportCarbonKg,
       electricityHeating: totals.heatImportCarbonKg,
       electricityTransport: totals.evImportCarbonKg,
       gasHeating: gasKg * (1 - cookingShare),

@@ -117,7 +117,7 @@ describe("monthly chart rows", () => {
         const totals = accounts.monthly[monthIndex]!;
         expect(row.electricityHeating).toBe(totals.heatImportCarbonKg);
         expect(row.electricityTransport).toBe(totals.evImportCarbonKg);
-        expect(row.electricityEveryday).toBeGreaterThanOrEqual(-1e-6);
+        expect(row.electricityAppliances).toBeGreaterThanOrEqual(-1e-6);
         if (annual.heatingKWh === 0) expect(row.electricityHeating).toBe(0);
         if (annual.evKWh === 0) expect(row.electricityTransport).toBe(0);
       });

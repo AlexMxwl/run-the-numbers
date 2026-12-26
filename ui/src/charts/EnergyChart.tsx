@@ -26,7 +26,7 @@ import { type EnergyRow, energyByMonth } from "./monthly.ts";
 
 /** Electricity used, by end use: one stacked bar per month. EV charging in its shade on the monthly emissions chart. */
 const USE: Series<EnergyRow>[] = [
-  { key: "applianceLoad", label: "Everyday use", colour: "var(--series-1)" },
+  { key: "applianceLoad", label: "Lights and appliances", colour: "var(--series-1)" },
   { key: "heating", label: "Heating", colour: "var(--series-2)" },
   { key: "hotWater", label: "Hot water", colour: "var(--series-3)" },
   { key: "ev", label: "EV charging", colour: "var(--series-1-pale)" },

@@ -112,7 +112,7 @@ export interface RankedRow {
  * Split a whole-home total by what it is for. Electricity for heating and the
  * EV counts at the price and carbon it was imported at, half-hour by
  * half-hour. The electricity standing charge and export credit are no
- * device's, so stay with everyday electricity.
+ * device's, so stay with lights and appliances.
  */
 function split(
   totals: WholeHomeTotals,

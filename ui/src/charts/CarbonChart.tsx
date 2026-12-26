@@ -28,7 +28,11 @@ import { type CarbonRow, carbonByMonth } from "./monthly.ts";
  * use, and named by both. From the bottom of the stack up.
  */
 const PARTS: readonly Series<CarbonRow>[] = [
-  { key: "electricityEveryday", label: "Electricity: everyday use", colour: "var(--series-1)" },
+  {
+    key: "electricityAppliances",
+    label: "Electricity: lights and appliances",
+    colour: "var(--series-1)",
+  },
   { key: "electricityHeating", label: "Electricity: heating", colour: "var(--series-1-deep)" },
   { key: "electricityTransport", label: "Electricity: transport", colour: "var(--series-1-pale)" },
   { key: "gasHeating", label: "Gas: heating", colour: "var(--series-2)" },

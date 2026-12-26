@@ -57,7 +57,7 @@ describe("ranking every setup for the default household", () => {
       const total = (...keys: Exclude<keyof CarbonRow, "month">[]) =>
         months.reduce((sum, month) => sum + keys.reduce((part, key) => part + month[key], 0), 0);
       const { electricity, heating, transport } = row.carbonParts;
-      expect(electricity).toBeCloseTo(total("electricityEveryday"), 6);
+      expect(electricity).toBeCloseTo(total("electricityAppliances"), 6);
       expect(heating).toBeCloseTo(total("electricityHeating", "gasHeating", "gasCooking"), 6);
       expect(transport).toBeCloseTo(total("electricityTransport", "petrolTransport"), 6);
       const petrolPence = comparison!.system.petrol?.costPence ?? 0;
@@ -86,7 +86,7 @@ describe("ranking every setup for the default household", () => {
     });
   });
 
-  it("leaves everyday use and the standing charge as electricity, with no solar or battery", () => {
+  it("leaves lights, appliances and the standing charge as electricity, with no solar or battery", () => {
     const plain = rows.flatMap((row, index) =>
       row.variant.deviceSet.power === "none" && row.variant.tariff === "flat"
         ? [{ row, annual: results[index]!.accounts.annual }]
