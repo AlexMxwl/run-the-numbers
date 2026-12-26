@@ -31,7 +31,7 @@ import {
   withLifetimeCosts,
 } from "./ranking.ts";
 import type { Ranking } from "./use-ranking.ts";
-import { Glossed } from "#src/Glossed.tsx";
+import { AlreadyMarked, Glossed, acronymsIn, markedBefore } from "#src/Glossed.tsx";
 import { useNarrow } from "#src/use-narrow.ts";
 
 type Show = "all" | Objective;
@@ -66,14 +66,15 @@ const strategyOf = (row: RankedRow) =>
 
 /** The devices, then the tariff and strategy named, since the two can share a name. */
 function Setup({ row }: { readonly row: RankedRow }) {
+  const devices = devicesOf(row);
   const strategy = strategyOf(row);
   return (
     <span className="setup">
       <span className="setup-devices">
-        <Glossed>{devicesOf(row)}</Glossed>
+        <Glossed>{devices}</Glossed>
       </span>
       <span className="setup-detail">
-        Tariff: <Glossed>{tariffOf(row)}</Glossed>
+        Tariff: <Glossed marked={acronymsIn(devices)}>{tariffOf(row)}</Glossed>
       </span>
       {strategy !== undefined && <span className="setup-detail">Strategy: {strategy}</span>}
     </span>
@@ -112,29 +113,30 @@ function SplitFigure({
   const shown = PARTS.filter(
     ({ key }) => !omit.includes(key) && (key !== "transport" || transportShown),
   );
-  const withUnit = (value: number) => (
+  // The unit is defined once, on the first figure.
+  const withUnit = (value: number, first: boolean) => (
     <>
       {format(value)}
       {unit !== undefined && (
         <span className="split-unit">
           {" "}
-          <Glossed>{unit}</Glossed>
+          <Glossed marked={first ? undefined : acronymsIn(unit)}>{unit}</Glossed>
         </span>
       )}
     </>
   );
   if (shown.length < 2) {
-    return <span>{withUnit(total)}</span>;
+    return <span>{withUnit(total, true)}</span>;
   }
   return (
     <span className="split">
-      {shown.map(({ key, label }) => (
+      {shown.map(({ key, label }, index) => (
         <span key={key} className="split-part">
-          <span className="split-name">{label}</span> {withUnit(parts[key])}
+          <span className="split-name">{label}</span> {withUnit(parts[key], index === 0)}
         </span>
       ))}
       <span className="split-total">
-        <span className="split-name">Total</span> {withUnit(total)}
+        <span className="split-name">Total</span> {withUnit(total, false)}
       </span>
     </span>
   );
@@ -455,6 +457,13 @@ function cellClass(column: Column, row: RankedRow): string | undefined {
   );
 }
 
+/**
+ * The acronyms marked before each of a setup's figures, then after them all,
+ * so that each is defined once in a setup, where it first comes up.
+ */
+const markedInRow = (columns: readonly Column[], row: RankedRow): ReadonlySet<string>[] =>
+  markedBefore(columns.map((column) => column.cell(row)));
+
 const columnIn = (columns: readonly Column[], key: SortKey) =>
   key === "deviceSet" ? SETUP_COLUMN : columns.find((column) => column.key === key)!;
 
@@ -734,6 +743,10 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                     const requestedAt = open.get(row.variant.id);
                     const isOpen = requestedAt !== undefined;
                     const detailId = `charts-${row.variant.id}`;
+                    const cardColumns = [...view.keyFigures, ...moreFigures].map(columnFor);
+                    // Down the card: its name, the figures it always shows, then those it opens to.
+                    const marked = markedInRow([SETUP_COLUMN, ...cardColumns], row);
+                    const keyCount = view.keyFigures.length;
                     return (
                       <li
                         key={row.variant.id}
@@ -766,12 +779,22 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                               ▶
                             </span>
                           </button>
-                          <Figures row={row} keys={view.keyFigures} columnFor={columnFor} />
+                          <Figures
+                            row={row}
+                            columns={cardColumns.slice(0, keyCount)}
+                            marked={marked.slice(1)}
+                          />
                         </div>
                         {isOpen && (
                           <div className="card-detail" id={detailId}>
-                            <Figures row={row} keys={moreFigures} columnFor={columnFor} />
-                            {chartsFor(row, requestedAt)}
+                            <Figures
+                              row={row}
+                              columns={cardColumns.slice(keyCount)}
+                              marked={marked.slice(1 + keyCount)}
+                            />
+                            <AlreadyMarked value={marked.at(-1)!}>
+                              {chartsFor(row, requestedAt)}
+                            </AlreadyMarked>
                           </div>
                         )}
                       </li>
@@ -836,6 +859,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                         const requestedAt = open.get(row.variant.id);
                         const isOpen = requestedAt !== undefined;
                         const detailId = `charts-${row.variant.id}`;
+                        const marked = markedInRow(columns, row);
                         return (
                           <Fragment key={row.variant.id}>
                             <tr
@@ -863,15 +887,21 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                                 </button>
                               </td>
                               <td className="number">{rank}</td>
-                              {columns.map((column) => (
+                              {columns.map((column, index) => (
                                 <td key={column.key} className={cellClass(column, row)}>
-                                  {column.render?.(row) ?? column.cell(row)}
+                                  <AlreadyMarked value={marked[index]!}>
+                                    {column.render?.(row) ?? column.cell(row)}
+                                  </AlreadyMarked>
                                 </td>
                               ))}
                             </tr>
                             {isOpen && results.has(row.variant.id) && (
                               <tr className="row-detail" id={detailId}>
-                                <td colSpan={columns.length + 2}>{chartsFor(row, requestedAt)}</td>
+                                <td colSpan={columns.length + 2}>
+                                  <AlreadyMarked value={marked.at(-1)!}>
+                                    {chartsFor(row, requestedAt)}
+                                  </AlreadyMarked>
+                                </td>
                               </tr>
                             )}
                           </Fragment>
@@ -902,26 +932,26 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
 /** A card's figures, two to a line, each under its name. */
 function Figures({
   row,
-  keys,
-  columnFor,
+  columns,
+  marked,
 }: {
   readonly row: RankedRow;
-  readonly keys: readonly SortKey[];
-  readonly columnFor: (key: SortKey) => Column;
+  readonly columns: readonly Column[];
+  /** The acronyms marked before each figure. */
+  readonly marked: readonly ReadonlySet<string>[];
 }) {
   return (
     <dl className="card-figures">
-      {keys.map((key) => {
-        const column = columnFor(key);
-        return (
-          <div key={key} className="figure">
+      {columns.map((column, index) => (
+        <AlreadyMarked key={column.key} value={marked[index]!}>
+          <div className="figure">
             <dt>
               <Glossed>{column.label}</Glossed>
             </dt>
             <dd className={cellClass(column, row)}>{column.render?.(row) ?? column.cell(row)}</dd>
           </div>
-        );
-      })}
+        </AlreadyMarked>
+      ))}
     </dl>
   );
 }

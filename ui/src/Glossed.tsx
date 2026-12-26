@@ -1,12 +1,20 @@
 import { acronymParts } from "@rtn/data";
-import { Children, Fragment, type ReactNode } from "react";
+import { Children, Fragment, type ReactNode, createContext, use } from "react";
 
 interface GlossedProps {
   /** The words to show. Markup among them is kept, but the words inside it are left alone. */
   readonly children: ReactNode;
-  /** Acronyms already marked earlier in the same note, and so not marked again. */
+  /** Acronyms already marked earlier in the same note, and so not marked again. Those in AlreadyMarked if not given. */
   readonly marked?: ReadonlySet<string>;
 }
+
+const NONE: ReadonlySet<string> = new Set();
+
+/**
+ * Acronyms marked earlier in the same part of a page, such as a setup's row,
+ * and so not marked again by any Glossed inside.
+ */
+export const AlreadyMarked = createContext(NONE);
 
 /**
  * Words as a page shows them: the 2 in CO2 set as a subscript, and the first
@@ -15,8 +23,9 @@ interface GlossedProps {
  * and units stay plain strings everywhere else, so sorting, formatting and
  * tests do not need to know about markup.
  */
-export function Glossed({ children, marked = NONE }: GlossedProps) {
-  let before = marked;
+export function Glossed({ children, marked }: GlossedProps) {
+  const already = use(AlreadyMarked);
+  let before = marked ?? already;
   return Children.map(children, (child) => {
     if (typeof child !== "string") return child;
     const words = <Words text={child} marked={before} />;
@@ -25,7 +34,18 @@ export function Glossed({ children, marked = NONE }: GlossedProps) {
   });
 }
 
-const NONE: ReadonlySet<string> = new Set();
+/**
+ * The acronyms marked before each of some texts shown one after another, then
+ * those marked after them all.
+ */
+export function markedBefore(
+  texts: readonly string[],
+  already: ReadonlySet<string> = NONE,
+): ReadonlySet<string>[] {
+  const before = [already];
+  for (const text of texts) before.push(new Set([...before.at(-1)!, ...acronymsIn(text)]));
+  return before;
+}
 
 /** The acronyms in some text, by their keys. */
 export function acronymsIn(text: string): Set<string> {
