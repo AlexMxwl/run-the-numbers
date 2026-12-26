@@ -80,25 +80,6 @@ function RangeShape({ x = 0, y = 0, width = 0, height = 0 }: RangeShapeProps) {
   );
 }
 
-/** Over several years of weather, a bar's range, under its total in the tooltip. */
-function RangeLine({
-  range,
-  format,
-}: {
-  readonly range: SpreadRow | undefined;
-  readonly format: (value: number) => string;
-}) {
-  if (range === undefined) return null;
-  return (
-    <div>
-      <dt>Range over {range.years} years</dt>
-      <dd>
-        {format(range.min)} to {format(range.max)}
-      </dd>
-    </div>
-  );
-}
-
 /** Ticks fitted to the stacks and the range lines, rounded up in small steps so the bars fill the chart. */
 function setupTicks(rows: readonly FuelRow[], ranges: readonly SpreadRow[] = []): number[] {
   const stack = (row: FuelRow, sign: 1 | -1) =>
@@ -165,12 +146,8 @@ function SetupChart({
                 labelKey="setup"
                 series={fuels as readonly Series<RangedRow>[]}
                 format={format}
-              >
-                <RangeLine
-                  range={(props.payload?.[0]?.payload as RangedRow | undefined)?.range}
-                  format={format}
-                />
-              </StackTooltip>
+                totalLabel={ranged ? "Total (average)" : "Total"}
+              />
             )}
           />
           <Legend {...LEGEND_PROPS} />
@@ -190,7 +167,6 @@ function SetupChart({
               dataKey={(row: RangedRow) =>
                 row.range === undefined ? undefined : [row.range.min, row.range.max]
               }
-              name={`Range over ${ranges?.[0]?.years ?? 0} years`}
               legendType="none"
               isAnimationActive={false}
               shape={(props: RangeShapeProps) => <RangeShape {...props} />}
