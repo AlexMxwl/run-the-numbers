@@ -257,7 +257,7 @@ export function ComparisonChart({
       <div className="comparison-charts">
         {measure === "cost" ? (
           <SetupChart
-            title="Net energy expenditure per year"
+            title="Net energy expenditure per year by source"
             rows={rows}
             ticks={ticks}
             format={formatWholePounds}

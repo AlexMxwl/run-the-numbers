@@ -43,7 +43,7 @@ export function YearToYearChart({
   if (measure === "cost") {
     return (
       <SpreadChart
-        title={`Range over ${count} years of weather`}
+        title="Range in net energy expenditure due to weather fluctuations"
         rows={costSpread(years, baselineYears, name)}
         colours={SETUP_COLOURS}
         format={formatWholePounds}

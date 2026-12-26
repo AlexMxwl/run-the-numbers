@@ -380,6 +380,20 @@ thead th {
   gap: 24px;
 }
 
+/* Title, plot and table share rows with the chart alongside, so when one title
+   wraps onto a second line the plots, and their gridlines, still line up. */
+.comparison-charts > .chart {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+  grid-row: span 3;
+  row-gap: 0;
+}
+
+.comparison-charts > .chart figcaption {
+  align-self: end;
+}
+
 /* Under every page, the same width and side padding as main. */
 .site-footer {
   max-width: 2200px;
