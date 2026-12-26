@@ -90,7 +90,8 @@ describe("accounting", () => {
     const { priceBands } = account(record, conditions);
     const prices = [...new Set(conditions.importPencePerKWh)].sort((a, b) => a - b);
     expect(prices.length).toBeGreaterThan(1);
-    expect(priceBands.map((band) => band.pencePerKWh)).toEqual(prices);
+    expect(priceBands.map((band) => band.fromPencePerKWh)).toEqual(prices);
+    expect(priceBands.map((band) => band.toPencePerKWh)).toEqual(prices);
     monthly.forEach((month, index) => {
       const total = (of: (band: (typeof priceBands)[number]) => readonly number[]) =>
         priceBands.reduce((sum, band) => sum + of(band)[index]!, 0);
@@ -99,14 +100,47 @@ describe("accounting", () => {
     });
   });
 
-  it("has no price bands for one price, or a price that changes every half-hour", () => {
-    const priced = (price: (step: number) => number) =>
-      account(record, {
-        ...conditions,
-        importPencePerKWh: conditions.importPencePerKWh.map((_, step) => price(step)),
-      }).priceBands;
-    expect(priced(() => 25)).toEqual([]);
-    expect(priced((step) => 10 + step / 1000)).toEqual([]);
+  describe("with other prices", () => {
+    const priced = (price: (step: number) => number) => {
+      const importPencePerKWh = conditions.importPencePerKWh.map((_, step) => price(step));
+      return {
+        importPencePerKWh,
+        ...account(record, { ...conditions, importPencePerKWh }),
+      };
+    };
+
+    it("has no price bands for one price", () => {
+      expect(priced(() => 25).priceBands).toEqual([]);
+    });
+
+    it("splits a price that changes every half-hour into equal thirds of its range", () => {
+      const dynamic = priced((step) => 10 + (30 * step) / (conditions.steps - 1));
+      const edges = dynamic.priceBands.map((band) => [band.fromPencePerKWh, band.toPencePerKWh]);
+      expect(edges.length).toBe(3);
+      [
+        [10, 20],
+        [20, 30],
+        [30, 40],
+      ].forEach(([from, to], index) => {
+        expect(edges[index]![0]).toBeCloseTo(from!, 4);
+        expect(edges[index]![1]).toBeCloseTo(to!, 4);
+      });
+      const imported = [0, 0, 0];
+      dynamic.importPencePerKWh.forEach((price, step) => {
+        imported[price < 20 ? 0 : price < 30 ? 1 : 2]! += record.gridImportKWh[step]!;
+      });
+      dynamic.priceBands.forEach((band, index) => {
+        const kWh = band.monthlyImportKWh.reduce((total, month) => total + month, 0);
+        expect(kWh).toBeCloseTo(imported[index]!, 3);
+      });
+      dynamic.monthly.forEach((month, index) => {
+        const pence = dynamic.priceBands.reduce(
+          (total, band) => total + band.monthlyCostPence[index]!,
+          0,
+        );
+        expect(pence).toBeCloseTo(month.importCostPence, 6);
+      });
+    });
   });
 
   it("charges the standing charge once per day", () => {
