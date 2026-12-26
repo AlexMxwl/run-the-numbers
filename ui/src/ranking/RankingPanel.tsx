@@ -21,6 +21,7 @@ import {
   type SortDirection,
   type SortKey,
   bestPerDeviceSet,
+  foldRows,
   firstDirection,
   rebaseComparison,
   sortRows,
@@ -79,29 +80,38 @@ function Setup({ row }: { readonly row: RankedRow }) {
   );
 }
 
-/** A year's figure for the home and for driving, then their total, so it is plain both count. */
-/**
- * Whether figures are split into home and transport. Not when no EV was on
- * offer: driving is then left out altogether, so every figure is the home's.
- */
-const SplitShown = createContext(true);
+const PARTS: readonly { readonly key: keyof Parts; readonly label: string }[] = [
+  { key: "electricity", label: "Electricity" },
+  { key: "heating", label: "Heating" },
+  { key: "transport", label: "Transport" },
+];
 
+/**
+ * Whether figures have a transport part. Not when no EV was on offer:
+ * driving is then left out altogether, so there is none to show.
+ */
+const TransportShown = createContext(true);
+
+/** A year's figure for each use, then their total, so it is plain that all of them count. */
 function SplitFigure({
   parts,
   total,
   format,
   unit,
-  split: splitHere = true,
+  omit = [],
 }: {
   readonly parts: Parts;
   readonly total: number;
   readonly format: (value: number) => string;
-  /** Shown on every figure: home, transport and total. */
+  /** Shown on every figure: each part and the total. */
   readonly unit?: string;
-  /** False to show only the total here, even when other rows are split. */
-  readonly split?: boolean;
+  /** Parts that are always nothing for this row, so say nothing. With one part left, only the total shows. */
+  readonly omit?: readonly (keyof Parts)[];
 }) {
-  const split = use(SplitShown) && splitHere;
+  const transportShown = use(TransportShown);
+  const shown = PARTS.filter(
+    ({ key }) => !omit.includes(key) && (key !== "transport" || transportShown),
+  );
   const withUnit = (value: number) => (
     <>
       {format(value)}
@@ -113,17 +123,16 @@ function SplitFigure({
       )}
     </>
   );
-  if (!split) {
+  if (shown.length < 2) {
     return <span>{withUnit(total)}</span>;
   }
   return (
     <span className="split">
-      <span className="split-part">
-        <span className="split-name">Home</span> {withUnit(parts.home)}
-      </span>
-      <span className="split-part">
-        <span className="split-name">Transport</span> {withUnit(parts.transport)}
-      </span>
+      {shown.map(({ key, label }) => (
+        <span key={key} className="split-part">
+          <span className="split-name">{label}</span> {withUnit(parts[key])}
+        </span>
+      ))}
       <span className="split-total">
         <span className="split-name">Total</span> {withUnit(total)}
       </span>
@@ -134,7 +143,7 @@ function SplitFigure({
 /** Units go with the figures rather than the headings. */
 const formatEnergy = (kWh: number) => `${formatWhole(kWh)} kWh`;
 
-/** Rows shown before the list is opened up: the best ten, and the baseline wherever it ranks. */
+/** Rows shown before the list is opened up: the best ten, with the baseline and open setups wherever they rank. */
 const TOP_COUNT = 10;
 
 /** The results are shown one priority at a time, each with its own columns. */
@@ -304,10 +313,13 @@ function emissionsColumns(periodYears: number): Column[] {
 }
 
 /**
- * Electricity is only split for a setup with an EV: without one, transport's
- * share of the electricity is always nothing, so the split says nothing.
+ * Electricity is only split by what the setup runs on it: without a heat pump
+ * or an EV, that part is always nothing, so it says nothing.
  */
-const hasEv = (row: RankedRow) => row.variant.deviceSet.devices.ev;
+function unelectrified(row: RankedRow): (keyof Parts)[] {
+  const { heatPump, ev } = row.variant.deviceSet.devices;
+  return [...(heatPump ? [] : ["heating" as const]), ...(ev ? [] : ["transport" as const])];
+}
 
 const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
   {
@@ -327,7 +339,7 @@ const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
         total={row.gridImportKWh}
         format={formatWhole}
         unit="kWh"
-        split={hasEv(row)}
+        omit={unelectrified(row)}
       />
     ),
   },
@@ -342,7 +354,7 @@ const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
         total={row.gridExportKWh}
         format={formatWhole}
         unit="kWh"
-        split={hasEv(row)}
+        omit={unelectrified(row)}
       />
     ),
   },
@@ -357,7 +369,7 @@ const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
         total={row.selfConsumedKWh}
         format={formatWhole}
         unit="kWh"
-        split={hasEv(row)}
+        omit={unelectrified(row)}
       />
     ),
   },
@@ -372,7 +384,7 @@ const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
         total={row.consumptionKWh}
         format={formatWhole}
         unit="kWh"
-        split={hasEv(row)}
+        omit={unelectrified(row)}
       />
     ),
   },
@@ -400,10 +412,10 @@ function viewFor(
       return {
         columns: costColumns(periodYears),
         keyFigures: ["upfrontPounds", "savingPence", "paybackYears", "netSavingPounds"],
-        sort: { key: "netSavingPounds", direction: "descending" },
+        sort: { key: "savingPence", direction: "descending" },
         note: !transportShown
-          ? `Upfront cost is paid on day one: prices with VAT, less any grant. The net saving over ${periodYears} years adds the energy savings and any boiler the setup no longer needs, takes off replacements, and credits the life left in each device at the end. Payback is when that running total is ahead for good. Both are discounted to today's money.`
-          : `Upfront cost is paid on day one: prices with VAT, less any grant${evPremium ? ", with an EV counted by its premium over the equivalent petrol vehicle" : ""}. The net saving over ${periodYears} years adds the energy savings, petrol included, and any boiler the setup no longer needs, takes off replacements and any EV mileage charge, and credits the life left in each device at the end. ${evPremium ? "Each EV's premium is paid again when the vehicle is replaced, with the extra value it loses by then." : "The EV itself is left out: only its charger is counted."} Payback is when that running total is ahead for good. Both are discounted to today's money.`,
+          ? `Upfront cost is paid on day one: prices with VAT, less any grant. The net saving over ${periodYears} years adds the energy savings and any boiler the setup no longer needs, takes off replacements, and credits the life left in each device at the end. Payback is when that running total is ahead for good. Both are discounted to today's money. Heating is space heating and hot water, on gas or electricity, and any gas for cooking. Its electricity counts at the price it is imported at. Everything else is under electricity, with its standing charge and export payments.`
+          : `Upfront cost is paid on day one: prices with VAT, less any grant${evPremium ? ", with an EV counted by its premium over the equivalent petrol vehicle" : ""}. The net saving over ${periodYears} years adds the energy savings, petrol included, and any boiler the setup no longer needs, takes off replacements and any EV mileage charge, and credits the life left in each device at the end. ${evPremium ? "Each EV's premium is paid again when the vehicle is replaced, with the extra value it loses by then." : "The EV itself is left out: only its charger is counted."} Payback is when that running total is ahead for good. Both are discounted to today's money. Heating is space heating and hot water, on gas or electricity, and any gas for cooking. Electricity for heating and an EV counts at the price it is imported at. Everything else is under electricity, with its standing charge and export payments.`,
       };
     case "emissions":
       return {
@@ -414,10 +426,10 @@ function viewFor(
           "carbonPaybackYears",
           "lifetimeReductionKg",
         ],
-        sort: { key: "lifetimeReductionKg", direction: "descending" },
+        sort: { key: "carbonSavedKg", direction: "descending" },
         note: transportShown
-          ? `Carbon per year is from electricity, gas and petrol, for the home and for driving. Upfront carbon is the carbon of making the setup's new devices, on day one. The lifetime reduction over ${periodYears} years is the carbon a setup avoids against the baseline. It is the carbon saved per year, less the carbon of making the new devices and their replacements. No credit is given for the life left in a device at the end: a longer or shorter period shows what it is worth. Boilers and petrol vehicles count on both sides: those a setup still buys as today's wear out count against it, and those the baseline would buy count in its favour. Carbon payback is when the carbon saved in use has made up for the extra carbon of making the devices, for good.`
-          : `Carbon per year is from electricity and gas; driving is left out, as no EV is being considered. Upfront carbon is the carbon of making the setup's new devices, on day one. The lifetime reduction over ${periodYears} years is the carbon a setup avoids against the baseline. It is the carbon saved per year, less the carbon of making the new devices and their replacements. No credit is given for the life left in a device at the end: a longer or shorter period shows what it is worth. Boilers count on both sides: those a setup still buys as today's wears out count against it, and those the baseline would buy count in its favour. Carbon payback is when the carbon saved in use has made up for the extra carbon of making the devices, for good.`,
+          ? `Carbon per year is from electricity, gas and petrol. Heating is space heating and hot water, on gas or electricity, and any gas for cooking. Electricity for heating and an EV counts at the grid's carbon when it is imported, and everything else is under electricity. Upfront carbon is the carbon of making the setup's new devices, on day one. The lifetime reduction over ${periodYears} years is the carbon a setup avoids against the baseline. It is the carbon saved per year, less the carbon of making the new devices and their replacements. No credit is given for the life left in a device at the end: a longer or shorter period shows what it is worth. Boilers and petrol vehicles count on both sides: those a setup still buys as today's wear out count against it, and those the baseline would buy count in its favour. Carbon payback is when the carbon saved in use has made up for the extra carbon of making the devices, for good.`
+          : `Carbon per year is from electricity and gas; driving is left out, as no EV is being considered. Heating is space heating and hot water, on gas or electricity, and any gas for cooking. Its electricity counts at the grid's carbon when it is imported, and everything else is under electricity. Upfront carbon is the carbon of making the setup's new devices, on day one. The lifetime reduction over ${periodYears} years is the carbon a setup avoids against the baseline. It is the carbon saved per year, less the carbon of making the new devices and their replacements. No credit is given for the life left in a device at the end: a longer or shorter period shows what it is worth. Boilers count on both sides: those a setup still buys as today's wears out count against it, and those the baseline would buy count in its favour. Carbon payback is when the carbon saved in use has made up for the extra carbon of making the devices, for good.`,
       };
     case "self-sufficiency":
       return {
@@ -425,8 +437,8 @@ function viewFor(
         keyFigures: ["selfSufficiency", "gridImportKWh", "gridExportKWh", "selfConsumedKWh"],
         sort: { key: "selfSufficiency", direction: "descending" },
         note: transportShown
-          ? "Electricity only. Self-consumption is the electricity used that the home's own solar supplied, directly or through the battery, rather than the grid; self-sufficiency is its share of all the electricity the home and EV use. For a setup with an EV, transport is the EV's share of imports and self-consumption, as for costs. The EV only charges, so none of the export is transport's."
-          : "Electricity only. Self-consumption is the electricity used that the home's own solar supplied, directly or through the battery, rather than the grid; self-sufficiency is its share of all the electricity the home uses.",
+          ? "Electricity only. Self-consumption is the electricity used that the home's own solar supplied, directly or through the battery, rather than the grid; self-sufficiency is its share of all the electricity the home and EV use. Heating is the heat pump and immersion heater, and transport is the EV. In each half-hour each takes its share of the imports. Everything else is under electricity, with what the battery imports and all of the export."
+          : "Electricity only. Self-consumption is the electricity used that the home's own solar supplied, directly or through the battery, rather than the grid; self-sufficiency is its share of all the electricity the home uses. Heating is the heat pump and immersion heater, and in each half-hour takes its share of the imports. Everything else is under electricity, with what the battery imports and all of the export.",
       };
   }
 }
@@ -477,7 +489,8 @@ interface RankingPanelProps {
 
 /**
  * Every setup for the household, ranked in a table that sorts by any
- * column. A row opens to show that setup's charts; several can be open.
+ * column. A row opens to show that setup's charts; several can be open, and
+ * they stay open from tab to tab.
  */
 export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   const { rankedKey, running, done, total, error, setSteps } = ranking;
@@ -536,15 +549,13 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   const stale = rankedKey !== undefined && rankedKey !== rankingKey(inputs);
   const shown = sortRows(show === "all" ? rows : bestPerDeviceSet(rows, show), sort);
   const [showAll, setShowAll] = useState(false);
-  // Each row with its rank in the full list. Folded, the top ten, then the baseline at its own rank.
-  const ranked = shown.map((row, index) => ({ row, rank: index + 1 }));
+  // One switch for every open setup, so their emissions charts always compare like with like.
+  const [manufacturing, setManufacturing] = useState(true);
+  // Likewise for splitting the monthly electricity bill by price band.
+  const [priceBands, setPriceBands] = useState(true);
+  // Folded, the top ten, then the baseline and any open setups at their own ranks.
   const folded = shown.length > TOP_COUNT + 1 && !showAll;
-  const visible = folded
-    ? [
-        ...ranked.slice(0, TOP_COUNT),
-        ...ranked.slice(TOP_COUNT).filter(({ row }) => isBaseline(row)),
-      ]
-    : ranked;
+  const visible = foldRows(shown, folded ? TOP_COUNT : shown.length, (id) => open.has(id));
   const baselineRow = rows.find(isBaseline);
   const baselineResult =
     baselineRow === undefined ? undefined : results.get(baselineRow.variant.id);
@@ -605,6 +616,10 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
               ? result.comparison
               : rebaseComparison(result.comparison, baseline)
         }
+        manufacturing={manufacturing}
+        onManufacturing={setManufacturing}
+        priceBands={priceBands}
+        onPriceBands={setPriceBands}
         years={result.years}
         // The baseline's own spread is its only one; beside itself it would be drawn twice.
         baselineYears={isBaseline(row) ? undefined : baselineResult?.years}
@@ -632,7 +647,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   }
 
   return (
-    <SplitShown value={transportShown}>
+    <TransportShown value={transportShown}>
       <section className="output ranking" aria-label="Results">
         <h2>Results</h2>
 
@@ -711,10 +726,11 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
             {narrow ? (
               <>
                 <p className="note full-width">
-                  Tap a setup to see its charts. Several can be open at once.
+                  Tap a setup to see its charts. Several can be open at once, and they stay open on
+                  every tab.
                 </p>
                 <ol className="result-cards">
-                  {visible.map(({ row, rank }) => {
+                  {visible.map(({ row, rank, afterGap }) => {
                     const requestedAt = open.get(row.variant.id);
                     const isOpen = requestedAt !== undefined;
                     const detailId = `charts-${row.variant.id}`;
@@ -724,8 +740,8 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                         className={[
                           "result-card",
                           isBaseline(row) ? "baseline" : "",
-                          // Set apart from the top ten when the rows between are hidden.
-                          folded && rank > TOP_COUNT ? "after-gap" : "",
+                          // Set apart from the row above when rows between are hidden.
+                          afterGap ? "after-gap" : "",
                           isOpen ? "open" : "",
                         ]
                           .join(" ")
@@ -767,7 +783,8 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
               <>
                 <p className="note full-width">
                   Click a column heading to sort by it, and again to reverse. Click a row, or its
-                  triangle, to see that setup&apos;s charts. Several can be open at once.
+                  triangle, to see that setup&apos;s charts. Several can be open at once, and they
+                  stay open on every tab.
                 </p>
                 <div className="table-scroll">
                   <table className="results ranking-table">
@@ -815,7 +832,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                       </tr>
                     </thead>
                     <tbody>
-                      {visible.map(({ row, rank }) => {
+                      {visible.map(({ row, rank, afterGap }) => {
                         const requestedAt = open.get(row.variant.id);
                         const isOpen = requestedAt !== undefined;
                         const detailId = `charts-${row.variant.id}`;
@@ -825,8 +842,8 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                               className={[
                                 // The baseline: every other setup is compared with it.
                                 isBaseline(row) ? "baseline" : "",
-                                // Set apart from the top ten when the rows between are hidden.
-                                folded && rank > TOP_COUNT ? "after-gap" : "",
+                                // Set apart from the row above when rows between are hidden.
+                                afterGap ? "after-gap" : "",
                                 isOpen ? "open" : "",
                               ].join(" ")}
                               onClick={(event) => toggle(row, rank, event.timeStamp)}
@@ -878,7 +895,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
           </>
         )}
       </section>
-    </SplitShown>
+    </TransportShown>
   );
 }
 

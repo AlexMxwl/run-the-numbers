@@ -35,6 +35,12 @@ interface ChartsProps {
   readonly lifetime?: { readonly costs: LifetimeCosts; readonly periodYears: number };
   /** The setup's carbon over the same years, embodied and in use, against the baseline's. */
   readonly lifecycle?: { readonly carbon: LifecycleCarbon; readonly periodYears: number };
+  /** Whether the cumulative emissions chart counts making the devices, and what to call when that is switched. */
+  readonly manufacturing: boolean;
+  readonly onManufacturing: (included: boolean) => void;
+  /** Whether the monthly cost chart splits electricity by price band, and what to call when that is switched. */
+  readonly priceBands: boolean;
+  readonly onPriceBands: (split: boolean) => void;
   /**
    * Each year of weather's own run, for how much the figures vary. With one
    * year there is no spread, so no box plots are drawn.
@@ -61,6 +67,10 @@ export function Charts({
   home,
   lifetime,
   lifecycle,
+  manufacturing,
+  onManufacturing,
+  priceBands,
+  onPriceBands,
   years = [],
   baselineYears,
   requestedAt,
@@ -90,9 +100,15 @@ export function Charts({
   const costRanges = ranged ? costSpread(years, baselineYears, name) : undefined;
   const carbonRanges = ranged ? carbonSpread(years, baselineYears, name) : undefined;
   /** Box plots of how a figure varies with the weather. */
-  const yearToYear = (measure: "cost" | "carbon" | "electricity") =>
+  const yearToYear = (measure: "cost" | "carbon" | "electricity", intervals?: number) =>
     ranged && (
-      <YearToYearChart measure={measure} years={years} baselineYears={baselineYears} name={name} />
+      <YearToYearChart
+        measure={measure}
+        years={years}
+        baselineYears={baselineYears}
+        name={name}
+        intervals={intervals}
+      />
     );
   /** The box plots on their own, with the summary in words beneath. */
   const alone = (measure: "cost" | "carbon" | "electricity", summary: ReactNode) =>
@@ -113,14 +129,19 @@ export function Charts({
       <div className="charts">
         {show === "costs" && (
           <>
-            <CostChart accounts={accounts} home={home} />
+            <CostChart
+              accounts={accounts}
+              home={home}
+              priceBands={priceBands}
+              onPriceBands={onPriceBands}
+            />
             {(comparison !== undefined || home !== undefined) && (
               <ComparisonChart
                 comparison={comparison}
                 alone={home}
                 measure="cost"
                 ranges={costRanges}
-                beside={yearToYear("cost")}
+                beside={(intervals) => yearToYear("cost", intervals)}
                 below={
                   costRanges !== undefined && <SetupRangeNote rows={costRanges} measure="cost" />
                 }
@@ -140,7 +161,7 @@ export function Charts({
                 alone={home}
                 measure="carbon"
                 ranges={carbonRanges}
-                beside={yearToYear("carbon")}
+                beside={(intervals) => yearToYear("carbon", intervals)}
                 below={
                   carbonRanges !== undefined && (
                     <SetupRangeNote rows={carbonRanges} measure="carbon" />
@@ -149,7 +170,12 @@ export function Charts({
               />
             )}
             {lifecycle !== undefined && (
-              <EmissionsChart lifecycle={lifecycle.carbon} periodYears={lifecycle.periodYears} />
+              <EmissionsChart
+                lifecycle={lifecycle.carbon}
+                periodYears={lifecycle.periodYears}
+                manufacturing={manufacturing}
+                onManufacturing={onManufacturing}
+              />
             )}
           </>
         )}

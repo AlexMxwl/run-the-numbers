@@ -10,8 +10,9 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { formatWholePounds, formatWhole } from "#src/format.ts";
+import { formatFineTonnes, formatTonnesTick, formatWhole, formatWholePounds } from "#src/format.ts";
 import { ChartFrame, type Series } from "./ChartFrame.tsx";
+import { StackTooltip } from "./StackTooltip.tsx";
 import { snugTicks } from "./axis.ts";
 import {
   AXIS_PROPS,
@@ -19,6 +20,7 @@ import {
   LEGEND_PROPS,
   PAIRED_CHART_HEIGHT,
   TOOLTIP_PROPS,
+  axisTitle,
 } from "./chart-style.ts";
 import {
   BASELINE_NAME,
@@ -39,6 +41,7 @@ const BAR_WIDTH = 72;
 
 interface SetupChartProps {
   readonly title: string;
+  /** On the axis and the table's headings. Leave out when the figures already show it, as £ does. */
   readonly unit?: string;
   readonly rows: FuelRow[];
   /** For the tooltip, with its unit. */
@@ -46,6 +49,7 @@ interface SetupChartProps {
   /** For the table, whose headings carry the unit. */
   readonly tableFormat?: (value: number) => string;
   readonly tick: (value: number) => string;
+  readonly ticks: readonly number[];
   /** Each setup's best and worst year, by setup name, drawn as a line through its bar. */
   readonly ranges?: readonly SpreadRow[];
 }
@@ -76,44 +80,33 @@ function RangeShape({ x = 0, y = 0, width = 0, height = 0 }: RangeShapeProps) {
   );
 }
 
-/** A bar's fuels, their total and, over several years of weather, its range. */
-function SetupTooltip({
-  active,
-  row,
-  fuels,
+/** Over several years of weather, a bar's range, under its total in the tooltip. */
+function RangeLine({
+  range,
   format,
 }: {
-  readonly active: boolean | undefined;
-  readonly row: RangedRow | undefined;
-  readonly fuels: readonly Series<FuelRow>[];
+  readonly range: SpreadRow | undefined;
   readonly format: (value: number) => string;
 }) {
-  if (!active || row === undefined) return null;
-  const total = fuels.reduce((sum, fuel) => sum + (row[fuel.key] as number), 0);
+  if (range === undefined) return null;
   return (
-    <div className="spread-tooltip" style={TOOLTIP_PROPS.contentStyle}>
-      <p className="spread-tooltip-label">{row.setup}</p>
-      <dl>
-        {fuels.map((fuel) => (
-          <div key={fuel.key}>
-            <dt style={{ color: fuel.colour }}>{fuel.label}</dt>
-            <dd>{format(row[fuel.key] as number)}</dd>
-          </div>
-        ))}
-        <div className="tooltip-total">
-          <dt>Total</dt>
-          <dd>{format(total)}</dd>
-        </div>
-        {row.range !== undefined && (
-          <div>
-            <dt>Range over {row.range.years} years</dt>
-            <dd>
-              {format(row.range.min)} to {format(row.range.max)}
-            </dd>
-          </div>
-        )}
-      </dl>
+    <div>
+      <dt>Range over {range.years} years</dt>
+      <dd>
+        {format(range.min)} to {format(range.max)}
+      </dd>
     </div>
+  );
+}
+
+/** Ticks fitted to the stacks and the range lines, rounded up in small steps so the bars fill the chart. */
+function setupTicks(rows: readonly FuelRow[], ranges: readonly SpreadRow[] = []): number[] {
+  const stack = (row: FuelRow, sign: 1 | -1) =>
+    FUELS.reduce((sum, fuel) => sum + sign * Math.max(0, sign * (row[fuel.key] as number)), 0);
+  const drawn = ranges.filter((range) => rows.some((row) => row.setup === range.label));
+  return snugTicks(
+    Math.min(0, ...rows.map((row) => stack(row, -1)), ...drawn.map((range) => range.min)),
+    Math.max(0, ...rows.map((row) => stack(row, 1)), ...drawn.map((range) => range.max)),
   );
 }
 
@@ -125,6 +118,7 @@ function SetupChart({
   format,
   tableFormat = format,
   tick,
+  ticks,
   ranges,
 }: SetupChartProps) {
   const fuels = FUELS.filter((fuel) => rows.some((row) => row[fuel.key] !== 0));
@@ -133,27 +127,6 @@ function SetupChart({
     return range === undefined ? row : { ...row, range };
   });
   const ranged = data.some((row) => row.range !== undefined);
-  // Fitted to the stacks and the range lines, rounded up in small steps so the bars fill the chart.
-  const ticks = snugTicks(
-    Math.min(
-      0,
-      ...data.map((row) =>
-        Math.min(
-          fuels.reduce((sum, fuel) => sum + Math.min(0, row[fuel.key] as number), 0),
-          row.range?.min ?? 0,
-        ),
-      ),
-    ),
-    Math.max(
-      0,
-      ...data.map((row) =>
-        Math.max(
-          fuels.reduce((sum, fuel) => sum + Math.max(0, row[fuel.key] as number), 0),
-          row.range?.max ?? 0,
-        ),
-      ),
-    ),
-  );
   return (
     <ChartFrame
       title={title}
@@ -176,21 +149,28 @@ function SetupChart({
           <YAxis
             {...AXIS_PROPS}
             domain={[ticks[0]!, ticks[ticks.length - 1]!]}
-            ticks={ticks}
+            ticks={[...ticks]}
             tickFormatter={tick}
             width={64}
+            label={unit === undefined ? undefined : axisTitle(unit)}
           />
           {/* Laid over the bars on an axis of its own, so the range is not given a slot beside them. */}
           {ranged && <XAxis xAxisId="range" dataKey="setup" hide />}
           <Tooltip
             {...TOOLTIP_PROPS}
             content={(props) => (
-              <SetupTooltip
+              <StackTooltip
                 active={props.active}
-                row={(props.payload?.[0]?.payload as RangedRow | undefined) ?? undefined}
-                fuels={fuels}
+                row={props.payload?.[0]?.payload as RangedRow | undefined}
+                labelKey="setup"
+                series={fuels as readonly Series<RangedRow>[]}
                 format={format}
-              />
+              >
+                <RangeLine
+                  range={(props.payload?.[0]?.payload as RangedRow | undefined)?.range}
+                  format={format}
+                />
+              </StackTooltip>
             )}
           />
           <Legend {...LEGEND_PROPS} />
@@ -240,42 +220,48 @@ export function ComparisonChart({
   readonly measure: "cost" | "carbon";
   /** Each setup's best and worst year, when more than one year of weather was run. */
   readonly ranges?: readonly SpreadRow[];
-  /** A chart to its right on a wide screen, and under it on a phone. */
-  readonly beside?: ReactNode;
+  /**
+   * A chart to its right on a wide screen, and under it on a phone. Given how
+   * many spaces this chart's gridlines leave, so its own can line up with them.
+   */
+  readonly beside?: (intervals: number) => ReactNode;
   /** Said under both charts. */
   readonly below?: ReactNode;
 }) {
-  const rows = (measure: "costPence" | "carbonKg"): FuelRow[] =>
+  const rows: FuelRow[] =
     comparison !== undefined
-      ? measure === "costPence"
+      ? measure === "cost"
         ? costBySetup(comparison)
         : carbonBySetup(comparison)
       : alone !== undefined
-        ? aloneBySetup(BASELINE_NAME, alone, measure)
+        ? aloneBySetup(BASELINE_NAME, alone, measure === "cost" ? "costPence" : "carbonKg")
         : [];
+  const ticks = setupTicks(rows, ranges);
   return (
     <div className="comparison">
       <div className="comparison-charts">
         {measure === "cost" ? (
           <SetupChart
-            title="Net energy expenditure per year"
-            rows={rows("costPence")}
+            title="Net energy expenditure per year by source"
+            rows={rows}
+            ticks={ticks}
             format={formatWholePounds}
             tick={(value) => `£${formatWhole(value)}`}
             ranges={ranges}
           />
         ) : (
           <SetupChart
-            title="Carbon emissions per year"
-            unit="kgCO2e"
-            rows={rows("carbonKg")}
-            format={(value) => `${formatWhole(value)} kgCO₂e`}
-            tableFormat={formatWhole}
-            tick={formatWhole}
+            title="Carbon emissions per year by source"
+            unit="tCO2e"
+            rows={rows}
+            ticks={ticks}
+            format={(kg) => `${formatFineTonnes(kg)} tCO₂e`}
+            tableFormat={formatFineTonnes}
+            tick={formatTonnesTick}
             ranges={ranges}
           />
         )}
-        {beside}
+        {beside?.(ticks.length - 1)}
       </div>
       {below}
     </div>

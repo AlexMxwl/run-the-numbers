@@ -235,6 +235,20 @@ thead th {
   margin: 0 0 8px;
 }
 
+/* A chart's own switch, under its title. */
+.chart-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.chart-toggle input {
+  margin: 0;
+}
+
 /* Show as a table: set apart from the legend above, and plain to see as a control. */
 .chart details {
   margin-top: 12px;
@@ -380,6 +394,20 @@ thead th {
   gap: 24px;
 }
 
+/* Title, plot and table share rows with the chart alongside, so when one title
+   wraps onto a second line the plots, and their gridlines, still line up. */
+.comparison-charts > .chart {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+  grid-row: span 3;
+  row-gap: 0;
+}
+
+.comparison-charts > .chart figcaption {
+  align-self: end;
+}
+
 /* Under every page, the same width and side padding as main. */
 .site-footer {
   max-width: 2200px;
@@ -421,6 +449,30 @@ thead th {
   z-index: 1;
 }
 
+/* One line for each side, so its three entries read together. */
+.emissions-legend {
+  padding-top: 8px;
+  color: var(--text-secondary);
+}
+
+.emissions-legend ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.emissions-legend ul + ul {
+  margin-top: 4px;
+}
+
+.emissions-legend svg {
+  margin-right: 6px;
+}
+
 .emissions-side {
   border-left: 3px solid;
   padding-left: 8px;
@@ -437,7 +489,7 @@ thead th {
   margin-bottom: 2px;
 }
 
-.emissions-swatch {
+.swatch {
   display: inline-block;
   width: 10px;
   height: 10px;
@@ -446,7 +498,7 @@ thead th {
   vertical-align: baseline;
 }
 
-.emissions-side-title .emissions-swatch {
+.emissions-side-title .swatch {
   margin-right: 0;
 }
 
@@ -488,7 +540,7 @@ thead th {
   font-variant-numeric: tabular-nums;
 }
 
-/* The baseline below a folded top ten: a dashed line says rows are hidden between. */
+/* The baseline or an open setup below a folded top ten: a dashed line says rows are hidden between. */
 .ranking-table tr.after-gap td {
   border-top: 2px dashed var(--border);
 }

@@ -19,6 +19,12 @@ const wholePounds = new Intl.NumberFormat("en-GB", {
 export const penceToPounds = (pence: number): number => pence / PENCE_PER_POUND;
 /** Pence as whole pounds: averages over years of weather are shown to the pound. */
 export const formatPence = (pence: number): string => wholePounds.format(penceToPounds(pence));
+const unitPrice = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 2 });
+
+/** A price of electricity, such as "8.5p/kWh". */
+export const formatUnitPrice = (pencePerKWh: number): string =>
+  `${unitPrice.format(pencePerKWh)}p/kWh`;
+
 export const formatWhole = (value: number): string => whole.format(value);
 export const formatDecimal = (value: number): string => oneDecimal.format(value);
 /** Large counts in millions, to one decimal place: "36.3 million". */
@@ -30,6 +36,19 @@ const tonnes = new Intl.NumberFormat("en-GB", {
 });
 /** Kilograms as tonnes, to one decimal place: "12.3". */
 export const formatTonnes = (kg: number): string => tonnes.format(kg / 1000);
+const fineTonnes = new Intl.NumberFormat("en-GB", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+  signDisplay: "negative",
+});
+/** One year's kilograms as tonnes, to two decimal places, so years a little apart still differ: "1.23". */
+export const formatFineTonnes = (kg: number): string => fineTonnes.format(kg / 1000);
+const tonnesTick = new Intl.NumberFormat("en-GB", {
+  maximumFractionDigits: 3,
+  signDisplay: "negative",
+});
+/** Kilograms as tonnes for an axis, whose title gives the unit, with only the decimals needed: "12", "0.25". */
+export const formatTonnesTick = (kg: number): string => tonnesTick.format(kg / 1000);
 export const formatMs = (ms: number): string => `${formatDecimal(ms)} ms`;
 
 export const MONTH_NAMES = [

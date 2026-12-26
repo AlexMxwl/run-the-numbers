@@ -11,6 +11,7 @@ import {
 } from "recharts";
 import { formatWhole } from "#src/format.ts";
 import { ChartFrame, type Series } from "./ChartFrame.tsx";
+import { StackTooltip } from "./StackTooltip.tsx";
 import {
   AXIS_PROPS,
   CHART_HEIGHT,
@@ -18,15 +19,21 @@ import {
   LEGEND_PROPS,
   MAX_BAR_WIDTH,
   TOOLTIP_PROPS,
+  axisTitle,
 } from "./chart-style.ts";
 import { type CarbonRow, carbonByMonth } from "./monthly.ts";
-import { Glossed } from "#src/Glossed.tsx";
 
-/** The same fuels, in the same colours, as the comparison with the baseline. */
-const FUELS: readonly Series<CarbonRow>[] = [
-  { key: "electricity", label: "Electricity", colour: "var(--series-1)" },
-  { key: "gas", label: "Gas", colour: "var(--series-2)" },
-  { key: "petrol", label: "Petrol", colour: "var(--series-3)" },
+/**
+ * Each energy source in its colour on the yearly chart, in a shade for each
+ * use, and named by both. From the bottom of the stack up.
+ */
+const PARTS: readonly Series<CarbonRow>[] = [
+  { key: "electricityEveryday", label: "Electricity: everyday use", colour: "var(--series-1)" },
+  { key: "electricityHeating", label: "Electricity: heating", colour: "var(--series-1-deep)" },
+  { key: "electricityTransport", label: "Electricity: transport", colour: "var(--series-1-pale)" },
+  { key: "gasHeating", label: "Gas: heating", colour: "var(--series-2)" },
+  { key: "gasCooking", label: "Gas: cooking", colour: "var(--series-2-deep)" },
+  { key: "petrolTransport", label: "Petrol: transport", colour: "var(--series-3)" },
 ];
 
 interface CarbonChartProps {
@@ -35,21 +42,21 @@ interface CarbonChartProps {
   readonly home: WholeHomeTotals | undefined;
 }
 
-/** Monthly emissions, stacked by fuel: the grid's, and any gas and petrol the home still burns. */
+/** Monthly emissions, stacked by energy source and what it is used for. */
 export function CarbonChart({ accounts, home }: CarbonChartProps) {
   const rows = carbonByMonth(accounts, home);
-  const fuels = FUELS.filter((fuel) => rows.some((row) => row[fuel.key] !== 0));
-  const top = fuels.at(-1)?.key;
+  const parts = PARTS.filter((part) => rows.some((row) => row[part.key] !== 0));
+  const top = parts.at(-1)?.key;
   return (
     <ChartFrame
-      title={<Glossed>Carbon emissions per month (kgCO2e)</Glossed>}
+      title="Carbon emissions per month"
       unit="kgCO2e"
       rows={rows}
       labelKey="month"
       labelHeading="Month"
-      series={fuels}
+      series={parts}
       format={formatWhole}
-      totals={[{ label: "Total", keys: fuels.map((fuel) => fuel.key) }]}
+      totals={[{ label: "Total", keys: parts.map((part) => part.key) }]}
     >
       <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
         <BarChart
@@ -59,21 +66,34 @@ export function CarbonChart({ accounts, home }: CarbonChartProps) {
         >
           <CartesianGrid {...GRID_PROPS} />
           <XAxis dataKey="month" {...AXIS_PROPS} />
-          <YAxis {...AXIS_PROPS} tickFormatter={formatWhole} width={56} />
+          <YAxis
+            {...AXIS_PROPS}
+            tickFormatter={formatWhole}
+            width={64}
+            label={axisTitle("kgCO2e")}
+          />
           <Tooltip
             {...TOOLTIP_PROPS}
-            formatter={(value) => `${formatWhole(Number(value))} kgCO₂e`}
+            content={(props) => (
+              <StackTooltip
+                active={props.active}
+                row={props.payload?.[0]?.payload as CarbonRow | undefined}
+                labelKey="month"
+                series={parts}
+                format={(kg) => `${formatWhole(kg)} kgCO₂e`}
+              />
+            )}
           />
-          {fuels.length > 1 && <Legend {...LEGEND_PROPS} />}
-          {fuels.map((fuel) => (
+          {parts.length > 1 && <Legend {...LEGEND_PROPS} />}
+          {parts.map((part) => (
             <Bar
-              key={fuel.key}
-              dataKey={fuel.key}
-              name={fuel.label}
+              key={part.key}
+              dataKey={part.key}
+              name={part.label}
               stackId="carbon"
-              fill={fuel.colour}
+              fill={part.colour}
               stroke="var(--surface)"
-              radius={fuel.key === top ? [4, 4, 0, 0] : undefined}
+              radius={part.key === top ? [4, 4, 0, 0] : undefined}
             />
           ))}
         </BarChart>

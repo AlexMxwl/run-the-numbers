@@ -19,21 +19,23 @@ import {
   LEGEND_PROPS,
   MAX_BAR_WIDTH,
   TOOLTIP_PROPS,
+  axisTitle,
 } from "./chart-style.ts";
+import { StackTooltip } from "./StackTooltip.tsx";
 import { type EnergyRow, energyByMonth } from "./monthly.ts";
 
-/** Electricity used, by end use: one stacked bar per month. */
+/** Electricity used, by end use: one stacked bar per month. EV charging in its shade on the monthly emissions chart. */
 const USE: Series<EnergyRow>[] = [
   { key: "applianceLoad", label: "Everyday use", colour: "var(--series-1)" },
   { key: "heating", label: "Heating", colour: "var(--series-2)" },
   { key: "hotWater", label: "Hot water", colour: "var(--series-3)" },
-  { key: "ev", label: "EV charging", colour: "var(--series-4)" },
+  { key: "ev", label: "EV charging", colour: "var(--series-1-pale)" },
 ];
 
-/** Solar generated, split by where it went: a second stacked bar beside the first. */
+/** Solar generated, split by where it went: a second stacked bar beside the first. Yellow is kept for solar. */
 const SOLAR: Series<EnergyRow>[] = [
-  { key: "solarSelfUsed", label: "Solar used at home", colour: "var(--series-5)" },
-  { key: "solarExported", label: "Solar exported", colour: "var(--series-6)" },
+  { key: "solarSelfUsed", label: "Solar used at home", colour: "var(--series-4)" },
+  { key: "solarExported", label: "Solar exported", colour: "var(--series-4-pale)" },
 ];
 
 /** The month, with its self-sufficiency score when the home used anything. */
@@ -71,8 +73,8 @@ export function EnergyChart({ accounts }: { readonly accounts: Accounts }) {
       title={
         <Glossed>
           {solar.length === 0
-            ? "Electricity use per month (kWh)"
-            : "Electricity use and generation per month (kWh)"}
+            ? "Electricity use per month"
+            : "Electricity use and generation per month"}
         </Glossed>
       }
       unit="kWh"
@@ -99,11 +101,24 @@ export function EnergyChart({ accounts }: { readonly accounts: Accounts }) {
         >
           <CartesianGrid {...GRID_PROPS} />
           <XAxis dataKey="month" {...AXIS_PROPS} />
-          <YAxis {...AXIS_PROPS} tickFormatter={formatWhole} width={56} />
+          <YAxis {...AXIS_PROPS} tickFormatter={formatWhole} width={64} label={axisTitle("kWh")} />
           <Tooltip
             {...TOOLTIP_PROPS}
-            formatter={(value) => `${formatWhole(Number(value))} kWh`}
-            labelFormatter={(label, payload) => selfSufficiencyLabel(label, payload[0]?.payload)}
+            content={(props) => {
+              const row = props.payload?.[0]?.payload as EnergyRow | undefined;
+              return (
+                <StackTooltip
+                  active={props.active}
+                  row={row}
+                  labelKey="month"
+                  label={selfSufficiencyLabel(props.label, row)}
+                  series={[...use, ...solar]}
+                  format={(kWh) => `${formatWhole(kWh)} kWh`}
+                  // Use and generation are two bars, so adding them together means nothing.
+                  totalLabel={null}
+                />
+              );
+            }}
           />
           <Legend {...LEGEND_PROPS} formatter={(name: string) => <Glossed>{name}</Glossed>} />
           {drawn(use, "use")}

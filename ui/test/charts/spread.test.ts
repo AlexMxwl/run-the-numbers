@@ -131,18 +131,31 @@ describe("spreadAxes", () => {
     expect(width(axes[0]!)).toBe(width(axes[1]!));
   });
 
-  it("lines the boxes up on their averages, each inside its own axis", () => {
-    const baseline = { label: "baseline", ...spreadOf([3838, 3914, 3970]) };
-    const setup = { label: "setup", ...spreadOf([1714, 1788, 1834, 1900]) };
-    const [first, second] = spreadAxes([baseline, setup]);
-    expect(height(first!, baseline.mean)).toBeCloseTo(height(second!, setup.mean), 9);
-    for (const [axis, row] of [
-      [first!, baseline],
-      [second!, setup],
-    ] as const) {
-      expect(height(axis, row.min)).toBeGreaterThan(0);
-      expect(height(axis, row.max)).toBeLessThan(1);
+  it("spaces its ticks evenly from end to end, so gridlines line up with the chart beside it", () => {
+    const baseline = { label: "baseline", ...spreadOf([3670, 3914, 4140]) };
+    const setup = { label: "setup", ...spreadOf([1140, 1230, 1310]) };
+    for (const intervals of [3, 4, 5, 6]) {
+      const axes = spreadAxes([baseline, setup], intervals);
+      for (const [axis, row] of [
+        [axes[0]!, baseline],
+        [axes[1]!, setup],
+      ] as const) {
+        expect(axis.ticks).toHaveLength(intervals + 1);
+        axis.ticks.forEach((tick, index) =>
+          expect(height(axis, tick)).toBeCloseTo(index / intervals, 9),
+        );
+        expect(height(axis, row.min)).toBeGreaterThan(0);
+        expect(height(axis, row.max)).toBeLessThan(1);
+      }
     }
+  });
+
+  it("does not run below zero for amounts that never do, but does for those that do", () => {
+    const [near] = spreadAxes([{ label: "a", ...spreadOf([2, 90]) }], 3);
+    expect(near!.domain[0]).toBe(0);
+    const [credit] = spreadAxes([{ label: "a", ...spreadOf([-120, 40]) }], 3);
+    expect(credit!.domain[0]).toBeLessThan(-120);
+    expect(credit!.domain[1]).toBeGreaterThan(40);
   });
 
   it("still gives an axis when every year is the same", () => {

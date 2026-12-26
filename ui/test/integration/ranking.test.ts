@@ -1,8 +1,10 @@
 import { ScenarioRunner } from "@rtn/worker";
 import { describe, expect, it } from "vite-plus/test";
+import { type CarbonRow, carbonByMonth } from "#src/charts/monthly.ts";
 import { defaultInputs } from "#src/inputs/inputs.ts";
 import { RANKED_STRATEGIES, inputsFor, rankingBatch } from "#src/ranking/permutations.ts";
 import {
+  type Parts,
   againstBaseline,
   bestPerDeviceSet,
   isBaseline,
@@ -17,7 +19,8 @@ describe("ranking every setup for the default household", () => {
   const runner = new ScenarioRunner(() => performance.now());
   // One year of weather, so each setup is one run and one row.
   const batch = rankingBatch({ ...defaultInputs(BUNDLED_DEFAULTS), weatherYears: 1 });
-  const rows = batch.map(({ variant, scenario }) => toRow(variant, runner.run(scenario).result));
+  const results = batch.map(({ scenario }) => runner.run(scenario).result);
+  const rows = batch.map(({ variant }, index) => toRow(variant, results[index]!));
 
   it("runs every setup to a finite result", () => {
     for (const row of rows) {
@@ -26,9 +29,9 @@ describe("ranking every setup for the default household", () => {
     }
   });
 
-  it("splits each total into home and driving", () => {
+  it("splits each total into electricity, heating and transport", () => {
     for (const row of againstBaseline(rows)) {
-      const sum = (parts: { home: number; transport: number }) => parts.home + parts.transport;
+      const sum = (parts: Parts) => parts.electricity + parts.heating + parts.transport;
       expect(sum(row.costParts)).toBeCloseTo(row.totalCostPence, 6);
       expect(sum(row.carbonParts)).toBeCloseTo(row.totalCarbonKg, 6);
       expect(sum(row.savingParts)).toBeCloseTo(row.savingPence, 6);
@@ -37,8 +40,89 @@ describe("ranking every setup for the default household", () => {
       expect(sum(row.gridExportParts)).toBeCloseTo(row.gridExportKWh, 6);
       expect(sum(row.selfConsumedParts)).toBeCloseTo(row.selfConsumedKWh, 6);
       expect(sum(row.consumptionParts)).toBeCloseTo(row.consumptionKWh, 6);
-      expect(row.gridExportParts.transport).toBe(0);
+      expect(row.gridExportParts.electricity).toBe(row.gridExportKWh);
+      expect(row.costParts.heating).toBeGreaterThan(0);
+      for (const parts of [row.gridImportParts, row.selfConsumedParts, row.consumptionParts]) {
+        // Half-hours are kept in 32 bits, so a part that is nothing can round to just below it.
+        expect(Math.min(...Object.values(parts))).toBeGreaterThanOrEqual(-1e-3);
+      }
       expect(row.costParts.transport).toBeGreaterThan(0);
+    }
+  });
+
+  it("gives driving what the EV imports, so the months charted add up to the table", () => {
+    rows.forEach((row, index) => {
+      const { accounts, comparison } = results[index]!;
+      const months = carbonByMonth(accounts, comparison!.system);
+      const total = (...keys: Exclude<keyof CarbonRow, "month">[]) =>
+        months.reduce((sum, month) => sum + keys.reduce((part, key) => part + month[key], 0), 0);
+      const { electricity, heating, transport } = row.carbonParts;
+      expect(electricity).toBeCloseTo(total("electricityEveryday"), 6);
+      expect(heating).toBeCloseTo(total("electricityHeating", "gasHeating", "gasCooking"), 6);
+      expect(transport).toBeCloseTo(total("electricityTransport", "petrolTransport"), 6);
+      const petrolPence = comparison!.system.petrol?.costPence ?? 0;
+      expect(row.costParts.transport).toBeCloseTo(
+        petrolPence + accounts.annual.evImportCostPence,
+        6,
+      );
+      expect(row.gridImportParts.transport).toBeCloseTo(accounts.annual.evImportKWh, 6);
+    });
+  });
+
+  it("gives heating every kind of gas, and what the heat pump and immersion heater import", () => {
+    rows.forEach((row, index) => {
+      const { accounts, comparison } = results[index]!;
+      const { annual } = accounts;
+      const { gas } = comparison!.system;
+      expect(row.costParts.heating).toBeCloseTo(
+        (gas?.costPence ?? 0) + annual.heatImportCostPence,
+        6,
+      );
+      expect(row.carbonParts.heating).toBeCloseTo(
+        (gas?.carbonKg ?? 0) + annual.heatImportCarbonKg,
+        6,
+      );
+      expect(annual.heatImportKWh > 0).toBe(row.variant.deviceSet.devices.heatPump);
+    });
+  });
+
+  it("leaves everyday use and the standing charge as electricity, with no solar or battery", () => {
+    const plain = rows.flatMap((row, index) =>
+      row.variant.deviceSet.power === "none" && row.variant.tariff === "flat"
+        ? [{ row, annual: results[index]!.accounts.annual }]
+        : [],
+    );
+    expect(plain.some(({ row }) => row.variant.deviceSet.devices.heatPump)).toBe(true);
+    for (const { row, annual } of plain) {
+      const pencePerKWh = annual.importCostPence / annual.gridImportKWh;
+      expect(row.costParts.electricity / 100).toBeCloseTo(
+        (annual.applianceLoadKWh * pencePerKWh + annual.standingChargePence) / 100,
+        2,
+      );
+    }
+  });
+
+  it("charges an EV on the EV tariff close to its cheap rate, not the home's average", () => {
+    const at = rows.findIndex(
+      ({ variant }) =>
+        variant.deviceSet.key === "none/ev" &&
+        variant.tariff === "ev" &&
+        variant.strategy === "time-of-use",
+    );
+    const { annual } = results[at]!.accounts;
+    const average = annual.importCostPence / annual.gridImportKWh;
+    expect(annual.evImportCostPence / annual.evImportKWh).toBeLessThan(average * 0.8);
+  });
+
+  it("splits the EV's own electricity between imports and self-consumption", () => {
+    const solarAndEv = rows.filter((r) => r.variant.deviceSet.key === "solar/ev");
+    expect(solarAndEv.length).toBeGreaterThan(0);
+    for (const row of solarAndEv) {
+      expect(row.selfConsumedParts.transport).toBeGreaterThan(0);
+      expect(row.gridImportParts.transport + row.selfConsumedParts.transport).toBeCloseTo(
+        row.consumptionParts.transport,
+        3,
+      );
     }
   });
 
