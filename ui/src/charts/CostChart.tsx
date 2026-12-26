@@ -20,6 +20,7 @@ import {
   MAX_BAR_WIDTH,
   TOOLTIP_PROPS,
 } from "./chart-style.ts";
+import { StackTooltip } from "./StackTooltip.tsx";
 import { type CostRow, costByMonth } from "./monthly.ts";
 
 const importCost: Series<CostRow> = {
@@ -27,10 +28,11 @@ const importCost: Series<CostRow> = {
   label: "Electricity import",
   colour: "var(--series-1)",
 };
+/** In a shade of electricity's blue. A gas standing charge, where there is one, is counted with it. */
 const standingCharge: Series<CostRow> = {
   key: "standingCharge",
   label: "Standing charges",
-  colour: "var(--series-4)",
+  colour: "var(--series-1-deep)",
 };
 /** Gas burned, for a home that still heats with a boiler. Its standing charge is with the electricity's. */
 // Gas and petrol in the same colours as in the carbon and baseline charts.
@@ -84,7 +86,19 @@ export function CostChart({ accounts, home }: CostChartProps) {
           <CartesianGrid {...GRID_PROPS} />
           <XAxis dataKey="month" {...AXIS_PROPS} />
           <YAxis {...AXIS_PROPS} tickFormatter={(value: number) => `£${value}`} width={56} />
-          <Tooltip {...TOOLTIP_PROPS} formatter={(value) => formatWholePounds(Number(value))} />
+          <Tooltip
+            {...TOOLTIP_PROPS}
+            content={(props) => (
+              <StackTooltip
+                active={props.active}
+                row={props.payload?.[0]?.payload as CostRow | undefined}
+                labelKey="month"
+                series={credited ? [...paid, exportCredit] : paid}
+                format={formatWholePounds}
+                totalLabel={netCost.label}
+              />
+            )}
+          />
           <Legend {...LEGEND_PROPS} />
           {paid.map((bar) => (
             <Bar

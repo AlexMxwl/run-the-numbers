@@ -16,8 +16,8 @@ const SETUP_COLOURS = {
   [BASELINE_NAME]: BASELINE_COLOUR,
   [SYSTEM_NAME]: "var(--series-1)",
 };
-/** As in the electricity chart: use in blue, solar in pink. */
-const ELECTRICITY_COLOURS = { [USE_NAME]: "var(--series-1)", [GENERATION_NAME]: "var(--series-5)" };
+/** As in the electricity chart: use in blue, solar in yellow. */
+const ELECTRICITY_COLOURS = { [USE_NAME]: "var(--series-1)", [GENERATION_NAME]: "var(--series-4)" };
 
 interface YearToYearChartProps {
   readonly measure: "cost" | "carbon" | "electricity";
