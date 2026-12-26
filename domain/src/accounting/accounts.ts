@@ -30,6 +30,10 @@ export interface PeriodTotals {
   netCostPence: number;
   /** Emissions from grid imports. */
   carbonKg: number;
+  /** The EV's part of the imports, with the price and carbon of the half-hours they were imported in. */
+  evImportKWh: number;
+  evImportCostPence: number;
+  evImportCarbonKg: number;
 }
 
 export interface Accounts {
@@ -60,15 +64,22 @@ export function selfSuppliedKWh(totals: PeriodTotals): number {
 }
 
 /**
- * The EV's share of the electricity used in a period, 0 to 1; 0 when none is
- * used. The bill, the imports and the grid's carbon are one account for the
- * whole home, so the EV is given this share of each. Take it month by month
- * and add up: over a whole year it would put some of a heat pump's winter
- * imports down to driving.
+ * The EV's part of one half-hour's grid import, kWh. Everything drawing power
+ * in the half-hour, a charging battery included, shares the import in
+ * proportion to what it draws. Grid electricity that goes through the battery
+ * is therefore the home's, whatever the battery later supplies.
  */
-export function evShare(totals: PeriodTotals): number {
-  const used = consumptionKWh(totals);
-  return used > 0 ? totals.evKWh / used : 0;
+function evImport(record: SimulationRecord, step: number): number {
+  const ev = record.evChargeKWh[step]!;
+  if (ev === 0) return 0;
+  const drawn =
+    record.applianceLoadKWh[step]! +
+    record.heatingKWh[step]! +
+    record.hotWaterKWh[step]! +
+    record.legionellaKWh[step]! +
+    record.batteryChargeKWh[step]! +
+    ev;
+  return (ev / drawn) * record.gridImportKWh[step]!;
 }
 
 function emptyTotals(): PeriodTotals {
@@ -89,6 +100,9 @@ function emptyTotals(): PeriodTotals {
     standingChargePence: 0,
     netCostPence: 0,
     carbonKg: 0,
+    evImportKWh: 0,
+    evImportCostPence: 0,
+    evImportCarbonKg: 0,
   };
 }
 
@@ -124,6 +138,10 @@ export function account(record: SimulationRecord, conditions: Conditions): Accou
     month.importCostPence += imported * importPrice[step]!;
     month.exportCreditPence += exported * exportPrice[step]!;
     month.carbonKg += (imported * carbon[step]!) / 1000;
+    const evImported = evImport(record, step);
+    month.evImportKWh += evImported;
+    month.evImportCostPence += evImported * importPrice[step]!;
+    month.evImportCarbonKg += (evImported * carbon[step]!) / 1000;
     if (step % STEPS_PER_DAY === 0)
       month.standingChargePence += conditions.standingChargePencePerDay;
   }

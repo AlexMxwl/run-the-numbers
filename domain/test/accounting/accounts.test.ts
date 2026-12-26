@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { account, consumptionKWh, evShare } from "#src/accounting/accounts.ts";
+import { account } from "#src/accounting/accounts.ts";
 import { TimeOfUseStrategy } from "#src/control/time-of-use.ts";
 import { simulate } from "#src/simulation/engine.ts";
 import { ALL_DEVICES, smoothYear } from "../test-conditions.ts";
@@ -25,12 +25,51 @@ describe("accounting", () => {
     expect(annual.evKWh).toBeCloseTo(sum(record.evChargeKWh), 0);
   });
 
-  it("gives the EV its share of the electricity used, and none when nothing is used", () => {
-    for (const month of monthly) {
-      expect(evShare(month)).toBeCloseTo(month.evKWh / consumptionKWh(month), 9);
+  it("counts the EV's imports at the price and carbon of the half-hours it charges in", () => {
+    let kWh = 0;
+    let pence = 0;
+    let kg = 0;
+    for (let step = 0; step < conditions.steps; step++) {
+      const ev = record.evChargeKWh[step]!;
+      const drawn =
+        ev +
+        record.applianceLoadKWh[step]! +
+        record.heatingKWh[step]! +
+        record.hotWaterKWh[step]! +
+        record.legionellaKWh[step]! +
+        record.batteryChargeKWh[step]!;
+      // Nothing is drawn beyond what the home and its battery take, so no part is more than the whole.
+      expect(record.gridImportKWh[step]!).toBeLessThanOrEqual(drawn + 1e-4);
+      const imported = drawn > 0 ? (record.gridImportKWh[step]! * ev) / drawn : 0;
+      kWh += imported;
+      pence += imported * conditions.importPencePerKWh[step]!;
+      kg += (imported * conditions.carbonGPerKWh[step]!) / 1000;
     }
-    const idle = Object.fromEntries(Object.keys(annual).map((key) => [key, 0]));
-    expect(evShare(idle as unknown as typeof annual)).toBe(0);
+    expect(annual.evImportKWh).toBeGreaterThan(0);
+    expect(annual.evImportKWh).toBeCloseTo(kWh, 3);
+    expect(annual.evImportCostPence).toBeCloseTo(pence, 2);
+    expect(annual.evImportCarbonKg).toBeCloseTo(kg, 3);
+    expect(annual.evImportKWh).toBeLessThanOrEqual(annual.evKWh);
+  });
+
+  it("gives an EV that charges in cheap hours a lower price than the home's average", () => {
+    const evPrice = annual.evImportCostPence / annual.evImportKWh;
+    const restPrice =
+      (annual.importCostPence - annual.evImportCostPence) /
+      (annual.gridImportKWh - annual.evImportKWh);
+    expect(evPrice).toBeLessThan(restPrice);
+  });
+
+  it("imports nothing for an EV when there is none", () => {
+    const without = simulate(
+      testHousehold({ ...ALL_DEVICES, ev: false }),
+      conditions,
+      new TimeOfUseStrategy(),
+    );
+    const totals = account(without, conditions).annual;
+    expect(totals.evImportKWh).toBe(0);
+    expect(totals.evImportCostPence).toBe(0);
+    expect(totals.evImportCarbonKg).toBe(0);
   });
 
   it("charges the standing charge once per day", () => {

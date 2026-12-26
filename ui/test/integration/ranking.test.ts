@@ -1,4 +1,3 @@
-import { consumptionKWh } from "@rtn/domain";
 import { ScenarioRunner } from "@rtn/worker";
 import { describe, expect, it } from "vite-plus/test";
 import { carbonByMonth } from "#src/charts/monthly.ts";
@@ -45,7 +44,7 @@ describe("ranking every setup for the default household", () => {
     }
   });
 
-  it("gives driving the EV's share of each month, so the months charted add up to the table", () => {
+  it("gives driving what the EV imports, so the months charted add up to the table", () => {
     rows.forEach((row, index) => {
       const { accounts, comparison } = results[index]!;
       const months = carbonByMonth(accounts, comparison!.system);
@@ -53,16 +52,32 @@ describe("ranking every setup for the default household", () => {
         months.reduce((sum, month) => sum + month[key], 0);
       expect(row.carbonParts.home).toBeCloseTo(total("home"), 6);
       expect(row.carbonParts.transport).toBeCloseTo(total("transport"), 6);
-      const imported = accounts.monthly.reduce(
-        (sum, month) => sum + (month.evKWh / consumptionKWh(month)) * month.gridImportKWh,
-        0,
+      const petrolPence = comparison!.system.petrol?.costPence ?? 0;
+      expect(row.costParts.transport).toBeCloseTo(
+        petrolPence + accounts.annual.evImportCostPence,
+        6,
       );
-      expect(row.gridImportParts.transport).toBeCloseTo(imported, 6);
+      expect(row.gridImportParts.transport).toBeCloseTo(accounts.annual.evImportKWh, 6);
     });
   });
 
+  it("charges an EV on the EV tariff close to its cheap rate, not the home's average", () => {
+    const at = rows.findIndex(
+      ({ variant }) =>
+        variant.deviceSet.key === "none/ev" &&
+        variant.tariff === "ev" &&
+        variant.strategy === "time-of-use",
+    );
+    const { annual } = results[at]!.accounts;
+    const average = annual.importCostPence / annual.gridImportKWh;
+    expect(annual.evImportCostPence / annual.evImportKWh).toBeLessThan(average * 0.8);
+  });
+
   it("splits the EV's own electricity between imports and self-consumption", () => {
-    for (const row of rows.filter((r) => r.variant.deviceSet.key === "solar+ev")) {
+    const solarAndEv = rows.filter((r) => r.variant.deviceSet.key === "solar/ev");
+    expect(solarAndEv.length).toBeGreaterThan(0);
+    for (const row of solarAndEv) {
+      expect(row.selfConsumedParts.transport).toBeGreaterThan(0);
       expect(row.gridImportParts.transport + row.selfConsumedParts.transport).toBeCloseTo(
         row.consumptionParts.transport,
         3,

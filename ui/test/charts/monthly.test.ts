@@ -1,5 +1,5 @@
 import { DEFAULT_REQUEST, type TariffKind, defaultHousehold, BUNDLED_DEFAULTS } from "@rtn/api";
-import { type Accounts, consumptionKWh, deviceCombinations } from "@rtn/domain";
+import { type Accounts, deviceCombinations } from "@rtn/domain";
 import { ScenarioRunner } from "@rtn/worker";
 import { describe, expect, it } from "vite-plus/test";
 import { carbonByMonth, costByMonth, energyByMonth } from "#src/charts/monthly.ts";
@@ -89,14 +89,12 @@ describe("monthly chart rows", () => {
     }
   });
 
-  it("gives driving the EV's share of each month's electricity, and nothing without an EV", () => {
+  it("gives driving the carbon of what the EV imports each month, and nothing without an EV", () => {
     for (const accounts of ACCOUNTS) {
       carbonByMonth(accounts).forEach((row, monthIndex) => {
-        const month = accounts.monthly[monthIndex]!;
-        const share = month.evKWh / consumptionKWh(month);
-        expect(row.transport).toBeCloseTo(share * month.carbonKg, TOLERANCE_DIGITS);
+        expect(row.transport).toBe(accounts.monthly[monthIndex]!.evImportCarbonKg);
+        expect(row.home).toBeGreaterThanOrEqual(-1e-6);
         if (accounts.annual.evKWh === 0) expect(row.transport).toBe(0);
-        else expect(row.transport).toBeGreaterThanOrEqual(0);
       });
     }
   });

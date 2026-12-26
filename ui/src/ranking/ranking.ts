@@ -13,7 +13,6 @@ import {
   type PeriodTotals,
   type WholeHomeTotals,
   consumptionKWh,
-  evShare,
   lifecycleCarbon,
   lifetimeCosts,
   selfSuppliedKWh,
@@ -26,7 +25,7 @@ import { type YearFigures, type YearsResult, repriceYears } from "./years.ts";
 export interface Parts {
   /** Everything but driving. */
   readonly home: number;
-  /** Driving: petrol, or the EV's share of each month's electricity. */
+  /** Driving: petrol, or the electricity imported for the EV. */
   readonly transport: number;
 }
 
@@ -59,7 +58,7 @@ export interface RankedRow {
   /** Electricity alone: imports less export payments, pence a year. */
   readonly electricityCostPence: number;
   readonly gridImportKWh: number;
-  /** The EV's share of the imports, as for cost and carbon. */
+  /** The EV's part of the imports, which its cost and carbon come from. */
   readonly gridImportParts: Parts;
   /**
    * Average carbon intensity of the electricity the home imports, gCO2e/kWh.
@@ -74,7 +73,7 @@ export interface RankedRow {
    * the home's own solar, directly or through the battery, supplied.
    */
   readonly selfConsumedKWh: number;
-  /** The EV's share of it, as for the imports. */
+  /** The EV's part is what it used without importing it. */
   readonly selfConsumedParts: Parts;
   /** Electricity the home and the EV use, whatever its source. */
   readonly consumptionKWh: number;
@@ -100,16 +99,10 @@ export interface RankedRow {
 }
 
 /**
- * The EV's part of a yearly electricity figure: its share of each month's,
- * added up, as the monthly charts share it. A vehicle that takes a third of
- * a month's kWh carries a third of that month's net cost (standing charge and
- * export credit included) and of its import carbon.
+ * Split a whole-home total into the home and driving. The EV's electricity
+ * counts at the price and carbon it was imported at, half-hour by half-hour;
+ * the standing charge and export credit are the home's, with or without an EV.
  */
-function evPart({ accounts }: YearFigures, monthly: (month: PeriodTotals) => number): number {
-  return accounts.monthly.reduce((sum, month) => sum + evShare(month) * monthly(month), 0);
-}
-
-/** Split a whole-home total into the home and driving, given the EV's part of the electricity. */
 function split(totals: WholeHomeTotals, ev: number, measure: "costPence" | "carbonKg"): Parts {
   const transport = (totals.petrol?.[measure] ?? 0) + ev;
   const total = measure === "costPence" ? totals.totalCostPence : totals.totalCarbonKg;
@@ -117,13 +110,12 @@ function split(totals: WholeHomeTotals, ev: number, measure: "costPence" | "carb
 }
 
 /**
- * Self-supplied electricity split the same way. The year's is use less
- * imports, never below zero, and a month that imports more than it uses makes
- * the months add up to a little more, so they are scaled to the year's.
+ * Self-supplied electricity split the same way: what the EV used that it did
+ * not import. Never more than the total, which a battery's losses can bring
+ * below what reached the EV.
  */
-function splitSelfSupplied(result: YearFigures, total: number): Parts {
-  const months = result.accounts.monthly.reduce((sum, month) => sum + selfSuppliedKWh(month), 0);
-  const transport = months > 0 ? (evPart(result, selfSuppliedKWh) * total) / months : 0;
+function splitSelfSupplied(annual: PeriodTotals, total: number): Parts {
+  const transport = Math.min(total, Math.max(0, annual.evKWh - annual.evImportKWh));
   return { home: total - transport, transport };
 }
 
@@ -134,17 +126,8 @@ export function toRow(variant: Variant, result: YearFigures): RankedRow {
   const used = consumption(result);
   // Imports can exceed use, with a battery's losses or one filled from the grid: none of it is then the home's own.
   const selfSupplied = selfSuppliedKWh(annual);
-  const costParts = split(
-    comparison.system,
-    evPart(result, (month) => month.netCostPence),
-    "costPence",
-  );
-  const carbonParts = split(
-    comparison.system,
-    evPart(result, (month) => month.carbonKg),
-    "carbonKg",
-  );
-  const evImportKWh = evPart(result, (month) => month.gridImportKWh);
+  const costParts = split(comparison.system, annual.evImportCostPence, "costPence");
+  const carbonParts = split(comparison.system, annual.evImportCarbonKg, "carbonKg");
   // The run's own baseline drives on petrol, so none of its electricity is for driving.
   const baselineCost = split(comparison.baseline, 0, "costPence");
   const baselineCarbon = split(comparison.baseline, 0, "carbonKg");
@@ -163,15 +146,15 @@ export function toRow(variant: Variant, result: YearFigures): RankedRow {
     electricityCostPence: annual.netCostPence,
     gridImportKWh: annual.gridImportKWh,
     gridImportParts: {
-      home: annual.gridImportKWh - evImportKWh,
-      transport: evImportKWh,
+      home: annual.gridImportKWh - annual.evImportKWh,
+      transport: annual.evImportKWh,
     },
     gridIntensityGPerKWh:
       annual.gridImportKWh > 0 ? (annual.carbonKg * 1000) / annual.gridImportKWh : null,
     gridExportKWh: annual.gridExportKWh,
     gridExportParts: { home: annual.gridExportKWh, transport: 0 },
     selfConsumedKWh: selfSupplied,
-    selfConsumedParts: splitSelfSupplied(result, selfSupplied),
+    selfConsumedParts: splitSelfSupplied(annual, selfSupplied),
     consumptionKWh: used,
     consumptionParts: { home: used - annual.evKWh, transport: annual.evKWh },
     selfSufficiency: used > 0 ? selfSupplied / used : null,

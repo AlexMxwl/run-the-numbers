@@ -2,13 +2,7 @@
  * Shape a run's monthly totals into the rows each chart draws: one row per
  * month, money in pounds, energy in kWh, carbon in kgCO2e.
  */
-import {
-  type Accounts,
-  type WholeHomeTotals,
-  consumptionKWh,
-  evShare,
-  selfSuppliedKWh,
-} from "@rtn/domain";
+import { type Accounts, type WholeHomeTotals, consumptionKWh, selfSuppliedKWh } from "@rtn/domain";
 import { MONTH_NAMES, penceToPounds } from "#src/format.ts";
 
 export interface CostRow {
@@ -42,7 +36,7 @@ export interface CarbonRow {
   readonly month: string;
   /** Everything but driving: grid electricity, and gas where the home still burns it. */
   readonly home: number;
-  /** Driving: petrol, or the EV's share of the grid electricity. */
+  /** Driving: petrol, or the grid electricity imported for the EV. */
   readonly transport: number;
 }
 
@@ -87,18 +81,15 @@ export function energyByMonth(accounts: Accounts): EnergyRow[] {
 }
 
 /**
- * Carbon for each month, for the home and for driving. The EV carries its
- * share of the month's grid carbon, as in the ranking, so the months add up
- * to the figures there. Without whole-home totals, as when
+ * Carbon for each month, for the home and for driving. The EV's electricity
+ * counts at the grid's carbon when it was imported, as in the ranking, so the
+ * months add up to the figures there. Without whole-home totals, as when
  * a run had no baseline comparison, only grid electricity is known.
  */
 export function carbonByMonth(accounts: Accounts, home?: WholeHomeTotals): CarbonRow[] {
-  return accounts.monthly.map((totals, monthIndex) => {
-    const evCarbon = evShare(totals) * totals.carbonKg;
-    return {
-      month: MONTH_NAMES[monthIndex]!,
-      home: totals.carbonKg - evCarbon + (home?.gas?.monthlyCarbonKg[monthIndex] ?? 0),
-      transport: evCarbon + (home?.petrol?.monthlyCarbonKg[monthIndex] ?? 0),
-    };
-  });
+  return accounts.monthly.map((totals, monthIndex) => ({
+    month: MONTH_NAMES[monthIndex]!,
+    home: totals.carbonKg - totals.evImportCarbonKg + (home?.gas?.monthlyCarbonKg[monthIndex] ?? 0),
+    transport: totals.evImportCarbonKg + (home?.petrol?.monthlyCarbonKg[monthIndex] ?? 0),
+  }));
 }
