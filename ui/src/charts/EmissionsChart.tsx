@@ -1,6 +1,7 @@
 import type { EmissionLine, EmissionsBreakdown, LifecycleCarbon } from "@rtn/domain";
 import {
   Bar,
+  BarStack,
   CartesianGrid,
   ComposedChart,
   Legend,
@@ -11,16 +12,18 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { formatTonnes } from "#src/format.ts";
+import { formatTonnes, formatTonnesTick } from "#src/format.ts";
 import { Glossed } from "#src/Glossed.tsx";
 import { ChartFrame, type Series } from "./ChartFrame.tsx";
 import { BASELINE_NAME, SYSTEM_NAME } from "./comparison.ts";
+import { Swatch } from "./Swatch.tsx";
 import {
   AXIS_PROPS,
+  BASELINE_COLOUR,
   CHART_HEIGHT,
   GRID_PROPS,
-  LEGEND_PROPS,
   MAX_BAR_WIDTH,
+  axisTitle,
 } from "./chart-style.ts";
 
 /** Each line of a year's emissions, named as the tooltip lists it. */
@@ -41,10 +44,15 @@ const LINE_LABELS: Record<EmissionLine, string> = {
 
 const LINES = Object.keys(LINE_LABELS) as EmissionLine[];
 
+/** The lines for running the home and the vehicle. Every other line is a device being made. */
+const USAGE: ReadonlySet<EmissionLine> = new Set(["electricity", "gasAndPetrol", "inUse"]);
+
 /** One line of a year, kgCO2e. */
 export interface EmissionsItem {
   readonly label: string;
   readonly kg: number;
+  /** From making a device, rather than from energy used. */
+  readonly made: boolean;
 }
 
 export interface EmissionsRow {
@@ -54,10 +62,15 @@ export interface EmissionsRow {
   readonly system: number;
   /** What the baseline emits in the year. */
   readonly baseline: number;
+  /** Each one's year in two parts: energy used, and devices made. */
+  readonly systemUsage: number;
+  readonly systemMade: number;
+  readonly baselineUsage: number;
+  readonly baselineMade: number;
   /** Each one's emissions so far, at the end of the year. */
   readonly systemTotal: number;
   readonly baselineTotal: number;
-  /** Each one's year, line by line, largest first. For the tooltip. */
+  /** Each one's year, line by line: energy used, then devices made, each largest first. For the tooltip. */
   readonly systemItems: readonly EmissionsItem[];
   readonly baselineItems: readonly EmissionsItem[];
 }
@@ -65,12 +78,13 @@ export interface EmissionsRow {
 /** A year's lines worth showing: anything under half a kilogram is left out. */
 function itemised(breakdown: EmissionsBreakdown): EmissionsItem[] {
   return LINES.filter((line) => breakdown[line] >= 0.5)
-    .map((line) => ({ label: LINE_LABELS[line], kg: breakdown[line] }))
-    .sort((a, b) => b.kg - a.kg);
+    .map((line) => ({ label: LINE_LABELS[line], kg: breakdown[line], made: !USAGE.has(line) }))
+    .sort((a, b) => Number(a.made) - Number(b.made) || b.kg - a.kg);
 }
 
-const sum = (breakdown: EmissionsBreakdown) =>
-  LINES.reduce((total, line) => total + breakdown[line], 0);
+/** The carbon of the energy used in a breakdown, or of the devices made. */
+const part = (breakdown: EmissionsBreakdown, made: boolean) =>
+  LINES.filter((line) => USAGE.has(line) !== made).reduce((sum, line) => sum + breakdown[line], 0);
 
 /** Two breakdowns added line by line. */
 function plus(a: EmissionsBreakdown, b: EmissionsBreakdown): EmissionsBreakdown {
@@ -78,10 +92,11 @@ function plus(a: EmissionsBreakdown, b: EmissionsBreakdown): EmissionsBreakdown 
 }
 
 /**
- * Each year: what the setup and the baseline emit, and their running totals.
- * Day one's devices are counted in year 1, the year they are bought.
+ * Each year: what the setup and the baseline emit, and their cumulative totals.
+ * Day one's devices are counted in year 1, the year they are bought. Without
+ * manufacturing, every figure is of energy used alone.
  */
-export function emissionsRows(lifecycle: LifecycleCarbon): EmissionsRow[] {
+export function emissionsRows(lifecycle: LifecycleCarbon, manufacturing = true): EmissionsRow[] {
   const [dayOne, ...years] = lifecycle.yearlyEmissions;
   if (dayOne === undefined) return [];
   const yearly =
@@ -98,24 +113,33 @@ export function emissionsRows(lifecycle: LifecycleCarbon): EmissionsRow[] {
   let systemTotal = 0;
   let baselineTotal = 0;
   return yearly.map(({ system, baseline }, index) => {
-    const own = sum(system);
-    const theirs = sum(baseline);
+    const systemUsage = part(system, false);
+    const baselineUsage = part(baseline, false);
+    const systemMade = manufacturing ? part(system, true) : 0;
+    const baselineMade = manufacturing ? part(baseline, true) : 0;
+    const own = systemUsage + systemMade;
+    const theirs = baselineUsage + baselineMade;
+    const shown = (item: EmissionsItem) => manufacturing || !item.made;
     systemTotal += own;
     baselineTotal += theirs;
     return {
       year: `Year ${index + 1}`,
       system: own,
       baseline: theirs,
+      systemUsage,
+      systemMade,
+      baselineUsage,
+      baselineMade,
       systemTotal,
       baselineTotal,
-      systemItems: itemised(system),
-      baselineItems: itemised(baseline),
+      systemItems: itemised(system).filter(shown),
+      baselineItems: itemised(baseline).filter(shown),
     };
   });
 }
 
 /**
- * The row in which the setup's running total falls to the baseline's for
+ * The row in which the setup's cumulative total falls to the baseline's for
  * good, from the carbon payback. Null when it never does, or when the setup
  * is never above the baseline, so there is no crossing to mark.
  */
@@ -141,7 +165,7 @@ export interface AxisScale {
 const STEPS_ABOVE = 4;
 
 /**
- * Round ticks for the bars' axis and the running totals' axis, with zero at
+ * Round ticks for the bars' axis and the cumulative totals' axis, with zero at
  * the same height on both and the same number of steps above and below it,
  * so the two share their grid lines. Emissions are never below zero, so
  * both axes normally start at zero; anything below would get its own steps.
@@ -164,13 +188,6 @@ export function alignedScales(
   return [scale(barsStep), scale(totalsStep)];
 }
 
-/** "12t", "−3.5t": tonnes, short enough for the axis. */
-function tonnesTick(kg: number): string {
-  const tonnes = kg / 1000;
-  const text = `${Math.abs(tonnes) >= 10 || tonnes === Math.round(tonnes) ? Math.round(Math.abs(tonnes)) : Math.abs(tonnes).toFixed(1)}t`;
-  return kg < 0 ? `−${text}` : text;
-}
-
 /** A figure in tonnes, the 2 in CO₂ set small. One span, so the row keeps it together at its right. */
 function Tonnes({ kg }: { readonly kg: number }) {
   return (
@@ -180,52 +197,97 @@ function Tonnes({ kg }: { readonly kg: number }) {
   );
 }
 
-const SYSTEM: Series<EmissionsRow> = {
-  key: "system",
-  label: SYSTEM_NAME,
-  colour: "var(--series-1)",
-};
-const BASELINE: Series<EmissionsRow> = {
-  key: "baseline",
-  label: BASELINE_NAME,
-  colour: "var(--series-2)",
-};
-const SYSTEM_TOTAL: Series<EmissionsRow> = {
-  key: "systemTotal",
-  label: `${SYSTEM_NAME}, running total`,
-  colour: "var(--series-1)",
-};
-const BASELINE_TOTAL: Series<EmissionsRow> = {
-  key: "baselineTotal",
-  label: `${BASELINE_NAME}, running total`,
-  colour: "var(--series-2)",
-};
+/** Two shades of a side's colour, mixed with the page so the grid does not show through: usage stronger, manufacturing paler. */
+const usageShade = (colour: string) => `color-mix(in srgb, ${colour} 75%, var(--page))`;
+const madeShade = (colour: string) => `color-mix(in srgb, ${colour} 35%, var(--page))`;
 
-/** A small square in a series' colour, as in the legend. */
-function Swatch({ colour }: { readonly colour: string }) {
-  return <span className="emissions-swatch" style={{ background: colour }} aria-hidden="true" />;
+/** One side of the comparison: its name, its colour, and its bars from the bottom of the stack up. */
+interface SideStyle {
+  readonly id: "system" | "baseline";
+  readonly label: string;
+  readonly colour: string;
+  readonly usage: Series<EmissionsRow>;
+  readonly made: Series<EmissionsRow>;
+  /** Both together. In the table only. */
+  readonly year: Series<EmissionsRow>;
+  /** All its emissions so far, drawn as a line. */
+  readonly total: Series<EmissionsRow>;
+}
+
+function sideStyle(side: SideStyle["id"], label: string, colour: string): SideStyle {
+  return {
+    id: side,
+    label,
+    colour,
+    usage: { key: `${side}Usage`, label: `${label}: usage`, colour: usageShade(colour) },
+    made: { key: `${side}Made`, label: `${label}: manufacturing`, colour: madeShade(colour) },
+    year: { key: side, label: `${label}: each year`, colour },
+    total: { key: `${side}Total`, label: `${label}: cumulative total`, colour },
+  };
+}
+
+const SYSTEM = sideStyle("system", SYSTEM_NAME, "var(--series-1)");
+const BASELINE = sideStyle("baseline", BASELINE_NAME, BASELINE_COLOUR);
+
+/** The legend, a line for each side: its bars from the bottom up, then its cumulative total. */
+function EmissionsLegend({
+  sides,
+  bars,
+}: {
+  readonly sides: readonly SideStyle[];
+  readonly bars: (side: SideStyle) => readonly Series<EmissionsRow>[];
+}) {
+  return (
+    <div className="emissions-legend">
+      {sides.map((side) => (
+        <ul key={side.id}>
+          {bars(side).map((series) => (
+            <li key={series.key}>
+              <Swatch colour={series.colour} />
+              {series.label}
+            </li>
+          ))}
+          <li>
+            <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true">
+              <path d="M0 5h16" stroke={side.colour} strokeWidth="2" />
+              <circle
+                cx="8"
+                cy="5"
+                r="3"
+                fill="var(--surface)"
+                stroke={side.colour}
+                strokeWidth="2"
+              />
+            </svg>
+            {side.total.label}
+          </li>
+        </ul>
+      ))}
+    </div>
+  );
 }
 
 function Side({
-  title,
-  colour,
+  side,
   items,
   total,
 }: {
-  readonly title: string;
-  readonly colour: string;
+  readonly side: SideStyle;
   readonly items: readonly EmissionsItem[];
   readonly total: number;
 }) {
   return (
-    <div className="emissions-side" style={{ borderColor: colour }}>
-      <dt className="emissions-side-title" style={{ color: colour }}>
-        <Swatch colour={colour} />
-        {title}
+    <div className="emissions-side" style={{ borderColor: side.colour }}>
+      <dt className="emissions-side-title" style={{ color: side.colour }}>
+        {side.label}
       </dt>
       {items.map((item) => (
         <dd key={item.label}>
-          <span>{item.label}</span> <Tonnes kg={item.kg} />
+          <span>
+            <Swatch colour={(item.made ? side.made : side.usage).colour} />
+            {item.label}
+          </span>{" "}
+          <Tonnes kg={item.kg} />
         </dd>
       ))}
       <dd className="payback-tooltip-total">
@@ -235,7 +297,7 @@ function Side({
   );
 }
 
-/** Each side's emissions in the year hovered, line by line, and both running totals. */
+/** Each side's emissions in the year hovered, line by line, and both cumulative totals. */
 function EmissionsTooltip({
   active,
   payload,
@@ -250,19 +312,9 @@ function EmissionsTooltip({
     <div className="payback-tooltip">
       <p className="payback-tooltip-title">{row.year}</p>
       <dl>
-        <Side
-          title={SYSTEM.label}
-          colour={SYSTEM.colour}
-          items={row.systemItems}
-          total={row.system}
-        />
-        <Side
-          title={BASELINE.label}
-          colour={BASELINE.colour}
-          items={row.baselineItems}
-          total={row.baseline}
-        />
-        <dt className="payback-tooltip-heading">Running totals at the end of {when}</dt>
+        <Side side={SYSTEM} items={row.systemItems} total={row.system} />
+        <Side side={BASELINE} items={row.baselineItems} total={row.baseline} />
+        <dt className="payback-tooltip-heading">Cumulative totals at the end of {when}</dt>
         <dd>
           <span style={{ color: SYSTEM.colour }}>
             <Swatch colour={SYSTEM.colour} />
@@ -285,17 +337,28 @@ function EmissionsTooltip({
 interface EmissionsChartProps {
   readonly lifecycle: LifecycleCarbon;
   readonly periodYears: number;
+  /** Count the carbon of making devices, as well as of the energy used. */
+  readonly manufacturing: boolean;
+  readonly onManufacturing: (included: boolean) => void;
 }
 
 /**
- * What the setup and the baseline each emit year by year, as bars, with each
- * one's running total as a line on the right-hand axis. Where the setup's
- * line drops below the baseline's, the carbon of making its devices has been
- * paid back.
+ * What the setup and the baseline each emit year by year, as bars of energy
+ * used with the devices made on top, and each one's cumulative total as a line on
+ * the right-hand axis. Where the setup's line drops below the baseline's, the
+ * carbon of making its devices has been paid back. Manufacturing can be left
+ * out, and then there is nothing to pay back.
  */
-export function EmissionsChart({ lifecycle, periodYears }: EmissionsChartProps) {
-  const rows = emissionsRows(lifecycle);
-  const crossing = crossingYear(lifecycle);
+export function EmissionsChart({
+  lifecycle,
+  periodYears,
+  manufacturing,
+  onManufacturing,
+}: EmissionsChartProps) {
+  const rows = emissionsRows(lifecycle, manufacturing);
+  const crossing = manufacturing ? crossingYear(lifecycle) : null;
+  const sides = [SYSTEM, BASELINE];
+  const bars = (side: SideStyle) => (manufacturing ? [side.usage, side.made] : [side.usage]);
   const [barsScale, totalsScale] = alignedScales(rows);
   const dot = (colour: string) => ({
     r: 3,
@@ -305,11 +368,25 @@ export function EmissionsChart({ lifecycle, periodYears }: EmissionsChartProps) 
   });
   return (
     <ChartFrame
-      title={<Glossed>{`Cumulative emissions over ${periodYears} years (tCO2e)`}</Glossed>}
+      title={`Cumulative emissions over ${periodYears} years`}
       rows={rows}
       labelKey="year"
       labelHeading="Year"
-      series={[SYSTEM, BASELINE, SYSTEM_TOTAL, BASELINE_TOTAL]}
+      series={sides.flatMap((side) => [
+        ...bars(side),
+        ...(manufacturing ? [side.year] : []),
+        side.total,
+      ])}
+      controls={
+        <label className="chart-toggle">
+          <input
+            type="checkbox"
+            checked={manufacturing}
+            onChange={(event) => onManufacturing(event.target.checked)}
+          />
+          Include manufacturing emissions
+        </label>
+      }
       format={formatTonnes}
       unit="tCO2e"
     >
@@ -319,21 +396,16 @@ export function EmissionsChart({ lifecycle, periodYears }: EmissionsChartProps) 
           maxBarSize={MAX_BAR_WIDTH}
           margin={{ top: 20, right: 8, left: 8, bottom: 0 }}
         >
-          <CartesianGrid {...GRID_PROPS} />
+          <CartesianGrid yAxisId="year" {...GRID_PROPS} />
           <XAxis dataKey="year" {...AXIS_PROPS} tickFormatter={(year: string) => year.slice(5)} />
           <YAxis
             yAxisId="year"
             {...AXIS_PROPS}
             domain={barsScale.domain}
             ticks={barsScale.ticks}
-            tickFormatter={tonnesTick}
+            tickFormatter={formatTonnesTick}
             width={64}
-            label={{
-              value: "Each year",
-              angle: -90,
-              position: "insideLeft",
-              style: { textAnchor: "middle", fill: "var(--text-secondary)", fontSize: 12 },
-            }}
+            label={axisTitle("Each year (tCO2e)")}
           />
           <YAxis
             yAxisId="total"
@@ -341,14 +413,9 @@ export function EmissionsChart({ lifecycle, periodYears }: EmissionsChartProps) 
             {...AXIS_PROPS}
             domain={totalsScale.domain}
             ticks={totalsScale.ticks}
-            tickFormatter={tonnesTick}
+            tickFormatter={formatTonnesTick}
             width={64}
-            label={{
-              value: "Running total",
-              angle: 90,
-              position: "insideRight",
-              style: { textAnchor: "middle", fill: "var(--text-secondary)", fontSize: 12 },
-            }}
+            label={axisTitle("Cumulative total (tCO2e)", "right")}
           />
           <ReferenceLine yAxisId="year" y={0} stroke="var(--chart-axis)" />
           {crossing !== null && (
@@ -366,41 +433,34 @@ export function EmissionsChart({ lifecycle, periodYears }: EmissionsChartProps) 
             />
           )}
           <Tooltip content={<EmissionsTooltip />} cursor={{ fill: "var(--chart-hover)" }} />
-          <Legend {...LEGEND_PROPS} />
-          <Bar
-            yAxisId="year"
-            dataKey={SYSTEM.key}
-            name={`${SYSTEM.label}, each year`}
-            fill={SYSTEM.colour}
-            fillOpacity={0.6}
-            radius={[3, 3, 0, 0]}
-          />
-          <Bar
-            yAxisId="year"
-            dataKey={BASELINE.key}
-            name={`${BASELINE.label}, each year`}
-            fill={BASELINE.colour}
-            fillOpacity={0.6}
-            radius={[3, 3, 0, 0]}
-          />
-          <Line
-            yAxisId="total"
-            dataKey={SYSTEM_TOTAL.key}
-            name={SYSTEM_TOTAL.label}
-            stroke={SYSTEM_TOTAL.colour}
-            strokeWidth={2}
-            dot={dot(SYSTEM_TOTAL.colour)}
-            isAnimationActive={false}
-          />
-          <Line
-            yAxisId="total"
-            dataKey={BASELINE_TOTAL.key}
-            name={BASELINE_TOTAL.label}
-            stroke={BASELINE_TOTAL.colour}
-            strokeWidth={2}
-            dot={dot(BASELINE_TOTAL.colour)}
-            isAnimationActive={false}
-          />
+          <Legend content={<EmissionsLegend sides={sides} bars={bars} />} />
+          {sides.map((side) => (
+            // Rounded as one bar, whichever part is at the top. No stackId: it would name the clip shapes,
+            // and every open setup's chart would then share one set.
+            <BarStack key={side.id} radius={[3, 3, 0, 0]}>
+              {bars(side).map((series) => (
+                <Bar
+                  key={series.key}
+                  yAxisId="year"
+                  dataKey={series.key}
+                  name={series.label}
+                  fill={series.colour}
+                />
+              ))}
+            </BarStack>
+          ))}
+          {sides.map(({ id, total }) => (
+            <Line
+              key={id}
+              yAxisId="total"
+              dataKey={total.key}
+              name={total.label}
+              stroke={total.colour}
+              strokeWidth={2}
+              dot={dot(total.colour)}
+              isAnimationActive={false}
+            />
+          ))}
         </ComposedChart>
       </ResponsiveContainer>
     </ChartFrame>

@@ -3,7 +3,8 @@ import { ACRONYMS, BUNDLED_DATASET, acronymParts } from "@rtn/data";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vite-plus/test";
-import { Glossed } from "#src/Glossed.tsx";
+import { ChartFrame } from "#src/charts/ChartFrame.tsx";
+import { AlreadyMarked, Glossed, markedBefore } from "#src/Glossed.tsx";
 import { GlossaryPage } from "#src/glossary/GlossaryPage.tsx";
 import { InputsPanel } from "#src/inputs/InputsPanel.tsx";
 import { defaultInputs } from "#src/inputs/inputs.ts";
@@ -45,6 +46,49 @@ describe("Glossed", () => {
     expect(renderToStaticMarkup(<Glossed>EV, EVs, UK{" and an EV"}</Glossed>)).toBe(
       '<abbr data-acronym="EV">EV</abbr>, EVs, <abbr data-acronym="UK">UK</abbr> and an EV',
     );
+  });
+
+  it("leaves plain what was marked earlier in the same part of a page", () => {
+    expect(
+      renderToStaticMarkup(
+        <AlreadyMarked value={new Set(["EV"])}>
+          <Glossed>EV, UK</Glossed>
+        </AlreadyMarked>,
+      ),
+    ).toBe('EV, <abbr data-acronym="UK">UK</abbr>');
+  });
+
+  it("lists what is marked before each of several texts, and after them all", () => {
+    expect(markedBefore(["Solar, EV", "3 kWh", "EV, 4 kWh"]).map((set) => [...set])).toEqual([
+      [],
+      ["EV"],
+      ["EV", "kWh"],
+      ["EV", "kWh"],
+    ]);
+  });
+
+  it("marks a unit once across the headings of a chart's table", () => {
+    const html = renderToStaticMarkup(
+      <ChartFrame
+        title="Use"
+        unit="kWh"
+        rows={[{ month: "Jan", day: 1, night: 2 }]}
+        labelKey="month"
+        labelHeading="Month"
+        series={[
+          { key: "day", label: "Day", colour: "blue" },
+          { key: "night", label: "Night", colour: "blue" },
+        ]}
+        format={String}
+        totals={[{ label: "Total", keys: ["day", "night"] }]}
+      >
+        {null}
+      </ChartFrame>,
+    );
+    expect(html.match(/<abbr/g)).toHaveLength(1);
+    expect(html).toContain('Day, <abbr data-acronym="kWh">kWh</abbr>');
+    expect(html).toContain("Night, kWh");
+    expect(html).toContain("Total, kWh");
   });
 
   it("keeps markup among the words", () => {

@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { Glossed } from "#src/Glossed.tsx";
+import { type ReactNode, use } from "react";
+import { AlreadyMarked, Glossed, markedBefore } from "#src/Glossed.tsx";
 
 /** A series drawn in a chart and listed in its table. */
 export interface Series<Row> {
@@ -27,6 +27,8 @@ interface ChartFrameProps<Row> {
   readonly format: (value: number) => string;
   /** Total columns after the series, each summing some of them; one summing a single series is left out. */
   readonly totals?: readonly Total<Row>[];
+  /** Settings of the chart's own, between its heading and the plot. */
+  readonly controls?: ReactNode;
   readonly children: ReactNode;
 }
 
@@ -40,14 +42,18 @@ export function ChartFrame<Row>({
   series,
   format,
   totals = [],
+  controls,
   children,
 }: ChartFrameProps<Row>) {
   const shownTotals = totals.filter((total) => total.keys.length > 1);
+  const headings = [...series, ...shownTotals].map((column) => headingText(column.label, unit));
+  const marked = markedBefore(headings, use(AlreadyMarked));
   return (
     <figure className="chart">
       <figcaption>
         <h3>{title}</h3>
       </figcaption>
+      {controls}
       <div className="plot">{children}</div>
       <details>
         <summary>Show as a table</summary>
@@ -57,14 +63,9 @@ export function ChartFrame<Row>({
             <thead>
               <tr>
                 <th scope="col">{labelHeading}</th>
-                {series.map((entry) => (
-                  <th key={entry.key} scope="col" className="number">
-                    <Heading label={entry.label} unit={unit} />
-                  </th>
-                ))}
-                {shownTotals.map((total) => (
-                  <th key={total.label} scope="col" className="number">
-                    <Heading label={total.label} unit={unit} />
+                {headings.map((heading, index) => (
+                  <th key={heading} scope="col" className="number">
+                    <Glossed marked={marked[index]}>{heading}</Glossed>
                   </th>
                 ))}
               </tr>
@@ -93,12 +94,5 @@ export function ChartFrame<Row>({
   );
 }
 
-function Heading({ label, unit }: { readonly label: string; readonly unit: string | undefined }) {
-  return unit === undefined ? (
-    <Glossed>{label}</Glossed>
-  ) : (
-    <>
-      <Glossed>{label}</Glossed>, <Glossed>{unit}</Glossed>
-    </>
-  );
-}
+const headingText = (label: string, unit: string | undefined) =>
+  unit === undefined ? label : `${label}, ${unit}`;

@@ -5,6 +5,7 @@ import {
   againstBaseline,
   isBaseline,
   bestPerDeviceSet,
+  foldRows,
   rebaseComparison,
   sortRows,
   withLifecycleCarbon,
@@ -15,25 +16,25 @@ function row(variant: Variant, cost: number, carbon: number, intensity: number |
   return {
     variant,
     totalCostPence: cost,
-    costParts: { home: cost, transport: 0 },
+    costParts: { electricity: cost, heating: 0, transport: 0 },
     savingPence: 1000 - cost,
-    savingParts: { home: 1000 - cost, transport: 0 },
+    savingParts: { electricity: 1000 - cost, heating: 0, transport: 0 },
     totalCarbonKg: carbon,
-    carbonParts: { home: carbon, transport: 0 },
+    carbonParts: { electricity: carbon, heating: 0, transport: 0 },
     carbonSavedKg: 500 - carbon,
-    carbonSavedParts: { home: 500 - carbon, transport: 0 },
+    carbonSavedParts: { electricity: 500 - carbon, heating: 0, transport: 0 },
     gridCarbonKg: carbon / 2,
     baselineGridCarbonKg: 250,
     electricityCostPence: cost,
     gridImportKWh: 1,
-    gridImportParts: { home: 1, transport: 0 },
+    gridImportParts: { electricity: 1, heating: 0, transport: 0 },
     gridIntensityGPerKWh: intensity,
     gridExportKWh: 0,
-    gridExportParts: { home: 0, transport: 0 },
+    gridExportParts: { electricity: 0, heating: 0, transport: 0 },
     selfConsumedKWh: 0,
-    selfConsumedParts: { home: 0, transport: 0 },
+    selfConsumedParts: { electricity: 0, heating: 0, transport: 0 },
     consumptionKWh: 1,
-    consumptionParts: { home: 1, transport: 0 },
+    consumptionParts: { electricity: 1, heating: 0, transport: 0 },
     selfSufficiency: 0,
     lifetime: null,
     lifecycle: null,
@@ -41,6 +42,29 @@ function row(variant: Variant, cost: number, carbon: number, intensity: number |
 }
 
 const [a, b, c] = variants().filter((variant) => variant.deviceSet.key === "solar+ac-battery");
+
+describe("folding the list", () => {
+  const setups = variants().filter((variant) => variant.deviceSet.key !== "none");
+  const today = variants().find((variant) => variant.deviceSet.key === "none")!;
+  const sorted = [...setups.slice(0, 5), today, ...setups.slice(5, 7)].map((v) => row(v, 1, 1));
+  const ranks = (open: readonly string[], count = 2) =>
+    foldRows(sorted, count, (id) => open.includes(id)).map(({ rank, afterGap }) =>
+      afterGap ? `gap ${rank}` : `${rank}`,
+    );
+
+  it("keeps the best few and the baseline", () => {
+    expect(ranks([])).toEqual(["1", "2", "gap 6"]);
+  });
+
+  it("keeps an open setup at its own rank, however low", () => {
+    expect(ranks([setups[3]!.id])).toEqual(["1", "2", "gap 4", "gap 6"]);
+    expect(ranks([setups[2]!.id, setups[5]!.id])).toEqual(["1", "2", "3", "gap 6", "7"]);
+  });
+
+  it("lists every row, with no gaps, when nothing is cut", () => {
+    expect(ranks([], sorted.length)).toEqual(["1", "2", "3", "4", "5", "6", "7", "8"]);
+  });
+});
 
 describe("sorting", () => {
   const rows = [row(a!, 300, 10), row(b!, 100, 30, null), row(c!, 200, 20)];

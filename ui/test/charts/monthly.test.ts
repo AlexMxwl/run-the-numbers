@@ -2,7 +2,7 @@ import { DEFAULT_REQUEST, type TariffKind, defaultHousehold, BUNDLED_DEFAULTS } 
 import { type Accounts, deviceCombinations } from "@rtn/domain";
 import { ScenarioRunner } from "@rtn/worker";
 import { describe, expect, it } from "vite-plus/test";
-import { carbonByMonth, costByMonth, energyByMonth } from "#src/charts/monthly.ts";
+import { type CarbonRow, carbonByMonth, costByMonth, energyByMonth } from "#src/charts/monthly.ts";
 import { penceToPounds } from "#src/format.ts";
 import { defaultInputs, toScenario } from "#src/inputs/inputs.ts";
 
@@ -28,6 +28,8 @@ function accountsToCheck(): Accounts[] {
 
 const ACCOUNTS = accountsToCheck();
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+const carbonOf = (row: CarbonRow) =>
+  sum(Object.values(row).filter((value) => typeof value === "number"));
 
 describe("monthly chart rows", () => {
   it("has one row per month, starting in January", () => {
@@ -56,36 +58,77 @@ describe("monthly chart rows", () => {
     }
   });
 
-  it("counts solar used at home as the use not met by imports, and exports as exported", () => {
+  it("draws use beside solar and imports, with exports below zero", () => {
+    let sold = 0;
     for (const accounts of ACCOUNTS) {
-      energyByMonth(accounts).forEach((row, monthIndex) => {
+      const rows = energyByMonth(accounts);
+      const yearly = { use: 0, supplied: 0, batteryExported: 0 };
+      rows.forEach((row, monthIndex) => {
         const month = accounts.monthly[monthIndex]!;
-        const use =
-          month.applianceLoadKWh +
-          month.heatingKWh +
-          month.hotWaterKWh +
-          month.legionellaKWh +
-          month.evKWh;
-        expect(row.solarSelfUsed).toBeCloseTo(
-          Math.max(0, use - month.gridImportKWh),
+        const use = row.applianceLoad + row.heating + row.hotWater + row.ev;
+        expect(row.gridImport).toBe(month.gridImportKWh);
+        expect(row.solarExported).toBeLessThanOrEqual(1e-9);
+        expect(row.batteryExported).toBeLessThanOrEqual(0);
+        expect(row.solarExported + row.batteryExported).toBeCloseTo(
+          -month.gridExportKWh,
           TOLERANCE_DIGITS,
         );
-        expect(row.solarExported).toBeCloseTo(month.gridExportKWh, TOLERANCE_DIGITS);
-        // Self-sufficiency is the share of use that came from solar rather than the grid.
-        expect(row.selfSufficiency).not.toBeNull();
-        expect(row.selfSufficiency!).toBeCloseTo(row.solarSelfUsed / use, TOLERANCE_DIGITS);
-        expect(row.selfSufficiency!).toBeGreaterThanOrEqual(0);
-        expect(row.selfSufficiency!).toBeLessThanOrEqual(1);
+        expect(row.solarUsed).toBeGreaterThanOrEqual(-1e-6);
         // Without solar, nothing is supplied from it.
-        if (month.solarKWh === 0) expect(row.solarSelfUsed).toBeCloseTo(0, 4);
+        if (month.solarKWh === 0) expect(row.solarUsed).toBeCloseTo(0, 6);
+        // Self-sufficiency is the share of use that did not come from the grid.
+        expect(row.selfSufficiency!).toBeCloseTo(
+          Math.max(0, 1 - month.gridImportKWh / use),
+          TOLERANCE_DIGITS,
+        );
+        yearly.use += use;
+        yearly.supplied += row.solarUsed + row.gridImport;
+        yearly.batteryExported -= row.batteryExported;
       });
+      sold += yearly.batteryExported;
+      // Over a year, what the home was supplied with covers its use and what the battery sold. The rest was lost.
+      expect(yearly.supplied).toBeGreaterThan(yearly.use + yearly.batteryExported - 0.01);
+    }
+    expect(sold).toBeGreaterThan(0);
+  });
+
+  it("splits electricity import and export into price bands that add up to them", () => {
+    for (const side of ["import", "export"] as const) {
+      const bandsOf = (accounts: Accounts) =>
+        side === "import" ? accounts.importBands : accounts.exportBands;
+      const banded = ACCOUNTS.filter((accounts) => bandsOf(accounts).length > 0);
+      expect(banded.length).toBeGreaterThan(0);
+      expect(banded.length).toBeLessThan(ACCOUNTS.length);
+      for (const accounts of banded) {
+        for (const row of costByMonth(accounts)) {
+          const parts = bandsOf(accounts).map((_, index) => row[`${side}${index}`]!);
+          expect(sum(parts)).toBeCloseTo(
+            side === "import" ? row.importCost : row.exportCredit,
+            TOLERANCE_DIGITS,
+          );
+        }
+      }
     }
   });
 
   it("adds up to the year's carbon", () => {
     for (const accounts of ACCOUNTS) {
-      const yearly = sum(carbonByMonth(accounts).map((row) => row.electricity));
+      const yearly = sum(carbonByMonth(accounts).map(carbonOf));
       expect(yearly).toBeCloseTo(accounts.annual.carbonKg, TOLERANCE_DIGITS);
+    }
+  });
+
+  it("gives heating and the EV the carbon of what each imports, and nothing without one", () => {
+    for (const accounts of ACCOUNTS) {
+      const { annual } = accounts;
+      carbonByMonth(accounts).forEach((row, monthIndex) => {
+        const totals = accounts.monthly[monthIndex]!;
+        expect(row.electricityHeating).toBe(totals.heatImportCarbonKg);
+        expect(row.electricityTransport).toBe(totals.evImportCarbonKg);
+        expect(row.electricityAppliances).toBeGreaterThanOrEqual(-1e-6);
+        if (annual.heatingKWh === 0) expect(row.electricityHeating).toBe(0);
+        if (annual.evKWh === 0) expect(row.electricityTransport).toBe(0);
+      });
     }
   });
 });
@@ -130,5 +173,27 @@ describe("monthly costs for a home that still burns gas", () => {
       penceToPounds(home.totalCostPence),
       TOLERANCE_DIGITS,
     );
+  });
+
+  it("splits gas's carbon between the boiler and the hob, and counts every fuel", () => {
+    const { gasKgPerKWh } = inputs.fossil.carbon;
+    const carbon = carbonByMonth(result.accounts, home);
+    carbon.forEach((row, month) => {
+      const boilerKWh = home.gas!.monthlyBoilerKWh[month]!;
+      const cookingKWh = home.gas!.monthlyAmount[month]! - boilerKWh;
+      expect(cookingKWh).toBeGreaterThan(0);
+      expect(row.gasHeating).toBeCloseTo(boilerKWh * gasKgPerKWh, TOLERANCE_DIGITS);
+      expect(row.gasCooking).toBeCloseTo(cookingKWh * gasKgPerKWh, TOLERANCE_DIGITS);
+    });
+    expect(sum(carbon.map(carbonOf))).toBeCloseTo(home.totalCarbonKg, TOLERANCE_DIGITS);
+  });
+
+  it("counts petrol's carbon apart from the EV's electricity", () => {
+    const petrol = result.comparison!.baseline;
+    expect(petrol.petrol).not.toBeNull();
+    carbonByMonth(result.accounts, petrol).forEach((row, month) => {
+      expect(row.petrolTransport).toBe(petrol.petrol!.monthlyCarbonKg[month]!);
+      expect(row.electricityTransport).toBe(result.accounts.monthly[month]!.evImportCarbonKg);
+    });
   });
 });

@@ -209,12 +209,12 @@ function PaybackView({
   const outgoings: Series<PaybackRow> = {
     key: "outgoings",
     label: wording.outgoings,
-    colour: "var(--series-2)",
+    colour: "var(--chart-outgoings)",
   };
   const savings: Series<PaybackRow> = {
     key: "savings",
     label: wording.savings,
-    colour: "var(--series-1)",
+    colour: "var(--chart-savings)",
   };
   const balance: Series<PaybackRow> = {
     key: "balance",
