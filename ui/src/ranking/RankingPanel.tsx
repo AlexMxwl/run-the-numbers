@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode, createContext, use, useState } from "react";
+import { Fragment, type ReactNode, createContext, use, useId, useState } from "react";
 import { type DeviceSelection, WEEKDAYS_PER_YEAR, gridCarbonFactors } from "@rtn/domain";
 import { type ChartSet, Charts } from "#src/charts/Charts.tsx";
 import {
@@ -26,6 +26,7 @@ import {
   rebaseComparison,
   sortRows,
   isBaseline,
+  withEndUse,
   withLifecycleCarbon,
   withFuelPrices,
   withLifetimeCosts,
@@ -47,6 +48,8 @@ interface Column {
   readonly sortable?: boolean;
   /** For a saving: whether this row's value is a gain or a loss. */
   readonly tone?: (row: RankedRow) => number;
+  /** Explains the figure, in a tooltip beside the heading. */
+  readonly hint?: string;
 }
 
 /**
@@ -323,10 +326,49 @@ function unelectrified(row: RankedRow): (keyof Parts)[] {
   return [...(heatPump ? [] : ["heating" as const]), ...(ev ? [] : ["transport" as const])];
 }
 
+/**
+ * A small "i" beside a heading that shows what the figure means, on hover,
+ * or on focus for keyboards and a tap on a phone.
+ */
+function Hint({ text }: { readonly text: string }) {
+  const id = useId();
+  return (
+    <span className="hint">
+      <button
+        type="button"
+        className="hint-mark"
+        aria-label="What this means"
+        aria-describedby={id}
+        // Only shows the tip: not a tap on the card, which would open it.
+        onClick={(event) => event.stopPropagation()}
+      >
+        i
+      </button>
+      <span role="tooltip" id={id} className="hint-text">
+        {text}
+      </span>
+    </span>
+  );
+}
+
+/**
+ * What the home's cooker uses in a year, and what an electric one would use
+ * to cook the same meals: cooking's useful energy, whichever it cooks on.
+ */
+function cookingEnergy(inputs: Inputs, devices: DeviceSelection) {
+  const { cooking } = inputs.applianceLoad;
+  const cooker = switchesCooking(inputs, devices) ? "electric" : cooking.today;
+  return {
+    usedKWh: cooking.energy[cooker].electricKWh,
+    electricKWh: cooking.energy.electric.electricKWh,
+  };
+}
+
 const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
   {
     key: "selfSufficiency",
     label: "Self-sufficiency",
+    hint: "The share of the energy the home puts to use that its own solar supplies, directly or through the battery. Energy is counted where it is used, so every setup of the home needs the same: electricity for appliances, cooking as an electric cooker would use for the same meals, heat for heating and hot water, and driving as the kilometres times the EV's energy per km, whichever car is driven. A heat pump's heat and an EV's driving count in the same share as the electricity behind them. Gas, petrol and grid electricity count as none.",
     number: true,
     cell: (row) => (row.selfSufficiency === null ? "—" : formatPercent(row.selfSufficiency)),
   },
@@ -438,9 +480,7 @@ function viewFor(
         columns: SELF_SUFFICIENCY_COLUMNS,
         keyFigures: ["selfSufficiency", "gridImportKWh", "gridExportKWh", "selfConsumedKWh"],
         sort: { key: "selfSufficiency", direction: "descending" },
-        note: transportShown
-          ? "Electricity only. Self-consumption is the electricity used that the home's own solar supplied, directly or through the battery, rather than the grid; self-sufficiency is its share of all the electricity the home and EV use. Heating is the heat pump and immersion heater, and transport is the EV. In each half-hour each takes its share of the imports. Everything else is under electricity, with what the battery imports and all of the export."
-          : "Electricity only. Self-consumption is the electricity used that the home's own solar supplied, directly or through the battery, rather than the grid; self-sufficiency is its share of all the electricity the home uses. Heating is the heat pump and immersion heater, and in each half-hour takes its share of the imports. Everything else is under electricity, with what the battery imports and all of the export.",
+        note: `Self-sufficiency is the share of all the energy the home puts to use, for appliances, heating${transportShown ? " and driving" : ""}, that its own solar supplies: see the i beside its heading. The other figures are electricity: self-consumption is what the home's own solar supplied, directly or through the battery. Heating is the heat pump and immersion heater${transportShown ? ", and transport is the EV" : ""}. In each half-hour each takes its share of the imports. Everything else is under electricity, with what the battery imports and all of the export.`,
       };
   }
 }
@@ -516,7 +556,12 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   // Embodied carbon too: it is counted over the same years as the costs.
   const rows = withLifecycleCarbon(
     withLifetimeCosts(
-      priced.rows,
+      // Useful energy too: driving at the EV's energy per km, whichever car does it.
+      withEndUse(
+        priced.rows,
+        transportShown ? inputs.ev.weekdayKm * WEEKDAYS_PER_YEAR * inputs.ev.kWhPerKm : null,
+        (row) => cookingEnergy(inputs, row.variant.deviceSet.devices),
+      ),
       inputs.costs,
       inputs.battery.capacityKWh,
       inputs.ev.weekdayKm * WEEKDAYS_PER_YEAR,
@@ -849,6 +894,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                                     : "\u00a0⇅"}
                                 </span>
                               </button>
+                              {column.hint !== undefined && <Hint text={column.hint} />}
                             </th>
                           );
                         })}
@@ -947,6 +993,7 @@ function Figures({
           <div className="figure">
             <dt>
               <Glossed>{column.label}</Glossed>
+              {column.hint !== undefined && <Hint text={column.hint} />}
             </dt>
             <dd className={cellClass(column, row)}>{column.render?.(row) ?? column.cell(row)}</dd>
           </div>
