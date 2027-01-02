@@ -24,6 +24,8 @@ import {
   type SolarParams,
   VAT_RATES,
   dcCoupledBattery,
+  tripsPerYear,
+  weekdayCommute,
 } from "@rtn/domain";
 import type { CarbonParams } from "./synthetic/carbon.ts";
 import type { ExtremeSpellParams } from "./synthetic/extremes.ts";
@@ -87,6 +89,9 @@ export function readDefaults(source: Dataset | DatasetReader): Defaults {
     roundTripEfficiency: number("battery.roundTripEfficiency"),
     reserveFraction: number("battery.reserveFraction"),
   };
+
+  // The dataset describes a commute from Monday to Friday, with the vehicle home all weekend.
+  const week = weekdayCommute(number("ev.departureSlot"), number("ev.returnSlot"));
 
   const extremeSpells = (key: string): ExtremeSpellParams => ({
     perYear: number(`${key}.perYear`),
@@ -179,9 +184,9 @@ export function readDefaults(source: Dataset | DatasetReader): Defaults {
       chargerKW: number("ev.chargerKW"),
       chargingEfficiency: number("ev.chargingEfficiency"),
       kWhPerKm: number("ev.kWhPerKm"),
-      weekdayKm: number("ev.weekdayKm"),
-      departureSlot: number("ev.departureSlot"),
-      returnSlot: number("ev.returnSlot"),
+      // Its distance each weekday is turned into a whole number of kilometres a year.
+      kmPerYear: Math.round(number("ev.weekdayKm") * tripsPerYear(week)),
+      week,
       targetFraction: number("ev.targetFraction"),
     },
     fossil: {

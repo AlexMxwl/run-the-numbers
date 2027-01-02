@@ -1,6 +1,7 @@
-import { STEP_HOURS, STEPS_PER_DAY, isWeekend } from "#src/shared/time.ts";
+import { STEP_HOURS, STEPS_PER_DAY } from "#src/shared/time.ts";
+import { type VehicleUse, tripKm, tripsInYear } from "./vehicle-use.ts";
 
-export interface ElectricVehicleParams {
+export interface ElectricVehicleParams extends VehicleUse {
   /** Usable battery capacity, kWh. */
   readonly batteryKWh: number;
   /** Home charger power, kW. */
@@ -9,19 +10,15 @@ export interface ElectricVehicleParams {
   readonly chargingEfficiency: number;
   /** Energy used per kilometre driven, kWh/km. */
   readonly kWhPerKm: number;
-  /** Kilometres driven on each weekday trip. */
-  readonly weekdayKm: number;
-  /** Half-hour slots when the car leaves and returns on weekdays (16 = 08:00, 36 = 18:00). */
-  readonly departureSlot: number;
-  readonly returnSlot: number;
   /** Charge level to reach by the next departure, as a share of capacity, 0 to 1. */
   readonly targetFraction: number;
 }
 
 /**
- * An electric vehicle with a simple weekday commute: away from the
- * departure slot to the return slot on weekdays, at home and plugged in the
- * rest of the time. The trip's energy comes off the battery when it returns.
+ * An electric vehicle that follows the same week all year: away from the
+ * departure slot to the return slot on the days it goes out, at home and
+ * plugged in the rest of the time. The trip's energy comes off the battery
+ * when it returns.
  */
 export class ElectricVehicle {
   /** Energy in the car's battery, kWh. */
@@ -44,34 +41,28 @@ export class ElectricVehicle {
     this.params = params;
     this.targetKWh = params.batteryKWh * params.targetFraction;
     this.maxStepKWh = params.chargerKW * STEP_HOURS;
-    this.tripKWh = params.weekdayKm * params.kWhPerKm;
+    this.tripKWh = tripKm(params, year) * params.kWhPerKm;
     this.stateOfChargeKWh = this.targetKWh;
 
-    const days = steps / STEPS_PER_DAY;
-    const departures: number[] = [];
-    const returns: number[] = [];
-    for (let day = 0; day < days; day++) {
-      if (isWeekend(year, day)) continue;
-      departures.push(day * STEPS_PER_DAY + params.departureSlot);
-      returns.push(day * STEPS_PER_DAY + params.returnSlot);
-    }
+    const { departures, returns } = tripsInYear(params.week, year, steps / STEPS_PER_DAY);
     this.departures = Int32Array.from(departures);
     this.returns = Int32Array.from(returns);
   }
 
   /** Update whether the car is home at the start of `step`. Call once per step, in order. */
   advance(step: number): void {
+    // The return first: one trip can end in the step the next begins.
+    if (this.nextReturn < this.returns.length && this.returns[this.nextReturn] === step) {
+      this.pluggedIn = true;
+      this.stateOfChargeKWh = Math.max(0, this.stateOfChargeKWh - this.tripKWh);
+      this.nextReturn++;
+    }
     if (
       this.nextDeparture < this.departures.length &&
       this.departures[this.nextDeparture] === step
     ) {
       this.pluggedIn = false;
       this.nextDeparture++;
-    }
-    if (this.nextReturn < this.returns.length && this.returns[this.nextReturn] === step) {
-      this.pluggedIn = true;
-      this.stateOfChargeKWh = Math.max(0, this.stateOfChargeKWh - this.tripKWh);
-      this.nextReturn++;
     }
     this.stepsUntilDeparture =
       this.nextDeparture < this.departures.length

@@ -102,7 +102,7 @@ describe("scenario runner", () => {
     const baseline = {
       building: BUNDLED_DEFAULTS.heating.building,
       hotWater: BUNDLED_DEFAULTS.heating.hotWater,
-      weekdayKm: BUNDLED_DEFAULTS.ev.weekdayKm,
+      driving: BUNDLED_DEFAULTS.ev,
       fossil: BUNDLED_DEFAULTS.fossil,
     };
     const { result } = runner.run(scenario({ baseline }));
@@ -114,7 +114,7 @@ describe("scenario runner", () => {
     const baseline = {
       building: BUNDLED_DEFAULTS.heating.building,
       hotWater: BUNDLED_DEFAULTS.heating.hotWater,
-      weekdayKm: BUNDLED_DEFAULTS.ev.weekdayKm,
+      driving: BUNDLED_DEFAULTS.ev,
       fossil: BUNDLED_DEFAULTS.fossil,
     };
     const none = defaultHousehold({ solar: false, battery: false, heatPump: false, ev: false });

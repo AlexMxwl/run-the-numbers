@@ -18,6 +18,7 @@ export * from "./simulation/devices/electric-vehicle.ts";
 export * from "./simulation/devices/heat-pump.ts";
 export * from "./simulation/devices/hot-water.ts";
 export * from "./simulation/devices/solar.ts";
+export * from "./simulation/devices/vehicle-use.ts";
 export * from "./simulation/engine.ts";
 export * from "./simulation/household.ts";
 export * from "./simulation/run.ts";

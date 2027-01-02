@@ -1,4 +1,4 @@
-import { WEEKDAYS_PER_YEAR } from "@rtn/domain";
+import { drivenKmPerYear } from "@rtn/domain";
 import { ScenarioRunner } from "@rtn/worker";
 import { describe, expect, it } from "vite-plus/test";
 import { type CarbonRow, carbonByMonth } from "#src/charts/monthly.ts";
@@ -24,7 +24,7 @@ describe("ranking every setup for the default household", () => {
   const batch = rankingBatch({ ...defaultInputs(BUNDLED_DEFAULTS), weatherYears: 1 });
   const results = batch.map(({ scenario }) => runner.run(scenario).result);
   const inputs = defaultInputs(BUNDLED_DEFAULTS);
-  const drivingKWh = inputs.ev.weekdayKm * WEEKDAYS_PER_YEAR * inputs.ev.kWhPerKm;
+  const drivingKWh = drivenKmPerYear(inputs.ev) * inputs.ev.kWhPerKm;
   const { cooking } = inputs.applianceLoad;
   const rows = withEndUse(
     batch.map(({ variant }, index) => toRow(variant, results[index]!)),

@@ -9,7 +9,7 @@ const TARIFFS: TariffKind[] = ["flat", "heat-pump", "dynamic"];
 const baseline = {
   building: BUNDLED_DEFAULTS.heating.building,
   hotWater: BUNDLED_DEFAULTS.heating.hotWater,
-  weekdayKm: BUNDLED_DEFAULTS.ev.weekdayKm,
+  driving: BUNDLED_DEFAULTS.ev,
   fossil: BUNDLED_DEFAULTS.fossil,
 };
 

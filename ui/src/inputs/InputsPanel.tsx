@@ -6,6 +6,7 @@ import {
   VAT_RATES,
   evPremium,
   gasUnitPrices,
+  tripsPerYear,
   type BatteryCosts,
   type CarBought,
   type Cooker,
@@ -14,6 +15,7 @@ import {
   type FuelPrices,
   type LifetimeCostParams,
   type VatRate,
+  type ElectricVehicleParams,
   GRID_PATHWAYS,
   type GridPathway,
 } from "@rtn/domain";
@@ -74,6 +76,7 @@ import {
   WEATHER_FIELDS,
 } from "./fields.ts";
 import { type Inputs, MAX_WEATHER_YEARS } from "./inputs.ts";
+import { WeekField } from "./WeekField.tsx";
 
 function Group({ title, children }: { readonly title: string; readonly children: ReactNode }) {
   return (
@@ -157,6 +160,21 @@ function cookingNote({ electrifyCooking }: Inputs): string {
   return electrifyCooking
     ? "A setup with a heat pump pays for the switch and cooks with electricity. Without a heat pump, today's cooker stays."
     : "A setup with a heat pump then keeps its gas supply for cooking, and pays any gas standing charge.";
+}
+
+/** What the distance a year comes to on each day out, and whether the EV can go that far. */
+function vehicleUseNote(ev: ElectricVehicleParams): string {
+  const trips = tripsPerYear(ev.week);
+  if (trips === 0)
+    return "The vehicle never goes out, so no driving is counted, whatever the distance set.";
+  const daysOut = ev.week.filter((day) => !day.homeAllDay).length;
+  const tripKm = ev.kmPerYear / trips;
+  const km = (value: number) => `${Math.round(value).toLocaleString("en-GB")} km`;
+  const note = `Out ${daysOut} ${daysOut === 1 ? "day" : "days"} a week, driving about ${km(tripKm)} each time. Changing the days out shares the same yearly distance between them, for the EV and the petrol vehicle alike. An EV can charge whenever it is at home.`;
+  const rangeKm = (ev.batteryKWh * ev.targetFraction) / ev.kWhPerKm;
+  return tripKm <= rangeKm
+    ? note
+    : `${note} That is further than the ${km(rangeKm)} the EV can go on the charge it leaves with. Charging away from home is not counted, so its costs and emissions come out too low.`;
 }
 
 /** What the battery's prices work out to at the size set. */
@@ -531,6 +549,10 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
             specs={VEHICLE_USE_FIELDS}
             onChange={(ev) => set("ev")({ ...inputs.ev, ...ev })}
           />
+          <WeekField week={inputs.ev.week} onChange={(week) => set("ev")({ ...inputs.ev, week })} />
+          <p className="unit">
+            <Glossed>{vehicleUseNote(inputs.ev)}</Glossed>
+          </p>
           <Embodied>
             <p className="unit">
               A vehicle&apos;s carbon is shared between its owners: the household carries the share

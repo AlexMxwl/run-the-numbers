@@ -58,6 +58,3 @@ export function isWeekend(year: number, day: number): boolean {
   const weekday = dayOfWeek(year, day);
   return weekday === 0 || weekday === 6;
 }
-
-/** Weekdays in an average year: 365.25 days, five in every seven. */
-export const WEEKDAYS_PER_YEAR = (365.25 * 5) / 7;
