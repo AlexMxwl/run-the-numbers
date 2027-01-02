@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { BUNDLED_DEFAULTS } from "@rtn/api";
+import type { LifetimeCosts } from "@rtn/domain";
 
 const DEFAULT_BATTERY = BUNDLED_DEFAULTS.battery;
 import { niceTicks, sizeLabel, sizeRows } from "#src/charts/BatterySizeCharts.tsx";
@@ -88,8 +89,30 @@ describe("battery size chart rows", () => {
     // 2.5 kWh: 200 kg more to make, 700 kg less in use.
     expect(rows[1]).toMatchObject({ making: 200, inUse: -700, net: -500 });
     expect(rows[2]!.net).toBe(rows[2]!.inUse + rows[2]!.making);
-    // Each size's year's saving, in pounds.
-    expect(rows.map((row) => row.yearlySaving)).toEqual([100, 125, 150]);
+    // Savings against no battery too: £25 a year more at 2.5 kWh, and £100 less net.
+    expect(rows.map((row) => row.yearlySaving)).toEqual([0, 25, 50]);
+    expect(rows.map((row) => row.netSaving)).toEqual([0, 200, 100]);
+  });
+
+  it("pays the battery back when its own running total is ahead for good", () => {
+    const withPositions = (entry: SizePoint, position: number[]): SizePoint => ({
+      ...entry,
+      row: {
+        ...entry.row,
+        lifetime: { yearlyPositionPounds: position } as Partial<LifetimeCosts> as LifetimeCosts,
+      },
+    });
+    const rows = sizeRows({
+      ...curve,
+      withoutBattery: withPositions(curve.withoutBattery!, [-1_000, -500, 0, 500]),
+      // £600 behind on day one, then £200 a year ahead of no battery: level at 3 years.
+      points: [
+        withPositions(curve.points[0]!, [-1_600, -900, -200, 500]),
+        withPositions(curve.points[1]!, [-2_000, -1_500, -1_000, -500]),
+      ],
+    });
+    expect(rows[1]!.payback).toBeCloseTo(3);
+    expect(rows[2]!.payback).toBeNull();
   });
 
   it("names sizes without a needless decimal", () => {

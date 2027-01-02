@@ -1,6 +1,7 @@
 import {
   Bar,
   BarChart,
+  Cell,
   ComposedChart,
   Line,
   CartesianGrid,
@@ -11,6 +12,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { MONTHS_PER_YEAR, paybackYears } from "@rtn/domain";
 import { formatDecimal, formatTonnes, formatWholePounds } from "#src/format.ts";
 import type { SizeCurve, SizePoint } from "#src/ranking/sizing.ts";
 import { ChartFrame, type Series } from "./ChartFrame.tsx";
@@ -26,10 +28,18 @@ import {
 export interface SizeRow {
   /** "None", or the size such as "7.5 kWh". */
   readonly size: string;
+  /**
+   * Against the comparison point (no battery, or the smallest size), as for
+   * carbon below: what the battery adds to the setup's net saving over the
+   * years compared, pounds. Below zero, the setup does better without it.
+   */
   readonly netSaving: number;
-  /** The year's saving against today's home, pounds: before the battery's price. */
+  /** The same, for the year's saving: what the battery saves a year, before its price, pounds. */
   readonly yearlySaving: number;
-  /** Years, or null when it does not pay back within the period. */
+  /**
+   * Years until the battery has paid for itself, for good, out of what it
+   * saves the setup; null when it has not by the end of the period.
+   */
   readonly payback: number | null;
   /**
    * Against the comparison point (no battery, or the smallest size): the
@@ -61,13 +71,27 @@ export function sizeRows(curve: SizeCurve): SizeRow[] {
   const inUse = (entry: SizePoint) => entry.lifetimeKg - entry.embodiedKg;
   return points.map((entry) => ({
     size: sizeLabel(entry.kWh),
-    netSaving: entry.netSavingPounds,
-    yearlySaving: entry.row.savingPence / 100,
-    payback: entry.paybackYears,
+    netSaving: entry.netSavingPounds - first.netSavingPounds,
+    yearlySaving: (entry.row.savingPence - first.row.savingPence) / 100,
+    payback: paybackAgainst(entry, first),
     inUse: inUse(entry) - inUse(first),
     making: entry.embodiedKg - first.embodiedKg,
     net: entry.lifetimeKg - first.lifetimeKg,
   }));
+}
+
+/**
+ * When what a size adds to the setup's running total, over the comparison
+ * point's, climbs back to zero for good: the battery's own payback, to the
+ * nearest part of a year. Null without lifetime costs, or if it never does.
+ */
+function paybackAgainst(entry: SizePoint, first: SizePoint): number | null {
+  const mine = entry.row.lifetime?.yearlyPositionPounds;
+  const theirs = first.row.lifetime?.yearlyPositionPounds;
+  if (mine === undefined || theirs === undefined) return null;
+  const years = paybackYears(mine.map((pounds, year) => pounds - theirs[year]!));
+  // paybackYears counts months; these entries are years.
+  return years === null ? null : years * MONTHS_PER_YEAR;
 }
 
 const NET_SAVING: Series<SizeRow> = {
@@ -92,13 +116,6 @@ const MAKING: Series<SizeRow> = {
   label: "Making the battery",
   colour: "var(--series-5)",
 };
-
-/** "£1.2k", "−£35k": short enough for the axis. */
-function poundsTick(pounds: number): string {
-  const thousands = Math.abs(pounds) / 1000;
-  const text = `£${thousands >= 10 || Number.isInteger(thousands) ? Math.round(thousands) : thousands.toFixed(1)}k`;
-  return pounds < 0 ? `−${text}` : text;
-}
 
 /** Ticks at a round step in kg, from below the lowest value to above the highest, about five of them. */
 export function niceTicks(values: readonly number[]): number[] {
@@ -146,9 +163,16 @@ export function BatterySizeCostCharts({
   searchYears,
   weatherYears,
 }: CostProps) {
-  const rows = sizeRows(curve);
+  // The comparison point reads zero on all three, so only the sizes are shown.
+  const rows = sizeRows(curve).slice(curve.withoutBattery === null ? 0 : 1);
+  const against =
+    curve.withoutBattery === null ? `a ${sizeLabel(curve.points[0]!.kWh)} battery` : "no battery";
   const best = sizeLabel(curve.bestForCost.kWh);
   const savingTicks = niceTicks([...rows.map((row) => row.yearlySaving), 0]);
+  const netTicks = niceTicks([...rows.map((row) => row.netSaving), 0]);
+  // A size not paid back within the period is drawn to its end, muted, so it is not read as no data.
+  const paybackRows = rows.map((row) => ({ ...row, paybackBar: row.payback ?? periodYears }));
+  const unpaid = rows.some((row) => row.payback === null);
   const paybackText = (years: number | null | undefined) =>
     years === null || years === undefined
       ? `Over ${periodYears} years`
@@ -156,7 +180,7 @@ export function BatterySizeCostCharts({
   return (
     <>
       <ChartFrame
-        title={`Net saving over ${periodYears} years by battery size`}
+        title={`Battery's net saving over ${periodYears} years, against ${against}`}
         rows={rows}
         labelKey="size"
         labelHeading="Battery"
@@ -167,7 +191,13 @@ export function BatterySizeCostCharts({
           <BarChart data={rows} maxBarSize={MAX_BAR_WIDTH} margin={MARGIN}>
             <CartesianGrid {...GRID_PROPS} />
             <XAxis dataKey="size" {...AXIS_PROPS} />
-            <YAxis {...AXIS_PROPS} tickFormatter={poundsTick} width={56} />
+            <YAxis
+              {...AXIS_PROPS}
+              ticks={netTicks}
+              domain={[netTicks[0]!, netTicks.at(-1)!]}
+              tickFormatter={(pounds: number) => formatWholePounds(pounds)}
+              width={64}
+            />
             <ReferenceLine y={0} stroke="var(--chart-axis)" />
             <Tooltip {...TOOLTIP_PROPS} formatter={(value) => formatWholePounds(Number(value))} />
             {marker(best, "Best value")}
@@ -182,7 +212,7 @@ export function BatterySizeCostCharts({
         </ResponsiveContainer>
       </ChartFrame>
       <ChartFrame
-        title="Saving per year by battery size"
+        title={`Battery's saving per year, against ${against}`}
         rows={rows}
         labelKey="size"
         labelHeading="Battery"
@@ -214,7 +244,7 @@ export function BatterySizeCostCharts({
         </ResponsiveContainer>
       </ChartFrame>
       <ChartFrame
-        title="Payback by battery size"
+        title={`Battery payback by size, against ${against}`}
         rows={rows}
         labelKey="size"
         labelHeading="Battery"
@@ -222,7 +252,7 @@ export function BatterySizeCostCharts({
         format={(years) => paybackText(years)}
       >
         <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
-          <BarChart data={rows} maxBarSize={MAX_BAR_WIDTH} margin={MARGIN}>
+          <BarChart data={paybackRows} maxBarSize={MAX_BAR_WIDTH} margin={MARGIN}>
             <CartesianGrid {...GRID_PROPS} />
             <XAxis dataKey="size" {...AXIS_PROPS} />
             <YAxis
@@ -233,19 +263,37 @@ export function BatterySizeCostCharts({
             />
             <Tooltip
               {...TOOLTIP_PROPS}
-              formatter={(value) => paybackText(value === null ? null : Number(value))}
+              formatter={(_, __, item) =>
+                paybackText((item.payload as { payback: number | null }).payback)
+              }
             />
             {marker(best, "Best value")}
             <Bar
-              dataKey={PAYBACK.key}
+              dataKey="paybackBar"
               name={PAYBACK.label}
               fill={PAYBACK.colour}
               radius={[4, 4, 0, 0]}
               isAnimationActive={false}
-            />
+            >
+              {paybackRows.map((row) => (
+                <Cell
+                  key={row.size}
+                  fill={
+                    row.payback === null
+                      ? "color-mix(in srgb, var(--text-secondary) 35%, transparent)"
+                      : PAYBACK.colour
+                  }
+                />
+              ))}
+            </Bar>
           </BarChart>
         </ResponsiveContainer>
       </ChartFrame>
+      {unpaid && (
+        <p className="note">
+          Grey bars: the battery has not paid for itself within {periodYears} years.
+        </p>
+      )}
       <SizeNote curve={curve} searchYears={searchYears} weatherYears={weatherYears} />
     </>
   );
