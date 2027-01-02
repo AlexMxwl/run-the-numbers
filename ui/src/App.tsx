@@ -12,7 +12,6 @@ import {
 } from "./preferences/preferences.ts";
 import { PerformancePanel } from "./ranking/PerformancePanel.tsx";
 import { RankingPanel } from "./ranking/RankingPanel.tsx";
-import { mostRuns } from "./ranking/rounds.ts";
 import { useRanking } from "./ranking/use-ranking.ts";
 import { ReleaseNotice } from "./simulation/ReleaseNotice.tsx";
 import { setSharedPoolSize } from "./simulation/pool.ts";
@@ -106,8 +105,6 @@ export function App({ release }: AppProps) {
         onChange={(devices) => setInputs({ ...inputs, devices })}
         form={SETTINGS_FORM}
         running={ranking.running}
-        weatherYears={inputs.weatherYears}
-        mostRuns={mostRuns(inputs)}
       />
 
       <form
