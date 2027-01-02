@@ -1,5 +1,12 @@
 import { Fragment, type ReactNode, createContext, use, useState } from "react";
-import { type DeviceSelection, WEEKDAYS_PER_YEAR, gridCarbonFactors } from "@rtn/domain";
+import {
+  type CarbonAccounting,
+  type DeviceSelection,
+  WEEKDAYS_PER_YEAR,
+  gridCarbonFactors,
+  marginalCarbonFactors,
+  marginalIntensity,
+} from "@rtn/domain";
 import { type ChartSet, Charts } from "#src/charts/Charts.tsx";
 import {
   formatDecimal,
@@ -9,6 +16,7 @@ import {
   formatWhole,
   formatWholePounds,
 } from "#src/format.ts";
+import { Choice } from "#src/inputs/Choice.tsx";
 import { type Inputs, deviceSizes, switchesCooking } from "#src/inputs/inputs.ts";
 import { STRATEGY_NAMES, TARIFF_NAMES } from "#src/inputs/names.ts";
 import { rankingKey } from "./permutations.ts";
@@ -31,6 +39,7 @@ import {
   withLifecycleCarbon,
   withFuelPrices,
   withLifetimeCosts,
+  withMarginalCarbon,
 } from "./ranking.ts";
 import type { Ranking } from "./use-ranking.ts";
 import { AlreadyMarked, Glossed, acronymsIn, markedBefore } from "#src/Glossed.tsx";
@@ -255,22 +264,36 @@ function carbonPaybackText(row: RankedRow, periodYears: number): string {
   return `${formatDecimal(years)} years`;
 }
 
-/** "12.3 tCO2e (24%)": the reduction in tonnes, and as a share of the baseline's. */
-function ReductionFigure({ row }: { readonly row: RankedRow }) {
+/**
+ * The reduction as a share of the baseline's carbon. None at the margin,
+ * where what the baseline comes to is not what it emits.
+ */
+const shareShown = (row: RankedRow, accounting: CarbonAccounting): number | null =>
+  accounting === "marginal" ? null : (row.lifecycle?.reductionShare ?? null);
+
+/** "12.3 tCO2e (24%)": the reduction in tonnes, and as a share of the baseline's where there is one. */
+function ReductionFigure({
+  row,
+  accounting,
+}: {
+  readonly row: RankedRow;
+  readonly accounting: CarbonAccounting;
+}) {
   if (row.lifecycle === null) return <span>—</span>;
-  const { reductionKg, reductionShare } = row.lifecycle;
+  const share = shareShown(row, accounting);
   return (
     <span>
-      {formatTonnes(reductionKg)} <Glossed>tCO2e</Glossed>
-      {reductionShare !== null && <> ({formatPercent(reductionShare)})</>}
+      {formatTonnes(row.lifecycle.reductionKg)} <Glossed>tCO2e</Glossed>
+      {share !== null && <> ({formatPercent(share)})</>}
     </span>
   );
 }
 
 const tonnesText = (kg: number) => `${formatTonnes(kg)} tCO2e`;
 
-function emissionsColumns(periodYears: number): Column[] {
-  return [
+/** At the margin there is no column for what a setup emits, only for what changes. */
+function emissionsColumns(periodYears: number, accounting: CarbonAccounting): Column[] {
+  const columns: Column[] = [
     {
       key: "upfrontCarbonKg",
       label: "Upfront carbon",
@@ -324,19 +347,34 @@ function emissionsColumns(periodYears: number): Column[] {
       key: "lifetimeReductionKg",
       label: `Lifetime reduction over ${periodYears} years`,
       number: true,
-      cell: (row) =>
-        row.lifecycle === null
-          ? "—"
-          : `${tonnesText(row.lifecycle.reductionKg)}${
-              row.lifecycle.reductionShare === null
-                ? ""
-                : ` (${formatPercent(row.lifecycle.reductionShare)})`
-            }`,
-      render: (row) => <ReductionFigure row={row} />,
+      cell: (row) => {
+        if (row.lifecycle === null) return "—";
+        const share = shareShown(row, accounting);
+        return `${tonnesText(row.lifecycle.reductionKg)}${share === null ? "" : ` (${formatPercent(share)})`}`;
+      },
+      render: (row) => <ReductionFigure row={row} accounting={accounting} />,
       // Tonnes to one decimal place: anything under 50 kg reads as 0.0.
       tone: (row) => (row.lifecycle?.reductionKg ?? 0) / 100,
     },
   ];
+  return accounting === "average"
+    ? columns
+    : columns.filter((column) => column.key !== "totalCarbonKg");
+}
+
+const ACCOUNTING_OPTIONS: readonly { readonly value: CarbonAccounting; readonly label: string }[] =
+  [
+    { value: "average", label: "Average" },
+    { value: "marginal", label: "Marginal" },
+  ];
+
+/** What the way of counting chosen asks, and how it counts imports and exports. */
+function accountingNote(accounting: CarbonAccounting, inputs: Inputs, periodYears: number): string {
+  if (accounting === "average")
+    return "Average asks what the home's share of the grid's emissions is: its carbon footprint. Imported electricity counts at the grid's average carbon intensity when it is used. Exports earn no credit.";
+  const inYear = (year: number) => formatWhole(marginalIntensity(inputs.marginalIntensity, year));
+  const last = inputs.startYear + periodYears - 1;
+  return `Marginal asks what changes if the setup is installed. Electricity imported or exported counts at the intensity of the power stations that respond to the change, so exports earn a credit. These are the UK Government's long-run figures: ${inYear(inputs.startYear)} gCO2e/kWh in ${inputs.startYear}, changing to ${inYear(last)} in ${last}. They are the same across the country and all day, so they do not reward using electricity at cleaner times, and may flatter solar at midday.`;
 }
 
 /**
@@ -439,6 +477,7 @@ function viewFor(
   periodYears: number,
   transportShown: boolean,
   evPremium: boolean,
+  accounting: CarbonAccounting,
 ): View {
   switch (priority) {
     case "costs":
@@ -452,7 +491,7 @@ function viewFor(
       };
     case "emissions":
       return {
-        columns: emissionsColumns(periodYears),
+        columns: emissionsColumns(periodYears, accounting),
         keyFigures: [
           "upfrontCarbonKg",
           "carbonSavedKg",
@@ -460,9 +499,21 @@ function viewFor(
           "lifetimeReductionKg",
         ],
         sort: { key: "carbonSavedKg", direction: "descending" },
-        note: transportShown
-          ? `Carbon per year is from electricity, gas and petrol. Heating is space heating and hot water, on gas or electricity, and any gas for cooking. Electricity for heating and an EV counts at the grid's carbon when it is imported, and everything else is under electricity. Upfront carbon is the carbon of making the setup's new devices, on day one. The lifetime reduction over ${periodYears} years is the carbon a setup avoids against the baseline. It is the carbon saved per year, less the carbon of making the new devices and their replacements. No credit is given for the life left in a device at the end: a longer or shorter period shows what it is worth. Boilers and petrol vehicles count on both sides: those a setup still buys as today's wear out count against it, and those the baseline would buy count in its favour. Carbon payback is when the carbon saved in use has made up for the extra carbon of making the devices, for good.`
-          : `Carbon per year is from electricity and gas; driving is left out, as no EV is being considered. Heating is space heating and hot water, on gas or electricity, and any gas for cooking. Its electricity counts at the grid's carbon when it is imported, and everything else is under electricity. Upfront carbon is the carbon of making the setup's new devices, on day one. The lifetime reduction over ${periodYears} years is the carbon a setup avoids against the baseline. It is the carbon saved per year, less the carbon of making the new devices and their replacements. No credit is given for the life left in a device at the end: a longer or shorter period shows what it is worth. Boilers count on both sides: those a setup still buys as today's wears out count against it, and those the baseline would buy count in its favour. Carbon payback is when the carbon saved in use has made up for the extra carbon of making the devices, for good.`,
+        note: [
+          accounting === "average"
+            ? `Carbon per year is from electricity, gas${transportShown ? " and petrol" : ""}.`
+            : `Carbon saved per year is the change from the baseline in the first year, in electricity, gas${transportShown ? " and petrol" : ""}.`,
+          transportShown ? "" : "Driving is left out, as no EV is being considered.",
+          `Heating is space heating and hot water, on gas or electricity, and any gas for cooking.`,
+          accounting === "average"
+            ? `${transportShown ? "Electricity for heating and an EV" : "Its electricity"} counts at the grid's carbon when it is imported, and everything else is under electricity.`
+            : "Everything else is under electricity, with the credit for exports.",
+          `Upfront carbon is the carbon of making the setup's new devices, on day one. The lifetime reduction over ${periodYears} years is the carbon a setup avoids against the baseline. It is the carbon saved per year, less the carbon of making the new devices and their replacements. No credit is given for the life left in a device at the end: a longer or shorter period shows what it is worth.`,
+          `${transportShown ? "Boilers and petrol vehicles" : "Boilers"} count on both sides: those a setup still buys as today's wear out count against it, and those the baseline would buy count in its favour.`,
+          "Carbon payback is when the carbon saved in use has made up for the extra carbon of making the devices, for good.",
+        ]
+          .filter((part) => part !== "")
+          .join(" "),
       };
     case "self-sufficiency":
       return {
@@ -536,6 +587,16 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   // so changing a fuel price needs no new run.
   const priced = withFuelPrices(ranking.rows, ranking.results, inputs.fossil.prices);
   const { results } = priced;
+  const [accounting, setAccounting] = useState<CarbonAccounting>("average");
+  // Carbon is counted here too, from the electricity each run used, so switching needs no new run.
+  const counted =
+    accounting === "average"
+      ? priced
+      : withMarginalCarbon(
+          priced.rows,
+          results,
+          marginalIntensity(inputs.marginalIntensity, inputs.startYear),
+        );
   // Costs are worked out here too, from the costs as they are now, so changing a price needs no new
   // run. Device sets with an EV are only run when it is on offer; without one, driving is left out.
   const transportShown = priced.rows.some((row) => row.variant.deviceSet.devices.ev);
@@ -547,7 +608,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
     withLifetimeCosts(
       // Useful energy too: driving at the EV's energy per km, whichever car does it.
       withEndUse(
-        priced.rows,
+        counted.rows,
         transportShown ? inputs.ev.weekdayKm * WEEKDAYS_PER_YEAR * inputs.ev.kWhPerKm : null,
         (row) => cookingEnergy(inputs, row.variant.deviceSet.devices),
       ),
@@ -560,17 +621,21 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
     inputs.costs,
     deviceSizes(inputs),
     transportShown,
-    gridCarbonFactors(
-      inputs.gridPathways,
-      inputs.gridPathway,
-      inputs.startYear,
-      inputs.costs.periodYears,
-    ),
+    accounting === "average"
+      ? gridCarbonFactors(
+          inputs.gridPathways,
+          inputs.gridPathway,
+          inputs.startYear,
+          inputs.costs.periodYears,
+        )
+      : marginalCarbonFactors(inputs.marginalIntensity, inputs.startYear, inputs.costs.periodYears),
     cookerReplaced,
   );
   const periodYears = Math.max(1, Math.round(inputs.costs.periodYears));
   const [priority, setPriority] = useState<Priority>("costs");
-  const view = viewFor(priority, periodYears, transportShown, inputs.costs.includeEvPremium);
+  const viewOf = (tab: Priority, counting: CarbonAccounting) =>
+    viewFor(tab, periodYears, transportShown, inputs.costs.includeEvPremium, counting);
+  const view = viewOf(priority, accounting);
   const columns = [SETUP_COLUMN, ...view.columns];
   const columnFor = (key: SortKey) => columnIn(view.columns, key);
   const moreFigures = view.columns
@@ -579,7 +644,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   const choices = sortChoices(view.columns);
   /** The rows open to show their charts, with when each was opened. */
   const [open, setOpen] = useState<ReadonlyMap<string, number>>(new Map());
-  const [sort, setSort] = useState<Sort>(viewFor("costs", periodYears, true, true).sort);
+  const [sort, setSort] = useState<Sort>(viewFor("costs", periodYears, true, true, "average").sort);
   const [show, setShow] = useState<Show>("all");
   const narrow = useNarrow();
   // A new ranking closes every row.
@@ -602,7 +667,10 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   const baselineRow = rows.find(isBaseline);
   const baselineResult =
     baselineRow === undefined ? undefined : results.get(baselineRow.variant.id);
-  const baseline = baselineResult?.comparison?.system;
+  /** The figures charted: at the margin only the emissions tab's differ, and it has no years of its own. */
+  const charted = priority === "emissions" ? counted.results : results;
+  const baseline =
+    baselineRow === undefined ? undefined : charted.get(baselineRow.variant.id)?.comparison?.system;
 
   /**
    * Open rows, timed as one step from `requestedAt`: the click's own time
@@ -634,11 +702,12 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   }
 
   function chartsFor(row: RankedRow, requestedAt: number): ReactNode {
-    const result = results.get(row.variant.id);
+    const result = charted.get(row.variant.id);
     if (result === undefined) return null;
     return (
       <Charts
         show={priority}
+        carbonAccounting={accounting}
         accounts={result.accounts}
         home={result.comparison?.system}
         lifetime={
@@ -663,7 +732,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
         onManufacturing={setManufacturing}
         priceBands={priceBands}
         onPriceBands={setPriceBands}
-        years={result.years}
+        years={results.get(row.variant.id)?.years}
         // The baseline's own spread is its only one; beside itself it would be drawn twice.
         baselineYears={isBaseline(row) ? undefined : baselineResult?.years}
         requestedAt={requestedAt}
@@ -676,9 +745,17 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
 
   function pick(next: Priority) {
     setPriority(next);
-    const nextView = viewFor(next, periodYears, transportShown, inputs.costs.includeEvPremium);
-    // Keep the sort if the new tab has that column; otherwise sort by what matters there.
-    if (!nextView.columns.some((column) => column.key === sort.key)) setSort(nextView.sort);
+    keepSort(viewOf(next, accounting));
+  }
+
+  /** Keep the sort if the next view has that column; otherwise sort by what matters there. */
+  function keepSort(next: View) {
+    if (!next.columns.some((column) => column.key === sort.key)) setSort(next.sort);
+  }
+
+  function countBy(next: CarbonAccounting) {
+    setAccounting(next);
+    keepSort(viewOf(priority, next));
   }
 
   function sortBy(key: SortKey) {
@@ -726,6 +803,19 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                 </button>
               ))}
             </div>
+            {priority === "emissions" && (
+              <div className="carbon-accounting">
+                <Choice
+                  label="Carbon accounting"
+                  options={ACCOUNTING_OPTIONS}
+                  value={accounting}
+                  onChange={countBy}
+                />
+                <p className="note full-width">
+                  <Glossed>{accountingNote(accounting, inputs, periodYears)}</Glossed>
+                </p>
+              </div>
+            )}
             <p className="note full-width">
               <Glossed>{view.note}</Glossed>
             </p>

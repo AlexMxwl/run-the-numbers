@@ -27,7 +27,7 @@ import {
 } from "./chart-style.ts";
 
 /** Each line of a year's emissions, named as the tooltip lists it. */
-const LINE_LABELS: Record<EmissionLine, string> = {
+export const LINE_LABELS: Record<EmissionLine, string> = {
   solar: "Solar panels made",
   inverter: "Replacement inverter made",
   battery: "Battery made",
@@ -38,14 +38,20 @@ const LINE_LABELS: Record<EmissionLine, string> = {
   boiler: "Gas boiler made",
   petrolCar: "Petrol vehicle made",
   electricity: "Grid electricity",
+  exportCredit: "Exported electricity",
   gasAndPetrol: "Gas and petrol",
   inUse: "Energy in use",
 };
 
-const LINES = Object.keys(LINE_LABELS) as EmissionLine[];
+export const LINES = Object.keys(LINE_LABELS) as EmissionLine[];
 
 /** The lines for running the home and the vehicle. Every other line is a device being made. */
-const USAGE: ReadonlySet<EmissionLine> = new Set(["electricity", "gasAndPetrol", "inUse"]);
+export const USAGE: ReadonlySet<EmissionLine> = new Set([
+  "electricity",
+  "exportCredit",
+  "gasAndPetrol",
+  "inUse",
+]);
 
 /** One line of a year, kgCO2e. */
 export interface EmissionsItem {
@@ -334,6 +340,26 @@ function EmissionsTooltip({
   );
 }
 
+/** Whether a chart counts the carbon of making devices, as well as of the energy used. */
+export function ManufacturingToggle({
+  included,
+  onChange,
+}: {
+  readonly included: boolean;
+  readonly onChange: (included: boolean) => void;
+}) {
+  return (
+    <label className="chart-toggle">
+      <input
+        type="checkbox"
+        checked={included}
+        onChange={(event) => onChange(event.target.checked)}
+      />
+      Include manufacturing emissions
+    </label>
+  );
+}
+
 interface EmissionsChartProps {
   readonly lifecycle: LifecycleCarbon;
   readonly periodYears: number;
@@ -377,16 +403,7 @@ export function EmissionsChart({
         ...(manufacturing ? [side.year] : []),
         side.total,
       ])}
-      controls={
-        <label className="chart-toggle">
-          <input
-            type="checkbox"
-            checked={manufacturing}
-            onChange={(event) => onManufacturing(event.target.checked)}
-          />
-          Include manufacturing emissions
-        </label>
-      }
+      controls={<ManufacturingToggle included={manufacturing} onChange={onManufacturing} />}
       format={formatTonnes}
       unit="tCO2e"
     >

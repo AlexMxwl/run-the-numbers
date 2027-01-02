@@ -47,8 +47,13 @@ export interface PeriodTotals {
   standingChargePence: number;
   /** Import cost plus standing charge, minus export credit. */
   netCostPence: number;
-  /** Emissions from grid imports. */
+  /** Emissions from grid imports, less the credit for exports where there is one. */
   carbonKg: number;
+  /**
+   * The carbon that exports save, already taken off carbonKg. Zero as
+   * accounted here, at the grid's average intensity: see marginalAccounts.
+   */
+  exportCarbonCreditKg: number;
   /**
    * The part of the imports for heating and hot water, the immersion heater
    * included, with the price and carbon of the half-hours they were imported in.
@@ -223,6 +228,7 @@ function emptyTotals(): PeriodTotals {
     standingChargePence: 0,
     netCostPence: 0,
     carbonKg: 0,
+    exportCarbonCreditKg: 0,
     heatImportKWh: 0,
     heatImportCostPence: 0,
     heatImportCarbonKg: 0,

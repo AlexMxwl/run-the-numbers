@@ -21,6 +21,7 @@ import {
   type HeatingParams,
   type HouseholdConfig,
   type LifetimeCostParams,
+  type MarginalIntensityData,
   type SolarParams,
   VAT_RATES,
   dcCoupledBattery,
@@ -52,6 +53,7 @@ export interface Defaults {
   readonly lifetimeCosts: LifetimeCostParams;
   readonly embodiedCarbon: EmbodiedCarbonParams;
   readonly gridPathways: GridPathwayData;
+  readonly marginalIntensity: MarginalIntensityData;
   readonly weather: WeatherParams;
   readonly carbon: CarbonParams;
   readonly flatTariff: FlatTariffParams;
@@ -282,6 +284,10 @@ export function readDefaults(source: Dataset | DatasetReader): Defaults {
         "hydrogen-evolution": data.numbers("gridPathways.hydrogen-evolution"),
         "falling-behind": data.numbers("gridPathways.falling-behind"),
       },
+    },
+    marginalIntensity: {
+      firstYear: number("marginalCarbon.firstYear"),
+      intensity: data.numbers("marginalCarbon.longRun"),
     },
     weather: {
       latitudeDeg: number("site.latitudeDeg"),

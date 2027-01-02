@@ -187,5 +187,35 @@
         "note": "The default pathway. Misses net zero in 2050. It is the slowest of the four, and so the cautious choice for a heat pump or EV, though not for solar panels."
       }
     }
+  },
+  {
+    "key": "marginalCarbon",
+    "title": "Marginal carbon intensity",
+    "usedFor": "Counts the carbon of a change in grid electricity, imports and exports alike, when carbon accounting is set to Marginal.",
+    "note": "The UK Government's long-run marginal emissions factors, for electricity used in homes {desnz-green-book-2026}. They measure how emissions change when demand changes a little and stays changed, so they count the power stations built because of it as well as those turned up. The guidance says to use them for small changes in consumption or supply, and average factors for a footprint. They are for the whole country and a change spread evenly through the day and the year, so they do not vary by region or time. They include losses in the networks. They are projections, and fall as the grid moves to low-carbon power; a slower move would make them higher.",
+    "sources": [
+      {
+        "source": "desnz-green-book-2026",
+        "locator": "Table 1, Long-run marginal, Consumption-based, Domestic"
+      }
+    ],
+    "values": {
+      "firstYear": {
+        "label": "First year in the data",
+        "value": 2024,
+        "basis": "sourced",
+        "note": "There is one figure for every year from then to 2050. The source starts in 2010, and its figure stays the same after 2050."
+      },
+      "longRun": {
+        "label": "Long-run marginal intensity",
+        "unit": "gCO2e/kWh, one a year",
+        "value": [
+          230.0, 211.0, 190.7, 177.3, 143.8, 116.5, 94.6, 77.2, 63.5, 52.9, 44.8, 38.6, 34.1, 30.8,
+          28.4, 26.8, 25.7, 25.0, 24.6, 24.4, 24.2, 24.1, 24.1, 24.1, 24.1, 24.1, 24.1
+        ],
+        "basis": "sourced",
+        "note": "Rounded to the nearest 0.1 gCO2e/kWh."
+      }
+    }
   }
 ]

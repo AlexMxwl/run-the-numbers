@@ -226,6 +226,19 @@ export function repriceFuels<T extends WholeHomeTotals>(totals: T, prices: FuelP
   return { ...totals, ...wholeHome(totals.electricity, gas, petrol), gas };
 }
 
+/** The same totals with the carbon of the electricity replaced, month by month. */
+export function recountElectricity(
+  totals: WholeHomeTotals,
+  monthlyCarbonKg: readonly number[],
+): WholeHomeTotals {
+  const electricity = {
+    ...totals.electricity,
+    monthlyCarbonKg,
+    carbonKg: monthlyCarbonKg.reduce((sum, kg) => sum + kg, 0),
+  };
+  return wholeHome(electricity, totals.gas, totals.petrol);
+}
+
 /** A comparison with both sides' gas and petrol priced again at `prices`: see repriceFuels. */
 export function repriceComparison(
   comparison: BaselineComparison,

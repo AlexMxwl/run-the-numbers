@@ -27,6 +27,9 @@ const COOKING = [
 /** Given first in 0.8.0. The premium it applies to does not fall in older releases, so it changes nothing. */
 const EV_PARITY = "costs.ev.priceParityAfterYears";
 
+/** Given first in 0.9.0, for marginal carbon accounting, which no older release has. */
+const MARGINAL = ["marginalCarbon.firstYear", "marginalCarbon.longRun"];
+
 describe("readReleaseDefaults", () => {
   it("reads the current dataset as it is", () => {
     expect(read(BUNDLED_DATASET)).toEqual({ defaults: BUNDLED_DEFAULTS, filled: [] });
@@ -42,9 +45,11 @@ describe("readReleaseDefaults", () => {
   });
 
   it("fills in only what a release lacks and cannot be converted", () => {
-    expect(filledKeys(readRelease("0.5.0")).sort()).toEqual([...COOKING, EV_PARITY].sort());
+    expect(filledKeys(readRelease("0.5.0")).sort()).toEqual(
+      [...COOKING, EV_PARITY, ...MARGINAL].sort(),
+    );
     expect(filledKeys(readRelease("0.1.0")).sort()).toEqual(
-      [...COOKING, EV_PARITY, "hotWater.legionellaStartSlot"].sort(),
+      [...COOKING, EV_PARITY, ...MARGINAL, "hotWater.legionellaStartSlot"].sort(),
     );
   });
 

@@ -15,6 +15,8 @@ import {
   consumptionKWh,
   lifecycleCarbon,
   lifetimeCosts,
+  marginalAccounts,
+  marginalComparison,
   selfSuppliedKWh,
 } from "@rtn/domain";
 import type { Cooker, DeviceSelection } from "@rtn/domain";
@@ -94,6 +96,8 @@ export interface RankedRow {
   readonly carbonSavedParts: Parts;
   /** The carbon of the electricity imported, kgCO2e a year: the part a cleaner grid cuts. */
   readonly gridCarbonKg: number;
+  /** The credit for exports already taken off gridCarbonKg: none under average accounting. */
+  readonly exportCarbonCreditKg: number;
   /** The same for the baseline the saving is measured from. See againstBaseline. */
   readonly baselineGridCarbonKg: number;
   /** Electricity alone: imports less export payments, pence a year. */
@@ -212,6 +216,7 @@ export function toRow(variant: Variant, result: YearFigures): RankedRow {
     carbonSavedKg: comparison.carbonSavedKg,
     carbonSavedParts: minus(baselineCarbon, carbonParts),
     gridCarbonKg: comparison.system.electricity.carbonKg,
+    exportCarbonCreditKg: annual.exportCarbonCreditKg,
     baselineGridCarbonKg: comparison.baseline.electricity.carbonKg,
     electricityCostPence: annual.netCostPence,
     gridImportKWh: annual.gridImportKWh,
@@ -259,6 +264,38 @@ export function withFuelPrices(
       }),
     ),
     results: priced,
+  };
+}
+
+/**
+ * A ranking's rows with electricity's carbon counted at a marginal intensity,
+ * and each setup's average year to go with them. Carbon follows from the
+ * energy each run used, so switching needs no new run. The years themselves
+ * are left out, as they are still counted at the average intensity.
+ */
+export function withMarginalCarbon(
+  rows: readonly RankedRow[],
+  results: ReadonlyMap<string, YearFigures>,
+  gPerKWh: number,
+): { rows: RankedRow[]; results: Map<string, YearFigures> } {
+  const counted = new Map(
+    [...results].map(([id, { accounts, comparison }]) => {
+      const marginal = marginalAccounts(accounts, gPerKWh);
+      const figures: YearFigures = {
+        accounts: marginal,
+        ...(comparison && { comparison: marginalComparison(comparison, marginal, gPerKWh) }),
+      };
+      return [id, figures];
+    }),
+  );
+  return {
+    rows: againstBaseline(
+      rows.map((row) => {
+        const result = counted.get(row.variant.id);
+        return result === undefined ? row : toRow(row.variant, result);
+      }),
+    ),
+    results: counted,
   };
 }
 
@@ -397,7 +434,12 @@ export function withLifecycleCarbon(
       row.totalCarbonKg,
       row.totalCarbonKg + row.carbonSavedKg,
       drives,
-      { gridKg: row.gridCarbonKg, baselineGridKg: row.baselineGridCarbonKg, factors: gridFactors },
+      {
+        gridKg: row.gridCarbonKg,
+        exportCreditKg: row.exportCarbonCreditKg,
+        baselineGridKg: row.baselineGridCarbonKg,
+        factors: gridFactors,
+      },
       cookerReplaced(row.variant.deviceSet.devices),
     ),
   }));

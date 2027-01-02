@@ -50,7 +50,10 @@ export const SECTIONS: readonly SectionPlan[] = [
       "tariffs.dynamic",
     ],
   },
-  { title: "Payback and Lifetime Savings", groups: ["costs", "embodied", "gridPathways"] },
+  {
+    title: "Payback and Lifetime Savings",
+    groups: ["costs", "embodied", "gridPathways", "marginalCarbon"],
+  },
   {
     title: "Weather and Grid",
     groups: [

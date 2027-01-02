@@ -125,10 +125,12 @@ export type CarbonLine =
  * The lines one year's own emissions are broken into, for the setup or the
  * baseline: each device made, and the energy used. Energy in use is split into grid electricity and gas and
  * petrol when the grid's part is known, and is all `inUse` when it is not.
+ * Exported electricity's credit is below zero, where there is one.
  */
 export type EmissionLine =
   | Exclude<CarbonLine, "operational">
   | "electricity"
+  | "exportCredit"
   | "gasAndPetrol"
   | "inUse";
 
@@ -178,16 +180,18 @@ export interface LifecycleCarbon {
   readonly yearlyReductionKg: readonly number[];
   /**
    * What the setup and the baseline each emit, for day one and then each
-   * year of the period: periodYears + 1 entries. Never below zero. Summed,
-   * the setup's come to lifetimeKg and the baseline's to baselineLifetimeKg.
+   * year of the period: periodYears + 1 entries. Never below zero, except
+   * for a credit for exports. Summed, the setup's come to lifetimeKg and the baseline's to baselineLifetimeKg.
    */
   readonly yearlyEmissions: readonly YearEmissions[];
 }
 
 /** The grid's part of the simulated year's carbon, and how it changes year by year. */
 export interface GridCarbon {
-  /** The setup's carbon from imported electricity in the simulated year, kgCO2e. */
+  /** The setup's carbon from imported electricity in the simulated year, less any credit for exports, kgCO2e. */
   readonly gridKg: number;
+  /** The credit for exports already taken off gridKg, kgCO2e. None if left out. */
+  readonly exportCreditKg?: number;
   /** The baseline's carbon from imported electricity in the simulated year, kgCO2e. */
   readonly baselineGridKg: number;
   /**
@@ -339,6 +343,7 @@ function emptyEmissions(): Record<EmissionLine, number> {
     boiler: 0,
     petrolCar: 0,
     electricity: 0,
+    exportCredit: 0,
     gasAndPetrol: 0,
     inUse: 0,
   };
@@ -435,7 +440,9 @@ export function lifecycleCarbon(
       baselineYears[year]!.inUse += baselineInUse(year);
     } else {
       const factor = factorFor(grid, year);
-      systemYears[year]!.electricity += grid.gridKg * factor;
+      const exportCreditKg = grid.exportCreditKg ?? 0;
+      systemYears[year]!.electricity += (grid.gridKg + exportCreditKg) * factor;
+      systemYears[year]!.exportCredit -= exportCreditKg * factor;
       systemYears[year]!.gasAndPetrol += yearlyCarbonKg - grid.gridKg;
       baselineYears[year]!.electricity += grid.baselineGridKg * factor;
       baselineYears[year]!.gasAndPetrol += baselineYearlyCarbonKg - grid.baselineGridKg;

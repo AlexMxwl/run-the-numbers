@@ -1,6 +1,7 @@
 import type {
   Accounts,
   BaselineComparison,
+  CarbonAccounting,
   LifecycleCarbon,
   LifetimeCosts,
   WholeHomeTotals,
@@ -8,6 +9,7 @@ import type {
 import type { ScenarioResult } from "@rtn/worker";
 import { useEffect, useRef, useState } from "react";
 import { formatMs } from "#src/format.ts";
+import { CarbonChangeChart, CarbonSavedChart } from "./CarbonChangeCharts.tsx";
 import { CarbonChart } from "./CarbonChart.tsx";
 import { ComparisonChart } from "./ComparisonChart.tsx";
 import { BASELINE_NAME, SYSTEM_NAME } from "./comparison.ts";
@@ -24,6 +26,8 @@ export type ChartSet = "costs" | "emissions" | "self-sufficiency";
 
 interface ChartsProps {
   readonly show: ChartSet;
+  /** How the accounts, comparison and lifecycle carbon given count electricity's carbon, which decides the emissions charts. */
+  readonly carbonAccounting: CarbonAccounting;
   readonly accounts: Accounts;
   /** Whole-home comparison with the baseline (a gas boiler and petrol vehicle), when the run asked for one. */
   readonly comparison: BaselineComparison | undefined;
@@ -62,6 +66,7 @@ interface ChartsProps {
  */
 export function Charts({
   show,
+  carbonAccounting,
   accounts,
   comparison,
   home,
@@ -144,7 +149,27 @@ export function Charts({
             )}
           </>
         )}
-        {show === "emissions" && (
+        {show === "emissions" && carbonAccounting === "marginal" && (
+          <>
+            {comparison === undefined ? (
+              <p className="note">
+                Marginal accounting measures each setup's change from the baseline, so the baseline
+                itself has nothing to show. Switch to Average to see what it emits.
+              </p>
+            ) : (
+              <CarbonChangeChart accounts={accounts} comparison={comparison} />
+            )}
+            {lifecycle !== undefined && (
+              <CarbonSavedChart
+                lifecycle={lifecycle.carbon}
+                periodYears={lifecycle.periodYears}
+                manufacturing={manufacturing}
+                onManufacturing={onManufacturing}
+              />
+            )}
+          </>
+        )}
+        {show === "emissions" && carbonAccounting === "average" && (
           <>
             <CarbonChart accounts={accounts} home={home} />
             {(comparison !== undefined || home !== undefined) && (

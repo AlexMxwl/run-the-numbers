@@ -28,6 +28,7 @@ import {
   type GridConnectionParams,
   type GridPathway,
   type GridPathwayData,
+  type MarginalIntensityData,
   type HeatPumpParams,
   type HotWaterParams,
   type HouseholdConfig,
@@ -112,6 +113,8 @@ export interface Inputs {
   readonly gridPathway: GridPathway;
   /** Each pathway's carbon intensity, year by year: data, not changed on the page. */
   readonly gridPathways: GridPathwayData;
+  /** The grid's marginal intensity, year by year, for marginal carbon accounting: data, not changed on the page. */
+  readonly marginalIntensity: MarginalIntensityData;
   /** The calendar year the years compared start in: the simulated grid is that year's. */
   readonly startYear: number;
 }
@@ -156,6 +159,7 @@ export function defaultInputs(defaults: Defaults): Inputs {
     embodied: defaults.embodiedCarbon,
     gridPathway: DEFAULT_GRID_PATHWAY,
     gridPathways: defaults.gridPathways,
+    marginalIntensity: defaults.marginalIntensity,
     startYear: new Date().getFullYear(),
   };
 }
