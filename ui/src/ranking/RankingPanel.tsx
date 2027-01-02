@@ -1,3 +1,4 @@
+import type { LifetimeCosts } from "@rtn/domain";
 import { Fragment, type ReactNode, createContext, use, useState } from "react";
 import { type DeviceSelection, WEEKDAYS_PER_YEAR, gridCarbonFactors } from "@rtn/domain";
 import { type ChartSet, Charts } from "#src/charts/Charts.tsx";
@@ -30,6 +31,7 @@ import {
   withEndUse,
   withLifecycleCarbon,
   withFuelPrices,
+  weatherRange,
   withLifetimeCosts,
 } from "./ranking.ts";
 import type { Ranking } from "./use-ranking.ts";
@@ -193,13 +195,71 @@ const SETUP_COLUMN: Column = {
   render: (row) => <Setup row={row} />,
 };
 
-/** "7.4 years", "Immediate", or why there is none. */
-function paybackText(row: RankedRow, periodYears: number): string {
-  if (isBaseline(row) || row.lifetime === null) return "—";
-  const years = row.lifetime.paybackYears;
-  if (years === null) return row.savingPence > 0 ? `Over ${periodYears} years` : "Never";
+/** "7.4 years", "Immediate", or why there is none, for a lifetime worked out from a yearly saving. */
+function paybackOf(lifetime: LifetimeCosts, savingPence: number, periodYears: number): string {
+  const years = lifetime.paybackYears;
+  if (years === null) return savingPence > 0 ? `Over ${periodYears} years` : "Never";
   if (years === 0) return "Immediate";
   return `${formatDecimal(years)} years`;
+}
+
+function paybackText(row: RankedRow, periodYears: number): string {
+  if (isBaseline(row) || row.lifetime === null) return "—";
+  return paybackOf(row.lifetime, row.savingPence, periodYears);
+}
+
+/**
+ * The best and worst of the years of weather, beneath the average year's
+ * figure: "£980 to £1,320". Nothing with one year, or when the two are the same.
+ */
+function WeatherRange({ best, worst }: { readonly best: string; readonly worst: string }) {
+  if (best === worst) return null;
+  return (
+    <span className="weather-range" title="The best and worst years of weather">
+      {best} to {worst}
+    </span>
+  );
+}
+
+/** Running cost, cheapest year first. */
+function CostRange({ row }: { readonly row: RankedRow }) {
+  const range = weatherRange(row.yearlyCostPence);
+  if (range === null) return null;
+  return <WeatherRange best={formatPence(range.lowest)} worst={formatPence(range.highest)} />;
+}
+
+/** Payback had every year saved as much as the best year, then as little as the worst. */
+function PaybackRange({
+  row,
+  periodYears,
+}: {
+  readonly row: RankedRow;
+  readonly periodYears: number;
+}) {
+  const saving = weatherRange(row.yearlySavingPence);
+  if (isBaseline(row) || row.lifetimeRange === null || saving === null) return null;
+  const best = paybackOf(row.lifetimeRange.best, saving.highest, periodYears);
+  const worst = paybackOf(row.lifetimeRange.worst, saving.lowest, periodYears);
+  if (best === worst) return null;
+  // "6.1 to 9.0 years" rather than "6.1 years to 9.0 years".
+  const unit = " years";
+  const shared = best.endsWith(unit) && worst.endsWith(unit) && !best.startsWith("Over");
+  return (
+    <WeatherRange
+      best={shared ? best.slice(0, -unit.length) : best}
+      worst={shared ? worst : worst.toLowerCase()}
+    />
+  );
+}
+
+/** The average year's figure, then the range over the years of weather beneath it. */
+function WithRange({ figure, range }: { readonly figure: ReactNode; readonly range: ReactNode }) {
+  return (
+    <span className="with-range">
+      {figure}
+      {range}
+    </span>
+  );
 }
 
 function costColumns(periodYears: number): Column[] {
@@ -216,7 +276,12 @@ function costColumns(periodYears: number): Column[] {
       number: true,
       cell: (row) => formatPence(row.totalCostPence),
       render: (row) => (
-        <SplitFigure parts={row.costParts} total={row.totalCostPence} format={formatPence} />
+        <WithRange
+          figure={
+            <SplitFigure parts={row.costParts} total={row.totalCostPence} format={formatPence} />
+          }
+          range={<CostRange row={row} />}
+        />
       ),
     },
     {
@@ -234,6 +299,12 @@ function costColumns(periodYears: number): Column[] {
       label: "Payback",
       number: true,
       cell: (row) => paybackText(row, periodYears),
+      render: (row) => (
+        <WithRange
+          figure={paybackText(row, periodYears)}
+          range={<PaybackRange row={row} periodYears={periodYears} />}
+        />
+      ),
     },
     {
       key: "netSavingPounds",
@@ -434,11 +505,19 @@ interface View {
   readonly note: string;
 }
 
+/** Says what the grey range beneath a running cost and payback is, when there is one. */
+function rangeNote(weatherYears: number): string {
+  return weatherYears > 1
+    ? ` In grey beneath the running cost and payback: the best and worst of the ${weatherYears} years of weather, with payback as if every year were like that one.`
+    : "";
+}
+
 function viewFor(
   priority: Priority,
   periodYears: number,
   transportShown: boolean,
   evPremium: boolean,
+  weatherYears = 1,
 ): View {
   switch (priority) {
     case "costs":
@@ -447,8 +526,8 @@ function viewFor(
         keyFigures: ["upfrontPounds", "savingPence", "paybackYears", "netSavingPounds"],
         sort: { key: "savingPence", direction: "descending" },
         note: !transportShown
-          ? `Upfront cost is paid on day one: prices with VAT, less any grant. The net saving over ${periodYears} years adds the energy savings and any boiler the setup no longer needs, takes off replacements, and credits the life left in each device at the end. Payback is when that running total is ahead for good. Both are discounted to today's money. Heating is space heating and hot water, on gas or electricity, and any gas for cooking. Its electricity counts at the price it is imported at. Everything else is under electricity, with its standing charge and export payments.`
-          : `Upfront cost is paid on day one: prices with VAT, less any grant${evPremium ? ", with an EV counted by its premium over the equivalent petrol vehicle" : ""}. The net saving over ${periodYears} years adds the energy savings, petrol included, and any boiler the setup no longer needs, takes off replacements and any EV mileage charge, and credits the life left in each device at the end. ${evPremium ? "Each EV's premium is paid again when the vehicle is replaced, with the extra value it loses by then." : "The EV itself is left out: only its charger is counted."} Payback is when that running total is ahead for good. Both are discounted to today's money. Heating is space heating and hot water, on gas or electricity, and any gas for cooking. Electricity for heating and an EV counts at the price it is imported at. Everything else is under electricity, with its standing charge and export payments.`,
+          ? `Upfront cost is paid on day one: prices with VAT, less any grant. The net saving over ${periodYears} years adds the energy savings and any boiler the setup no longer needs, takes off replacements, and credits the life left in each device at the end. Payback is when that running total is ahead for good. Both are discounted to today's money. Heating is space heating and hot water, on gas or electricity, and any gas for cooking. Its electricity counts at the price it is imported at. Everything else is under electricity, with its standing charge and export payments.${rangeNote(weatherYears)}`
+          : `Upfront cost is paid on day one: prices with VAT, less any grant${evPremium ? ", with an EV counted by its premium over the equivalent petrol vehicle" : ""}. The net saving over ${periodYears} years adds the energy savings, petrol included, and any boiler the setup no longer needs, takes off replacements and any EV mileage charge, and credits the life left in each device at the end. ${evPremium ? "Each EV's premium is paid again when the vehicle is replaced, with the extra value it loses by then." : "The EV itself is left out: only its charger is counted."} Payback is when that running total is ahead for good. Both are discounted to today's money. Heating is space heating and hot water, on gas or electricity, and any gas for cooking. Electricity for heating and an EV counts at the price it is imported at. Everything else is under electricity, with its standing charge and export payments.${rangeNote(weatherYears)}`,
       };
     case "emissions":
       return {
@@ -570,7 +649,14 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   );
   const periodYears = Math.max(1, Math.round(inputs.costs.periodYears));
   const [priority, setPriority] = useState<Priority>("costs");
-  const view = viewFor(priority, periodYears, transportShown, inputs.costs.includeEvPremium);
+  const weatherYears = rows[0]?.yearlyCostPence.length ?? 1;
+  const view = viewFor(
+    priority,
+    periodYears,
+    transportShown,
+    inputs.costs.includeEvPremium,
+    weatherYears,
+  );
   const columns = [SETUP_COLUMN, ...view.columns];
   const columnFor = (key: SortKey) => columnIn(view.columns, key);
   const moreFigures = view.columns
@@ -676,7 +762,13 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
 
   function pick(next: Priority) {
     setPriority(next);
-    const nextView = viewFor(next, periodYears, transportShown, inputs.costs.includeEvPremium);
+    const nextView = viewFor(
+      next,
+      periodYears,
+      transportShown,
+      inputs.costs.includeEvPremium,
+      weatherYears,
+    );
     // Keep the sort if the new tab has that column; otherwise sort by what matters there.
     if (!nextView.columns.some((column) => column.key === sort.key)) setSort(nextView.sort);
   }
