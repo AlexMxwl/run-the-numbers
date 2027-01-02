@@ -10,7 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { formatPercent, formatWhole } from "#src/format.ts";
+import { formatWhole } from "#src/format.ts";
 import { Glossed } from "#src/Glossed.tsx";
 import { ChartFrame, type Series } from "./ChartFrame.tsx";
 import {
@@ -99,11 +99,6 @@ function EnergyTooltip({
           <dd>{kWh(total)}</dd>
         </div>
       </dl>
-      {side === "supply" && row.selfSufficiency !== null && (
-        <p className="spread-tooltip-note">
-          {formatPercent(row.selfSufficiency)} of the electricity used was self-supplied.
-        </p>
-      )}
     </div>
   );
 }
