@@ -100,9 +100,10 @@ function EnergyTooltip({
         {side === "use" ? "Electricity use" : "Electricity supply"}: {label}
       </p>
       <dl>
-        {(side === "use" ? series : inward).map(line)}
+        {/* Top down, as the bar is stacked. */}
+        {[...(side === "use" ? series : inward)].reverse().map(line)}
         <div className="tooltip-total">
-          <dt>{side === "use" ? "Total consumption" : "Total supply"}</dt>
+          <dt>{side === "use" ? "Total use" : "Total supply"}</dt>
           <dd>{kWh(side === "use" ? used : supplied)}</dd>
         </div>
         {side === "supply" && Math.abs(losses) >= LEAST_SHOWN_KWH && (
@@ -221,7 +222,7 @@ const tableTotals = (rows: readonly EnergyRow[]) => {
   const { use, supply } = seriesFor(rows);
   const netImport = ["gridImport", "solarExported", "batteryExported"];
   return [
-    { label: "Total consumption", keys: use.map((series) => series.key) },
+    { label: "Total use", keys: use.map((series) => series.key) },
     {
       label: "Net import",
       keys: supply.map((series) => series.key).filter((key) => netImport.includes(key)),

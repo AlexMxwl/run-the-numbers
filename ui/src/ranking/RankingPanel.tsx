@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode, createContext, use, useId, useState } from "react";
+import { Fragment, type ReactNode, createContext, use, useState } from "react";
 import { type DeviceSelection, WEEKDAYS_PER_YEAR, gridCarbonFactors } from "@rtn/domain";
 import { type ChartSet, Charts } from "#src/charts/Charts.tsx";
 import {
@@ -49,8 +49,6 @@ interface Column {
   readonly sortable?: boolean;
   /** For a saving: whether this row's value is a gain or a loss. */
   readonly tone?: (row: RankedRow) => number;
-  /** Explains the figure, in a tooltip beside the heading. */
-  readonly hint?: string;
 }
 
 /**
@@ -104,6 +102,7 @@ function SplitFigure({
   format,
   unit,
   omit = [],
+  totalLabel = "Total",
 }: {
   readonly parts: Parts;
   readonly total: number;
@@ -112,6 +111,8 @@ function SplitFigure({
   readonly unit?: string;
   /** Parts that are always nothing for this row, so say nothing. With one part left, only the total shows. */
   readonly omit?: readonly (keyof Parts)[];
+  /** The name of the figure under the parts. */
+  readonly totalLabel?: string;
 }) {
   const transportShown = use(TransportShown);
   const shown = PARTS.filter(
@@ -140,7 +141,7 @@ function SplitFigure({
         </span>
       ))}
       <span className="split-total">
-        <span className="split-name">Total</span> {withUnit(total, false)}
+        <span className="split-name">{totalLabel}</span> {withUnit(total, false)}
       </span>
     </span>
   );
@@ -161,6 +162,7 @@ function SelfSufficiencyFigure({ row }: { readonly row: RankedRow }) {
       }}
       total={selfSufficiency}
       format={formatPercent}
+      totalLabel="Overall"
     />
   );
 }
@@ -338,31 +340,6 @@ function emissionsColumns(periodYears: number): Column[] {
 }
 
 /**
- * A small "i" beside a heading that shows what the figure means, on hover,
- * or on focus for keyboards and a tap on a phone.
- */
-function Hint({ text }: { readonly text: string }) {
-  const id = useId();
-  return (
-    <span className="hint">
-      <button
-        type="button"
-        className="hint-mark"
-        aria-label="What this means"
-        aria-describedby={id}
-        // Only shows the tip: not a tap on the card, which would open it.
-        onClick={(event) => event.stopPropagation()}
-      >
-        i
-      </button>
-      <span role="tooltip" id={id} className="hint-text">
-        {text}
-      </span>
-    </span>
-  );
-}
-
-/**
  * What the home's cooker uses in a year, and what an electric one would use
  * to cook the same meals: cooking's useful energy, whichever it cooks on.
  */
@@ -375,33 +352,68 @@ function cookingEnergy(inputs: Inputs, devices: DeviceSelection) {
   };
 }
 
+/** Uses this setup has no electricity for: heating without a heat pump, driving without an EV. */
+function unelectrified(row: RankedRow): (keyof Parts)[] {
+  const { heatPump, ev } = row.variant.deviceSet.devices;
+  return [...(heatPump ? [] : ["heating" as const]), ...(ev ? [] : ["transport" as const])];
+}
+
+/** Every part, so that only the total shows: for self-supply without solar. */
+const ALL_PARTS: readonly (keyof Parts)[] = ["electricity", "heating", "transport"];
+
 const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
   {
     key: "selfSufficiency",
     label: "Self-sufficiency",
-    hint: "The share of the energy the home puts to use that its own solar supplies, directly or through the battery. Energy is counted where it is used, so every setup of the home needs the same: electricity for appliances, cooking as an electric cooker would use for the same meals, heat for heating and hot water, and driving as the kilometres times the EV's energy per km, whichever car is driven. A heat pump's heat and an EV's driving count in the same share as the electricity behind them. Gas, petrol and grid electricity count as none. The share is shown for each use, electricity for appliances and cooking, heating and transport, then for all of them together.",
     number: true,
     cell: (row) => (row.selfSufficiency === null ? "—" : formatPercent(row.selfSufficiency)),
     render: (row) => <SelfSufficiencyFigure row={row} />,
   },
-  // Totals alone: the charts below split each by use and by month.
+  // Electricity for the year, by what it was used for. Grid export is the total alone.
   {
     key: "selfConsumedKWh",
     label: "Self-supply",
     number: true,
     cell: (row) => formatEnergy(row.selfConsumedKWh),
+    render: (row) => (
+      <SplitFigure
+        parts={row.selfConsumedParts}
+        total={row.selfConsumedKWh}
+        format={formatWhole}
+        unit="kWh"
+        omit={row.selfConsumedKWh > 0 ? unelectrified(row) : ALL_PARTS}
+      />
+    ),
   },
   {
     key: "gridImportKWh",
     label: "Grid supply",
     number: true,
     cell: (row) => formatEnergy(row.gridImportKWh),
+    render: (row) => (
+      <SplitFigure
+        parts={row.gridImportParts}
+        total={row.gridImportKWh}
+        format={formatWhole}
+        unit="kWh"
+        omit={unelectrified(row)}
+      />
+    ),
   },
   {
     key: "consumptionKWh",
-    label: "Total consumption",
+    label: "Total use",
     number: true,
     cell: (row) => formatEnergy(row.consumptionKWh),
+    render: (row) => (
+      <SplitFigure
+        parts={row.consumptionParts}
+        total={row.consumptionKWh}
+        format={formatWhole}
+        unit="kWh"
+        omit={unelectrified(row)}
+      />
+    ),
   },
   {
     key: "gridExportKWh",
@@ -457,7 +469,7 @@ function viewFor(
         columns: SELF_SUFFICIENCY_COLUMNS,
         keyFigures: ["selfSufficiency", "selfConsumedKWh", "gridImportKWh", "consumptionKWh"],
         sort: { key: "selfSufficiency", direction: "descending" },
-        note: `Self-sufficiency is the share of all the energy the home puts to use, for appliances, heating${transportShown ? " and driving" : ""}, that its own solar supplies: see the i beside its heading. The other figures are electricity for the year: self-supply is what the home's own solar supplied, directly or through the battery, grid supply is what it imported, and total consumption is all it used. Open a setup for its use and supply by month and for the year.`,
+        note: `Self-sufficiency is the share of the energy the home uses${transportShown ? ", for electricity, heating and driving," : ", for electricity and heating,"} that its own solar supplies. The other figures are the year's electricity, split by what it was used for.`,
       };
   }
 }
@@ -832,7 +844,9 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                   stay open on every tab.
                 </p>
                 <div className="table-scroll">
-                  <table className="results ranking-table">
+                  <table
+                    className={`results ranking-table${priority === "self-sufficiency" ? " uniform" : ""}`}
+                  >
                     <thead>
                       <tr>
                         <th scope="col">
@@ -871,7 +885,6 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                                     : "\u00a0⇅"}
                                 </span>
                               </button>
-                              {column.hint !== undefined && <Hint text={column.hint} />}
                             </th>
                           );
                         })}
@@ -970,7 +983,6 @@ function Figures({
           <div className="figure">
             <dt>
               <Glossed>{column.label}</Glossed>
-              {column.hint !== undefined && <Hint text={column.hint} />}
             </dt>
             <dd className={cellClass(column, row)}>{column.render?.(row) ?? column.cell(row)}</dd>
           </div>
