@@ -622,9 +622,9 @@ thead th {
   vertical-align: bottom;
 }
 
-/* Figures of one kind, each column as wide as the others: after the charts, rank and setup. */
+/* Figures of one kind, each column as wide as the others, spread across the page: after the charts, rank and setup. */
 .ranking-table.uniform th:nth-child(n + 4) {
-  width: 10em;
+  width: 15%;
 }
 
 /* Headings are buttons so they can be sorted by keyboard, but read as headings. */
