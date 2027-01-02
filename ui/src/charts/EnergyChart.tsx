@@ -84,13 +84,14 @@ function EnergyTooltip({
   const exported = new Set(EXPORTS.map((each) => each.key));
   const inward = series.filter((each) => !exported.has(each.key));
   const outward = series.filter((each) => exported.has(each.key));
+  // Exports are drawn below zero, but read as amounts sent out.
   const line = (each: Series<EnergyRow>) => (
     <div key={each.key}>
       <dt>
         <Swatch colour={each.colour} hatched={each.hatched} />
         <Glossed>{each.label}</Glossed>
       </dt>
-      <dd>{kWh(value(each))}</dd>
+      <dd>{kWh(exported.has(each.key) ? Math.abs(value(each)) : value(each))}</dd>
     </div>
   );
   return (
@@ -108,7 +109,7 @@ function EnergyTooltip({
           <div>
             <dt>
               <Swatch colour="transparent" />
-              Of which losses
+              Energy losses
             </dt>
             <dd>{kWh(losses)}</dd>
           </div>
