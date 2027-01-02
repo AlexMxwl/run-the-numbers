@@ -17,6 +17,7 @@ import {
   type Objective,
   type Parts,
   type RankedRow,
+  type EnergyUse,
   type Sort,
   type SortDirection,
   type SortKey,
@@ -142,6 +143,25 @@ function SplitFigure({
         <span className="split-name">Total</span> {withUnit(total, false)}
       </span>
     </span>
+  );
+}
+
+/** The share of each use's energy, electricity, heating and driving, that the home's own solar supplies, then of all of them. */
+function SelfSufficiencyFigure({ row }: { readonly row: RankedRow }) {
+  const { endUse, selfSufficiency } = row;
+  if (endUse === null || selfSufficiency === null) return <span>—</span>;
+  const share = (part: EnergyUse | null) =>
+    part === null || part.usedKWh <= 0 ? 0 : part.selfSuppliedKWh / part.usedKWh;
+  return (
+    <SplitFigure
+      parts={{
+        electricity: share(endUse.appliances),
+        heating: share(endUse.heating),
+        transport: share(endUse.transport),
+      }}
+      total={selfSufficiency}
+      format={formatPercent}
+    />
   );
 }
 
@@ -359,9 +379,10 @@ const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
   {
     key: "selfSufficiency",
     label: "Self-sufficiency",
-    hint: "The share of the energy the home puts to use that its own solar supplies, directly or through the battery. Energy is counted where it is used, so every setup of the home needs the same: electricity for appliances, cooking as an electric cooker would use for the same meals, heat for heating and hot water, and driving as the kilometres times the EV's energy per km, whichever car is driven. A heat pump's heat and an EV's driving count in the same share as the electricity behind them. Gas, petrol and grid electricity count as none.",
+    hint: "The share of the energy the home puts to use that its own solar supplies, directly or through the battery. Energy is counted where it is used, so every setup of the home needs the same: electricity for appliances, cooking as an electric cooker would use for the same meals, heat for heating and hot water, and driving as the kilometres times the EV's energy per km, whichever car is driven. A heat pump's heat and an EV's driving count in the same share as the electricity behind them. Gas, petrol and grid electricity count as none. The share is shown for each use, electricity for appliances and cooking, heating and transport, then for all of them together.",
     number: true,
     cell: (row) => (row.selfSufficiency === null ? "—" : formatPercent(row.selfSufficiency)),
+    render: (row) => <SelfSufficiencyFigure row={row} />,
   },
   // Totals alone: the charts below split each by use and by month.
   {
