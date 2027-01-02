@@ -75,46 +75,45 @@ function EnergyTooltip({
   readonly series: readonly Series<EnergyRow>[];
 }) {
   const value = (each: Series<EnergyRow>) => row[each.key] as number;
-  const used = series.reduce((sum, each) => sum + value(each), 0);
+  const used = USE.reduce((sum, each) => sum + (row[each.key] as number), 0);
   // What came in and did not go back out to the grid, less what was used: the battery's and
-  // inverter's losses, and any change in what the battery holds. Not drawn: it is small.
+  // inverter's losses, and any change in what the battery holds. Not drawn: it is small. Shown
+  // under the total supply, so that the supply bar is seen to be taller than the use bar by it.
   const supplied = row.solarUsed + row.gridImport + row.batteryExported;
   const losses = supplied - used;
-  const netImport = row.gridImport + row.solarExported + row.batteryExported;
+  const exported = new Set(EXPORTS.map((each) => each.key));
+  const inward = series.filter((each) => !exported.has(each.key));
+  const outward = series.filter((each) => exported.has(each.key));
+  const line = (each: Series<EnergyRow>) => (
+    <div key={each.key}>
+      <dt>
+        <Swatch colour={each.colour} hatched={each.hatched} />
+        <Glossed>{each.label}</Glossed>
+      </dt>
+      <dd>{kWh(value(each))}</dd>
+    </div>
+  );
   return (
     <div className="spread-tooltip" style={TOOLTIP_PROPS.contentStyle}>
       <p className="spread-tooltip-label">
         {side === "use" ? "Electricity use" : "Electricity supply"}: {label}
       </p>
       <dl>
-        {series.map((each) => (
-          <div key={each.key}>
-            <dt>
-              <Swatch colour={each.colour} hatched={each.hatched} />
-              <Glossed>{each.label}</Glossed>
-            </dt>
-            <dd>{kWh(value(each))}</dd>
-          </div>
-        ))}
+        {(side === "use" ? series : inward).map(line)}
         <div className="tooltip-total">
-          <dt>{side === "use" ? "Total consumption" : "Net import"}</dt>
-          <dd>{kWh(side === "use" ? used : netImport)}</dd>
+          <dt>{side === "use" ? "Total consumption" : "Total supply"}</dt>
+          <dd>{kWh(side === "use" ? used : supplied)}</dd>
         </div>
-        {side === "use" && Math.abs(losses) >= LEAST_SHOWN_KWH && (
-          <>
-            <div>
-              <dt>
-                <Swatch colour="transparent" />
-                Losses
-              </dt>
-              <dd>{kWh(losses)}</dd>
-            </div>
-            <div className="tooltip-total">
-              <dt>Total supplied</dt>
-              <dd>{kWh(supplied)}</dd>
-            </div>
-          </>
+        {side === "supply" && Math.abs(losses) >= LEAST_SHOWN_KWH && (
+          <div>
+            <dt>
+              <Swatch colour="transparent" />
+              Of which losses
+            </dt>
+            <dd>{kWh(losses)}</dd>
+          </div>
         )}
+        {side === "supply" && outward.map(line)}
       </dl>
     </div>
   );
