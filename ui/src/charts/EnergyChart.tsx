@@ -142,7 +142,7 @@ function Hatches({
             patternTransform="rotate(45)"
           >
             <rect width={6} height={6} style={{ fill: each.colour }} />
-            <rect width={2} height={6} style={{ fill: "var(--surface)", opacity: 0.65 }} />
+            <rect width={2} height={6} style={{ fill: "var(--surface)", opacity: 0.3 }} />
           </pattern>
         ))}
     </defs>
