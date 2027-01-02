@@ -6,13 +6,13 @@ import type {
   WholeHomeTotals,
 } from "@rtn/domain";
 import type { ScenarioResult } from "@rtn/worker";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatMs } from "#src/format.ts";
 import { CarbonChart } from "./CarbonChart.tsx";
 import { ComparisonChart } from "./ComparisonChart.tsx";
 import { BASELINE_NAME, SYSTEM_NAME } from "./comparison.ts";
 import { CostChart } from "./CostChart.tsx";
-import { EnergyChart } from "./EnergyChart.tsx";
+import { AnnualEnergyChart, EnergyChart } from "./EnergyChart.tsx";
 import { EmissionsChart } from "./EmissionsChart.tsx";
 import { PaybackChart } from "./PaybackChart.tsx";
 import { ElectricityRangeNote, SetupRangeNote } from "./RangeNote.tsx";
@@ -110,14 +110,6 @@ export function Charts({
         intervals={intervals}
       />
     );
-  /** The box plots on their own, with the summary in words beneath. */
-  const alone = (measure: "cost" | "carbon" | "electricity", summary: ReactNode) =>
-    ranged && (
-      <div className="comparison">
-        {yearToYear(measure)}
-        {summary}
-      </div>
-    );
 
   return (
     <>
@@ -182,10 +174,18 @@ export function Charts({
         {show === "self-sufficiency" && (
           <>
             <EnergyChart accounts={accounts} />
-            {alone(
-              "electricity",
-              <ElectricityRangeNote use={useSpread(years)} generation={generationSpread(years)} />,
-            )}
+            <AnnualEnergyChart
+              accounts={accounts}
+              beside={(intervals) => yearToYear("electricity", intervals)}
+              below={
+                ranged && (
+                  <ElectricityRangeNote
+                    use={useSpread(years)}
+                    generation={generationSpread(years)}
+                  />
+                )
+              }
+            />
           </>
         )}
       </div>

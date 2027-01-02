@@ -318,15 +318,6 @@ function emissionsColumns(periodYears: number): Column[] {
 }
 
 /**
- * Electricity is only split by what the setup runs on it: without a heat pump
- * or an EV, that part is always nothing, so it says nothing.
- */
-function unelectrified(row: RankedRow): (keyof Parts)[] {
-  const { heatPump, ev } = row.variant.deviceSet.devices;
-  return [...(heatPump ? [] : ["heating" as const]), ...(ev ? [] : ["transport" as const])];
-}
-
-/**
  * A small "i" beside a heading that shows what the figure means, on hover,
  * or on focus for keyboards and a tap on a phone.
  */
@@ -372,65 +363,30 @@ const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
     number: true,
     cell: (row) => (row.selfSufficiency === null ? "—" : formatPercent(row.selfSufficiency)),
   },
-  {
-    key: "gridImportKWh",
-    label: "Grid import",
-    number: true,
-    cell: (row) => formatEnergy(row.gridImportKWh),
-    render: (row) => (
-      <SplitFigure
-        parts={row.gridImportParts}
-        total={row.gridImportKWh}
-        format={formatWhole}
-        unit="kWh"
-        omit={unelectrified(row)}
-      />
-    ),
-  },
-  {
-    key: "gridExportKWh",
-    label: "Grid export",
-    number: true,
-    cell: (row) => formatEnergy(row.gridExportKWh),
-    render: (row) => (
-      <SplitFigure
-        parts={row.gridExportParts}
-        total={row.gridExportKWh}
-        format={formatWhole}
-        unit="kWh"
-        omit={unelectrified(row)}
-      />
-    ),
-  },
+  // Totals alone: the charts below split each by use and by month.
   {
     key: "selfConsumedKWh",
-    label: "Self-consumption",
+    label: "Self-supply",
     number: true,
     cell: (row) => formatEnergy(row.selfConsumedKWh),
-    render: (row) => (
-      <SplitFigure
-        parts={row.selfConsumedParts}
-        total={row.selfConsumedKWh}
-        format={formatWhole}
-        unit="kWh"
-        omit={unelectrified(row)}
-      />
-    ),
+  },
+  {
+    key: "gridImportKWh",
+    label: "Grid supply",
+    number: true,
+    cell: (row) => formatEnergy(row.gridImportKWh),
   },
   {
     key: "consumptionKWh",
     label: "Total consumption",
     number: true,
     cell: (row) => formatEnergy(row.consumptionKWh),
-    render: (row) => (
-      <SplitFigure
-        parts={row.consumptionParts}
-        total={row.consumptionKWh}
-        format={formatWhole}
-        unit="kWh"
-        omit={unelectrified(row)}
-      />
-    ),
+  },
+  {
+    key: "gridExportKWh",
+    label: "Grid export",
+    number: true,
+    cell: (row) => formatEnergy(row.gridExportKWh),
   },
 ];
 
@@ -478,9 +434,9 @@ function viewFor(
     case "self-sufficiency":
       return {
         columns: SELF_SUFFICIENCY_COLUMNS,
-        keyFigures: ["selfSufficiency", "gridImportKWh", "gridExportKWh", "selfConsumedKWh"],
+        keyFigures: ["selfSufficiency", "selfConsumedKWh", "gridImportKWh", "consumptionKWh"],
         sort: { key: "selfSufficiency", direction: "descending" },
-        note: `Self-sufficiency is the share of all the energy the home puts to use, for appliances, heating${transportShown ? " and driving" : ""}, that its own solar supplies: see the i beside its heading. The other figures are electricity: self-consumption is what the home's own solar supplied, directly or through the battery. Heating is the heat pump and immersion heater${transportShown ? ", and transport is the EV" : ""}. In each half-hour each takes its share of the imports. Everything else is under electricity, with what the battery imports and all of the export.`,
+        note: `Self-sufficiency is the share of all the energy the home puts to use, for appliances, heating${transportShown ? " and driving" : ""}, that its own solar supplies: see the i beside its heading. The other figures are electricity for the year: self-supply is what the home's own solar supplied, directly or through the battery, grid supply is what it imported, and total consumption is all it used. Open a setup for its use and supply by month and for the year.`,
       };
   }
 }

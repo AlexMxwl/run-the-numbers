@@ -309,6 +309,14 @@ thead th {
   color: var(--text-secondary);
 }
 
+/* A section's heading in a tooltip with more than one: use, then supply. */
+.spread-tooltip .tooltip-section dt {
+  grid-column: 1 / -1;
+  margin-top: 6px;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
 /* The total, set apart from the fuels it adds up. */
 .spread-tooltip .tooltip-total dt,
 .spread-tooltip .tooltip-total dd {
@@ -496,6 +504,15 @@ thead th {
   border-radius: 2px;
   margin-right: 6px;
   vertical-align: baseline;
+}
+
+/* Stripes in the page's colour, as the hatched bars have. */
+.swatch.hatched {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 2px,
+    color-mix(in srgb, var(--surface) 65%, transparent) 2px 3.5px
+  );
 }
 
 .emissions-side-title .swatch {

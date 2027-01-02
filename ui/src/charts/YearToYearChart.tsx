@@ -80,6 +80,7 @@ export function YearToYearChart({
       format={(value) => `${formatWhole(value)} kWh`}
       tableFormat={formatWhole}
       tick={formatWhole}
+      intervals={intervals}
     />
   );
 }
