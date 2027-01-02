@@ -122,13 +122,17 @@ function marker(size: string, label: string) {
 
 const MARGIN = { top: 24, right: 8, left: 8, bottom: 0 };
 
-interface CostProps {
-  readonly curve: SizeCurve;
+interface CostProps extends SizeNoteProps {
   readonly periodYears: number;
 }
 
 /** Net saving and payback at each battery size tried: the best value is the highest net saving. */
-export function BatterySizeCostCharts({ curve, periodYears }: CostProps) {
+export function BatterySizeCostCharts({
+  curve,
+  periodYears,
+  searchYears,
+  weatherYears,
+}: CostProps) {
   const rows = sizeRows(curve);
   const best = sizeLabel(curve.bestForCost.kWh);
   const paybackText = (years: number | null | undefined) =>
@@ -196,13 +200,12 @@ export function BatterySizeCostCharts({ curve, periodYears }: CostProps) {
           </BarChart>
         </ResponsiveContainer>
       </ChartFrame>
-      <SizeNote curve={curve} />
+      <SizeNote curve={curve} searchYears={searchYears} weatherYears={weatherYears} />
     </>
   );
 }
 
-interface CarbonProps {
-  readonly curve: SizeCurve;
+interface CarbonProps extends SizeNoteProps {
   readonly periodYears: number;
 }
 
@@ -213,7 +216,12 @@ interface CarbonProps {
  * what making it adds, above. The line nets the two; its lowest point is the
  * lowest-carbon size.
  */
-export function BatterySizeCarbonChart({ curve, periodYears }: CarbonProps) {
+export function BatterySizeCarbonChart({
+  curve,
+  periodYears,
+  searchYears,
+  weatherYears,
+}: CarbonProps) {
   const rows = sizeRows(curve);
   const ticks = niceTicks(rows.flatMap((row) => [row.inUse, row.making, row.net, 0]));
   const against = curve.withoutBattery === null ? `a ${rows[0]!.size} battery` : "no battery";
@@ -273,13 +281,21 @@ export function BatterySizeCarbonChart({ curve, periodYears }: CarbonProps) {
           </ComposedChart>
         </ResponsiveContainer>
       </ChartFrame>
-      <SizeNote curve={curve} />
+      <SizeNote curve={curve} searchYears={searchYears} weatherYears={weatherYears} />
     </>
   );
 }
 
 /** Which sizes won, whether no battery beats them, and whether a larger one went untried. */
-function SizeNote({ curve }: { readonly curve: SizeCurve }) {
+interface SizeNoteProps {
+  readonly curve: SizeCurve;
+  /** Years of weather the sizes were compared in, from the first. */
+  readonly searchYears: number;
+  /** Years of weather the ranking ran: the table's rows, the best sizes among them, ran in each. */
+  readonly weatherYears: number;
+}
+
+function SizeNote({ curve, searchYears, weatherYears }: SizeNoteProps) {
   const largest = curve.points.at(-1)!.kWh;
   const none = curve.withoutBattery;
   const noneBetter = [
@@ -296,6 +312,8 @@ function SizeNote({ curve }: { readonly curve: SizeCurve }) {
         : curve.stoppedEarly
           ? ` Sizes above ${sizeLabel(largest)} were not run: two sizes in a row had already done worse on both.`
           : ""}
+      {searchYears < weatherYears &&
+        ` Sizes are compared in the first ${searchYears === 1 ? "year" : `${searchYears} years`} of weather; the table shows the best sizes over all ${weatherYears}.`}
     </p>
   );
 }

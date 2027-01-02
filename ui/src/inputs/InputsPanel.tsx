@@ -375,7 +375,8 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
           <p className="unit">
             Every setup with a battery is tried at several sizes, a module at a time, to find the
             size with the highest net saving and the size with the least carbon over its lifetime,
-            making it included.
+            making it included. The search runs on the first years of weather only, and just the
+            sizes it picks run in every year.
           </p>
           <ParamFields
             values={inputs.batterySizing}

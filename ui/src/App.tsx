@@ -1,6 +1,5 @@
 import { defaultPoolSize } from "@rtn/worker";
 import { type FormEvent, useEffect, useState } from "react";
-import { batterySizes } from "./inputs/battery-sizes.ts";
 import { DevicePicker } from "./inputs/DevicePicker.tsx";
 import { InputsPanel } from "./inputs/InputsPanel.tsx";
 import { defaultInputs, withDefaults } from "./inputs/inputs.ts";
@@ -13,6 +12,7 @@ import {
 } from "./preferences/preferences.ts";
 import { PerformancePanel } from "./ranking/PerformancePanel.tsx";
 import { RankingPanel } from "./ranking/RankingPanel.tsx";
+import { mostRuns } from "./ranking/rounds.ts";
 import { useRanking } from "./ranking/use-ranking.ts";
 import { ReleaseNotice } from "./simulation/ReleaseNotice.tsx";
 import { setSharedPoolSize } from "./simulation/pool.ts";
@@ -107,7 +107,7 @@ export function App({ release }: AppProps) {
         form={SETTINGS_FORM}
         running={ranking.running}
         weatherYears={inputs.weatherYears}
-        batterySizes={batterySizes(inputs.batterySizing).length}
+        mostRuns={mostRuns(inputs)}
       />
 
       <form

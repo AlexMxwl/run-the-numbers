@@ -146,6 +146,7 @@ export const BATTERY_SIZING_FIELDS: FieldSpecs<BatterySizing> = {
   stepKWh: numeric("Sizes go up in steps of (one module)", "kWh", 0.5, 20),
   largestKWh: numeric("Largest size tried", "kWh", 0.5, 100),
   kWPerKWh: numeric("Power each kWh of modules brings", "kW/kWh", 0.1, 3),
+  searchYears: numeric("Years of weather to find the best sizes", "years", 1, 20),
 };
 
 export const HEAT_PUMP_FIELDS: FieldSpecs<HeatPumpParams> = {

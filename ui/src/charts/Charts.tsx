@@ -51,7 +51,13 @@ interface ChartsProps {
   /** The baseline's run in the same years, to compare spreads with; left out for the baseline itself. */
   readonly baselineYears?: readonly ScenarioResult[];
   /** For a setup with a battery: how it fared at each size tried. */
-  readonly sizing?: { readonly curve: SizeCurve; readonly periodYears: number };
+  readonly sizing?: {
+    readonly curve: SizeCurve;
+    readonly periodYears: number;
+    /** Years of weather the sizes were compared in, and that the ranking ran. */
+    readonly searchYears: number;
+    readonly weatherYears: number;
+  };
   /** Show how long the charts took to reach the screen. */
   readonly showTimings: boolean;
   /** Told how long the charts took to reach the screen, once they have. */
@@ -147,9 +153,7 @@ export function Charts({
             {lifetime !== undefined && (
               <PaybackChart lifetime={lifetime.costs} periodYears={lifetime.periodYears} />
             )}
-            {sizing !== undefined && (
-              <BatterySizeCostCharts curve={sizing.curve} periodYears={sizing.periodYears} />
-            )}
+            {sizing !== undefined && <BatterySizeCostCharts {...sizing} />}
           </>
         )}
         {show === "emissions" && (
@@ -177,9 +181,7 @@ export function Charts({
                 onManufacturing={onManufacturing}
               />
             )}
-            {sizing !== undefined && (
-              <BatterySizeCarbonChart curve={sizing.curve} periodYears={sizing.periodYears} />
-            )}
+            {sizing !== undefined && <BatterySizeCarbonChart {...sizing} />}
           </>
         )}
         {show === "self-sufficiency" && (

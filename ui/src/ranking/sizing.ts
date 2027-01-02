@@ -167,25 +167,26 @@ export function nextSizes(
  * The rows to rank: every setup without a battery as it is, and each with
  * one at its best-value size and, when that is not the same, its
  * lowest-carbon size, each carrying the curve for its charts. Sizes in
- * between are left out. Rows need their lifetime costs and carbon worked out first.
+ * between are left out. The best sizes are found from `searched`, every size
+ * tried in the search's years of weather; each is then shown from `full`,
+ * its run in every year, when there is one there. There may not be when the
+ * costs have changed since the ranking ran and moved a best size: that size
+ * is then shown from the search's years alone. Rows need their lifetime
+ * costs and carbon worked out first.
  */
 export function withBatterySizes(
-  rows: readonly RankedRow[],
+  searched: readonly RankedRow[],
   inputs: Pick<Inputs, "batterySizing">,
+  full: readonly RankedRow[] = searched,
 ): RankedRow[] {
-  const curves = sizeCurves(rows, inputs);
-  const shown: RankedRow[] = [];
-  for (const row of rows) {
-    if (!hasBattery(row.variant)) {
-      shown.push(row);
-      continue;
-    }
-    const curve = curves.get(row.variant.setupId)!;
+  const byId = new Map(full.map((row) => [row.variant.id, row]));
+  const shown: RankedRow[] = full.filter((row) => !hasBattery(row.variant));
+  for (const curve of sizeCurves(searched, inputs).values()) {
     const { bestForCost, bestForCarbon } = curve;
     const same = bestForCost.kWh === bestForCarbon.kWh;
-    if (row === bestForCost.row)
-      shown.push({ ...row, sizing: { curve, role: same ? "both" : "cost" } });
-    else if (row === bestForCarbon.row) shown.push({ ...row, sizing: { curve, role: "carbon" } });
+    const rowOf = (best: SizePoint) => byId.get(best.row.variant.id) ?? best.row;
+    shown.push({ ...rowOf(bestForCost), sizing: { curve, role: same ? "both" : "cost" } });
+    if (!same) shown.push({ ...rowOf(bestForCarbon), sizing: { curve, role: "carbon" } });
   }
   return shown;
 }

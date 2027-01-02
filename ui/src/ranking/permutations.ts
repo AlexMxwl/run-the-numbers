@@ -299,18 +299,6 @@ export function rankingBatch(inputs: Inputs): RankingRun[] {
 }
 
 /**
- * The most runs a ranking can take, if no battery size is ruled out early:
- * every setup without a battery once, and each with one at every size, in
- * every year of weather.
- */
-export function mostRuns(inputs: Inputs): number {
-  const all = variants(inputs.devices);
-  const withBattery = all.filter(hasBattery).length;
-  const sizes = batterySizes(inputs.batterySizing).length;
-  return (all.length - withBattery + withBattery * sizes) * weatherYearCount(inputs.weatherYears);
-}
-
-/**
  * The part of the inputs a ranking depends on. Tariff, strategy, coupling and
  * battery size are what a ranking varies, so they do not make it out of
  * date; nor do the costs, embodied carbon and gas and petrol prices, which

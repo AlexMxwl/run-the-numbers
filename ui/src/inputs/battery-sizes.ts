@@ -16,7 +16,10 @@
  * Power: Huawei rates each 6.9 kWh module at 3.5 kW, about 0.5 kW for each
  * kWh, and the default 10 kWh, 5 kW battery is the same. The battery's own
  * power setting, its inverter's, caps the total.
-
+ *
+ * Years of weather: the best size held steady from 1 to 5 years of weather
+ * in the search's profile (bench/sizing.ts), so the search runs on the first
+ * year alone and only each setup's best sizes go on to every year.
  */
 import type { BatteryParams } from "@rtn/domain";
 
@@ -27,12 +30,18 @@ export interface BatterySizing {
   readonly largestKWh: number;
   /** Charge and discharge power each kWh of modules brings, kW, up to the battery's own power. */
   readonly kWPerKWh: number;
+  /**
+   * Years of weather the search for the best sizes runs on, from the first.
+   * The best sizes then run in every year of weather; other sizes do not.
+   */
+  readonly searchYears: number;
 }
 
 export const DEFAULT_BATTERY_SIZING: BatterySizing = {
   stepKWh: 2.5,
   largestKWh: 30,
   kWPerKWh: 0.5,
+  searchYears: 1,
 };
 
 /** Every size a ranking may try, smallest first: whole steps up to the largest. At least one. */

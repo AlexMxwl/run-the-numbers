@@ -17,6 +17,10 @@ export interface Ranking {
    * for an opened row's charts; with each year's own run.
    */
   readonly results: ReadonlyMap<string, YearsResult>;
+  /** Every battery size the search tried, in its years of weather only, for the size charts. */
+  readonly sizeRows: readonly RankedRow[];
+  /** Each size's average year in the search's years, by variant id. */
+  readonly sizeResults: ReadonlyMap<string, YearsResult>;
   /** rankingKey of the inputs the rows were run with. */
   readonly rankedKey: string | undefined;
   readonly running: boolean;
@@ -40,6 +44,8 @@ export interface Ranking {
 export function useRanking(): Ranking {
   const [rows, setRows] = useState<RankedRow[]>([]);
   const [results, setResults] = useState<ReadonlyMap<string, YearsResult>>(new Map());
+  const [sizeRows, setSizeRows] = useState<RankedRow[]>([]);
+  const [sizeResults, setSizeResults] = useState<ReadonlyMap<string, YearsResult>>(new Map());
   const [rankedKey, setRankedKey] = useState<string>();
   const [running, setRunning] = useState(false);
   const [done, setDone] = useState(0);
@@ -60,6 +66,8 @@ export function useRanking(): Ranking {
       const {
         rows: ranked,
         results: averaged,
+        sizeRows: searchedRows,
+        sizeResults: searchedResults,
         batch,
         rounds,
       } = await rankInRounds(
@@ -77,6 +85,8 @@ export function useRanking(): Ranking {
       );
       setRows(ranked);
       setResults(averaged);
+      setSizeRows(searchedRows);
+      setSizeResults(searchedResults);
       setRankedKey(rankingKey(inputs));
       setLog((earlier) => [
         logEntry(
@@ -102,6 +112,8 @@ export function useRanking(): Ranking {
   return {
     rows,
     results,
+    sizeRows,
+    sizeResults,
     rankedKey,
     running,
     done,

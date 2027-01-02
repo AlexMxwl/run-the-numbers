@@ -8,7 +8,6 @@ import {
   RANKED_STRATEGIES,
   hasBattery,
   inputsFor,
-  mostRuns,
   rankingBatch,
   variants,
 } from "#src/ranking/permutations.ts";
@@ -23,7 +22,7 @@ import {
   withFuelPrices,
   withLifetimeFigures,
 } from "#src/ranking/ranking.ts";
-import { rankInRounds } from "#src/ranking/rounds.ts";
+import { type RunRound, mostRuns, rankInRounds } from "#src/ranking/rounds.ts";
 import { sizeCurves, stillGrowing, withBatterySizes } from "#src/ranking/sizing.ts";
 import { averageYears } from "#src/ranking/years.ts";
 import { switchesCooking, toScenario } from "#src/inputs/inputs.ts";
@@ -344,18 +343,28 @@ describe("ranking every setup for the default household", () => {
   });
 });
 
-describe("searching battery sizes for the default household", async () => {
-  const runner = new ScenarioRunner(() => performance.now());
-  const inputs = { ...defaultInputs(BUNDLED_DEFAULTS), weatherYears: 1 };
-  const sizes = batterySizes(inputs.batterySizing);
-  const { rows, results, rounds, batch } = await rankInRounds(inputs, async (runs, onResult) => {
+/** Runs each round in this thread, one scenario at a time. */
+function runIn(runner: ScenarioRunner): RunRound {
+  return async (runs, onResult) => {
     const results = runs.map(({ scenario }, index) => {
       const result = runner.run(scenario).result;
       onResult(index + 1);
       return { result, workerIndex: 0, roundTripMs: 0, overheadMs: 0 };
     });
     return { results, wallMs: 1, runsPerSecond: 0 };
-  });
+  };
+}
+
+describe("searching battery sizes for the default household", async () => {
+  const runner = new ScenarioRunner(() => performance.now());
+  const inputs = { ...defaultInputs(BUNDLED_DEFAULTS), weatherYears: 1 };
+  const sizes = batterySizes(inputs.batterySizing);
+  const {
+    sizeRows: rows,
+    sizeResults: results,
+    rounds,
+    batch,
+  } = await rankInRounds(inputs, runIn(runner));
   const costed = withLifetimeFigures(
     withFuelPrices(rows, results, inputs.fossil.prices).rows,
     inputs,
@@ -409,5 +418,53 @@ describe("searching battery sizes for the default household", async () => {
     expect(curve.withoutBattery?.row.variant.id).toBe("solar|flat|none");
     // Without the battery there is less to make.
     expect(curve.withoutBattery!.embodiedKg).toBeLessThan(curve.points[0]!.embodiedKg);
+  });
+});
+
+describe("running only the best battery sizes in every year of weather", async () => {
+  const runner = new ScenarioRunner(() => performance.now());
+  // Solar and a battery only, to keep it quick: the search runs in one year, the rest in three.
+  const inputs = {
+    ...defaultInputs(BUNDLED_DEFAULTS),
+    devices: { solar: true, battery: true, heatPump: false, ev: false },
+    weatherYears: 3,
+  };
+  const ranking = await rankInRounds(inputs, runIn(runner));
+  const searched = withLifetimeFigures(
+    withFuelPrices(ranking.sizeRows, ranking.sizeResults, inputs.fossil.prices).rows,
+    inputs,
+  );
+  const full = withLifetimeFigures(
+    withFuelPrices(ranking.rows, ranking.results, inputs.fossil.prices).rows,
+    inputs,
+  );
+
+  it("searches sizes in the first year alone", () => {
+    for (const row of ranking.sizeRows) {
+      expect(ranking.sizeResults.get(row.variant.id)!.years).toHaveLength(1);
+    }
+  });
+
+  it("runs every year only for the setups without a battery and the best sizes", () => {
+    const shown = withBatterySizes(searched, inputs, full);
+    expect(new Set(ranking.rows.map((row) => row.variant.id))).toEqual(
+      new Set(shown.map((row) => row.variant.id)),
+    );
+    for (const row of ranking.rows) {
+      expect(ranking.results.get(row.variant.id)!.years).toHaveLength(3);
+    }
+    // The first year is not run twice.
+    expect(ranking.batch.results).toHaveLength(ranking.sizeRows.length + ranking.rows.length * 2);
+  });
+
+  it("shows each best size from its runs in every year", () => {
+    const byId = new Map(full.map((row) => [row.variant.id, row]));
+    for (const row of withBatterySizes(searched, inputs, full)) {
+      expect(row.totalCostPence).toBe(byId.get(row.variant.id)!.totalCostPence);
+    }
+  });
+
+  it("takes no more runs than the most it said", () => {
+    expect(ranking.batch.results.length).toBeLessThanOrEqual(mostRuns(inputs));
   });
 });

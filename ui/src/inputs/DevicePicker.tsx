@@ -1,5 +1,5 @@
 import type { DeviceSelection } from "@rtn/domain";
-import { deviceSets, hasBattery, variants, weatherYearCount } from "#src/ranking/permutations.ts";
+import { deviceSets, variants, weatherYearCount } from "#src/ranking/permutations.ts";
 
 const DEVICES: readonly { readonly key: keyof DeviceSelection; readonly label: string }[] = [
   { key: "solar", label: "Solar panels" },
@@ -16,8 +16,8 @@ interface DevicePickerProps {
   readonly running: boolean;
   /** How many years of weather each setup runs in. */
   readonly weatherYears: number;
-  /** How many battery sizes a setup with a battery may be tried at. */
-  readonly batterySizes: number;
+  /** The most runs a ranking can take, trying battery sizes: see mostRuns. */
+  readonly mostRuns: number;
 }
 
 /** "1 run", "2 runs". */
@@ -30,9 +30,10 @@ function count(n: number, noun: string): string {
  * of the picked ones is run, along with the baseline: today's home with none
  * of them, on the flat tariff. Each setup runs once per year of weather, so
  * the count of runs is setups times years: the same count the performance
- * panel shows. A setup with a battery may run once for each size tried, so
- * with a battery on offer the most it can take is shown too; the search for
- * the best size usually stops well short of it. It is performance data, so
+ * panel shows. A setup with a battery may run once for each size tried in
+ * the search's years, and twice in the others, so with a battery on offer the
+ * most it can take is shown too; the search for the best size usually stops
+ * well short of it. It is performance data, so
  * it is shown in that red for now.
  */
 export function DevicePicker({
@@ -41,14 +42,12 @@ export function DevicePicker({
   form,
   running,
   weatherYears,
-  batterySizes,
+  mostRuns: most,
 }: DevicePickerProps) {
   const sets = deviceSets(devices).length;
   const setups = variants(devices).length;
   const years = weatherYearCount(weatherYears);
   const runs = setups * years;
-  const withBattery = variants(devices).filter(hasBattery).length;
-  const most = (setups + withBattery * (batterySizes - 1)) * years;
   return (
     <section className="device-picker" aria-label="Devices to consider">
       <span className="device-picker-label">Devices to Consider</span>

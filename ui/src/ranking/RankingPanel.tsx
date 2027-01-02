@@ -11,7 +11,7 @@ import {
 } from "#src/format.ts";
 import type { Inputs } from "#src/inputs/inputs.ts";
 import { STRATEGY_NAMES, TARIFF_NAMES } from "#src/inputs/names.ts";
-import { rankingKey } from "./permutations.ts";
+import { rankingKey, weatherYearCount } from "./permutations.ts";
 import { recordDrawn, startStep } from "./render-cost.ts";
 import {
   type Objective,
@@ -30,6 +30,7 @@ import {
   withFuelPrices,
   withLifetimeFigures,
 } from "./ranking.ts";
+import { searchYearCount } from "./rounds.ts";
 import { type RowSizing, withBatterySizes } from "./sizing.ts";
 import type { Ranking } from "./use-ranking.ts";
 import { AlreadyMarked, Glossed, acronymsIn, markedBefore } from "#src/Glossed.tsx";
@@ -535,13 +536,20 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   // Gas and petrol are priced here, from the fuel each run burned and the prices as they are now,
   // so changing a fuel price needs no new run.
   const priced = withFuelPrices(ranking.rows, ranking.results, inputs.fossil.prices);
-  const { results } = priced;
+  const searched = withFuelPrices(ranking.sizeRows, ranking.sizeResults, inputs.fossil.prices);
+  // A size shown from the search alone, when the costs have moved a best size, opens from there.
+  const results = new Map([...searched.results, ...priced.results]);
   // Device sets with an EV are only run when it is on offer; without one, driving is left out.
   const transportShown = priced.rows.some((row) => row.variant.deviceSet.devices.ev);
   // Useful energy, costs and embodied carbon are worked out here too, from the settings as they
   // are now, so changing a price needs no new run. Each battery setup is then shown at its
-  // best-value size, and at its lowest-carbon size when that differs.
-  const rows = withBatterySizes(withLifetimeFigures(priced.rows, inputs), inputs);
+  // best-value size, and at its lowest-carbon size when that differs, picked from the sizes the
+  // search tried and shown from their runs in every year of weather.
+  const rows = withBatterySizes(
+    withLifetimeFigures(searched.rows, inputs),
+    inputs,
+    withLifetimeFigures(priced.rows, inputs),
+  );
   const periodYears = Math.max(1, Math.round(inputs.costs.periodYears));
   const [priority, setPriority] = useState<Priority>("costs");
   const view = viewFor(priority, periodYears, transportShown, inputs.costs.includeEvPremium);
@@ -638,7 +646,16 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
         priceBands={priceBands}
         onPriceBands={setPriceBands}
         years={result.years}
-        sizing={row.sizing === undefined ? undefined : { curve: row.sizing.curve, periodYears }}
+        sizing={
+          row.sizing === undefined
+            ? undefined
+            : {
+                curve: row.sizing.curve,
+                periodYears,
+                searchYears: searchYearCount(inputs),
+                weatherYears: weatherYearCount(inputs.weatherYears),
+              }
+        }
         // The baseline's own spread is its only one; beside itself it would be drawn twice.
         baselineYears={isBaseline(row) ? undefined : baselineResult?.years}
         requestedAt={requestedAt}

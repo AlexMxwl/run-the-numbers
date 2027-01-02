@@ -7,9 +7,9 @@ import { ScenarioRunner } from "../worker/src/runner.ts";
 import { BUNDLED_DEFAULTS } from "../api/src/index.ts";
 import { defaultInputs } from "../ui/src/inputs/inputs.ts";
 import { batterySizes } from "../ui/src/inputs/battery-sizes.ts";
-import { hasBattery, mostRuns, variants } from "../ui/src/ranking/permutations.ts";
+import { hasBattery, variants } from "../ui/src/ranking/permutations.ts";
 import { withLifetimeFigures } from "../ui/src/ranking/ranking.ts";
-import { rankInRounds } from "../ui/src/ranking/rounds.ts";
+import { mostRuns, rankInRounds } from "../ui/src/ranking/rounds.ts";
 import { sizeCurves } from "../ui/src/ranking/sizing.ts";
 
 /** Years of weather: the search's choices held steady from 1 to 5 years, so 1 is enough to time it. */
@@ -17,7 +17,11 @@ const years = 1;
 const inputs = { ...defaultInputs(BUNDLED_DEFAULTS), weatherYears: years };
 const runner = new ScenarioRunner(() => performance.now());
 const start = performance.now();
-const { rows, rounds, batch } = await rankInRounds(inputs, async (runs) => ({
+const {
+  sizeRows: rows,
+  rounds,
+  batch,
+} = await rankInRounds(inputs, async (runs) => ({
   results: runs.map(({ scenario }) => ({
     result: runner.run(scenario).result,
     workerIndex: 0,
