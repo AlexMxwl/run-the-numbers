@@ -44,13 +44,13 @@ const USE: Series<EnergyRow>[] = [
  * reads as supply, not use. Yellow is kept for solar.
  */
 const SUPPLY: Series<EnergyRow>[] = [
-  { key: "solarUsed", label: "Solar used at home", colour: "var(--series-4)", hatched: true },
+  { key: "solarUsed", label: "Solar used at home", colour: "var(--series-4-pale)", hatched: true },
   { key: "gridImport", label: "Grid import", colour: "var(--series-7)", hatched: true },
 ];
 
 /** What was sold, below zero under the supply, from the axis down. */
 const EXPORTS: Series<EnergyRow>[] = [
-  { key: "solarExported", label: "Solar exported", colour: "var(--series-4-pale)", hatched: true },
+  { key: "solarExported", label: "Solar exported", colour: "var(--series-4)", hatched: true },
   { key: "batteryExported", label: "Battery exported", colour: "var(--series-6)", hatched: true },
 ];
 
