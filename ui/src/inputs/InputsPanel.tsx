@@ -6,7 +6,7 @@ import {
   VAT_RATES,
   evPremium,
   gasUnitPrices,
-  kmPerYear,
+  tripsPerYear,
   type BatteryCosts,
   type CarBought,
   type Cooker,
@@ -15,7 +15,7 @@ import {
   type FuelPrices,
   type LifetimeCostParams,
   type VatRate,
-  type VehicleUse,
+  type ElectricVehicleParams,
   GRID_PATHWAYS,
   type GridPathway,
 } from "@rtn/domain";
@@ -162,12 +162,19 @@ function cookingNote({ electrifyCooking }: Inputs): string {
     : "A setup with a heat pump then keeps its gas supply for cooking, and pays any gas standing charge.";
 }
 
-/** What the vehicle's week adds up to. */
-function vehicleUseNote(use: VehicleUse): string {
-  const daysOut = use.week.filter((day) => !day.homeAllDay).length;
-  if (daysOut === 0) return "The vehicle never goes out, so no driving is counted.";
-  const km = Math.round(kmPerYear(use)).toLocaleString("en-GB");
-  return `Out ${daysOut} ${daysOut === 1 ? "day" : "days"} a week, ${km} km a year. An EV can charge whenever it is at home. A day at home all day has no driving, for the EV and the petrol vehicle alike.`;
+/** What the distance a year comes to on each day out, and whether the EV can go that far. */
+function vehicleUseNote(ev: ElectricVehicleParams): string {
+  const trips = tripsPerYear(ev.week);
+  if (trips === 0)
+    return "The vehicle never goes out, so no driving is counted, whatever the distance set.";
+  const daysOut = ev.week.filter((day) => !day.homeAllDay).length;
+  const tripKm = ev.kmPerYear / trips;
+  const km = (value: number) => `${Math.round(value).toLocaleString("en-GB")} km`;
+  const note = `Out ${daysOut} ${daysOut === 1 ? "day" : "days"} a week, driving about ${km(tripKm)} each time. Changing the days out shares the same yearly distance between them, for the EV and the petrol vehicle alike. An EV can charge whenever it is at home.`;
+  const rangeKm = (ev.batteryKWh * ev.targetFraction) / ev.kWhPerKm;
+  return tripKm <= rangeKm
+    ? note
+    : `${note} That is further than the ${km(rangeKm)} the EV can go on the charge it leaves with. Charging away from home is not counted, so its costs and emissions come out too low.`;
 }
 
 /** What the battery's prices work out to at the size set. */

@@ -282,7 +282,7 @@ export function toScenario(inputs: Inputs, id: string, drives = inputs.devices.e
     baseline: {
       building: inputs.building,
       hotWater: inputs.hotWater,
-      driving: { tripKm: inputs.ev.tripKm, week: inputs.ev.week },
+      driving: { kmPerYear: inputs.ev.kmPerYear, week: inputs.ev.week },
       drives,
       disconnectGas: inputs.disconnectGas,
       fossil: inputs.fossil,

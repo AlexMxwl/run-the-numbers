@@ -15,7 +15,7 @@ it("puts every settings section in a box that starts folded away", () => {
   expect([...folding].map((match) => match[1])).toEqual(SECTIONS.map((section) => section.title));
 });
 
-it("offers times only on the days the vehicle goes out, and adds up the week's driving", () => {
+it("offers times only on the days the vehicle goes out, and shares the year's driving between them", () => {
   const inputs = defaultInputs(BUNDLED_DEFAULTS);
   // Home on Monday (1); Tuesday (2) ends the next morning.
   const week = inputs.ev.week.map((day, weekday) => ({
@@ -25,13 +25,23 @@ it("offers times only on the days the vehicle goes out, and adds up the week's d
   }));
   const html = renderToStaticMarkup(
     <InputsPanel
-      inputs={{ ...inputs, ev: { ...inputs.ev, tripKm: 70, week } }}
+      inputs={{ ...inputs, ev: { ...inputs.ev, kmPerYear: 14_610, week } }}
       onChange={() => {}}
     />,
   );
   const withTimes = [...html.matchAll(/aria-label="(\w+): leaves"/g)].map((match) => match[1]);
   expect(withTimes).toEqual(["Tuesday", "Wednesday", "Thursday", "Friday"]);
   expect(html.match(/<span class="unit">next day<\/span>/g)).toHaveLength(1);
-  // 70 km × 4 days × 365.25 / 7.
-  expect(html).toContain("Out 4 days a week, 14,610 km a year.");
+  // 14,610 km / (4 days × 365.25 / 7).
+  expect(html).toContain("Out 4 days a week, driving about 70 km each time.");
+});
+
+it("says when a trip is further than the EV can go on its charge", () => {
+  const inputs = defaultInputs(BUNDLED_DEFAULTS);
+  const html = (kmPerYear: number) =>
+    renderToStaticMarkup(
+      <InputsPanel inputs={{ ...inputs, ev: { ...inputs.ev, kmPerYear } }} onChange={() => {}} />,
+    );
+  expect(html(inputs.ev.kmPerYear)).not.toContain("come out too low");
+  expect(html(100_000)).toContain("come out too low");
 });

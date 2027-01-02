@@ -4,7 +4,7 @@ import {
   ElectricVehicle,
   type ElectricVehicleParams,
 } from "#src/simulation/devices/electric-vehicle.ts";
-import { type VehicleDay, weekdayCommute } from "#src/simulation/devices/vehicle-use.ts";
+import { type VehicleDay, tripKm, weekdayCommute } from "#src/simulation/devices/vehicle-use.ts";
 import { TEST_EV } from "../../test-household.ts";
 
 const HOME: VehicleDay = { homeAllDay: true, departureSlot: 16, returnSlot: 36 };
@@ -21,9 +21,9 @@ const out = (departureSlot: number, returnSlot: number): VehicleDay => ({
  */
 const CASES: Record<string, ElectricVehicleParams> = {
   default: TEST_EV,
-  "early, short commute": { ...TEST_EV, week: weekdayCommute(12, 26), tripKm: 10 },
-  "late, long commute": { ...TEST_EV, week: weekdayCommute(20, 44), tripKm: 150 },
-  "trip longer than the battery": { ...TEST_EV, batteryKWh: 20, tripKm: 300 },
+  "early, short commute": { ...TEST_EV, week: weekdayCommute(12, 26), kmPerYear: 2_610 },
+  "late, long commute": { ...TEST_EV, week: weekdayCommute(20, 44), kmPerYear: 39_150 },
+  "trip longer than the battery": { ...TEST_EV, batteryKWh: 20, kmPerYear: 78_300 },
   "small, slow charger": { ...TEST_EV, chargerKW: 2.3, chargingEfficiency: 0.85 },
   // Sunday first. Home on Monday and Friday, a half day on Wednesday, out on Saturday.
   "different each day": {
@@ -90,7 +90,7 @@ describe("electric vehicle", () => {
         });
 
         it("loses one trip's energy on each return, never going below empty", () => {
-          const tripKWh = params.tripKm * params.kWhPerKm;
+          const tripKWh = tripKm(params, year) * params.kWhPerKm;
           let previousKWh = params.batteryKWh * params.targetFraction;
           let wasAway = false;
           let returns = 0;
@@ -148,7 +148,7 @@ describe("electric vehicle", () => {
     const week = [HOME, HOME, HOME, out(20, 19), out(16, 36), HOME, HOME];
     const ev = new ElectricVehicle({ ...TEST_EV, week }, 2025, 7 * STEPS_PER_DAY);
     const fullKWh = ev.stateOfChargeKWh;
-    const tripKWh = TEST_EV.tripKm * TEST_EV.kWhPerKm;
+    const tripKWh = tripKm({ ...TEST_EV, week }, 2025) * TEST_EV.kWhPerKm;
     for (let step = 0; step < STEPS_PER_DAY + 36; step++) {
       ev.advance(step);
       expect(ev.pluggedIn, `step ${step}`).toBe(step < 20);

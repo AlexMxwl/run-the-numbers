@@ -197,9 +197,9 @@ export const EV_SPEC_FIELDS: FieldSpecs<
 };
 
 export const VEHICLE_USE_FIELDS: FieldSpecs<
-  Pick<ElectricVehicleParams, "tripKm" | "targetFraction">
+  Pick<ElectricVehicleParams, "kmPerYear" | "targetFraction">
 > = {
-  tripKm: numeric("Distance each day it goes out", "km", 0, 500),
+  kmPerYear: numeric("Distance driven each year", "km", 0, 100_000),
   targetFraction: percent("EV charged to by departure", 0.2),
 };
 

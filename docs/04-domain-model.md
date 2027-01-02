@@ -126,7 +126,7 @@ Once every step has run, the Accounting context rolls the **Simulation Record** 
 | **Terminals** | The point at which a **Battery**'s flows are measured: AC for an AC-coupled battery, DC for a DC-coupled one. | |
 | **Upfront Carbon** | The **Embodied Carbon** of the devices a **System** buys on day one, an **Electric Vehicle** included. None for the **Baseline**, whose boiler and petrol vehicle already exist. | `upfrontKg` |
 | **Upfront Cost** | What is paid on day one: each device's installed price with its VAT rate (0%, 5% or 20%), less any **Grant** that applies. A **Battery**'s price is a fixed part plus a part for each kWh of its capacity, less a saving when it is fitted together with a **Solar Array**. An **Electric Vehicle** counts its **EV Premium**. | `upfrontPounds`, `batteryPricePounds`, `netUpfrontPounds`, `VatRate` |
-| **Vehicle Use** | The week the household's vehicle repeats all year. Each day it is either at home all day, and makes no trip, or leaves and returns at times set for that day, driving the same distance each time. A return time at or before the departure is on the next day. The **EV** and the **Baseline**'s petrol vehicle both follow it. | `VehicleUse`, `VehicleDay`, `tripKm`, `homeAllDay` |
+| **Vehicle Use** | The week the household's vehicle repeats all year. Each day it is either at home all day, and makes no trip, or leaves and returns at times set for that day, driving an equal share of the year's distance each time, so the days chosen do not change that distance. A return time at or before the departure is on the next day. The **EV** and the **Baseline**'s petrol vehicle both follow it. | `VehicleUse`, `VehicleDay`, `kmPerYear`, `homeAllDay` |
 | **Whole-home Totals** | A year's cost and carbon across every fuel the home uses: electricity, gas and petrol. | `WholeHomeTotals` |
 
 ## 4.3 Bounded Contexts
@@ -149,7 +149,7 @@ Once every step has run, the Accounting context rolls the **Simulation Record** 
 
 | Quantity | Unit | Name suffix in code | Example |
 | --- | --- | --- | --- |
-| Distance | km | `Km` | `tripKm` |
+| Distance | km | `Km` | `tripKm`, `kmPerYear` |
 | Efficiencies, shares and fractions | 0 to 1 | `Efficiency`, `Fraction` | `reserveFraction` |
 | Emissions | kgCO₂e | `Kg` | `carbonKg` |
 | Energy | kWh per **Step** (unless the name says otherwise, e.g. `annualKWh`, `dailyUseKWh`) | `KWh` | `gridImportKWh` |

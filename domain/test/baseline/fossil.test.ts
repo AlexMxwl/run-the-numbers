@@ -142,12 +142,9 @@ describe.each(YEARS)("petrol driving: %s year", (_, conditions) => {
 
   it("drives every weekday, and prices and counts carbon on the fuel used", () => {
     for (const fossil of FOSSIL_VARIANTS) {
-      for (const tripKm of [0, 12, 40, 150]) {
-        const driving = petrolDriving({ tripKm, week }, fossil, conditions);
-        expect(driving.amount).toBeCloseTo(
-          (weekdays * tripKm * fossil.car.litresPer100Km) / 100,
-          9,
-        );
+      for (const kmPerYear of [0, 3_000, 11_000, 40_000]) {
+        const driving = petrolDriving({ kmPerYear, week }, fossil, conditions);
+        expect(driving.amount).toBeCloseTo((kmPerYear * fossil.car.litresPer100Km) / 100, 9);
         expect(driving.costPence).toBeCloseTo(
           driving.amount * fossil.prices.petrolPencePerLitre,
           6,
@@ -157,20 +154,21 @@ describe.each(YEARS)("petrol driving: %s year", (_, conditions) => {
     }
   });
 
-  it("makes no trip on a day at home, and one on a weekend day out", () => {
+  it("drives the same distance a year whichever days it goes out, and none if it never does", () => {
     const litres = (homeDays: readonly number[]) =>
       petrolDriving(
         {
-          tripKm: 40,
+          kmPerYear: 11_000,
           week: week.map((day, weekday) => ({ ...day, homeAllDay: homeDays.includes(weekday) })),
         },
         TEST_FOSSIL,
         conditions,
       ).amount;
-    const [usual, mondayHome, saturdayOut, never] = [[0, 6], [0, 1, 6], [0], [0, 1, 2, 3, 4, 5, 6]];
-    expect(litres(mondayHome!) / litres(usual!)).toBeCloseTo(4 / 5, 2);
-    expect(litres(saturdayOut!) / litres(usual!)).toBeCloseTo(6 / 5, 2);
-    expect(litres(never!)).toBe(0);
+    const expected = (11_000 * TEST_FOSSIL.car.litresPer100Km) / 100;
+    for (const homeDays of [[], [0, 6], [0, 1, 6], [0, 2, 3, 4, 5, 6]]) {
+      expect(litres(homeDays)).toBeCloseTo(expected, 9);
+    }
+    expect(litres([0, 1, 2, 3, 4, 5, 6])).toBe(0);
   });
 
   it("counts a full year's worth of weekdays", () => {

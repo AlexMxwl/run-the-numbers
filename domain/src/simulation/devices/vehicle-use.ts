@@ -3,7 +3,7 @@
  * the days it goes out, when, and how far. An electric vehicle can charge at
  * home the rest of the time; the baseline's petrol car drives the same trips.
  */
-import { STEPS_PER_DAY, dayOfWeek } from "#src/shared/time.ts";
+import { STEPS_PER_DAY, dayOfWeek, daysInYear } from "#src/shared/time.ts";
 
 /** One day of the week. */
 export interface VehicleDay {
@@ -19,8 +19,8 @@ export interface VehicleDay {
 }
 
 export interface VehicleUse {
-  /** Kilometres driven on each day it goes out. */
-  readonly tripKm: number;
+  /** Kilometres driven in a year, shared equally between the year's trips. */
+  readonly kmPerYear: number;
   /** Seven days, in the order of dayOfWeek: Sunday first. */
   readonly week: readonly VehicleDay[];
 }
@@ -44,10 +44,24 @@ export function goesOut(week: readonly VehicleDay[], year: number, day: number):
   return !week[dayOfWeek(year, day)]!.homeAllDay;
 }
 
-/** Kilometres driven in an average year of 365.25 days. */
-export function kmPerYear({ tripKm, week }: VehicleUse): number {
-  const daysOut = week.filter((day) => !day.homeAllDay).length;
-  return (tripKm * daysOut * 365.25) / 7;
+/** Trips in an average year of 365.25 days. */
+export function tripsPerYear(week: readonly VehicleDay[]): number {
+  return (week.filter((day) => !day.homeAllDay).length * 365.25) / 7;
+}
+
+/** Kilometres actually driven in a year: none if the vehicle never goes out, whatever is set. */
+export function drivenKmPerYear({ kmPerYear, week }: VehicleUse): number {
+  return tripsPerYear(week) === 0 ? 0 : kmPerYear;
+}
+
+/**
+ * Kilometres of each trip in `year`. It is shared between the trips that year
+ * really has, so the year's distance is the same whichever days it goes out.
+ */
+export function tripKm({ kmPerYear, week }: VehicleUse, year: number): number {
+  let trips = 0;
+  for (let day = 0; day < daysInYear(year); day++) if (goesOut(week, year, day)) trips++;
+  return trips === 0 ? 0 : kmPerYear / trips;
 }
 
 /**

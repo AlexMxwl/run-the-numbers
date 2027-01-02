@@ -14,7 +14,7 @@ import type { Cooker, CookingParams } from "#src/simulation/devices/cooking.ts";
 import { ApplianceLoad, type ApplianceLoadParams } from "#src/simulation/devices/appliance-load.ts";
 import { Building, type BuildingParams } from "#src/simulation/devices/building.ts";
 import { HotWaterTank, type HotWaterParams } from "#src/simulation/devices/hot-water.ts";
-import { type VehicleUse, goesOut } from "#src/simulation/devices/vehicle-use.ts";
+import { type VehicleUse, goesOut, tripKm } from "#src/simulation/devices/vehicle-use.ts";
 
 export interface BoilerParams {
   /**
@@ -242,7 +242,7 @@ export function gasHeating(
 
 /** Make every trip of the year in a petrol car. Amount is litres. */
 export function petrolDriving(
-  { tripKm, week }: VehicleUse,
+  driving: VehicleUse,
   fossil: FossilParams,
   conditions: Conditions,
 ): FuelUse {
@@ -251,11 +251,11 @@ export function petrolDriving(
   const monthlyTrips = Array.from({ length: 12 }, () => 0);
   let trips = 0;
   for (let day = 0; day < days; day++) {
-    if (!goesOut(week, conditions.year, day)) continue;
+    if (!goesOut(driving.week, conditions.year, day)) continue;
     trips++;
     monthlyTrips[months[day * STEPS_PER_DAY]!]!++;
   }
-  const litresPerTrip = (tripKm * fossil.car.litresPer100Km) / 100;
+  const litresPerTrip = (tripKm(driving, conditions.year) * fossil.car.litresPer100Km) / 100;
   const litres = trips * litresPerTrip;
   const monthlyLitres = monthlyTrips.map((count) => count * litresPerTrip);
   return {

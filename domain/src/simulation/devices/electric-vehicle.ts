@@ -1,5 +1,5 @@
 import { STEP_HOURS, STEPS_PER_DAY } from "#src/shared/time.ts";
-import { type VehicleUse, tripsInYear } from "./vehicle-use.ts";
+import { type VehicleUse, tripKm, tripsInYear } from "./vehicle-use.ts";
 
 export interface ElectricVehicleParams extends VehicleUse {
   /** Usable battery capacity, kWh. */
@@ -41,7 +41,7 @@ export class ElectricVehicle {
     this.params = params;
     this.targetKWh = params.batteryKWh * params.targetFraction;
     this.maxStepKWh = params.chargerKW * STEP_HOURS;
-    this.tripKWh = params.tripKm * params.kWhPerKm;
+    this.tripKWh = tripKm(params, year) * params.kWhPerKm;
     this.stateOfChargeKWh = this.targetKWh;
 
     const { departures, returns } = tripsInYear(params.week, year, steps / STEPS_PER_DAY);

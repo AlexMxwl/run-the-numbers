@@ -119,7 +119,8 @@ export const TEST_EV: ElectricVehicleParams = {
   chargerKW: 7,
   chargingEfficiency: 0.9,
   kWhPerKm: 0.19,
-  tripKm: 44,
+  // 44 km on each of the 261 weekdays of 2025.
+  kmPerYear: 44 * 261,
   week: weekdayCommute(16, 36),
   targetFraction: 0.8,
 };
