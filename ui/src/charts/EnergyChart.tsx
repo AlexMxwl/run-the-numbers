@@ -75,10 +75,12 @@ function EnergyTooltip({
   readonly series: readonly Series<EnergyRow>[];
 }) {
   const value = (each: Series<EnergyRow>) => row[each.key] as number;
-  const total =
-    side === "use"
-      ? series.reduce((sum, each) => sum + value(each), 0)
-      : row.gridImport + row.solarExported + row.batteryExported;
+  const used = series.reduce((sum, each) => sum + value(each), 0);
+  // What came in and did not go back out to the grid, less what was used: the battery's and
+  // inverter's losses, and any change in what the battery holds. Not drawn: it is small.
+  const supplied = row.solarUsed + row.gridImport + row.batteryExported;
+  const losses = supplied - used;
+  const netImport = row.gridImport + row.solarExported + row.batteryExported;
   return (
     <div className="spread-tooltip" style={TOOLTIP_PROPS.contentStyle}>
       <p className="spread-tooltip-label">
@@ -96,8 +98,23 @@ function EnergyTooltip({
         ))}
         <div className="tooltip-total">
           <dt>{side === "use" ? "Total consumption" : "Net import"}</dt>
-          <dd>{kWh(total)}</dd>
+          <dd>{kWh(side === "use" ? used : netImport)}</dd>
         </div>
+        {side === "use" && Math.abs(losses) >= LEAST_SHOWN_KWH && (
+          <>
+            <div>
+              <dt>
+                <Swatch colour="transparent" />
+                Losses
+              </dt>
+              <dd>{kWh(losses)}</dd>
+            </div>
+            <div className="tooltip-total">
+              <dt>Total supplied</dt>
+              <dd>{kWh(supplied)}</dd>
+            </div>
+          </>
+        )}
       </dl>
     </div>
   );
