@@ -197,11 +197,9 @@ export const EV_SPEC_FIELDS: FieldSpecs<
 };
 
 export const VEHICLE_USE_FIELDS: FieldSpecs<
-  Pick<ElectricVehicleParams, "weekdayKm" | "departureSlot" | "returnSlot" | "targetFraction">
+  Pick<ElectricVehicleParams, "tripKm" | "targetFraction">
 > = {
-  weekdayKm: numeric("Distance each weekday", "km", 0, 500),
-  departureSlot: slot("Leaves on weekdays"),
-  returnSlot: slot("Returns on weekdays"),
+  tripKm: numeric("Distance each day it goes out", "km", 0, 500),
   targetFraction: percent("EV charged to by departure", 0.2),
 };
 

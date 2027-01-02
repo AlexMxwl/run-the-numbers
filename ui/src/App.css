@@ -117,6 +117,26 @@ h2 {
   min-width: 0;
 }
 
+/* One row for each day of the week, kept narrow enough for the settings column on a phone. */
+.week-field th,
+.week-field td {
+  padding: 2px 6px 2px 0;
+  border-bottom: 0;
+}
+
+.week-field tbody tr {
+  height: 30px;
+}
+
+.week-field tbody th {
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.week-field td:nth-child(n + 3) {
+  width: 84px;
+}
+
 /* Costs sit under the device's own settings, below a small heading. */
 .fields-heading {
   font-size: 13px;

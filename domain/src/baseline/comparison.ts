@@ -10,6 +10,7 @@ import type { Conditions } from "#src/shared/conditions.ts";
 import type { BuildingParams } from "#src/simulation/devices/building.ts";
 import type { HotWaterParams } from "#src/simulation/devices/hot-water.ts";
 import { cookerFor } from "#src/simulation/devices/cooking.ts";
+import type { VehicleUse } from "#src/simulation/devices/vehicle-use.ts";
 import { simulate } from "#src/simulation/engine.ts";
 import type { HouseholdConfig } from "#src/simulation/household.ts";
 import {
@@ -30,8 +31,8 @@ export interface BaselineConfig {
   /** The home a gas boiler heats when the household has no heat pump; otherwise the heat pump's own are used. */
   readonly building: BuildingParams;
   readonly hotWater: HotWaterParams;
-  /** Driven on every weekday, in a petrol car unless the household has an electric vehicle. */
-  readonly weekdayKm: number;
+  /** The household's trips, made in a petrol car unless it has an electric vehicle. */
+  readonly driving: VehicleUse;
   /**
    * False to leave driving out altogether, for a household not considering
    * an EV: neither the baseline nor the system then counts any petrol.
@@ -133,7 +134,7 @@ export function baselineInputs(household: HouseholdConfig, config: BaselineConfi
     applianceLoad: household.applianceLoad,
     building: heated.building,
     hotWater: heated.hotWater,
-    weekdayKm: config.weekdayKm,
+    driving: config.driving,
     drives: config.drives !== false,
     fossil: config.fossil,
   };
@@ -176,7 +177,7 @@ export function fossilBaseline(
     inputs.fossil,
     conditions,
   );
-  const petrol = inputs.drives ? petrolDriving(inputs.weekdayKm, inputs.fossil, conditions) : null;
+  const petrol = inputs.drives ? petrolDriving(inputs.driving, inputs.fossil, conditions) : null;
   return { ...wholeHome(baselineElectricity, gas, petrol), gas };
 }
 

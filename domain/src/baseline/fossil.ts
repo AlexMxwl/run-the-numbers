@@ -6,14 +6,15 @@
  * Heating uses the same building and hot water cylinder models as the heat
  * pump, so both serve exactly the same heat demand; only the fuel, its
  * conversion efficiency, its price and its carbon differ. The car drives the
- * same weekday trips the electric vehicle would.
+ * same trips the electric vehicle would.
  */
 import type { Conditions } from "#src/shared/conditions.ts";
-import { STEP_HOURS, STEPS_PER_DAY, isWeekend, monthOfStep } from "#src/shared/time.ts";
+import { STEP_HOURS, STEPS_PER_DAY, monthOfStep } from "#src/shared/time.ts";
 import type { Cooker, CookingParams } from "#src/simulation/devices/cooking.ts";
 import { ApplianceLoad, type ApplianceLoadParams } from "#src/simulation/devices/appliance-load.ts";
 import { Building, type BuildingParams } from "#src/simulation/devices/building.ts";
 import { HotWaterTank, type HotWaterParams } from "#src/simulation/devices/hot-water.ts";
+import { type VehicleUse, goesOut } from "#src/simulation/devices/vehicle-use.ts";
 
 export interface BoilerParams {
   /**
@@ -239,24 +240,24 @@ export function gasHeating(
   );
 }
 
-/** Drive `weekdayKm` on every weekday of the year in a petrol car. Amount is litres. */
+/** Make every trip of the year in a petrol car. Amount is litres. */
 export function petrolDriving(
-  weekdayKm: number,
+  { tripKm, week }: VehicleUse,
   fossil: FossilParams,
   conditions: Conditions,
 ): FuelUse {
   const days = conditions.steps / STEPS_PER_DAY;
   const months = monthOfStep(conditions.year);
-  const monthlyWeekdays = Array.from({ length: 12 }, () => 0);
-  let weekdays = 0;
+  const monthlyTrips = Array.from({ length: 12 }, () => 0);
+  let trips = 0;
   for (let day = 0; day < days; day++) {
-    if (isWeekend(conditions.year, day)) continue;
-    weekdays++;
-    monthlyWeekdays[months[day * STEPS_PER_DAY]!]!++;
+    if (!goesOut(week, conditions.year, day)) continue;
+    trips++;
+    monthlyTrips[months[day * STEPS_PER_DAY]!]!++;
   }
-  const litresPerDay = (weekdayKm * fossil.car.litresPer100Km) / 100;
-  const litres = weekdays * litresPerDay;
-  const monthlyLitres = monthlyWeekdays.map((count) => count * litresPerDay);
+  const litresPerTrip = (tripKm * fossil.car.litresPer100Km) / 100;
+  const litres = trips * litresPerTrip;
+  const monthlyLitres = monthlyTrips.map((count) => count * litresPerTrip);
   return {
     amount: litres,
     monthlyAmount: monthlyLitres,

@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode, createContext, use, useState } from "react";
-import { type DeviceSelection, WEEKDAYS_PER_YEAR, gridCarbonFactors } from "@rtn/domain";
+import { type DeviceSelection, gridCarbonFactors, kmPerYear } from "@rtn/domain";
 import { type ChartSet, Charts } from "#src/charts/Charts.tsx";
 import {
   formatDecimal,
@@ -548,12 +548,12 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
       // Useful energy too: driving at the EV's energy per km, whichever car does it.
       withEndUse(
         priced.rows,
-        transportShown ? inputs.ev.weekdayKm * WEEKDAYS_PER_YEAR * inputs.ev.kWhPerKm : null,
+        transportShown ? kmPerYear(inputs.ev) * inputs.ev.kWhPerKm : null,
         (row) => cookingEnergy(inputs, row.variant.deviceSet.devices),
       ),
       inputs.costs,
       inputs.battery.capacityKWh,
-      inputs.ev.weekdayKm * WEEKDAYS_PER_YEAR,
+      kmPerYear(inputs.ev),
       cookerReplaced,
     ),
     inputs.embodied,

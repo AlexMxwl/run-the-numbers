@@ -24,6 +24,7 @@ import {
   type SolarParams,
   VAT_RATES,
   dcCoupledBattery,
+  weekdayCommute,
 } from "@rtn/domain";
 import type { CarbonParams } from "./synthetic/carbon.ts";
 import type { ExtremeSpellParams } from "./synthetic/extremes.ts";
@@ -179,9 +180,9 @@ export function readDefaults(source: Dataset | DatasetReader): Defaults {
       chargerKW: number("ev.chargerKW"),
       chargingEfficiency: number("ev.chargingEfficiency"),
       kWhPerKm: number("ev.kWhPerKm"),
-      weekdayKm: number("ev.weekdayKm"),
-      departureSlot: number("ev.departureSlot"),
-      returnSlot: number("ev.returnSlot"),
+      // The dataset describes a commute from Monday to Friday, with the vehicle home all weekend.
+      tripKm: number("ev.weekdayKm"),
+      week: weekdayCommute(number("ev.departureSlot"), number("ev.returnSlot")),
       targetFraction: number("ev.targetFraction"),
     },
     fossil: {

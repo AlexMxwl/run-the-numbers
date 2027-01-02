@@ -1,10 +1,18 @@
 import { describe, expect, it } from "vite-plus/test";
-import { STEP_HOURS, STEPS_PER_DAY, isWeekend, stepsInYear } from "#src/shared/time.ts";
+import { STEP_HOURS, STEPS_PER_DAY, dayOfWeek, stepsInYear } from "#src/shared/time.ts";
 import {
   ElectricVehicle,
   type ElectricVehicleParams,
 } from "#src/simulation/devices/electric-vehicle.ts";
+import { type VehicleDay, weekdayCommute } from "#src/simulation/devices/vehicle-use.ts";
 import { TEST_EV } from "../../test-household.ts";
+
+const HOME: VehicleDay = { homeAllDay: true, departureSlot: 16, returnSlot: 36 };
+const out = (departureSlot: number, returnSlot: number): VehicleDay => ({
+  homeAllDay: false,
+  departureSlot,
+  returnSlot,
+});
 
 /**
  * These tests check rules that must hold for any commute, rather than
@@ -13,10 +21,18 @@ import { TEST_EV } from "../../test-household.ts";
  */
 const CASES: Record<string, ElectricVehicleParams> = {
   default: TEST_EV,
-  "early, short commute": { ...TEST_EV, departureSlot: 12, returnSlot: 26, weekdayKm: 10 },
-  "late, long commute": { ...TEST_EV, departureSlot: 20, returnSlot: 44, weekdayKm: 150 },
-  "trip longer than the battery": { ...TEST_EV, batteryKWh: 20, weekdayKm: 300 },
+  "early, short commute": { ...TEST_EV, week: weekdayCommute(12, 26), tripKm: 10 },
+  "late, long commute": { ...TEST_EV, week: weekdayCommute(20, 44), tripKm: 150 },
+  "trip longer than the battery": { ...TEST_EV, batteryKWh: 20, tripKm: 300 },
   "small, slow charger": { ...TEST_EV, chargerKW: 2.3, chargingEfficiency: 0.85 },
+  // Sunday first. Home on Monday and Friday, a half day on Wednesday, out on Saturday.
+  "different each day": {
+    ...TEST_EV,
+    week: [HOME, HOME, out(16, 36), out(16, 26), out(14, 40), HOME, out(20, 30)],
+  },
+  // Each trip ends the next morning, Friday's on a Saturday.
+  "night shifts": { ...TEST_EV, week: weekdayCommute(42, 14) },
+  "never goes out": { ...TEST_EV, week: Array.from({ length: 7 }, () => HOME) },
 };
 
 /** An ordinary year and a leap year. */
@@ -26,7 +42,18 @@ const YEARS = [2025, 2028];
 function expectedAway(params: ElectricVehicleParams, year: number, step: number): boolean {
   const day = Math.floor(step / STEPS_PER_DAY);
   const slot = step % STEPS_PER_DAY;
-  return !isWeekend(year, day) && slot >= params.departureSlot && slot < params.returnSlot;
+  const today = params.week[dayOfWeek(year, day)]!;
+  const overnight = (trip: VehicleDay) => trip.returnSlot <= trip.departureSlot;
+  if (
+    !today.homeAllDay &&
+    slot >= today.departureSlot &&
+    (overnight(today) || slot < today.returnSlot)
+  )
+    return true;
+  if (day === 0) return false;
+  // Still out on the trip that started yesterday.
+  const yesterday = params.week[dayOfWeek(year, day - 1)]!;
+  return !yesterday.homeAllDay && overnight(yesterday) && slot < yesterday.returnSlot;
 }
 
 /**
@@ -54,7 +81,7 @@ describe("electric vehicle", () => {
   for (const [name, params] of Object.entries(CASES)) {
     for (const year of YEARS) {
       describe(`${name}, ${year}`, () => {
-        it("is away exactly during weekday commuting hours", () => {
+        it("is away exactly during the hours set for each day", () => {
           const wrong: number[] = [];
           driveYear(params, year, (ev, step) => {
             if (ev.pluggedIn === expectedAway(params, year, step)) wrong.push(step);
@@ -63,7 +90,7 @@ describe("electric vehicle", () => {
         });
 
         it("loses one trip's energy on each return, never going below empty", () => {
-          const tripKWh = params.weekdayKm * params.kWhPerKm;
+          const tripKWh = params.tripKm * params.kWhPerKm;
           let previousKWh = params.batteryKWh * params.targetFraction;
           let wasAway = false;
           let returns = 0;
@@ -81,9 +108,9 @@ describe("electric vehicle", () => {
             previousKWh = ev.stateOfChargeKWh;
           });
           expect(wrong).toEqual([]);
-          // Every weekday has one return: 52 weeks × 5 days, give or take a day or two.
-          expect(returns).toBeGreaterThanOrEqual(260);
-          expect(returns).toBeLessThanOrEqual(262);
+          // One return for each day out: 52 weeks of them, give or take a day or two.
+          const daysOut = params.week.filter((day) => !day.homeAllDay).length;
+          expect(Math.abs(returns - 52 * daysOut)).toBeLessThanOrEqual(2);
         });
 
         it("only charges when plugged in, within the charger's limit, and never past the target", () => {
@@ -115,4 +142,19 @@ describe("electric vehicle", () => {
       });
     }
   }
+
+  it("takes both trips' energy off when one runs into the next, with no charging in between", () => {
+    // 2025 starts on a Wednesday: out from 10:00 to 09:30 the next day, but Thursday leaves at 08:00.
+    const week = [HOME, HOME, HOME, out(20, 19), out(16, 36), HOME, HOME];
+    const ev = new ElectricVehicle({ ...TEST_EV, week }, 2025, 7 * STEPS_PER_DAY);
+    const fullKWh = ev.stateOfChargeKWh;
+    const tripKWh = TEST_EV.tripKm * TEST_EV.kWhPerKm;
+    for (let step = 0; step < STEPS_PER_DAY + 36; step++) {
+      ev.advance(step);
+      expect(ev.pluggedIn, `step ${step}`).toBe(step < 20);
+    }
+    ev.advance(STEPS_PER_DAY + 36);
+    expect(ev.pluggedIn).toBe(true);
+    expect(ev.stateOfChargeKWh).toBeCloseTo(fullKWh - 2 * tripKWh, 9);
+  });
 });

@@ -16,6 +16,7 @@ import type { FossilParams } from "#src/baseline/fossil.ts";
 import type { ApplianceLoadParams } from "#src/simulation/devices/appliance-load.ts";
 import type { BatteryCoupling, BatteryParams } from "#src/simulation/devices/battery.ts";
 import type { ElectricVehicleParams } from "#src/simulation/devices/electric-vehicle.ts";
+import { weekdayCommute } from "#src/simulation/devices/vehicle-use.ts";
 import type { SolarParams } from "#src/simulation/devices/solar.ts";
 import {
   type DeviceSelection,
@@ -118,9 +119,8 @@ export const TEST_EV: ElectricVehicleParams = {
   chargerKW: 7,
   chargingEfficiency: 0.9,
   kWhPerKm: 0.19,
-  weekdayKm: 44,
-  departureSlot: 16,
-  returnSlot: 36,
+  tripKm: 44,
+  week: weekdayCommute(16, 36),
   targetFraction: 0.8,
 };
 

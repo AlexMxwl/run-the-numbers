@@ -6,6 +6,7 @@ import {
   VAT_RATES,
   evPremium,
   gasUnitPrices,
+  kmPerYear,
   type BatteryCosts,
   type CarBought,
   type Cooker,
@@ -14,6 +15,7 @@ import {
   type FuelPrices,
   type LifetimeCostParams,
   type VatRate,
+  type VehicleUse,
   GRID_PATHWAYS,
   type GridPathway,
 } from "@rtn/domain";
@@ -74,6 +76,7 @@ import {
   WEATHER_FIELDS,
 } from "./fields.ts";
 import { type Inputs, MAX_WEATHER_YEARS } from "./inputs.ts";
+import { WeekField } from "./WeekField.tsx";
 
 function Group({ title, children }: { readonly title: string; readonly children: ReactNode }) {
   return (
@@ -157,6 +160,14 @@ function cookingNote({ electrifyCooking }: Inputs): string {
   return electrifyCooking
     ? "A setup with a heat pump pays for the switch and cooks with electricity. Without a heat pump, today's cooker stays."
     : "A setup with a heat pump then keeps its gas supply for cooking, and pays any gas standing charge.";
+}
+
+/** What the vehicle's week adds up to. */
+function vehicleUseNote(use: VehicleUse): string {
+  const daysOut = use.week.filter((day) => !day.homeAllDay).length;
+  if (daysOut === 0) return "The vehicle never goes out, so no driving is counted.";
+  const km = Math.round(kmPerYear(use)).toLocaleString("en-GB");
+  return `Out ${daysOut} ${daysOut === 1 ? "day" : "days"} a week, ${km} km a year. An EV can charge whenever it is at home. A day at home all day has no driving, for the EV and the petrol vehicle alike.`;
 }
 
 /** What the battery's prices work out to at the size set. */
@@ -531,6 +542,10 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
             specs={VEHICLE_USE_FIELDS}
             onChange={(ev) => set("ev")({ ...inputs.ev, ...ev })}
           />
+          <WeekField week={inputs.ev.week} onChange={(week) => set("ev")({ ...inputs.ev, week })} />
+          <p className="unit">
+            <Glossed>{vehicleUseNote(inputs.ev)}</Glossed>
+          </p>
           <Embodied>
             <p className="unit">
               A vehicle&apos;s carbon is shared between its owners: the household carries the share

@@ -18,7 +18,7 @@ import { TEST_EV, TEST_FOSSIL, TEST_HEATING, testHousehold } from "../test-house
 const CONFIG: BaselineConfig = {
   building: TEST_HEATING.building,
   hotWater: TEST_HEATING.hotWater,
-  weekdayKm: TEST_EV.weekdayKm,
+  driving: TEST_EV,
   // Kept, so there is a gas standing charge for a heat pump home to keep paying or disconnect.
   fossil: {
     ...TEST_FOSSIL,

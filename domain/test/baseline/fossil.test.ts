@@ -7,6 +7,7 @@ import {
 } from "#src/baseline/fossil.ts";
 import { SelfConsumptionStrategy } from "#src/control/self-consumption.ts";
 import { STEPS_PER_DAY, isWeekend } from "#src/shared/time.ts";
+import { weekdayCommute } from "#src/simulation/devices/vehicle-use.ts";
 import { simulate } from "#src/simulation/engine.ts";
 import { roughYear, smoothYear } from "../test-conditions.ts";
 import {
@@ -135,15 +136,16 @@ describe.each(YEARS)("gas heating: %s year", (_, conditions) => {
 
 describe.each(YEARS)("petrol driving: %s year", (_, conditions) => {
   const days = conditions.steps / STEPS_PER_DAY;
+  const week = weekdayCommute(16, 36);
   let weekdays = 0;
   for (let day = 0; day < days; day++) if (!isWeekend(conditions.year, day)) weekdays++;
 
   it("drives every weekday, and prices and counts carbon on the fuel used", () => {
     for (const fossil of FOSSIL_VARIANTS) {
-      for (const weekdayKm of [0, 12, 40, 150]) {
-        const driving = petrolDriving(weekdayKm, fossil, conditions);
+      for (const tripKm of [0, 12, 40, 150]) {
+        const driving = petrolDriving({ tripKm, week }, fossil, conditions);
         expect(driving.amount).toBeCloseTo(
-          (weekdays * weekdayKm * fossil.car.litresPer100Km) / 100,
+          (weekdays * tripKm * fossil.car.litresPer100Km) / 100,
           9,
         );
         expect(driving.costPence).toBeCloseTo(
@@ -153,6 +155,22 @@ describe.each(YEARS)("petrol driving: %s year", (_, conditions) => {
         expect(driving.carbonKg).toBeCloseTo(driving.amount * fossil.carbon.petrolKgPerLitre, 6);
       }
     }
+  });
+
+  it("makes no trip on a day at home, and one on a weekend day out", () => {
+    const litres = (homeDays: readonly number[]) =>
+      petrolDriving(
+        {
+          tripKm: 40,
+          week: week.map((day, weekday) => ({ ...day, homeAllDay: homeDays.includes(weekday) })),
+        },
+        TEST_FOSSIL,
+        conditions,
+      ).amount;
+    const [usual, mondayHome, saturdayOut, never] = [[0, 6], [0, 1, 6], [0], [0, 1, 2, 3, 4, 5, 6]];
+    expect(litres(mondayHome!) / litres(usual!)).toBeCloseTo(4 / 5, 2);
+    expect(litres(saturdayOut!) / litres(usual!)).toBeCloseTo(6 / 5, 2);
+    expect(litres(never!)).toBe(0);
   });
 
   it("counts a full year's worth of weekdays", () => {
