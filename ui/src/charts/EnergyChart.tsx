@@ -57,65 +57,53 @@ const EXPORTS: Series<EnergyRow>[] = [
 /** Figures are in whole kWh, so anything less all year is nothing to show. */
 const LEAST_SHOWN_KWH = 0.5;
 
-/** The month or year, with its electricity's self-sufficiency when the home used anything. */
-function selfSufficiencyLabel(label: string, row: EnergyRow): string {
-  const share = row.selfSufficiency;
-  return share === null ? label : `${label}: ${formatPercent(share)} of electricity self-supplied`;
-}
-
 const kWh = (value: number) => `${formatWhole(value)} kWh`;
 
 /**
- * Use and supply in two sections, each with its total: what the electricity
- * was used for, then where it came from, exports below zero, to the net import.
+ * The bar under the pointer: what the electricity was used for, with the
+ * total, or where it came from, exports below zero, to the net import.
  */
 function EnergyTooltip({
   row,
   label,
-  use,
-  supply,
+  side,
+  series,
 }: {
   readonly row: EnergyRow;
   readonly label: string;
-  readonly use: readonly Series<EnergyRow>[];
-  readonly supply: readonly Series<EnergyRow>[];
+  readonly side: "use" | "supply";
+  readonly series: readonly Series<EnergyRow>[];
 }) {
-  const value = (series: Series<EnergyRow>) => row[series.key] as number;
-  const line = (series: Series<EnergyRow>) => (
-    <div key={series.key}>
-      <dt>
-        <Swatch colour={series.colour} hatched={series.hatched} />
-        <Glossed>{series.label}</Glossed>
-      </dt>
-      <dd>{kWh(value(series))}</dd>
-    </div>
-  );
-  const heading = (text: string) => (
-    <div className="tooltip-section">
-      <dt>{text}</dt>
-    </div>
-  );
-  const total = (text: string, amount: number) => (
-    <div className="tooltip-total">
-      <dt>{text}</dt>
-      <dd>{kWh(amount)}</dd>
-    </div>
-  );
-  const exported = row.solarExported + row.batteryExported;
+  const value = (each: Series<EnergyRow>) => row[each.key] as number;
+  const total =
+    side === "use"
+      ? series.reduce((sum, each) => sum + value(each), 0)
+      : row.gridImport + row.solarExported + row.batteryExported;
   return (
     <div className="spread-tooltip" style={TOOLTIP_PROPS.contentStyle}>
-      <p className="spread-tooltip-label">{selfSufficiencyLabel(label, row)}</p>
+      <p className="spread-tooltip-label">
+        {side === "use" ? "Electricity use" : "Electricity supply"}: {label}
+      </p>
       <dl>
-        {heading("Consumption")}
-        {use.map(line)}
-        {total(
-          "Total consumption",
-          use.reduce((sum, series) => sum + value(series), 0),
-        )}
-        {heading("Supply")}
-        {supply.map(line)}
-        {total("Net import", row.gridImport + exported)}
+        {series.map((each) => (
+          <div key={each.key}>
+            <dt>
+              <Swatch colour={each.colour} hatched={each.hatched} />
+              <Glossed>{each.label}</Glossed>
+            </dt>
+            <dd>{kWh(value(each))}</dd>
+          </div>
+        ))}
+        <div className="tooltip-total">
+          <dt>{side === "use" ? "Total consumption" : "Net import"}</dt>
+          <dd>{kWh(total)}</dd>
+        </div>
       </dl>
+      {side === "supply" && row.selfSufficiency !== null && (
+        <p className="spread-tooltip-note">
+          {formatPercent(row.selfSufficiency)} of the electricity used was self-supplied.
+        </p>
+      )}
     </div>
   );
 }
@@ -183,11 +171,21 @@ function energyBars(rows: readonly EnergyRow[], prefix: string, label: (row: Ene
     <Tooltip
       key="tooltip"
       {...TOOLTIP_PROPS}
+      // One bar at a time: use and supply measure different things, so each has its own note.
+      shared={false}
       content={(props) => {
-        const row = props.payload?.[0]?.payload as EnergyRow | undefined;
-        return props.active && row !== undefined ? (
-          <EnergyTooltip row={row} label={label(row)} use={use} supply={supply} />
-        ) : null;
+        const hovered = props.payload?.[0];
+        const row = hovered?.payload as EnergyRow | undefined;
+        if (!props.active || row === undefined) return null;
+        const side = use.some((series) => series.key === hovered?.dataKey) ? "use" : "supply";
+        return (
+          <EnergyTooltip
+            row={row}
+            label={label(row)}
+            side={side}
+            series={side === "use" ? use : supply}
+          />
+        );
       }}
     />,
     <Legend
@@ -204,7 +202,7 @@ function energyBars(rows: readonly EnergyRow[], prefix: string, label: (row: Ene
 /** The chart's title: solar is the only generation, so without it there are only imports. */
 const titleFor = (rows: readonly EnergyRow[], period: string) =>
   seriesFor(rows).supply.some((series) => series.key === "solarUsed")
-    ? `Electricity use and generation per ${period}`
+    ? `Electricity use and supply per ${period}`
     : `Electricity use and imports per ${period}`;
 
 const tableTotals = (rows: readonly EnergyRow[]) => {
@@ -310,7 +308,7 @@ export function AnnualEnergyChart({
                 width={64}
                 label={axisTitle("kWh")}
               />
-              {energyBars(rows, prefix, () => "Year")}
+              {energyBars(rows, prefix, () => "year")}
             </BarChart>
           </ResponsiveContainer>
         </ChartFrame>

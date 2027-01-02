@@ -309,12 +309,10 @@ thead th {
   color: var(--text-secondary);
 }
 
-/* A section's heading in a tooltip with more than one: use, then supply. */
-.spread-tooltip .tooltip-section dt {
-  grid-column: 1 / -1;
-  margin-top: 6px;
-  color: var(--text-primary);
-  font-weight: 600;
+/* A line under a tooltip's figures. */
+.spread-tooltip-note {
+  margin: 6px 0 0;
+  color: var(--text-secondary);
 }
 
 /* The total, set apart from the fuels it adds up. */

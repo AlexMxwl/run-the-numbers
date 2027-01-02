@@ -116,7 +116,7 @@ export function generationSpread(years: readonly ScenarioResult[]): Spread | und
   return generated.some((kWh) => kWh > 0) ? spreadOf(generated) : undefined;
 }
 
-export const USE_NAME = "Use";
+export const USE_NAME = "Electricity use";
 export const GENERATION_NAME = "Solar generation";
 
 /** Use and, with solar, generation, as boxes to plot side by side. */
