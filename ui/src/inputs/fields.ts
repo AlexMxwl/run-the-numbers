@@ -38,6 +38,7 @@ import type {
   HotWaterParams,
   SolarParams,
 } from "@rtn/domain";
+import type { BatterySizing } from "./battery-sizes.ts";
 import type { SiteInputs, WeatherInputs } from "./inputs.ts";
 
 export interface NumberField {
@@ -134,11 +135,18 @@ export const SOLAR_FIELDS: FieldSpecs<SolarParams> = {
   nominalCellTemperatureC: numeric("Nominal cell temperature", "°C", 20, 70),
 };
 
-export const BATTERY_FIELDS: FieldSpecs<BatteryParams> = {
-  capacityKWh: numeric("Total capacity", "kWh", 0, 100),
-  powerKW: numeric("Charge and discharge power", "kW", 0, 50),
+/** Without capacity: a ranking tries the battery at several sizes, set in BATTERY_SIZING_FIELDS. */
+export const BATTERY_FIELDS: FieldSpecs<Omit<BatteryParams, "capacityKWh">> = {
+  powerKW: numeric("Most charge and discharge power (its inverter)", "kW", 0.1, 50),
   roundTripEfficiency: percent("Round-trip efficiency", 0.5),
   reserveFraction: percent("Reserve kept back", 0, 0.9),
+};
+
+export const BATTERY_SIZING_FIELDS: FieldSpecs<BatterySizing> = {
+  stepKWh: numeric("Sizes go up in steps of (one module)", "kWh", 0.5, 20),
+  largestKWh: numeric("Largest size tried", "kWh", 0.5, 100),
+  kWPerKWh: numeric("Power each kWh of modules brings", "kW/kWh", 0.1, 3),
+  searchYears: numeric("Years of weather to find the best sizes", "years", 1, 20),
 };
 
 export const HEAT_PUMP_FIELDS: FieldSpecs<HeatPumpParams> = {

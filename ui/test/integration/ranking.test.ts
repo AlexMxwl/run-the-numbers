@@ -3,7 +3,14 @@ import { ScenarioRunner } from "@rtn/worker";
 import { describe, expect, it } from "vite-plus/test";
 import { type CarbonRow, carbonByMonth } from "#src/charts/monthly.ts";
 import { defaultInputs } from "#src/inputs/inputs.ts";
-import { RANKED_STRATEGIES, inputsFor, rankingBatch } from "#src/ranking/permutations.ts";
+import { batterySizes } from "#src/inputs/battery-sizes.ts";
+import {
+  RANKED_STRATEGIES,
+  hasBattery,
+  inputsFor,
+  rankingBatch,
+  variants,
+} from "#src/ranking/permutations.ts";
 import {
   type Parts,
   type RankedRow,
@@ -13,7 +20,10 @@ import {
   toRow,
   withEndUse,
   withFuelPrices,
+  withLifetimeFigures,
 } from "#src/ranking/ranking.ts";
+import { type RunRound, mostRuns, rankInRounds } from "#src/ranking/rounds.ts";
+import { sizeCurves, stillGrowing, withBatterySizes } from "#src/ranking/sizing.ts";
 import { averageYears } from "#src/ranking/years.ts";
 import { switchesCooking, toScenario } from "#src/inputs/inputs.ts";
 import { BUNDLED_DEFAULTS } from "@rtn/api";
@@ -37,7 +47,7 @@ describe("ranking every setup for the default household", () => {
       electricKWh: cooking.energy.electric.electricKWh,
     }),
   );
-  const row = (id: string) => rows.find((candidate) => candidate.variant.id === id)!;
+  const row = (id: string) => rows.find((candidate) => candidate.variant.setupId === id)!;
 
   it("runs every setup to a finite result", () => {
     for (const row of rows) {
@@ -330,5 +340,131 @@ describe("ranking every setup for the default household", () => {
         expect(row.carbonParts.transport).toBe(0);
       }
     });
+  });
+});
+
+/** Runs each round in this thread, one scenario at a time. */
+function runIn(runner: ScenarioRunner): RunRound {
+  return async (runs, onResult) => {
+    const results = runs.map(({ scenario }, index) => {
+      const result = runner.run(scenario).result;
+      onResult(index + 1);
+      return { result, workerIndex: 0, roundTripMs: 0, overheadMs: 0 };
+    });
+    return { results, wallMs: 1, runsPerSecond: 0 };
+  };
+}
+
+describe("searching battery sizes for the default household", async () => {
+  const runner = new ScenarioRunner(() => performance.now());
+  const inputs = { ...defaultInputs(BUNDLED_DEFAULTS), weatherYears: 1 };
+  const sizes = batterySizes(inputs.batterySizing);
+  const {
+    sizeRows: rows,
+    sizeResults: results,
+    rounds,
+    batch,
+  } = await rankInRounds(inputs, runIn(runner));
+  const costed = withLifetimeFigures(
+    withFuelPrices(rows, results, inputs.fossil.prices).rows,
+    inputs,
+  );
+  const curves = sizeCurves(costed, inputs);
+
+  it("tries every battery setup at the smallest size, and stops each past both bests", () => {
+    expect(curves.size).toBe(variants().filter(hasBattery).length);
+    for (const curve of curves.values()) {
+      expect(curve.points[0]!.kWh).toBe(sizes[0]);
+      const kWhs = curve.points.map((entry) => entry.kWh);
+      expect(kWhs).toEqual(sizes.slice(0, kWhs.length));
+      expect(stillGrowing(curve.points, sizes.length)).toBe(false);
+      expect(curve.mayBeLarger).toBe(false);
+    }
+  });
+
+  it("runs fewer than every size, in one round per size at most", () => {
+    expect(batch.results.length).toBeLessThan(mostRuns(inputs));
+    expect(rounds).toBeLessThanOrEqual(sizes.length);
+  });
+
+  it("picks the size with the highest net saving and the one with the least carbon", () => {
+    for (const curve of curves.values()) {
+      for (const entry of curve.points) {
+        expect(curve.bestForCost.netSavingPounds).toBeGreaterThanOrEqual(entry.netSavingPounds);
+        expect(curve.bestForCarbon.lifetimeKg).toBeLessThanOrEqual(entry.lifetimeKg);
+      }
+    }
+  });
+
+  it("ranks each battery setup at its best sizes only: one row, or two when they differ", () => {
+    const shown = withBatterySizes(costed, inputs);
+    for (const curve of curves.values()) {
+      const mine = shown.filter((row) => row.variant.setupId === curve.setupId);
+      const differ = curve.bestForCost.kWh !== curve.bestForCarbon.kWh;
+      const roles = mine.map((row) => row.sizing!.role).sort();
+      expect(roles).toEqual(differ ? ["carbon", "cost"] : ["both"]);
+      for (const row of mine) {
+        const best = row.sizing!.role === "carbon" ? curve.bestForCarbon : curve.bestForCost;
+        expect(row.variant.batteryKWh).toBe(best.kWh);
+      }
+    }
+    expect(shown.filter((row) => !hasBattery(row.variant))).toHaveLength(
+      variants().filter((variant) => !hasBattery(variant)).length,
+    );
+  });
+
+  it("measures each curve's no-battery point from the same devices without it", () => {
+    const curve = curves.get("solar+ac-battery|flat|self-consumption")!;
+    expect(curve.withoutBattery?.row.variant.id).toBe("solar|flat|none");
+    // Without the battery there is less to make.
+    expect(curve.withoutBattery!.embodiedKg).toBeLessThan(curve.points[0]!.embodiedKg);
+  });
+});
+
+describe("running only the best battery sizes in every year of weather", async () => {
+  const runner = new ScenarioRunner(() => performance.now());
+  // Solar and a battery only, to keep it quick: the search runs in one year, the rest in three.
+  const inputs = {
+    ...defaultInputs(BUNDLED_DEFAULTS),
+    devices: { solar: true, battery: true, heatPump: false, ev: false },
+    weatherYears: 3,
+  };
+  const ranking = await rankInRounds(inputs, runIn(runner));
+  const searched = withLifetimeFigures(
+    withFuelPrices(ranking.sizeRows, ranking.sizeResults, inputs.fossil.prices).rows,
+    inputs,
+  );
+  const full = withLifetimeFigures(
+    withFuelPrices(ranking.rows, ranking.results, inputs.fossil.prices).rows,
+    inputs,
+  );
+
+  it("searches sizes in the first year alone", () => {
+    for (const row of ranking.sizeRows) {
+      expect(ranking.sizeResults.get(row.variant.id)!.years).toHaveLength(1);
+    }
+  });
+
+  it("runs every year only for the setups without a battery and the best sizes", () => {
+    const shown = withBatterySizes(searched, inputs, full);
+    expect(new Set(ranking.rows.map((row) => row.variant.id))).toEqual(
+      new Set(shown.map((row) => row.variant.id)),
+    );
+    for (const row of ranking.rows) {
+      expect(ranking.results.get(row.variant.id)!.years).toHaveLength(3);
+    }
+    // The first year is not run twice.
+    expect(ranking.batch.results).toHaveLength(ranking.sizeRows.length + ranking.rows.length * 2);
+  });
+
+  it("shows each best size from its runs in every year", () => {
+    const byId = new Map(full.map((row) => [row.variant.id, row]));
+    for (const row of withBatterySizes(searched, inputs, full)) {
+      expect(row.totalCostPence).toBe(byId.get(row.variant.id)!.totalCostPence);
+    }
+  });
+
+  it("takes no more runs than the most it said", () => {
+    expect(ranking.batch.results.length).toBeLessThanOrEqual(mostRuns(inputs));
   });
 });

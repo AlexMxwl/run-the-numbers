@@ -105,7 +105,6 @@ export function App({ release }: AppProps) {
         onChange={(devices) => setInputs({ ...inputs, devices })}
         form={SETTINGS_FORM}
         running={ranking.running}
-        weatherYears={inputs.weatherYears}
       />
 
       <form
