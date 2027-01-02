@@ -75,11 +75,11 @@ function EnergyTooltip({
   readonly series: readonly Series<EnergyRow>[];
 }) {
   const value = (each: Series<EnergyRow>) => row[each.key] as number;
-  const used = USE.reduce((sum, each) => sum + (row[each.key] as number), 0);
+  const used = usedOf(row);
   // What came in and did not go back out to the grid, less what was used: the battery's and
   // inverter's losses, and any change in what the battery holds. Not drawn: it is small. Shown
   // under the total supply, so that the supply bar is seen to be taller than the use bar by it.
-  const supplied = row.solarUsed + row.gridImport + row.batteryExported;
+  const supplied = suppliedOf(row);
   const losses = supplied - used;
   const exported = new Set(EXPORTS.map((each) => each.key));
   const inward = series.filter((each) => !exported.has(each.key));
@@ -118,6 +118,34 @@ function EnergyTooltip({
         {side === "supply" && outward.map(line)}
       </dl>
     </div>
+  );
+}
+
+const usedOf = (row: EnergyRow) => USE.reduce((sum, each) => sum + (row[each.key] as number), 0);
+const suppliedOf = (row: EnergyRow) => row.solarUsed + row.gridImport + row.batteryExported;
+
+/**
+ * Why the supply bars stand taller than the use bars: what is lost storing
+ * electricity in the battery and converting it, each month and over the year.
+ * A month's figure also takes in any change in what the battery holds, which
+ * evens out over the year. Nothing when there is nothing lost.
+ */
+function LossesNote({
+  rows,
+  year,
+}: {
+  readonly rows: readonly EnergyRow[];
+  readonly year: EnergyRow;
+}) {
+  const yearly = suppliedOf(year) - usedOf(year);
+  if (yearly < LEAST_SHOWN_KWH) return null;
+  const monthly = rows.map((row) => suppliedOf(row) - usedOf(row));
+  return (
+    <p className="range-note">
+      Supply is a little more than use because of energy lost storing electricity in the battery and
+      converting it: {formatWhole(Math.min(...monthly))} to {kWh(Math.max(...monthly))} a month, and{" "}
+      {kWh(yearly)} over the year.
+    </p>
   );
 }
 
@@ -238,31 +266,39 @@ export function EnergyChart({ accounts }: { readonly accounts: Accounts }) {
   const rows = energyByMonth(accounts);
   const prefix = useId().replaceAll(":", "");
   return (
-    <ChartFrame
-      title={titleFor(rows, "month")}
-      unit="kWh"
-      rows={rows}
-      labelKey="month"
-      labelHeading="Month"
-      series={seriesFor(rows).all}
-      format={formatWhole}
-      totals={tableTotals(rows)}
-    >
-      <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
-        <BarChart
-          data={rows}
-          maxBarSize={MAX_BAR_WIDTH}
-          barGap={2}
-          stackOffset="sign"
-          margin={{ top: 8, right: 8, left: 8, bottom: 0 }}
-        >
-          <CartesianGrid {...GRID_PROPS} />
-          <XAxis dataKey="month" {...AXIS_PROPS} />
-          <YAxis {...AXIS_PROPS} tickFormatter={formatWhole} width={64} label={axisTitle("kWh")} />
-          {energyBars(rows, prefix, (row) => row.month)}
-        </BarChart>
-      </ResponsiveContainer>
-    </ChartFrame>
+    <>
+      <ChartFrame
+        title={titleFor(rows, "month")}
+        unit="kWh"
+        rows={rows}
+        labelKey="month"
+        labelHeading="Month"
+        series={seriesFor(rows).all}
+        format={formatWhole}
+        totals={tableTotals(rows)}
+      >
+        <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
+          <BarChart
+            data={rows}
+            maxBarSize={MAX_BAR_WIDTH}
+            barGap={2}
+            stackOffset="sign"
+            margin={{ top: 8, right: 8, left: 8, bottom: 0 }}
+          >
+            <CartesianGrid {...GRID_PROPS} />
+            <XAxis dataKey="month" {...AXIS_PROPS} />
+            <YAxis
+              {...AXIS_PROPS}
+              tickFormatter={formatWhole}
+              width={64}
+              label={axisTitle("kWh")}
+            />
+            {energyBars(rows, prefix, (row) => row.month)}
+          </BarChart>
+        </ResponsiveContainer>
+      </ChartFrame>
+      <LossesNote rows={rows} year={energyByYear(accounts)} />
+    </>
   );
 }
 
