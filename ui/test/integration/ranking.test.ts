@@ -1,6 +1,7 @@
-import { WEEKDAYS_PER_YEAR } from "@rtn/domain";
+import { WEEKDAYS_PER_YEAR, marginalCarbonFactors } from "@rtn/domain";
 import { ScenarioRunner } from "@rtn/worker";
 import { describe, expect, it } from "vite-plus/test";
+import { carbonChangeByMonth, carbonSavedRows } from "#src/charts/CarbonChangeCharts.tsx";
 import { type CarbonRow, carbonByMonth } from "#src/charts/monthly.ts";
 import { defaultInputs } from "#src/inputs/inputs.ts";
 import { RANKED_STRATEGIES, inputsFor, rankingBatch } from "#src/ranking/permutations.ts";
@@ -10,12 +11,15 @@ import {
   againstBaseline,
   bestPerDeviceSet,
   isBaseline,
+  rebaseComparison,
   toRow,
   withEndUse,
   withFuelPrices,
+  withLifecycleCarbon,
+  withMarginalCarbon,
 } from "#src/ranking/ranking.ts";
 import { averageYears } from "#src/ranking/years.ts";
-import { switchesCooking, toScenario } from "#src/inputs/inputs.ts";
+import { deviceSizes, switchesCooking, toScenario } from "#src/inputs/inputs.ts";
 import { BUNDLED_DEFAULTS } from "@rtn/api";
 
 describe("ranking every setup for the default household", () => {
@@ -65,6 +69,66 @@ describe("ranking every setup for the default household", () => {
       }
       expect(row.costParts.transport).toBeGreaterThan(0);
     }
+  });
+
+  describe("at the margin", () => {
+    const G = 177.3;
+    const averaged = new Map(
+      batch.map(({ variant }, index) => [variant.id, averageYears([results[index]!])]),
+    );
+    const marginal = withMarginalCarbon(rows, averaged, G);
+    const at = (id: string) => marginal.rows.find((candidate) => candidate.variant.id === id)!;
+    const baseline = marginal.rows.find(isBaseline)!;
+
+    it("changes carbon and nothing else", () => {
+      marginal.rows.forEach((row, index) => {
+        const before = againstBaseline(rows)[index]!;
+        expect(row.savingPence).toBe(before.savingPence);
+        expect(row.gridImportKWh).toBe(before.gridImportKWh);
+      });
+      expect(baseline.carbonSavedKg).toBe(0);
+    });
+
+    it("saves the same with every kWh solar generates, used or exported", () => {
+      const solar = at("solar|flat|none");
+      const avoidedKWh = baseline.gridImportKWh - solar.gridImportKWh + solar.gridExportKWh;
+      expect(solar.carbonSavedKg).toBeCloseTo((avoidedKWh * G) / 1000, 6);
+      expect(solar.carbonSavedKg).toBeGreaterThan(
+        againstBaseline(rows).find(({ variant }) => variant.id === solar.variant.id)!.carbonSavedKg,
+      );
+    });
+
+    it("splits each saving into parts that add up, as do the months charted", () => {
+      const baselineSystem = marginal.results.get(baseline.variant.id)!.comparison!.system;
+      for (const row of marginal.rows) {
+        const { electricity, heating, transport } = row.carbonSavedParts;
+        expect(electricity + heating + transport).toBeCloseTo(row.carbonSavedKg, 6);
+        const { accounts, comparison } = marginal.results.get(row.variant.id)!;
+        const months = carbonChangeByMonth(accounts, rebaseComparison(comparison!, baselineSystem));
+        expect(months.reduce((sum, month) => sum + month.net, 0)).toBeCloseTo(
+          -row.carbonSavedKg,
+          6,
+        );
+      }
+    });
+
+    it("charts the carbon saved up to the lifetime reduction", () => {
+      const [solar] = withLifecycleCarbon(
+        [at("solar|flat|none")],
+        inputs.embodied,
+        inputs.costs,
+        deviceSizes(inputs),
+        true,
+        marginalCarbonFactors(inputs.marginalIntensity, 2027, inputs.costs.periodYears),
+      );
+      const { reductionKg, yearlyReductionKg } = solar!.lifecycle!;
+      const charted = carbonSavedRows(solar!.lifecycle!);
+      charted.forEach((row, year) => expect(row.balance).toBeCloseTo(yearlyReductionKg[year]!, 6));
+      expect(charted.at(-1)!.balance).toBeCloseTo(reductionKg, 6);
+      expect(charted[1]!.saved.map(({ label }) => label)).toContain("Exported electricity");
+      const usage = carbonSavedRows(solar!.lifecycle!, false);
+      expect(usage[0]).toMatchObject({ outgoings: 0, savings: 0, balance: 0 });
+    });
   });
 
   it("gives driving what the EV imports, so the months charted add up to the table", () => {

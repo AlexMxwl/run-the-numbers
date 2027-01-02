@@ -24,6 +24,7 @@ function row(variant: Variant, cost: number, carbon: number, intensity: number |
     carbonSavedKg: 500 - carbon,
     carbonSavedParts: { electricity: 500 - carbon, heating: 0, transport: 0 },
     gridCarbonKg: carbon / 2,
+    exportCarbonCreditKg: 0,
     baselineGridCarbonKg: 250,
     electricityCostPence: cost,
     gridImportKWh: 1,

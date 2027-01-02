@@ -685,7 +685,9 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
             <a href="https://www.neso.energy/publications/future-energy-scenarios-fes">
               Future Energy Scenarios 2025
             </a>
-            , leaving out carbon removed by power stations with carbon capture.
+            , leaving out carbon removed by power stations with carbon capture. They apply to
+            average carbon accounting. Marginal accounting has its own projection, from the UK
+            Government.
           </Glossed>
         </p>
       </Section>

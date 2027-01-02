@@ -1,4 +1,5 @@
 import type { CostBreakdown, CostLine, LifetimeCosts } from "@rtn/domain";
+import type { ReactNode } from "react";
 import {
   Bar,
   CartesianGrid,
@@ -20,6 +21,7 @@ import {
   GRID_PROPS,
   LEGEND_PROPS,
   MAX_BAR_WIDTH,
+  axisTitle,
 } from "./chart-style.ts";
 
 /** Each line of the breakdown, named as the tooltip lists it. */
@@ -65,7 +67,7 @@ interface PaybackItem {
 const byLargest = (a: PaybackItem, b: PaybackItem) => b.amount - a.amount;
 
 /** The lines on one side of a year's breakdown, as positive amounts. Anything under half a unit is left out. */
-function itemised<Line extends string>(
+export function itemised<Line extends string>(
   breakdown: Readonly<Record<Line, number>>,
   lines: readonly Line[],
   labels: Readonly<Record<Line, string>>,
@@ -108,7 +110,7 @@ export function paybackRows(lifetime: LifetimeCosts): PaybackRow[] {
 }
 
 /** What each part of the chart is called, and how its figures are written. */
-interface Wording {
+export interface Wording {
   readonly outgoings: string;
   readonly savings: string;
   readonly balance: string;
@@ -118,6 +120,8 @@ interface Wording {
   readonly unit?: string;
   /** A figure short enough for the axis. */
   readonly tick: (amount: number) => string;
+  /** The axis's title, where its figures do not show their unit. */
+  readonly axis?: string;
 }
 
 /** "£1.2k", "−£35k": short enough for the axis. */
@@ -197,14 +201,16 @@ function PaybackTooltip({
 }
 
 /** Out and in, year by year, with the running balance: where the line crosses zero it has paid back. */
-function PaybackView({
+export function PaybackView({
   title,
   rows,
   wording,
+  controls,
 }: {
   readonly title: string;
   readonly rows: readonly PaybackRow[];
   readonly wording: Wording;
+  readonly controls?: ReactNode;
 }) {
   const outgoings: Series<PaybackRow> = {
     key: "outgoings",
@@ -230,6 +236,7 @@ function PaybackView({
       series={[outgoings, savings, balance]}
       format={wording.format}
       unit={wording.unit}
+      controls={controls}
     >
       <ResponsiveContainer width="100%" height={CHART_HEIGHT + 40}>
         <ComposedChart
@@ -244,7 +251,12 @@ function PaybackView({
             {...AXIS_PROPS}
             tickFormatter={(year: string) => (year === "Day one" ? "0" : year.slice(5))}
           />
-          <YAxis {...AXIS_PROPS} tickFormatter={wording.tick} width={56} />
+          <YAxis
+            {...AXIS_PROPS}
+            tickFormatter={wording.tick}
+            width={wording.axis === undefined ? 56 : 64}
+            label={wording.axis === undefined ? undefined : axisTitle(wording.axis)}
+          />
           <ReferenceLine y={0} stroke="var(--chart-axis)" />
           <Tooltip
             content={<PaybackTooltip wording={wording} />}

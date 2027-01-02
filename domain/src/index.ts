@@ -7,6 +7,7 @@ export * from "./control/time-of-use.ts";
 export * from "./economics/grid-pathways.ts";
 export * from "./economics/lifecycle-carbon.ts";
 export * from "./economics/lifetime-costs.ts";
+export * from "./economics/marginal-carbon.ts";
 export * from "./shared/conditions.ts";
 export * from "./shared/time.ts";
 export * from "./shared/units.ts";
