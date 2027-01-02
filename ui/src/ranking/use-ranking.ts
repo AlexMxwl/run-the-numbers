@@ -2,12 +2,13 @@ import type { Version } from "@rtn/data";
 import { useState } from "react";
 import type { Inputs } from "#src/inputs/inputs.ts";
 import { runOnSharedPool, sharedPoolSize } from "#src/simulation/pool.ts";
-import { rankingBatch, rankingKey } from "./permutations.ts";
+import { rankingKey } from "./permutations.ts";
 import { throttledProgress } from "./progress.ts";
-import { type RankedRow, againstBaseline, toRow } from "./ranking.ts";
+import type { RankedRow } from "./ranking.ts";
+import { rankInRounds } from "./rounds.ts";
 import type { RenderStep } from "./render-cost.ts";
 import { type RunLogEntry, logEntry } from "./run-log.ts";
-import { type YearsResult, byVariant } from "./years.ts";
+import type { YearsResult } from "./years.ts";
 
 export interface Ranking {
   readonly rows: readonly RankedRow[];
@@ -20,7 +21,10 @@ export interface Ranking {
   readonly rankedKey: string | undefined;
   readonly running: boolean;
   readonly done: number;
-  /** Runs in the batch that is running, or last ran. */
+  /**
+   * Runs in the ranking that is running, or last ran. While it runs, the
+   * most it can still take: battery sizes ruled out on the way take it down.
+   */
   readonly total: number;
   readonly error: string | undefined;
   /** Every ranking run on this page, newest first. */
@@ -50,25 +54,28 @@ export function useRanking(): Ranking {
     setError(undefined);
     try {
       const startedAt = new Date();
-      const batch = rankingBatch(inputs);
-      setTotal(batch.length);
       const workers = sharedPoolSize();
       const progress = throttledProgress(setDone, (callback, ms) => setTimeout(callback, ms));
-      const finished = await runOnSharedPool(
-        batch.map(({ scenario }) => scenario),
-        { onResult: (_, count, total) => progress(count, total) },
-      );
-      const averaged = byVariant(
+      let shownMost = 0;
+      const {
+        rows: ranked,
+        results: averaged,
         batch,
-        finished.results.map(({ result }) => result),
+        rounds,
+      } = await rankInRounds(
+        inputs,
+        (runs, onResult) =>
+          runOnSharedPool(
+            runs.map(({ scenario }) => scenario),
+            { onResult: (_, done) => onResult(done) },
+          ),
+        (done, most) => {
+          // Only when it changes, between rounds: a redraw for every run would hold up the workers.
+          if (most !== shownMost) setTotal((shownMost = most));
+          progress(done, most);
+        },
       );
-      setRows(
-        againstBaseline(
-          batch
-            .filter(({ year }) => year === 0)
-            .map(({ variant }) => toRow(variant, averaged.get(variant.id)!)),
-        ),
-      );
+      setRows(ranked);
       setResults(averaged);
       setRankedKey(rankingKey(inputs));
       setLog((earlier) => [
@@ -77,9 +84,10 @@ export function useRanking(): Ranking {
           startedAt,
           inputs.devices,
           workers,
-          finished,
+          batch,
           release,
           inputs.weatherYears,
+          rounds,
         ),
         ...earlier,
       ]);

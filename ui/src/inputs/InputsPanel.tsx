@@ -16,6 +16,7 @@ import {
   type VatRate,
   GRID_PATHWAYS,
   type GridPathway,
+  type BatteryParams,
 } from "@rtn/domain";
 import { formatWholePounds } from "../format.ts";
 import { Choice } from "./Choice.tsx";
@@ -30,6 +31,7 @@ import {
   HEAT_PUMP_EMBODIED_FIELDS,
   SOLAR_EMBODIED_FIELDS,
   BATTERY_FIELDS,
+  BATTERY_SIZING_FIELDS,
   BOILER_COST_FIELDS,
   BOILER_FIELDS,
   CHARGER_COST_FIELDS,
@@ -365,7 +367,21 @@ export function InputsPanel({ inputs, onChange }: InputsPanelProps) {
               the same cells skip two conversions, which the solar inverter counts instead.
             </Glossed>
           </p>
-          <ParamFields values={inputs.battery} specs={BATTERY_FIELDS} onChange={set("battery")} />
+          <ParamFields<Omit<BatteryParams, "capacityKWh">>
+            values={inputs.battery}
+            specs={BATTERY_FIELDS}
+            onChange={(battery) => set("battery")({ ...inputs.battery, ...battery })}
+          />
+          <p className="unit">
+            Every setup with a battery is tried at several sizes, a module at a time, to find the
+            size with the highest net saving and the size with the least carbon over its lifetime,
+            making it included.
+          </p>
+          <ParamFields
+            values={inputs.batterySizing}
+            specs={BATTERY_SIZING_FIELDS}
+            onChange={set("batterySizing")}
+          />
           <Costs>
             <ParamFields
               values={costs.battery}

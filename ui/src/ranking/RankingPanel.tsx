@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode, createContext, use, useState } from "react";
-import { type DeviceSelection, WEEKDAYS_PER_YEAR, gridCarbonFactors } from "@rtn/domain";
+import { sizeLabel } from "#src/charts/BatterySizeCharts.tsx";
 import { type ChartSet, Charts } from "#src/charts/Charts.tsx";
 import {
   formatDecimal,
@@ -9,7 +9,7 @@ import {
   formatWhole,
   formatWholePounds,
 } from "#src/format.ts";
-import { type Inputs, deviceSizes, switchesCooking } from "#src/inputs/inputs.ts";
+import type { Inputs } from "#src/inputs/inputs.ts";
 import { STRATEGY_NAMES, TARIFF_NAMES } from "#src/inputs/names.ts";
 import { rankingKey } from "./permutations.ts";
 import { recordDrawn, startStep } from "./render-cost.ts";
@@ -27,11 +27,10 @@ import {
   rebaseComparison,
   sortRows,
   isBaseline,
-  withEndUse,
-  withLifecycleCarbon,
   withFuelPrices,
-  withLifetimeCosts,
+  withLifetimeFigures,
 } from "./ranking.ts";
+import { type RowSizing, withBatterySizes } from "./sizing.ts";
 import type { Ranking } from "./use-ranking.ts";
 import { AlreadyMarked, Glossed, acronymsIn, markedBefore } from "#src/Glossed.tsx";
 import { useNarrow } from "#src/use-narrow.ts";
@@ -66,10 +65,23 @@ const tariffOf = (row: RankedRow) => TARIFF_NAMES[row.variant.tariff];
 const strategyOf = (row: RankedRow) =>
   row.variant.strategy === null ? undefined : STRATEGY_NAMES[row.variant.strategy];
 
+const ROLE_WORDS: Record<RowSizing["role"], string> = {
+  cost: "best value",
+  carbon: "lowest carbon",
+  both: "best value and lowest carbon",
+};
+
+/** "Battery: 5 kWh, best value", for a row with a battery. */
+const batteryOf = (row: RankedRow) =>
+  row.sizing === undefined || row.variant.batteryKWh === null
+    ? undefined
+    : `Battery: ${sizeLabel(row.variant.batteryKWh)}, ${ROLE_WORDS[row.sizing.role]}`;
+
 /** The devices, then the tariff and strategy named, since the two can share a name. */
 function Setup({ row }: { readonly row: RankedRow }) {
   const devices = devicesOf(row);
   const strategy = strategyOf(row);
+  const battery = batteryOf(row);
   return (
     <span className="setup">
       <span className="setup-devices">
@@ -79,6 +91,7 @@ function Setup({ row }: { readonly row: RankedRow }) {
         Tariff: <Glossed marked={acronymsIn(devices)}>{tariffOf(row)}</Glossed>
       </span>
       {strategy !== undefined && <span className="setup-detail">Strategy: {strategy}</span>}
+      {battery !== undefined && <span className="setup-detail">{battery}</span>}
     </span>
   );
 }
@@ -187,7 +200,7 @@ const SETUP_COLUMN: Column = {
   label: "Setup",
   sortable: false,
   cell: (row) =>
-    [devicesOf(row), tariffOf(row), strategyOf(row)]
+    [devicesOf(row), tariffOf(row), strategyOf(row), batteryOf(row)]
       .filter((part) => part !== undefined)
       .join(", "),
   render: (row) => <Setup row={row} />,
@@ -337,19 +350,6 @@ function emissionsColumns(periodYears: number): Column[] {
       tone: (row) => (row.lifecycle?.reductionKg ?? 0) / 100,
     },
   ];
-}
-
-/**
- * What the home's cooker uses in a year, and what an electric one would use
- * to cook the same meals: cooking's useful energy, whichever it cooks on.
- */
-function cookingEnergy(inputs: Inputs, devices: DeviceSelection) {
-  const { cooking } = inputs.applianceLoad;
-  const cooker = switchesCooking(inputs, devices) ? "electric" : cooking.today;
-  return {
-    usedKWh: cooking.energy[cooker].electricKWh,
-    electricKWh: cooking.energy.electric.electricKWh,
-  };
 }
 
 /** Uses this setup has no electricity for: heating without a heat pump, driving without an EV. */
@@ -536,38 +536,12 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   // so changing a fuel price needs no new run.
   const priced = withFuelPrices(ranking.rows, ranking.results, inputs.fossil.prices);
   const { results } = priced;
-  // Costs are worked out here too, from the costs as they are now, so changing a price needs no new
-  // run. Device sets with an EV are only run when it is on offer; without one, driving is left out.
+  // Device sets with an EV are only run when it is on offer; without one, driving is left out.
   const transportShown = priced.rows.some((row) => row.variant.deviceSet.devices.ev);
-  /** Today's cooker, for the setups that switch from it to electric cooking. */
-  const cookerReplaced = (devices: DeviceSelection) =>
-    switchesCooking(inputs, devices) ? inputs.applianceLoad.cooking.today : null;
-  // Embodied carbon too: it is counted over the same years as the costs.
-  const rows = withLifecycleCarbon(
-    withLifetimeCosts(
-      // Useful energy too: driving at the EV's energy per km, whichever car does it.
-      withEndUse(
-        priced.rows,
-        transportShown ? inputs.ev.weekdayKm * WEEKDAYS_PER_YEAR * inputs.ev.kWhPerKm : null,
-        (row) => cookingEnergy(inputs, row.variant.deviceSet.devices),
-      ),
-      inputs.costs,
-      inputs.battery.capacityKWh,
-      inputs.ev.weekdayKm * WEEKDAYS_PER_YEAR,
-      cookerReplaced,
-    ),
-    inputs.embodied,
-    inputs.costs,
-    deviceSizes(inputs),
-    transportShown,
-    gridCarbonFactors(
-      inputs.gridPathways,
-      inputs.gridPathway,
-      inputs.startYear,
-      inputs.costs.periodYears,
-    ),
-    cookerReplaced,
-  );
+  // Useful energy, costs and embodied carbon are worked out here too, from the settings as they
+  // are now, so changing a price needs no new run. Each battery setup is then shown at its
+  // best-value size, and at its lowest-carbon size when that differs.
+  const rows = withBatterySizes(withLifetimeFigures(priced.rows, inputs), inputs);
   const periodYears = Math.max(1, Math.round(inputs.costs.periodYears));
   const [priority, setPriority] = useState<Priority>("costs");
   const view = viewFor(priority, periodYears, transportShown, inputs.costs.includeEvPremium);
@@ -664,6 +638,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
         priceBands={priceBands}
         onPriceBands={setPriceBands}
         years={result.years}
+        sizing={row.sizing === undefined ? undefined : { curve: row.sizing.curve, periodYears }}
         // The baseline's own spread is its only one; beside itself it would be drawn twice.
         baselineYears={isBaseline(row) ? undefined : baselineResult?.years}
         requestedAt={requestedAt}
@@ -696,7 +671,7 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
 
         {running && (
           <p className="progress">
-            <progress value={done} max={total} /> Running {done} of {total}…
+            <progress value={done} max={total} /> Running {done} of up to {total}…
           </p>
         )}
         {error !== undefined && (

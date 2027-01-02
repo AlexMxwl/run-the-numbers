@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
   APPLIANCE_LOAD_FIELDS,
+  BATTERY_COST_FIELDS,
   BATTERY_FIELDS,
+  BATTERY_SIZING_FIELDS,
   BOILER_FIELDS,
   BUILDING_FIELDS,
   COOKER_FIELDS,
@@ -42,6 +44,8 @@ const GROUPS: [string, object, Record<string, FieldSpec>][] = [
   ["cooking switch carbon", inputs.embodied, COOKING_EMBODIED_FIELDS.gas],
   ["solar", inputs.solar, SOLAR_FIELDS],
   ["battery", inputs.battery, BATTERY_FIELDS],
+  ["battery sizing", inputs.batterySizing, BATTERY_SIZING_FIELDS],
+  ["battery costs", inputs.costs.battery, BATTERY_COST_FIELDS],
   ["heat pump", inputs.heatPump, HEAT_PUMP_FIELDS],
   ["building", inputs.building, BUILDING_FIELDS],
   ["hot water", inputs.hotWater, HOT_WATER_FIELDS],

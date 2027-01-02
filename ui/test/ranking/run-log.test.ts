@@ -39,6 +39,7 @@ describe("the run log", () => {
       release: "0.6.0",
       weatherYears: 3,
       runs: 3,
+      rounds: 1,
       calculations: 3 * 402_960,
       workers: 3,
       wallMs: 30,

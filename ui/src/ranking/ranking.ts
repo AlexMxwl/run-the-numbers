@@ -12,13 +12,17 @@ import {
   type LifetimeCosts,
   type PeriodTotals,
   type WholeHomeTotals,
+  WEEKDAYS_PER_YEAR,
+  gridCarbonFactors,
   consumptionKWh,
   lifecycleCarbon,
   lifetimeCosts,
   selfSuppliedKWh,
 } from "@rtn/domain";
 import type { Cooker, DeviceSelection } from "@rtn/domain";
+import { type Inputs, deviceSizes, switchesCooking } from "#src/inputs/inputs.ts";
 import type { Variant } from "./permutations.ts";
+import type { RowSizing } from "./sizing.ts";
 import { type YearFigures, type YearsResult, repriceYears } from "./years.ts";
 
 /** A figure for the year split by what it is for; the three add up to its total. */
@@ -143,6 +147,12 @@ export interface RankedRow {
    * carbon of making the devices. Null until worked out: see withLifecycleCarbon.
    */
   readonly lifecycle: LifecycleCarbon | null;
+  /**
+   * With a battery: how the setup fared at each size tried, and whether this
+   * row is its best-value size, its lowest-carbon size or both. Set by
+   * withBatterySizes.
+   */
+  readonly sizing?: RowSizing;
 }
 
 /**
@@ -282,7 +292,8 @@ const consumption = (result: YearFigures): number => consumptionKWh(result.accou
  * compared, from its yearly saving against the baseline. Run after
  * againstBaseline, so every row is measured from the same starting point.
  *
- * @param batteryKWh The battery's capacity, which its price depends on.
+ * @param batteryKWh The battery's capacity, which its price depends on, for a
+ *   row not run at a size of its own (see Variant.batteryKWh).
  * @param cookerReplaced Today's cooker, if a set of devices also moves the home
  *   from it to electric cooking, and so pays for that. Null if it does not: see
  *   switchesCooking.
@@ -299,7 +310,7 @@ export function withLifetimeCosts(
     lifetime: lifetimeCosts(
       params,
       row.variant.deviceSet.devices,
-      batteryKWh,
+      row.variant.batteryKWh ?? batteryKWh,
       row.savingPence,
       drivingKmPerYear,
       cookerReplaced(row.variant.deviceSet.devices),
@@ -373,6 +384,7 @@ export function withEndUse(
  * baseline's. Run after againstBaseline, so the baseline's yearly carbon is
  * the row's own plus what it saves.
  *
+ * @param sizes The devices' sizes; a row's own battery size, where it has one, replaces the battery's.
  * @param drives Whether driving is counted: only when an EV is on offer.
  * @param gridFactors The factor on the grid's carbon for each year compared:
  *   see gridCarbonFactors. Gas and petrol stay as they are.
@@ -393,7 +405,7 @@ export function withLifecycleCarbon(
       embodied,
       costs,
       row.variant.deviceSet.devices,
-      sizes,
+      { ...sizes, batteryKWh: row.variant.batteryKWh ?? sizes.batteryKWh },
       row.totalCarbonKg,
       row.totalCarbonKg + row.carbonSavedKg,
       drives,
@@ -401,6 +413,60 @@ export function withLifecycleCarbon(
       cookerReplaced(row.variant.deviceSet.devices),
     ),
   }));
+}
+
+/**
+ * What the home's cooker uses in a year, and what an electric one would use
+ * to cook the same meals: cooking's useful energy, whichever it cooks on.
+ */
+function cookingEnergy(inputs: Inputs, devices: DeviceSelection) {
+  const { cooking } = inputs.applianceLoad;
+  const cooker = switchesCooking(inputs, devices) ? "electric" : cooking.today;
+  return {
+    usedKWh: cooking.energy[cooker].electricKWh,
+    electricKWh: cooking.energy.electric.electricKWh,
+  };
+}
+
+/**
+ * Each row with its useful energy, its costs and its carbon over the years
+ * compared, from the page's settings as they are now: changing a price or an
+ * embodied carbon figure needs no new run. Rows come priced for gas and
+ * petrol (see withFuelPrices), so measured against the baseline. A row run
+ * with a battery of its own size is costed and counted at that size.
+ */
+export function withLifetimeFigures(rows: readonly RankedRow[], inputs: Inputs): RankedRow[] {
+  // Device sets with an EV are only run when it is on offer; without one, driving is left out.
+  const transportShown = rows.some((row) => row.variant.deviceSet.devices.ev);
+  /** Today's cooker, for the setups that switch from it to electric cooking. */
+  const cookerReplaced = (devices: DeviceSelection) =>
+    switchesCooking(inputs, devices) ? inputs.applianceLoad.cooking.today : null;
+  // Embodied carbon too: it is counted over the same years as the costs.
+  return withLifecycleCarbon(
+    withLifetimeCosts(
+      // Useful energy too: driving at the EV's energy per km, whichever car does it.
+      withEndUse(
+        rows,
+        transportShown ? inputs.ev.weekdayKm * WEEKDAYS_PER_YEAR * inputs.ev.kWhPerKm : null,
+        (row) => cookingEnergy(inputs, row.variant.deviceSet.devices),
+      ),
+      inputs.costs,
+      inputs.battery.capacityKWh,
+      inputs.ev.weekdayKm * WEEKDAYS_PER_YEAR,
+      cookerReplaced,
+    ),
+    inputs.embodied,
+    inputs.costs,
+    deviceSizes(inputs),
+    transportShown,
+    gridCarbonFactors(
+      inputs.gridPathways,
+      inputs.gridPathway,
+      inputs.startYear,
+      inputs.costs.periodYears,
+    ),
+    cookerReplaced,
+  );
 }
 
 /** The baseline: today's home, with no devices, on the flat tariff. */
