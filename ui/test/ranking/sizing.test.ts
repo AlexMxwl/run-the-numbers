@@ -20,7 +20,8 @@ const at = (
   embodiedKg = 0,
 ): SizePoint => ({
   kWh,
-  row: {} as RankedRow,
+  // A year's saving that grows with size: £100, and £10 a kWh.
+  row: { savingPence: 10_000 + kWh * 1_000 } as RankedRow,
   netSavingPounds,
   paybackYears: null,
   lifetimeKg,
@@ -87,6 +88,8 @@ describe("battery size chart rows", () => {
     // 2.5 kWh: 200 kg more to make, 700 kg less in use.
     expect(rows[1]).toMatchObject({ making: 200, inUse: -700, net: -500 });
     expect(rows[2]!.net).toBe(rows[2]!.inUse + rows[2]!.making);
+    // Each size's year's saving, in pounds.
+    expect(rows.map((row) => row.yearlySaving)).toEqual([100, 125, 150]);
   });
 
   it("names sizes without a needless decimal", () => {

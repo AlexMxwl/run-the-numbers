@@ -27,6 +27,8 @@ export interface SizeRow {
   /** "None", or the size such as "7.5 kWh". */
   readonly size: string;
   readonly netSaving: number;
+  /** The year's saving against today's home, pounds: before the battery's price. */
+  readonly yearlySaving: number;
   /** Years, or null when it does not pay back within the period. */
   readonly payback: number | null;
   /**
@@ -60,6 +62,7 @@ export function sizeRows(curve: SizeCurve): SizeRow[] {
   return points.map((entry) => ({
     size: sizeLabel(entry.kWh),
     netSaving: entry.netSavingPounds,
+    yearlySaving: entry.row.savingPence / 100,
     payback: entry.paybackYears,
     inUse: inUse(entry) - inUse(first),
     making: entry.embodiedKg - first.embodiedKg,
@@ -70,6 +73,11 @@ export function sizeRows(curve: SizeCurve): SizeRow[] {
 const NET_SAVING: Series<SizeRow> = {
   key: "netSaving",
   label: "Net saving",
+  colour: "var(--series-1)",
+};
+const YEARLY_SAVING: Series<SizeRow> = {
+  key: "yearlySaving",
+  label: "Saving per year",
   colour: "var(--series-1)",
 };
 const PAYBACK: Series<SizeRow> = { key: "payback", label: "Payback", colour: "var(--series-1)" };
@@ -126,7 +134,12 @@ interface CostProps extends SizeNoteProps {
   readonly periodYears: number;
 }
 
-/** Net saving and payback at each battery size tried: the best value is the highest net saving. */
+/**
+ * Net saving, the year's saving and payback at each battery size tried: the
+ * best value is the highest net saving. The year's saving is its own chart
+ * rather than a second axis on the net saving's, so no bar is read against
+ * the wrong scale; the two share their sizes, one above the other.
+ */
 export function BatterySizeCostCharts({
   curve,
   periodYears,
@@ -135,6 +148,7 @@ export function BatterySizeCostCharts({
 }: CostProps) {
   const rows = sizeRows(curve);
   const best = sizeLabel(curve.bestForCost.kWh);
+  const savingTicks = niceTicks([...rows.map((row) => row.yearlySaving), 0]);
   const paybackText = (years: number | null | undefined) =>
     years === null || years === undefined
       ? `Over ${periodYears} years`
@@ -161,6 +175,38 @@ export function BatterySizeCostCharts({
               dataKey={NET_SAVING.key}
               name={NET_SAVING.label}
               fill={NET_SAVING.colour}
+              radius={4}
+              isAnimationActive={false}
+            />
+          </BarChart>
+        </ResponsiveContainer>
+      </ChartFrame>
+      <ChartFrame
+        title="Saving per year by battery size"
+        rows={rows}
+        labelKey="size"
+        labelHeading="Battery"
+        series={[YEARLY_SAVING]}
+        format={formatWholePounds}
+      >
+        <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
+          <BarChart data={rows} maxBarSize={MAX_BAR_WIDTH} margin={MARGIN}>
+            <CartesianGrid {...GRID_PROPS} />
+            <XAxis dataKey="size" {...AXIS_PROPS} />
+            <YAxis
+              {...AXIS_PROPS}
+              ticks={savingTicks}
+              domain={[savingTicks[0]!, savingTicks.at(-1)!]}
+              tickFormatter={(pounds: number) => formatWholePounds(pounds)}
+              width={56}
+            />
+            <ReferenceLine y={0} stroke="var(--chart-axis)" />
+            <Tooltip {...TOOLTIP_PROPS} formatter={(value) => formatWholePounds(Number(value))} />
+            {marker(best, "Best value")}
+            <Bar
+              dataKey={YEARLY_SAVING.key}
+              name={YEARLY_SAVING.label}
+              fill={YEARLY_SAVING.colour}
               radius={4}
               isAnimationActive={false}
             />
