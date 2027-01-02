@@ -127,6 +127,29 @@ export function energyByMonth(accounts: Accounts): EnergyRow[] {
 }
 
 /**
+ * The year's electricity as one row, on the same terms as the months: their
+ * sum, with the year's own self-sufficiency.
+ */
+export function energyByYear(accounts: Accounts): EnergyRow {
+  const months = energyByMonth(accounts);
+  const sum = (key: keyof Omit<EnergyRow, "month" | "selfSufficiency">) =>
+    months.reduce((total, month) => total + month[key], 0);
+  const used = consumptionKWh(accounts.annual);
+  return {
+    month: "Year",
+    applianceLoad: sum("applianceLoad"),
+    heating: sum("heating"),
+    hotWater: sum("hotWater"),
+    ev: sum("ev"),
+    solarUsed: sum("solarUsed"),
+    gridImport: sum("gridImport"),
+    solarExported: sum("solarExported"),
+    batteryExported: sum("batteryExported"),
+    selfSufficiency: used > 0 ? selfSuppliedKWh(accounts.annual) / used : null,
+  };
+}
+
+/**
  * Carbon for each month, by energy source and use. Electricity for heating and
  * the EV counts at the grid's carbon when it was imported, as in the ranking,
  * so the months add up to the figures there: its heating is electricity's and

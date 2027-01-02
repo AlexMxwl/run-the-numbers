@@ -17,6 +17,7 @@ import {
   type Objective,
   type Parts,
   type RankedRow,
+  type EnergyUse,
   type Sort,
   type SortDirection,
   type SortKey,
@@ -26,6 +27,7 @@ import {
   rebaseComparison,
   sortRows,
   isBaseline,
+  withEndUse,
   withLifecycleCarbon,
   withFuelPrices,
   withLifetimeCosts,
@@ -100,6 +102,7 @@ function SplitFigure({
   format,
   unit,
   omit = [],
+  totalLabel = "Total",
 }: {
   readonly parts: Parts;
   readonly total: number;
@@ -108,6 +111,8 @@ function SplitFigure({
   readonly unit?: string;
   /** Parts that are always nothing for this row, so say nothing. With one part left, only the total shows. */
   readonly omit?: readonly (keyof Parts)[];
+  /** The name of the figure under the parts. */
+  readonly totalLabel?: string;
 }) {
   const transportShown = use(TransportShown);
   const shown = PARTS.filter(
@@ -136,9 +141,29 @@ function SplitFigure({
         </span>
       ))}
       <span className="split-total">
-        <span className="split-name">Total</span> {withUnit(total, false)}
+        <span className="split-name">{totalLabel}</span> {withUnit(total, false)}
       </span>
     </span>
+  );
+}
+
+/** The share of each use's energy, electricity, heating and driving, that the home's own solar supplies, then of all of them. */
+function SelfSufficiencyFigure({ row }: { readonly row: RankedRow }) {
+  const { endUse, selfSufficiency } = row;
+  if (endUse === null || selfSufficiency === null) return <span>—</span>;
+  const share = (part: EnergyUse | null) =>
+    part === null || part.usedKWh <= 0 ? 0 : part.selfSuppliedKWh / part.usedKWh;
+  return (
+    <SplitFigure
+      parts={{
+        electricity: share(endUse.appliances),
+        heating: share(endUse.heating),
+        transport: share(endUse.transport),
+      }}
+      total={selfSufficiency}
+      format={formatPercent}
+      totalLabel="Overall"
+    />
   );
 }
 
@@ -315,13 +340,26 @@ function emissionsColumns(periodYears: number): Column[] {
 }
 
 /**
- * Electricity is only split by what the setup runs on it: without a heat pump
- * or an EV, that part is always nothing, so it says nothing.
+ * What the home's cooker uses in a year, and what an electric one would use
+ * to cook the same meals: cooking's useful energy, whichever it cooks on.
  */
+function cookingEnergy(inputs: Inputs, devices: DeviceSelection) {
+  const { cooking } = inputs.applianceLoad;
+  const cooker = switchesCooking(inputs, devices) ? "electric" : cooking.today;
+  return {
+    usedKWh: cooking.energy[cooker].electricKWh,
+    electricKWh: cooking.energy.electric.electricKWh,
+  };
+}
+
+/** Uses this setup has no electricity for: heating without a heat pump, driving without an EV. */
 function unelectrified(row: RankedRow): (keyof Parts)[] {
   const { heatPump, ev } = row.variant.deviceSet.devices;
   return [...(heatPump ? [] : ["heating" as const]), ...(ev ? [] : ["transport" as const])];
 }
+
+/** Every part, so that only the total shows: for self-supply without solar. */
+const ALL_PARTS: readonly (keyof Parts)[] = ["electricity", "heating", "transport"];
 
 const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
   {
@@ -329,10 +367,27 @@ const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
     label: "Self-sufficiency",
     number: true,
     cell: (row) => (row.selfSufficiency === null ? "—" : formatPercent(row.selfSufficiency)),
+    render: (row) => <SelfSufficiencyFigure row={row} />,
+  },
+  // Electricity for the year, by what it was used for. Grid export is the total alone.
+  {
+    key: "selfConsumedKWh",
+    label: "Self-supply",
+    number: true,
+    cell: (row) => formatEnergy(row.selfConsumedKWh),
+    render: (row) => (
+      <SplitFigure
+        parts={row.selfConsumedParts}
+        total={row.selfConsumedKWh}
+        format={formatWhole}
+        unit="kWh"
+        omit={row.selfConsumedKWh > 0 ? unelectrified(row) : ALL_PARTS}
+      />
+    ),
   },
   {
     key: "gridImportKWh",
-    label: "Grid import",
+    label: "Grid supply",
     number: true,
     cell: (row) => formatEnergy(row.gridImportKWh),
     render: (row) => (
@@ -346,38 +401,8 @@ const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
     ),
   },
   {
-    key: "gridExportKWh",
-    label: "Grid export",
-    number: true,
-    cell: (row) => formatEnergy(row.gridExportKWh),
-    render: (row) => (
-      <SplitFigure
-        parts={row.gridExportParts}
-        total={row.gridExportKWh}
-        format={formatWhole}
-        unit="kWh"
-        omit={unelectrified(row)}
-      />
-    ),
-  },
-  {
-    key: "selfConsumedKWh",
-    label: "Self-consumption",
-    number: true,
-    cell: (row) => formatEnergy(row.selfConsumedKWh),
-    render: (row) => (
-      <SplitFigure
-        parts={row.selfConsumedParts}
-        total={row.selfConsumedKWh}
-        format={formatWhole}
-        unit="kWh"
-        omit={unelectrified(row)}
-      />
-    ),
-  },
-  {
     key: "consumptionKWh",
-    label: "Total consumption",
+    label: "Total use",
     number: true,
     cell: (row) => formatEnergy(row.consumptionKWh),
     render: (row) => (
@@ -389,6 +414,12 @@ const SELF_SUFFICIENCY_COLUMNS: readonly Column[] = [
         omit={unelectrified(row)}
       />
     ),
+  },
+  {
+    key: "gridExportKWh",
+    label: "Grid export",
+    number: true,
+    cell: (row) => formatEnergy(row.gridExportKWh),
   },
 ];
 
@@ -436,11 +467,9 @@ function viewFor(
     case "self-sufficiency":
       return {
         columns: SELF_SUFFICIENCY_COLUMNS,
-        keyFigures: ["selfSufficiency", "gridImportKWh", "gridExportKWh", "selfConsumedKWh"],
+        keyFigures: ["selfSufficiency", "selfConsumedKWh", "gridImportKWh", "consumptionKWh"],
         sort: { key: "selfSufficiency", direction: "descending" },
-        note: transportShown
-          ? "Electricity only. Self-consumption is the electricity used that the home's own solar supplied, directly or through the battery, rather than the grid; self-sufficiency is its share of all the electricity the home and EV use. Heating is the heat pump and immersion heater, and transport is the EV. In each half-hour each takes its share of the imports. Everything else is under electricity, with what the battery imports and all of the export."
-          : "Electricity only. Self-consumption is the electricity used that the home's own solar supplied, directly or through the battery, rather than the grid; self-sufficiency is its share of all the electricity the home uses. Heating is the heat pump and immersion heater, and in each half-hour takes its share of the imports. Everything else is under electricity, with what the battery imports and all of the export.",
+        note: `Self-sufficiency is the share of the energy the home uses${transportShown ? ", for electricity, heating and driving," : ", for electricity and heating,"} that its own solar supplies. The other figures are the year's electricity, split by what it was used for.`,
       };
   }
 }
@@ -516,7 +545,12 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
   // Embodied carbon too: it is counted over the same years as the costs.
   const rows = withLifecycleCarbon(
     withLifetimeCosts(
-      priced.rows,
+      // Useful energy too: driving at the EV's energy per km, whichever car does it.
+      withEndUse(
+        priced.rows,
+        transportShown ? inputs.ev.weekdayKm * WEEKDAYS_PER_YEAR * inputs.ev.kWhPerKm : null,
+        (row) => cookingEnergy(inputs, row.variant.deviceSet.devices),
+      ),
       inputs.costs,
       inputs.battery.capacityKWh,
       inputs.ev.weekdayKm * WEEKDAYS_PER_YEAR,
@@ -810,7 +844,9 @@ export function RankingPanel({ ranking, inputs }: RankingPanelProps) {
                   stay open on every tab.
                 </p>
                 <div className="table-scroll">
-                  <table className="results ranking-table">
+                  <table
+                    className={`results ranking-table${priority === "self-sufficiency" ? " uniform" : ""}`}
+                  >
                     <thead>
                       <tr>
                         <th scope="col">

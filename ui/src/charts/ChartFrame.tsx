@@ -7,6 +7,8 @@ export interface Series<Row> {
   readonly label: string;
   /** A CSS colour, normally one of the --series-N custom properties. */
   readonly colour: string;
+  /** Drawn with stripes over the colour, to tell it apart from solid series measuring something else. */
+  readonly hatched?: boolean;
 }
 
 /** A column in the table that adds up some of the series, row by row. */

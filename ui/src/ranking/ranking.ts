@@ -31,6 +31,37 @@ export interface Parts {
   readonly transport: number;
 }
 
+/** Electricity split by what it is used for; the three add up to the total. */
+export interface LoadParts {
+  /** Everyday use: appliances and lighting. */
+  readonly appliances: number;
+  /** The heat pump, and the immersion heater's legionella cycles. */
+  readonly heating: number;
+  /** The EV's charging. */
+  readonly transport: number;
+}
+
+/** A year's useful energy of one kind, and the part the home's own solar supplied, kWh. */
+export interface EnergyUse {
+  readonly usedKWh: number;
+  readonly selfSuppliedKWh: number;
+}
+
+/**
+ * The energy put to use in a year, measured where it is used rather than as
+ * fuel: electricity for appliances, the heat the home needs, and driving at
+ * a reference energy per km. The same home needs the same whatever its
+ * devices, so setups are compared on the same footing.
+ */
+export interface EndUse {
+  readonly appliances: EnergyUse;
+  /** Heat delivered for space heating and hot water, by the heat pump or the gas boiler. */
+  readonly heating: EnergyUse;
+  /** Kilometres driven times the EV's kWh per km, by EV or petrol car. Null when driving is left out. */
+  readonly transport: EnergyUse | null;
+  readonly total: EnergyUse;
+}
+
 const minus = (a: Parts, b: Parts): Parts => ({
   electricity: a.electricity - b.electricity,
   heating: a.heating - b.heating,
@@ -89,11 +120,17 @@ export interface RankedRow {
   readonly consumptionKWh: number;
   /** Exact: the heat pump and immersion heater, the EV's own charging, and everything else. */
   readonly consumptionParts: Parts;
+  /** Electricity each use took from the home's own solar, step by step: see solarShareOfLoads. */
+  readonly solarParts: LoadParts;
+  /** Heat the home needs for space heating and hot water, kWh: see heatDemand. */
+  readonly heatDeliveredKWh: number;
+  /** The part of it the home's own solar supplied: the heat pump's own share of the heat it delivered. */
+  readonly heatSelfSuppliedKWh: number;
+  /** Useful energy and the home's own share of it. Null until worked out: see withEndUse. */
+  readonly endUse: EndUse | null;
   /**
-   * Share of the electricity used that did not come from the grid, 0 to 1.
-   * Null if none is used. Measured from imports, so it reads the same
-   * however the battery is wired: a DC battery's solar never reaches the
-   * home's wiring as solar, only as battery discharge.
+   * Share of the useful energy, electricity, heat and driving together, that
+   * the home's own solar supplied, 0 to 1. Null until worked out, or if none is used.
    */
   readonly selfSufficiency: number | null;
   /**
@@ -148,7 +185,7 @@ export function toRow(variant: Variant, result: YearFigures): RankedRow {
   if (comparison === undefined) throw new Error(`Run ${variant.id} has no baseline comparison.`);
   const { annual } = result.accounts;
   const used = consumption(result);
-  // Imports can exceed use, with a battery's losses or one filled from the grid: none of it is then the home's own.
+  // Tagged step by step, so a battery filled from the grid gives back grid electricity, not the home's own.
   const selfSupplied = selfSuppliedKWh(annual);
   const costParts = split(
     comparison.system,
@@ -187,7 +224,17 @@ export function toRow(variant: Variant, result: YearFigures): RankedRow {
     selfConsumedParts: splitSelfSupplied(annual, selfSupplied),
     consumptionKWh: used,
     consumptionParts: partsOf(used, heatKWh(annual), annual.evKWh),
-    selfSufficiency: used > 0 ? selfSupplied / used : null,
+    solarParts: {
+      appliances: annual.applianceSelfSuppliedKWh,
+      heating: annual.heatingSelfSuppliedKWh,
+      transport: annual.evSelfSuppliedKWh,
+    },
+    heatDeliveredKWh: heatDemand(result),
+    heatSelfSuppliedKWh: variant.deviceSet.devices.heatPump
+      ? heatDemand(result) * shareOf(annual.heatSelfSuppliedKWh, annual.heatDeliveredKWh)
+      : 0,
+    endUse: null,
+    selfSufficiency: null,
     lifetime: null,
     lifecycle: null,
   };
@@ -214,6 +261,18 @@ export function withFuelPrices(
     results: priced,
   };
 }
+
+/**
+ * The heat the home needs in a year, for space heating and hot water: what
+ * the baseline's gas boiler delivers. A heat pump delivers a little more
+ * when it pre-heats or tops up the tank on spare solar, but that heat only
+ * shifts when the home is warmed, so it is not counted as more use: every
+ * setup of the home needs the same heat, and only its share differs.
+ */
+const heatDemand = (result: YearFigures): number =>
+  result.comparison?.baseline.gas?.heatDeliveredKWh ?? 0;
+
+const shareOf = (part: number, whole: number) => (whole > 0 ? part / whole : 0);
 
 /** Electricity the home and the EV use in a year, kWh. */
 const consumption = (result: YearFigures): number => consumptionKWh(result.accounts.annual);
@@ -246,6 +305,66 @@ export function withLifetimeCosts(
       cookerReplaced(row.variant.deviceSet.devices),
     ),
   }));
+}
+
+const use = (usedKWh: number, selfSuppliedKWh: number): EnergyUse => ({
+  usedKWh,
+  selfSuppliedKWh,
+});
+
+/**
+ * Each row with its useful energy, and the share of it the home's own solar
+ * supplied: its self-sufficiency.
+ *
+ * Driving counts the same energy whether it is done by EV or petrol car: the
+ * kilometres times the EV's energy per km. An EV's driving is the home's own
+ * in the same share as its charging, losses included; a petrol car's never is.
+ *
+ * Cooking counts the same way: what an electric cooker uses to cook the
+ * year's meals, whatever the home cooks on. Gas burned for cooking is none of
+ * the home's own; any electricity a cooker uses counts in its solar share.
+ *
+ * @param drivingKWh Useful energy of a year's driving, or null to leave
+ *   driving out, when no EV is on offer.
+ * @param cooking The electricity a row's own cooker uses in a year, and what
+ *   an electric cooker would use for the same meals, kWh.
+ */
+export function withEndUse(
+  rows: readonly RankedRow[],
+  drivingKWh: number | null,
+  cooking: (row: RankedRow) => { readonly usedKWh: number; readonly electricKWh: number } = () => ({
+    usedKWh: 0,
+    electricKWh: 0,
+  }),
+): RankedRow[] {
+  return rows.map((row) => {
+    const cooked = cooking(row);
+    const appliances = use(
+      row.consumptionParts.electricity - cooked.usedKWh + cooked.electricKWh,
+      row.solarParts.appliances,
+    );
+    const heating = use(row.heatDeliveredKWh, row.heatSelfSuppliedKWh);
+    const evCharged = row.consumptionParts.transport;
+    const transport =
+      drivingKWh === null
+        ? null
+        : use(
+            drivingKWh,
+            row.variant.deviceSet.devices.ev && evCharged > 0
+              ? (drivingKWh * row.solarParts.transport) / evCharged
+              : 0,
+          );
+    const parts = [appliances, heating, ...(transport === null ? [] : [transport])];
+    const total = use(
+      parts.reduce((sum, part) => sum + part.usedKWh, 0),
+      parts.reduce((sum, part) => sum + part.selfSuppliedKWh, 0),
+    );
+    return {
+      ...row,
+      endUse: { appliances, heating, transport, total },
+      selfSufficiency: total.usedKWh > 0 ? total.selfSuppliedKWh / total.usedKWh : null,
+    };
+  });
 }
 
 /**

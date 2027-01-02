@@ -498,6 +498,15 @@ thead th {
   vertical-align: baseline;
 }
 
+/* Stripes in the page's colour, as the hatched bars have. */
+.swatch.hatched {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 2px,
+    color-mix(in srgb, var(--surface) 30%, transparent) 2px 3.5px
+  );
+}
+
 .emissions-side-title .swatch {
   margin-right: 0;
 }
@@ -611,6 +620,11 @@ thead th {
 
 .ranking-table th {
   vertical-align: bottom;
+}
+
+/* Figures of one kind, each column as wide as the others, spread across the page: after the charts, rank and setup. */
+.ranking-table.uniform th:nth-child(n + 4) {
+  width: 15%;
 }
 
 /* Headings are buttons so they can be sorted by keyboard, but read as headings. */
