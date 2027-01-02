@@ -10,7 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { formatWhole } from "#src/format.ts";
+import { formatPercent, formatWhole } from "#src/format.ts";
 import { Glossed } from "#src/Glossed.tsx";
 import { ChartFrame, type Series } from "./ChartFrame.tsx";
 import {
@@ -109,7 +109,7 @@ function EnergyTooltip({
           <div>
             <dt>
               <Swatch colour="transparent" />
-              Energy losses
+              Energy losses{supplied > 0 && ` (${formatPercent(losses / supplied)})`}
             </dt>
             <dd>{kWh(losses)}</dd>
           </div>
